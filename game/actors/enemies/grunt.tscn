@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/grunt.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.35
+height = 1.5
+
+[sub_resource type="CylinderMesh" id="Body"]
+top_radius = 0.3
+bottom_radius = 0.4
+height = 0.9
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Head"]
+radius = 0.24
+height = 0.48
+radial_segments = 8
+rings = 4
+
+[node name="Grunt" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("Shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("Body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.3, 0)
+mesh = SubResource("Head")
