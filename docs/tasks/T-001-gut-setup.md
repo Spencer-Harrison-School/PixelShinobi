@@ -40,3 +40,6 @@ command line.
   merge blockers. Human explicitly authorized merging into main in chat.
 - Integrated latest local main (T-004) and added a GUT bridge for its standalone
   flick-detector checks, so the common runner covers controller regression checks too.
+- Follow-up independent review found that a lone GUT argument bound positionally to
+  GodotPath. Disabled implicit positional binding; GodotPath is now named-only and
+  remaining arguments pass through to GUT as documented.
