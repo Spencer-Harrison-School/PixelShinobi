@@ -26,7 +26,7 @@ that nature visibly changes a jutsu.
 | T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | done | none |
 | T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | done | T-009, T-002 |
 | T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | done | T-002 |
-| T-023 | [Combat HUD](T-023-combat-hud.md) | codex | todo | T-004, T-016 |
+| T-023 | [Combat HUD](T-023-combat-hud.md) | gemini | done | T-004, T-016 |
 
 **Start now (in parallel):** **T-004 first** (core input; needs the human with the controller), plus T-001, T-002, T-005 and T-018.
 Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.

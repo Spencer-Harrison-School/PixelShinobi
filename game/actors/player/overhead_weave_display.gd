@@ -6,10 +6,10 @@ extends Node3D
 
 const SIGN_GLYPHS: PackedStringArray = ["↑", "→", "↓", "←"]
 
-@export var height_offset: float = 2.38
-@export var glyph_spacing: float = 0.42
+@export var height_offset: float = 2.42
+@export var glyph_spacing: float = 0.58
 @export var halo_spin_speed: float = 2.6
-@export var glyph_pixel_size: float = 0.0085
+@export var glyph_pixel_size: float = 0.0115
 @export var glyph_font_size: int = 56
 @export var fizzle_duration: float = 0.34
 @export var cast_flash_duration: float = 0.28
@@ -211,7 +211,7 @@ func _build_visuals() -> void:
 
 	_glyphs_root = Node3D.new()
 	_glyphs_root.name = "GlyphsRoot"
-	_glyphs_root.position = Vector3(0.0, 0.24, 0.0)
+	_glyphs_root.position = Vector3(0.0, 0.46, 0.0)
 	add_child(_glyphs_root)
 
 

@@ -22,7 +22,7 @@ var _direction: Vector3 = Vector3.ZERO
 var _impulse: Vector3 = Vector3.ZERO
 var _attack_hit: bool = false
 var statuses := StatusSet.new()
-var _material: StandardMaterial3D
+var _material: StylizedMaterial
 
 @onready var visual: Node3D = $Visual
 
@@ -38,10 +38,13 @@ func _ready() -> void:
 	var body_shape: CapsuleShape3D = $CollisionShape3D.shape.duplicate() as CapsuleShape3D
 	body_shape.radius = profile.body_radius
 	$CollisionShape3D.shape = body_shape
-	_material = StandardMaterial3D.new()
-	_material.roughness = 1.0
+	_material = StylizedMaterial.new()
+	_material.roughness = 0.84
+	_material.rim_strength = 0.28
+	_material.edge_strength = 1.0
 	$Visual/Body.material_override = _material
 	$Visual/Head.material_override = _material
+	_add_contact_shadow()
 	if target == null:
 		target = get_tree().get_first_node_in_group("player") as Node3D
 	_update_visual()
@@ -170,16 +173,44 @@ func _try_attack() -> void:
 func _update_visual() -> void:
 	if _material == null:
 		return
-	_material.albedo_color = profile.body_color
+	var col: Color = profile.body_color
+	var glow_col: Color = Color(0.0, 0.0, 0.0, 1.0)
+	var glow_str: float = 0.0
 	if has_status(&"burning"):
-		_material.albedo_color = profile.burn_color
+		col = profile.burn_color
+		glow_col = profile.burn_color
+		glow_str = 0.45
 	elif has_status(&"soaked"):
-		_material.albedo_color = profile.soaked_color
+		col = profile.soaked_color
 	visual.rotation.x = 0.0
 	if state == State.WINDUP:
-		_material.albedo_color = profile.telegraph_color
+		col = profile.telegraph_color
+		glow_col = profile.telegraph_color
+		glow_str = 0.65
 		visual.rotation.x = deg_to_rad(-profile.windup_lean_degrees)
 	elif state == State.LUNGE:
-		_material.albedo_color = profile.attack_color
+		col = profile.attack_color
+		glow_col = profile.attack_color
+		glow_str = 0.45
+	_material.base_color = col
+	_material.emission_color = glow_col
+	_material.emission_intensity = glow_str
 	if not _direction.is_zero_approx() and state in [State.WINDUP, State.LUNGE]:
 		rotation.y = atan2(_direction.x, _direction.z)
+
+
+func _add_contact_shadow() -> void:
+	var cs := MeshInstance3D.new()
+	cs.name = "ContactShadow"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(profile.body_radius * 2.8, profile.body_radius * 2.8)
+	quad.orientation = PlaneMesh.FACE_Y
+	cs.mesh = quad
+	var mat := ShaderMaterial.new()
+	if ResourceLoader.exists("res://render/contact_shadow.gdshader"):
+		mat.shader = load("res://render/contact_shadow.gdshader") as Shader
+	cs.material_override = mat
+	cs.position = Vector3(0.0, 0.018, 0.0)
+	cs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cs.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(cs)
