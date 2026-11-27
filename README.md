@@ -20,3 +20,9 @@ To preview the player model:
 ```
 godot --path game res://actors/player/model/shinobi_preview.tscn
 ```
+
+To test controller input and sign weaving (Weave Lab):
+
+```
+godot --path game res://debug/weave_lab.tscn
+```
