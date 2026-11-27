@@ -49,3 +49,5 @@ and unlocks the door when the room is clear.
   for silhouette spacing and yellow wind-up readability. Performance is machine-specific.
 - `game/actors/enemies/README.md` records the shared hit/status contract and demo command.
   Player health/combat integration belongs to T-017. Ready for review; not merged to main.
+- Independent Codex agent reviewed commit `a19f6f3` and found no integration blockers.
+  Shared smoke/controller GUT checks passed after import. Awaiting human merge.
