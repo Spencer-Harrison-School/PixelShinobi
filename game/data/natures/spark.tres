@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Nature" format=3]
+
+[ext_resource type="Script" path="res://core/data/nature.gd" id="1_q7ssd"]
+
+[resource]
+script = ExtResource("1_q7ssd")
+id = &"spark"
+display_name = "Spark"
+element = 3
+knockback = 1.5
+stun_duration = 0.4
+ground_effect = 3
+on_hit = 3
+on_hit_radius = 4.0
+on_hit_max_targets = 2
+slot_colors = Dictionary[String, Color]({
+"Cloak": Color(0.20392157, 0.21960784, 0.25490198, 1),
+"Eyes": Color(1, 0.8901961, 0.5921569, 1),
+"Hood": Color(0.17254902, 0.17254902, 0.21176471, 1),
+"Scarf": Color(0.8117647, 0.57254905, 0.23529412, 1),
+"Trim": Color(0.91764706, 0.79607844, 0.5568628, 1),
+"Trousers": Color(0.28627452, 0.27450982, 0.3137255, 1),
+"Wraps": Color(0.61960787, 0.5764706, 0.5294118, 1)
+})
+effect_color = Color(1, 0.8784314, 0.4, 1)
