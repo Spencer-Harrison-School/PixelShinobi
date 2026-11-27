@@ -1,7 +1,7 @@
 # T-009: Render Phase 1, foundation
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-009-render-foundation`
 - **Depends on:** none
 

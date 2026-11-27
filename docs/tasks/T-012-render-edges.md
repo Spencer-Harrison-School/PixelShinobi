@@ -1,7 +1,7 @@
 # T-012: Render Phase 4, illustrative edges, rim and specular
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-012-render-edges`
 - **Depends on:** T-010
 

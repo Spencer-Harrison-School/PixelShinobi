@@ -1,7 +1,7 @@
 # T-011: Render Phase 3, environment lighting
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-011-render-environment`
 - **Depends on:** T-010
 

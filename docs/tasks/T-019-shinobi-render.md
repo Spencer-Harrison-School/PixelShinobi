@@ -1,7 +1,7 @@
 # T-019: Shinobi model in the render pipeline + nature colors
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-019-shinobi-render`
 - **Depends on:** T-009, T-002
 

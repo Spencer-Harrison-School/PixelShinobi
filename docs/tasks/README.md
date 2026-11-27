@@ -24,7 +24,7 @@ that nature visibly changes a jutsu.
 | T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | todo | T-001 |
 | T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005, T-016 |
 | T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | todo | none |
-| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | review | T-009, T-002 |
+| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | done | T-009, T-002 |
 | T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | done | T-002 |
 | T-023 | [Combat HUD](T-023-combat-hud.md) | codex | todo | T-004, T-016 |
 
@@ -35,10 +35,10 @@ Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.
 
 | ID | Task | Owner | Status | Depends on |
 |---|---|---|---|---|
-| T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | review | none |
-| T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | review | T-009 |
-| T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | review | T-010 |
-| T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | review | T-010 |
+| T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | done | none |
+| T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | done | T-009 |
+| T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | done | T-010 |
+| T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | done | T-010 |
 
 The render spec is `docs/art/rendering-spec.md`.
 

@@ -1,7 +1,7 @@
 # T-010: Render Phase 2, artistic lighting
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-010-render-lighting`
 - **Depends on:** T-009
 
