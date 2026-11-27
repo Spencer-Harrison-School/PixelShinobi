@@ -1,7 +1,7 @@
 # T-009: Render Phase 1, foundation
 
 - **Owner:** gemini
-- **Status:** todo
+- **Status:** in-progress
 - **Branch:** `gemini/T-009-render-foundation`
 - **Depends on:** none
 
@@ -34,3 +34,8 @@ Build the pixel-render foundation in an **isolated test scene**:
 - [ ] The arena and player are not modified. T-005 will adopt `PixelCameraController`.
 
 ## Notes
+
+- 2026-11-27: Implemented `VisualStyleProfile`, `default_visual_style_profile.tres`,
+  `PixelRenderController`, `PixelCameraController`, `RenderTestController`, and isolated test
+  scene `game/render/render_test.tscn`. Pending Godot 4.7 `--import` check and snapping
+  before/after screenshot capture.

@@ -1,0 +1,179 @@
+@tool
+class_name VisualStyleProfile
+extends Resource
+## Central runtime-configurable profile for the 3D pixel-art rendering pipeline.
+## See docs/art/rendering-spec.md for starting values and module responsibilities.
+
+const MIN_RESOLUTION := Vector2i(64, 36)
+
+@export_group("Viewport & Scaling")
+@export var internal_resolution: Vector2i = Vector2i(640, 360):
+	set(value):
+		var clamped := Vector2i(
+			maxi(MIN_RESOLUTION.x, value.x),
+			maxi(MIN_RESOLUTION.y, value.y)
+		)
+		if internal_resolution == clamped:
+			return
+		internal_resolution = clamped
+		emit_changed()
+
+@export var integer_scaling: bool = true:
+	set(value):
+		if integer_scaling == value:
+			return
+		integer_scaling = value
+		emit_changed()
+
+@export_group("Camera")
+@export var camera_snap_enabled: bool = true:
+	set(value):
+		if camera_snap_enabled == value:
+			return
+		camera_snap_enabled = value
+		emit_changed()
+
+@export_range(30.0, 45.0, 0.5, "suffix:deg") var camera_pitch_degrees: float = 40.0:
+	set(value):
+		var clamped := clampf(value, 30.0, 45.0)
+		if is_equal_approx(camera_pitch_degrees, clamped):
+			return
+		camera_pitch_degrees = clamped
+		emit_changed()
+
+@export_range(2.0, 100.0, 0.5) var ortho_size: float = 18.0:
+	set(value):
+		var clamped := maxf(2.0, value)
+		if is_equal_approx(ortho_size, clamped):
+			return
+		ortho_size = clamped
+		emit_changed()
+
+@export var ortho_zoom_steps: Array[float] = [12.0, 18.0, 24.0]:
+	set(value):
+		ortho_zoom_steps = value
+		emit_changed()
+
+@export_group("Lighting")
+@export_range(1, 8, 1) var direct_light_bands: int = 4:
+	set(value):
+		var clamped := clampi(value, 1, 8)
+		if direct_light_bands == clamped:
+			return
+		direct_light_bands = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ambient_strength: float = 0.30:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ambient_strength, clamped):
+			return
+		ambient_strength = clamped
+		emit_changed()
+
+@export_group("Environment")
+@export var ao_enabled: bool = true:
+	set(value):
+		if ao_enabled == value:
+			return
+		ao_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ao_strength: float = 0.25:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ao_strength, clamped):
+			return
+		ao_strength = clamped
+		emit_changed()
+
+@export var contact_shadows_enabled: bool = true:
+	set(value):
+		if contact_shadows_enabled == value:
+			return
+		contact_shadows_enabled = value
+		emit_changed()
+
+@export var indirect_light_enabled: bool = true:
+	set(value):
+		if indirect_light_enabled == value:
+			return
+		indirect_light_enabled = value
+		emit_changed()
+
+@export_group("Edges & Rim")
+@export var edges_enabled: bool = true:
+	set(value):
+		if edges_enabled == value:
+			return
+		edges_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_highlight_strength: float = 0.45:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_highlight_strength, clamped):
+			return
+		edge_highlight_strength = clamped
+		emit_changed()
+
+@export var rim_enabled: bool = true:
+	set(value):
+		if rim_enabled == value:
+			return
+		rim_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var rim_strength: float = 0.15:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(rim_strength, clamped):
+			return
+		rim_strength = clamped
+		emit_changed()
+
+@export_group("Atmosphere & Post")
+@export var fog_enabled: bool = true:
+	set(value):
+		if fog_enabled == value:
+			return
+		fog_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var fog_strength: float = 0.10:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(fog_strength, clamped):
+			return
+		fog_strength = clamped
+		emit_changed()
+
+@export var bloom_enabled: bool = true:
+	set(value):
+		if bloom_enabled == value:
+			return
+		bloom_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var bloom_strength: float = 0.15:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(bloom_strength, clamped):
+			return
+		bloom_strength = clamped
+		emit_changed()
+
+@export var dither_enabled: bool = true:
+	set(value):
+		if dither_enabled == value:
+			return
+		dither_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var dither_strength: float = 0.10:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(dither_strength, clamped):
+			return
+		dither_strength = clamped
+		emit_changed()

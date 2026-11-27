@@ -18,7 +18,7 @@ Prove that weaving is fun.
 | T-006 | [Spell spawner + Bolt and Sigil forms](T-006-spawner-forms.md) | claude | todo | T-003 |
 | T-007 | [Slime enemy + wave director](T-007-slimes-waves.md) | codex | todo | T-005 |
 | T-008 | [Auto-cast + mana on the hat](T-008-autocast-mana.md) | codex | todo | T-005, T-007 |
-| T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | todo | none |
+| T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | in-progress | none |
 | T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | todo | T-009 |
 | T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | todo | T-010 |
 | T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | todo | T-010 |
