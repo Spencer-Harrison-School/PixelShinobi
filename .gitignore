@@ -1,0 +1,19 @@
+# Godot
+.godot/
+*.import.tmp
+/game/export/
+/build/
+export_presets.cfg
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local agent settings
+.claude/settings.local.json

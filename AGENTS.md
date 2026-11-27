@@ -1,0 +1,63 @@
+# AGENTS.md: shared rules for every agent
+
+This is the single source of truth for how agents work in this repo. Claude Code, OpenAI Codex
+and Gemini all follow it. `CLAUDE.md` and `GEMINI.md` only point here and add tool-specific
+notes.
+
+## Read before working
+
+1. `docs/design/00-pitch-and-pillars.md`: what we are building and what we are not.
+2. `docs/design/01-magic-system.md`: the core system. Read its implementation contract.
+3. `docs/tech/architecture.md`: code layout and conventions.
+   - For any rendering, shader or visual work, also read `docs/art/rendering-spec.md`.
+4. Your task file in `docs/tasks/`.
+
+## Project facts
+
+- Engine: **Godot 4.7** with **GDScript**. The project root is `game/` (`game/project.godot`).
+- Tests: **GUT**, in `game/tests/`.
+- Main branch: `main`. Never commit to it directly.
+
+## Workflow
+
+1. **Work only from a task file.** Each task in `docs/tasks/` lists its owner, status, the
+   files it may touch, and what "done" means. No task file means no work. Ask the human first.
+2. **One task, one branch:** `<agent>/<task-id>-<slug>`, e.g. `claude/T-002-rune-resolver`.
+   Use a separate git worktree when another agent is active.
+3. **Stay inside the task's file list.** If you need to touch another area, stop and note it
+   in the task file. Don't edit it anyway.
+4. **Update the task file's status** (`todo` → `in-progress` → `review` → `done`) and append
+   short notes on what you did.
+5. **Don't change a locked design doc.** Propose the change in `docs/decisions.md` (as a new
+   row marked `PROPOSED`) and let the human decide.
+6. **Another agent reviews before merge.** The human merges.
+
+## Code rules
+
+- **Content is data.** Natures, runes, modifiers, seals, enemies and hats are `Resource`
+  files (`.tres`) in `game/data/`. Adding content must not require editing `game/core/`.
+- **Keep the weave pipeline separate:** input reader → rune sequence → resolver →
+  `SpellSpec` → spawner. The resolver is pure logic (no nodes, no scene tree) and has unit tests.
+- Use static types in GDScript (`var x: int`, `func f(a: Rune) -> SpellSpec`).
+- Use `class_name` for every reusable script. Files are `snake_case.gd`; classes are `PascalCase`.
+- Don't add autoloads (singletons) without a decision-log entry.
+- Use tunable numbers via exported resource fields, not magic constants.
+- Don't add plugins or addons without asking (GUT is pre-approved).
+
+## Running things
+
+`godot` below means the Godot 4.7 **console** executable. It is not on PATH on the human's
+machine. Use the `GODOT` environment variable if it's set; otherwise ask the human for the
+path.
+
+- Run the tests headless:
+  `godot --headless --path game -s addons/gut/gut_cmdln.gd -gexit`
+- Import or check the project:
+  `godot --headless --path game --import`
+
+## Never
+
+- Never commit `.godot/`, exported builds, or secrets.
+- Never put large binary art in `game/` unless it is an exported runtime asset. Source files
+  belong in `art/`.
+- Never rewrite another agent's in-progress work. Coordinate through the task file.
