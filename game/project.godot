@@ -18,6 +18,10 @@ window/size/viewport_height=1080
 
 common/physics_ticks_per_second=60
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [rendering]
 
 renderer/rendering_method="forward_plus"
