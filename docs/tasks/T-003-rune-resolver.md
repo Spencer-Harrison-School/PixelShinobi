@@ -32,3 +32,5 @@ fallback from `docs/design/01-magic-system.md`.
 - [ ] No Node or scene-tree usage in the resolver.
 
 ## Notes
+
+- **Scope change (2026-11-27, design v0.2):** the twin-weave seal type is `SealTechnique`. The grammar is otherwise unchanged.

@@ -27,3 +27,5 @@ a capsule mage with a cone "hat" that moves with the left stick or WASD.
 - [ ] Movement and simulation use unquantized positions (see `docs/art/rendering-spec.md`).
 
 ## Notes
+
+- **Scope change (2026-11-27, design v0.2):** the arena becomes a single **room** (walls, a door that locks while enemies live) under `game/rooms/`. The player also needs right-stick and mouse aim (`aim: Vector3`), a **dash** (A / Space, brief invulnerability, exported distance, duration and cooldown), and `shinobi_mage.glb` as the visual (static is fine until T-018). Keep `CameraRig` for T-009.

@@ -23,3 +23,5 @@ and amplify stats.
 - [ ] Grafts fire on the correct hook.
 
 ## Notes
+
+- **Scope change (2026-11-27, design v0.2):** the forms are Bolt (↑) and **Seal** (↓, formerly Sigil). Bolts aim along the aim direction, not the movement heading.
