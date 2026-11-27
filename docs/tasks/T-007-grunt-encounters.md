@@ -31,3 +31,8 @@ and unlocks the door when the room is clear.
       taijutsu and jutsu share one path, and emit `died(position)`.
 
 ## Notes
+
+- 2026-11-27: Prepared branch on `codex/T-005-room-player`. Implementation is waiting
+  for T-002's `EnemyDef`, which the goal requires but the dependency list omits. No
+  `EnemyDef` script exists on main yet; defining it here would exceed this task's file
+  list and duplicate T-002 ownership. Keep todo until its resource contract is available.
