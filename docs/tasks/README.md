@@ -16,8 +16,8 @@ that nature visibly changes a jutsu.
 |---|---|---|---|---|
 | T-001 | [Install GUT + test runner](T-001-gut-setup.md) | codex | review | none |
 | T-002 | [Core data resources](T-002-data-resources.md) | claude | todo | none |
-| T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | todo | T-001, T-002 |
-| T-004 | [Weave input reader](T-004-weave-input.md) | codex | todo | T-002 |
+| T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | todo | T-001, T-002, T-004 |
+| T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | todo | none |
 | T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | todo | none |
 | T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | todo | T-003, T-022 |
 | T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | todo | T-005 |
@@ -28,8 +28,8 @@ that nature visibly changes a jutsu.
 | T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | todo | T-002 |
 | T-023 | [Combat HUD](T-023-combat-hud.md) | codex | todo | T-004, T-016 |
 
-**Start now (in parallel):** T-001, T-002, T-005, T-018 (codex has the most; T-018 can wait if
-needed). Then T-016, T-022, T-004 and T-007, then T-003, T-006, T-017 and T-023.
+**Start now (in parallel):** **T-004 first** (core input; needs the human with the controller), plus T-001, T-002, T-005 and T-018.
+Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.
 
 ## Render track (Gemini, in isolated test scenes)
 
