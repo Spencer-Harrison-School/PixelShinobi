@@ -1,0 +1,97 @@
+{
+  "fps": 30,
+  "bones": 29,
+  "vertices": 4729,
+  "material_slots": [
+    "Cloak",
+    "Eyes",
+    "Hood",
+    "Ink",
+    "Leather",
+    "Scarf",
+    "ScarfShadeA",
+    "ScarfShadeB",
+    "ScarfShadeC",
+    "Trim",
+    "Trousers",
+    "Wraps"
+  ],
+  "in_place": true,
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 2.0,
+      "loop": true
+    },
+    {
+      "name": "run",
+      "duration": 0.8,
+      "loop": true
+    },
+    {
+      "name": "dash",
+      "duration": 0.3,
+      "loop": false
+    },
+    {
+      "name": "light_1",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "light_2",
+      "duration": 0.43333333333333335,
+      "loop": false
+    },
+    {
+      "name": "light_3",
+      "duration": 0.6,
+      "loop": false
+    },
+    {
+      "name": "launcher",
+      "duration": 0.6,
+      "loop": false
+    },
+    {
+      "name": "guard_break",
+      "duration": 0.5333333333333333,
+      "loop": false
+    },
+    {
+      "name": "charged_heavy",
+      "duration": 1.0,
+      "loop": false
+    },
+    {
+      "name": "dash_strike",
+      "duration": 0.4666666666666667,
+      "loop": false
+    },
+    {
+      "name": "weave",
+      "duration": 1.2,
+      "loop": true
+    },
+    {
+      "name": "twin_weave",
+      "duration": 1.4,
+      "loop": true
+    },
+    {
+      "name": "cast_release",
+      "duration": 0.5,
+      "loop": false
+    },
+    {
+      "name": "hit",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "death",
+      "duration": 1.0,
+      "loop": false
+    }
+  ]
+}

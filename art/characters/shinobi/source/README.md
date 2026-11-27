@@ -9,4 +9,6 @@ Provenance for `game/actors/player/model/shinobi_mage.glb`.
   color variants.
 
 Per-nature colors live in `../palettes.json`; the game recolors the material slots by nature.
-Rebuild the game model with `../clean_export.py` (Blender).
+Rebuild the rigged game model with `../rig_and_animate.py` (Blender). See
+`../ANIMATIONS.md` for clips, preview commands and validation. `../clean_export.py`
+remains the shared mesh preparation stage and can also export the static study.

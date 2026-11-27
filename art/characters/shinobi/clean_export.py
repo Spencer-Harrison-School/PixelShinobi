@@ -47,7 +47,7 @@ def base_name(material_name: str) -> str:
     return material_name.split(".")[0].lower()
 
 
-def main() -> None:
+def main(export: bool = True, preserve_parts: bool = False) -> bpy.types.Object:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(SOURCE))
 
@@ -91,6 +91,10 @@ def main() -> None:
             bsdf.inputs["Emission Strength"].default_value = 0.0
 
     # Join everything into one object.
+    if preserve_parts:
+        for obj in meshes:
+            group = obj.vertex_groups.new(name="part:" + obj.name)
+            group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
     bpy.ops.object.select_all(action="DESELECT")
     for obj in meshes:
         obj.select_set(True)
@@ -129,10 +133,13 @@ def main() -> None:
           f"{len(body.data.polygons)} faces, {len(body.material_slots)} material slots: "
           + ", ".join(s.material.name for s in body.material_slots))
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(OUTPUT), export_format="GLB", use_selection=False,
-                              export_yup=True, export_apply=True)
-    print(f"exported {OUTPUT}")
+    if export:
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+        bpy.ops.export_scene.gltf(filepath=str(OUTPUT), export_format="GLB", use_selection=False,
+                                  export_yup=True, export_apply=True)
+        print(f"exported {OUTPUT}")
+    return body
 
 
-main()
+if __name__ == "__main__":
+    main()
