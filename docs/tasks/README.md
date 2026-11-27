@@ -15,9 +15,9 @@ that nature visibly changes a jutsu.
 | ID | Task | Owner | Status | Depends on |
 |---|---|---|---|---|
 | T-001 | [Install GUT + test runner](T-001-gut-setup.md) | codex | todo | none |
-| T-002 | [Core data resources](T-002-data-resources.md) | claude | todo | none |
+| T-002 | [Core data resources](T-002-data-resources.md) | claude | done | none |
 | T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | todo | T-001, T-002, T-004 |
-| T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | todo | none |
+| T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | done | none |
 | T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | review | none |
 | T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | todo | T-003, T-022 |
 | T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | todo | T-005 |

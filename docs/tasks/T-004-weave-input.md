@@ -1,7 +1,7 @@
 # T-004: Controller support + weave input + Weave Lab
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** done
 - **Branch:** `claude/T-004-weave-input`
 - **Depends on:** none (start first; this is the core input of the game)
 
@@ -70,19 +70,36 @@ hardware before anything is built on top of it (`docs/design/01-combat-and-magic
 
 ## Done when
 
-- [ ] Flick detection and snapping are unit-tested with simulated stick vectors: a clean
+- [x] Flick detection and snapping are unit-tested with simulated stick vectors: a clean
       flick, a held stick (no repeat), a slow drift (no flick), an ambiguous diagonal
       (rejected), and fast double flicks.
-- [ ] The Weave Lab runs with:
+- [x] The Weave Lab runs with:
   `godot --path game res://debug/weave_lab.tscn`
-- [ ] **Human acceptance with the Xbox controller.** The human confirms:
-  - [ ] the controller is detected, and survives unplugging and plugging back in;
-  - [ ] both sticks and both triggers read correctly in the visualizers;
-  - [ ] quick flicks register every time, with no doubles or misses;
-  - [ ] diagonals behave as expected (snap or reject);
-  - [ ] Bullet (↑ →) and Wall (↓ ↓ ←) cast reliably while the left stick is moving;
-  - [ ] a twin weave works with both sticks;
-  - [ ] dash cancels a weave.
-- [ ] The tuned threshold values are recorded below and set as the defaults.
+- [x] **Human acceptance with the Xbox controller.** The human confirms:
+  - [x] the controller is detected, and survives unplugging and plugging back in;
+  - [x] both sticks and both triggers read correctly in the visualizers;
+  - [x] quick flicks register every time, with no doubles or misses;
+  - [x] diagonals behave as expected (snap or reject);
+  - [x] Bullet (↑ →) and Wall (↓ ↓ ←) cast reliably while the left stick is moving;
+  - [x] a twin weave works with both sticks;
+  - [x] dash cancels a weave.
+- [x] The tuned threshold values are recorded below and set as the defaults.
 
 ## Notes
+- 2026-11-27 (claude): Implemented.
+  - **Core:** `Sign`, `WeaveResult`, `FlickDetector` (pure), `WeaveInput` (node).
+  - **Input map:** `GameInput.ensure_actions()` registers the button and key actions at
+    runtime, in one reviewable place. This deviates from the "project.godot input map" note:
+    T-005 should call it too. Analog sticks and triggers are read directly from the joypad, for
+    raw values and custom deadzones.
+  - **Tests:** 17 checks in `game/tests/core/flick_detector_test.gd`, all passing. It's a
+    plain runner until GUT lands (T-001):
+    `godot --headless --path game -s res://tests/core/flick_detector_test.gd`
+  - **Weave Lab:** `game/debug/weave_lab.tscn`. Verified with a scripted keyboard run:
+    UP RIGHT gave CAST Bullet; a diagonal was rejected as "ambiguous diagonal"; DOWN alone
+    gave FIZZLE. The human's Xbox controller was detected as "XInput Controller (#0)".
+  - **Waiting on:** the human's acceptance pass with the controller, then the tuned values as
+    the defaults.
+- 2026-11-27 (human): Acceptance passed on the USB Xbox controller ("feels good"). The shipped
+  defaults stay as tuned: deadzones 0.15/0.15, inner 0.30, outer 0.80, snap tolerance 30°,
+  trigger press 0.50.
