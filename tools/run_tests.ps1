@@ -1,3 +1,4 @@
+[CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$GodotPath = $env:GODOT,
     [Parameter(ValueFromRemainingArguments = $true)]
