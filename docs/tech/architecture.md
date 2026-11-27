@@ -6,19 +6,20 @@ Godot 4.7, GDScript, project root `game/`.
 
 ```
 game/
-├─ core/            Weave pipeline + shared systems (pure logic where possible)
+├─ core/            Weave pipeline + combat systems (pure logic where possible)
 │  ├─ weave/        WeaveInput (stick → runes), RuneResolver (runes → SpellSpec)
-│  └─ combat/       Damage, marks, reactions, mana
+│  └─ combat/       Damage, hitboxes, marks, reactions, ChakraGauge, chakra wisps
 ├─ spells/
-│  ├─ forms/        Bolt, Sigil, Ward, Call scenes + scripts (hooks: on_hit/on_end/on_tick)
+│  ├─ forms/        Bolt, Seal, Ward, Call scenes + scripts (hooks: on_hit/on_end/on_tick)
 │  └─ spawner/      SpellSpawner: SpellSpec → nodes in the world
 ├─ data/            .tres content (no code)
-│  ├─ natures/  runes/  modifiers/  seals/  enemies/  hats/
+│  ├─ natures/  runes/  modifiers/  seals/  taijutsu/  enemies/  palettes/
 ├─ actors/
-│  ├─ player/       Mage controller, auto-cast, hat (mana display)
-│  └─ enemies/      Slime base + variants
-├─ arena/           Arena scene, wave director, ground effects layer
-├─ ui/              Level-up draft, spellbook, HUD bits not on the hat
+│  ├─ player/       Shinobi controller: state machine (move, dash, taijutsu, weave, hit-stun)
+│  │  └─ model/     shinobi_mage.glb (from art/characters/shinobi/clean_export.py) + preview scene
+│  └─ enemies/      Enemy base + melee / ranged / caster variants
+├─ rooms/           Room scenes, encounter director (waves per room), doors, ground effects layer
+├─ ui/              Reward draft, spellbook, chakra fallback ring
 ├─ render/          Pixel-art pipeline; modules and phases defined in docs/art/rendering-spec.md
 ├─ tests/           GUT tests, mirroring the source folders
 └─ addons/gut/      Test framework
@@ -51,8 +52,8 @@ SpellSpawner          (node) instantiates form scenes, wires grafts to hooks
 Rules:
 - `RuneResolver` never touches nodes. All of its behavior is covered by GUT tests.
 - A graft is a child `SpellSpec` attached to a hook of its parent form:
-  - ↑↓ → `Bolt{ on_hit: Sigil }`
-  - ↓↑ → `Sigil{ on_tick: Bolt }`
+  - ↑↓ → `Bolt{ on_hit: Seal }`
+  - ↓↑ → `Seal{ on_tick: Bolt }`
 - Each form has a **default graft hook**, defined in its rune resource, so the grammar stays
   data-driven.
 - Amplify raises the `amplify` level. Each form's resource maps the level to stats
@@ -62,23 +63,27 @@ Rules:
 
 | Class | Purpose |
 |---|---|
-| `Nature` | Element identity: auto-cast, mark, ground effect, trait, per-form overrides |
+| `Nature` | Element identity: mark, taijutsu finisher effect, dash effect, ground effect, per-form overrides |
 | `Rune` | Direction, form scene, default graft hook, per-amplify stats |
 | `SpellSpec` | Resolver output (RefCounted, not saved) |
 | `RuneModifier` | Draft upgrades that alter specs (e.g. "Bolts pierce") |
-| `Seal` | Nature + left sequence + right sequence → a special SpellSpec override |
-| `EnemyDef` | Stats, element, scene |
-| `Hat` | Nature + passive |
+| `SealTechnique` | Nature + left sequence + right sequence → a special SpellSpec override |
+| `EnemyDef` | Stats, element, scene, chakra wisp count |
+| `TaijutsuDef` | A combo string: per-hit damage, lunge, timing windows, finisher hook |
+| `Palette` | Material-slot colors for the Shinobi Mage (see `art/characters/shinobi/palettes.json`) |
+
+The player model's material slots are: Cloak, Trim, Scarf, ScarfShadeA/B/C, Trousers, Hood,
+Wraps, Leather, Ink, Eyes. Palettes and render-pipeline materials override them by name.
 
 ## Conventions
 
 - Communicate through signals upward, and direct calls downward.
-- Groups: `enemies`, `player`, `ground_effects`.
+- Groups: `enemies`, `player`, `ground_effects`, `chakra_wisps`.
 - Collision layers:
   1. world
   2. player
   3. enemies
-  4. player_spells
+  4. player_attacks (taijutsu + spells)
   5. enemy_attacks
   6. ground_effects
 - Physics: 3D. The camera is fixed (see `render/`).

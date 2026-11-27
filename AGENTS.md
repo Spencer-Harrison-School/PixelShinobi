@@ -7,7 +7,7 @@ notes.
 ## Read before working
 
 1. `docs/design/00-pitch-and-pillars.md`: what we are building and what we are not.
-2. `docs/design/01-magic-system.md`: the core system. Read its implementation contract.
+2. `docs/design/01-combat-and-magic.md`: the core systems. Read its implementation contract.
 3. `docs/tech/architecture.md`: code layout and conventions.
    - For any rendering, shader or visual work, also read `docs/art/rendering-spec.md`.
 4. Your task file in `docs/tasks/`.
@@ -34,7 +34,7 @@ notes.
 
 ## Code rules
 
-- **Content is data.** Natures, runes, modifiers, seals, enemies and hats are `Resource`
+- **Content is data.** Natures, runes (signs), modifiers, seals, taijutsu, enemies and palettes are `Resource`
   files (`.tres`) in `game/data/`. Adding content must not require editing `game/core/`.
 - **Keep the weave pipeline separate:** input reader → rune sequence → resolver →
   `SpellSpec` → spawner. The resolver is pure logic (no nodes, no scene tree) and has unit tests.
@@ -54,6 +54,11 @@ path.
   `godot --headless --path game -s addons/gut/gut_cmdln.gd -gexit`
 - Import or check the project:
   `godot --headless --path game --import`
+- **After adding or renaming a `class_name` script, run the import before handing off.**
+  Otherwise other scripts fail to parse ("Could not find type") until someone opens the editor,
+  and scenes render black.
+- **Commit the `.uid` files** Godot creates next to scripts and resources. They are how Godot
+  keeps references stable when files move.
 
 ## Never
 

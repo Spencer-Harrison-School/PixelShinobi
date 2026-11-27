@@ -31,3 +31,5 @@ Flick = deflection past 0.8, then a return below 0.3, snapped to the 4 cardinals
 - [ ] The weave-length cap is respected; extra flicks are ignored.
 
 ## Notes
+
+- **Scope change (2026-11-27, design v0.2):** the right stick also aims; while RT is held, it reads signs and the aim locks to its last direction. LT alone does nothing. The keyboard/mouse scheme follows `01-combat-and-magic.md` §1. Each sign spends 1 chakra pip (`ChakraGauge`, T-016); refuse a sign when no chakra is left.

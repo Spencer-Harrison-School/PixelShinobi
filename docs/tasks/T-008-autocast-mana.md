@@ -1,7 +1,7 @@
 # T-008: Auto-cast + mana on the hat
 
 - **Owner:** codex
-- **Status:** todo
+- **Status:** dropped (superseded by T-016 and T-017, design v0.2)
 - **Branch:** `codex/T-008-autocast-mana`
 - **Depends on:** T-005, T-007
 
