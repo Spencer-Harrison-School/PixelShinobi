@@ -1,0 +1,378 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render_ctrl"]
+[ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam_ctrl"]
+[ext_resource type="Script" path="res://render/environment_lighting_controller.gd" id="3_light_ctrl"]
+[ext_resource type="Script" path="res://render/edge_pass.gd" id="4_edge_pass"]
+[ext_resource type="Script" path="res://render/edges_test_controller.gd" id="5_test_ctrl"]
+[ext_resource type="Resource" path="res://render/default_visual_style_profile.tres" id="6_profile"]
+[ext_resource type="Material" path="res://render/materials/arena_floor.tres" id="7_mat_floor"]
+[ext_resource type="Material" path="res://render/materials/stone_architecture.tres" id="8_mat_stone"]
+[ext_resource type="Material" path="res://render/materials/terracotta_block.tres" id="9_mat_terracotta"]
+[ext_resource type="Material" path="res://render/materials/moss_column.tres" id="10_mat_moss"]
+[ext_resource type="Material" path="res://render/materials/brass_accent.tres" id="11_mat_brass"]
+[ext_resource type="Material" path="res://render/materials/emissive_spell.tres" id="12_mat_spell"]
+[ext_resource type="Shader" path="res://render/lighting_ramp.gdshader" id="13_shader"]
+[ext_resource type="Script" path="res://render/stylized_material.gd" id="14_mat_script"]
+[ext_resource type="Texture2D" path="res://render/ramps/ramp_cloth_soft.tres" id="15_ramp_cloth"]
+[ext_resource type="Texture2D" path="res://render/ramps/ramp_warm_metal.tres" id="16_ramp_metal"]
+[ext_resource type="Texture2D" path="res://render/ramps/ramp_default_warm_cool.tres" id="17_ramp_default"]
+[ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="18_cs_shader"]
+
+[sub_resource type="Environment" id="Environment_phase4"]
+background_mode = 1
+background_color = Color(0.11, 0.13, 0.19, 1)
+ambient_light_source = 3
+ambient_light_energy = 0.3
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+
+[sub_resource type="ShaderMaterial" id="Mat_enemy_grunt"]
+render_priority = 0
+shader = ExtResource("13_shader")
+script = ExtResource("14_mat_script")
+base_color = Color(0.62, 0.31, 0.36, 1)
+ramp_texture = ExtResource("15_ramp_cloth")
+band_thresholds = Vector4(0.15, 0.36, 0.6, 0.85)
+direct_light_bands = 4
+shadow_tint = Color(0.52, 0.6, 0.88, 1)
+shadow_tint_strength = 0.58
+highlight_tint = Color(1.08, 0.96, 0.84, 1)
+highlight_tint_strength = 0.42
+shadow_floor_strength = 0.34
+quantize_shadow_penumbra = true
+shadow_penumbra_bands = 3
+roughness = 0.8
+metallic = 0.0
+specular_band_count = 1
+specular_intensity = 0.0
+edge_strength = 1.0
+rim_strength = 0.25
+rim_power = 3.8
+rim_threshold = 0.44
+emission_color = Color(0, 0, 0, 1)
+emission_intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_enemy_elite"]
+render_priority = 0
+shader = ExtResource("13_shader")
+script = ExtResource("14_mat_script")
+base_color = Color(0.76, 0.58, 0.32, 1)
+ramp_texture = ExtResource("16_ramp_metal")
+band_thresholds = Vector4(0.16, 0.38, 0.64, 0.85)
+direct_light_bands = 4
+shadow_tint = Color(0.52, 0.6, 0.86, 1)
+shadow_tint_strength = 0.58
+highlight_tint = Color(1.12, 1.02, 0.84, 1)
+highlight_tint_strength = 0.52
+shadow_floor_strength = 0.3
+quantize_shadow_penumbra = true
+shadow_penumbra_bands = 3
+roughness = 0.38
+metallic = 0.55
+specular_band_count = 3
+specular_intensity = 0.72
+edge_strength = 1.0
+rim_strength = 0.32
+rim_power = 3.6
+rim_threshold = 0.42
+emission_color = Color(0, 0, 0, 1)
+emission_intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_fire_patch"]
+render_priority = 0
+shader = ExtResource("13_shader")
+script = ExtResource("14_mat_script")
+base_color = Color(0.95, 0.42, 0.14, 1)
+ramp_texture = ExtResource("17_ramp_default")
+band_thresholds = Vector4(0.15, 0.35, 0.6, 0.85)
+direct_light_bands = 4
+shadow_tint = Color(0.9, 0.45, 0.25, 1)
+shadow_tint_strength = 0.2
+highlight_tint = Color(1.1, 0.95, 0.7, 1)
+highlight_tint_strength = 0.3
+shadow_floor_strength = 0.5
+quantize_shadow_penumbra = false
+shadow_penumbra_bands = 1
+roughness = 0.5
+metallic = 0.0
+edge_strength = 0.0
+rim_strength = 0.0
+emission_color = Color(1, 0.44, 0.12, 1)
+emission_intensity = 1.8
+
+[sub_resource type="ShaderMaterial" id="Mat_cs_round"]
+shader = ExtResource("18_cs_shader")
+shader_parameter/shadow_tint = Color(0.22, 0.29, 0.5, 1)
+shader_parameter/shadow_strength = 0.48
+shader_parameter/bands = 2
+shader_parameter/shape_boxiness = 0.0
+shader_parameter/inner_radius = 0.34
+shader_parameter/outer_radius = 0.92
+
+[sub_resource type="BoxMesh" id="Mesh_room_floor"]
+size = Vector3(20, 0.5, 13.5)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ns"]
+size = Vector3(20.8, 1.5, 0.7)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_ew"]
+size = Vector3(0.7, 1.5, 13.5)
+
+[sub_resource type="BoxMesh" id="Mesh_pillar_box"]
+size = Vector3(1.5, 3.2, 1.5)
+
+[sub_resource type="BoxMesh" id="Mesh_angled_cube"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="CylinderMesh" id="Mesh_column"]
+top_radius = 0.62
+bottom_radius = 0.72
+height = 2.8
+radial_segments = 18
+
+[sub_resource type="SphereMesh" id="Mesh_orb"]
+radius = 0.85
+height = 1.7
+radial_segments = 22
+rings = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_ground_patch"]
+top_radius = 1.35
+bottom_radius = 1.4
+height = 0.05
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="Mesh_spell_orb"]
+radius = 0.3
+height = 0.6
+radial_segments = 14
+rings = 8
+
+[sub_resource type="QuadMesh" id="Mesh_cs_shinobi"]
+size = Vector2(1.45, 1.45)
+orientation = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
+bg_color = Color(0.05, 0.06, 0.1, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 0.6, 0.82, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EdgesTest" type="Control" node_paths=PackedStringArray("world_viewport", "display_rect", "backdrop_rect", "ui_layer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_render_ctrl")
+style_profile = ExtResource("6_profile")
+world_viewport = NodePath("WorldViewport")
+display_rect = NodePath("DisplayRect")
+backdrop_rect = NodePath("Backdrop")
+ui_layer = NodePath("UILayer")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.07, 1)
+
+[node name="DisplayRect" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="WorldViewport" type="SubViewport" parent="."]
+msaa_3d = 0
+screen_space_aa = 0
+use_taa = false
+use_debanding = false
+canvas_item_default_texture_filter = 0
+audio_listener_enable_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="TestWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "edge_pass", "camera_rig", "shinobi_anchor", "enemies_root", "contact_shadows_root", "hud_label")]
+script = ExtResource("5_test_ctrl")
+render_controller = NodePath("../..")
+camera_controller = NodePath("PixelCameraController")
+lighting_controller = NodePath("EnvironmentLightingController")
+edge_pass = NodePath("EdgePass")
+camera_rig = NodePath("CameraRig")
+shinobi_anchor = NodePath("ShinobiAnchor")
+enemies_root = NodePath("Enemies")
+contact_shadows_root = NodePath("ContactShadows")
+hud_label = NodePath("../../UILayer/NativeHUD/Panel/Margin/StatsLabel")
+enemy_grunt_material = SubResource("Mat_enemy_grunt")
+enemy_elite_material = SubResource("Mat_enemy_elite")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldViewport/TestWorld"]
+environment = SubResource("Environment_phase4")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="WorldViewport/TestWorld"]
+transform = Transform3D(0.819152, -0.426207, 0.383846, 0, 0.669131, 0.743145, -0.573576, -0.608749, 0.54812, 0, 14, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.55
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.55
+shadow_blur = 1.35
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+script = ExtResource("3_light_ctrl")
+style_profile = ExtResource("6_profile")
+world_environment = NodePath("../WorldEnvironment")
+key_light = NodePath("../KeyLight")
+material_root = NodePath("..")
+contact_shadows_root = NodePath("../ContactShadows")
+
+[node name="EdgePass" type="MeshInstance3D" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("key_light")]
+script = ExtResource("4_edge_pass")
+style_profile = ExtResource("6_profile")
+key_light = NodePath("../KeyLight")
+
+[node name="RoomGeometry" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="RoomFloor" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+gi_mode = 1
+material_override = ExtResource("7_mat_floor")
+mesh = SubResource("Mesh_room_floor")
+
+[node name="WallNorth" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -6.95)
+gi_mode = 1
+material_override = ExtResource("8_mat_stone")
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="WallSouth" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 6.95)
+gi_mode = 1
+material_override = ExtResource("8_mat_stone")
+mesh = SubResource("Mesh_wall_ns")
+
+[node name="WallWest" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15, 0.75, 0)
+gi_mode = 1
+material_override = ExtResource("8_mat_stone")
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="WallEast" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.15, 0.75, 0)
+gi_mode = 1
+material_override = ExtResource("8_mat_stone")
+mesh = SubResource("Mesh_wall_ew")
+
+[node name="PillarNW" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 1.6, -2.5)
+gi_mode = 1
+material_override = ExtResource("8_mat_stone")
+mesh = SubResource("Mesh_pillar_box")
+
+[node name="TerracottaCubeNE" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 4.2, 0.8, -2.2)
+gi_mode = 1
+material_override = ExtResource("9_mat_terracotta")
+mesh = SubResource("Mesh_angled_cube")
+
+[node name="MossColumnSW" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.4, 2.4)
+gi_mode = 1
+material_override = ExtResource("10_mat_moss")
+mesh = SubResource("Mesh_column")
+
+[node name="BrassOrbSE" type="MeshInstance3D" parent="WorldViewport/TestWorld/RoomGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.85, 2.2)
+gi_mode = 1
+material_override = ExtResource("11_mat_brass")
+mesh = SubResource("Mesh_orb")
+
+[node name="OptOutEffects" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="EmberFirePatch" type="MeshInstance3D" parent="WorldViewport/TestWorld/OptOutEffects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.025, 0.9)
+cast_shadow = 0
+material_override = SubResource("Mat_fire_patch")
+mesh = SubResource("Mesh_ground_patch")
+
+[node name="SpellOrb" type="MeshInstance3D" parent="WorldViewport/TestWorld/OptOutEffects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.15, 0.55)
+cast_shadow = 0
+material_override = ExtResource("12_mat_spell")
+mesh = SubResource("Mesh_spell_orb")
+
+[node name="ShinobiAnchor" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="Enemies" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="ContactShadows" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="CS_Shinobi" type="MeshInstance3D" parent="WorldViewport/TestWorld/ContactShadows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Mat_cs_round")
+mesh = SubResource("Mesh_cs_shinobi")
+
+[node name="CameraRig" type="Node3D" parent="WorldViewport/TestWorld"]
+
+[node name="PixelCameraController" type="Camera3D" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("camera_rig")]
+projection = 1
+current = true
+size = 18.0
+near = 0.1
+far = 150.0
+script = ExtResource("2_cam_ctrl")
+style_profile = ExtResource("6_profile")
+camera_rig = NodePath("../CameraRig")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="NativeHUD" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UILayer/NativeHUD"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 920.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hud")
+
+[node name="Margin" type="MarginContainer" parent="UILayer/NativeHUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="StatsLabel" type="Label" parent="UILayer/NativeHUD/Panel/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Render Phase 4: Illustrative Edges, Rim & Specular"

@@ -1,9 +1,12 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
-// Phase 2 Artistic Lighting: Color-ramp quantized direct light, cool shadows / warm highlights,
-// independent quantized shadow penumbra, and smooth indirect ambient via WorldEnvironment.
-// Phase 4 (T-012) will activate rim lighting and quantized specular using the parameters below.
+// Phase 2 + Phase 4 Stylized 3D Pixel-Art Surface Shader:
+// - Color-ramp quantized direct light (cool shadows / warm highlights)
+// - Independent quantized shadow penumbra
+// - Narrow, restrained rim lighting: step(threshold, pow(1 - N·V, p)) * N·L
+// - Quantized specular: step(threshold, pow(N·H, shininess))
+// - EdgePass opt-out via reserved roughness channel sentinel when edge_strength <= 0.001
 
 group_uniforms Base;
 uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
@@ -27,10 +30,17 @@ uniform int shadow_penumbra_bands : hint_range(1, 4) = 3;
 group_uniforms Surface;
 uniform float roughness_value : hint_range(0.0, 1.0) = 0.80;
 uniform float metallic_value : hint_range(0.0, 1.0) = 0.0;
+uniform bool specular_enabled = true;
 uniform int specular_band_count : hint_range(1, 4) = 2;
 uniform float specular_intensity : hint_range(0.0, 2.0) = 0.0;
 uniform float edge_strength : hint_range(0.0, 1.0) = 1.0;
+
+group_uniforms Rim;
+uniform bool rim_enabled = true;
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float profile_rim_strength : hint_range(0.0, 1.0) = 0.15;
+uniform float rim_power : hint_range(1.0, 8.0) = 3.8;
+uniform float rim_threshold : hint_range(0.05, 0.95) = 0.42;
 
 group_uniforms Emission;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -72,7 +82,9 @@ void fragment() {
 		col *= texture(albedo_texture, UV).rgb;
 	}
 	ALBEDO = col;
-	ROUGHNESS = roughness_value;
+	// Encode EdgePass opt-out cleanly in the Forward+ normal-roughness buffer alpha channel:
+	// edge_strength <= 0.001 writes 0.0; active materials stay >= 0.06.
+	ROUGHNESS = (edge_strength <= 0.001) ? 0.0 : max(roughness_value, 0.06);
 	METALLIC = metallic_value;
 	EMISSION = emission_color.rgb * emission_intensity;
 }
@@ -85,7 +97,6 @@ void light() {
 	vec3 lit_ramp = texture(ramp_texture, vec2(ramp_u, 0.5)).rgb;
 	vec3 deep_shadow_ramp = texture(ramp_texture, vec2(0.05, 0.5)).rgb;
 
-	// Shift lower bands cool and upper bands warm while keeping per-material identity.
 	float shadow_weight = 1.0 - ramp_u;
 	float highlight_weight = smoothstep(0.55, 0.90, ramp_u);
 	vec3 tinted_lit = lit_ramp
@@ -96,14 +107,41 @@ void light() {
 	float light_luma = max(dot(light_energy, vec3(0.2126, 0.7152, 0.0722)), 0.001);
 
 	if (LIGHT_IS_DIRECTIONAL) {
-		// Cast shadow and self-shadow stay cool (neutralized light tint + cool shadow ramp)
-		// while lit bands take the warm key light color.
 		vec3 tinted_shadow = deep_shadow_ramp
 			* mix(vec3(1.0), shadow_tint.rgb, shadow_tint_strength)
 			* (shadow_floor_strength * light_luma);
 		vec3 direct_lit = tinted_lit * mix(vec3(light_luma), light_energy, ramp_u);
 		DIFFUSE_LIGHT += mix(tinted_shadow, direct_lit, q_atten);
+
+		// Narrow, restrained rim lighting: step(threshold, pow(1 - N·V, p)) * N·L
+		if (rim_enabled && rim_strength > 0.001 && profile_rim_strength > 0.001) {
+			float ndotv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+			float fresnel = pow(1.0 - ndotv, rim_power);
+			float rim_step = step(rim_threshold, fresnel) * ndotl * q_atten;
+			// Scale relative to profile rim_strength (0.15 baseline -> ~0.75 multiplier for rim_strength=1.0).
+			float rim_gain = rim_step * rim_strength * (profile_rim_strength * 4.5);
+			vec3 rim_col = mix(highlight_tint.rgb, ALBEDO * 0.4 + highlight_tint.rgb * 0.75, 0.5);
+			SPECULAR_LIGHT += rim_col * (rim_gain * light_luma);
+		}
 	} else {
 		DIFFUSE_LIGHT += tinted_lit * q_atten * light_energy;
+	}
+
+	// Quantized specular: step(threshold, pow(N·H, shininess))
+	if (specular_enabled && specular_intensity > 0.001 && ndotl > 0.05) {
+		vec3 half_vec = normalize(LIGHT + VIEW);
+		float ndoth = clamp(dot(NORMAL, half_vec), 0.0, 1.0);
+		float shininess = mix(96.0, 10.0, roughness_value * roughness_value);
+		float raw_spec = pow(ndoth, shininess);
+		float spec_thresh = mix(0.58, 0.28, metallic_value);
+		float spec_mask = step(spec_thresh, raw_spec);
+		float spec_band = spec_mask;
+		if (specular_band_count > 1) {
+			float bands = float(specular_band_count);
+			float remapped = clamp((raw_spec - spec_thresh) / max(1.0 - spec_thresh, 0.001), 0.0, 1.0);
+			spec_band = spec_mask * (ceil(remapped * bands) / bands);
+		}
+		vec3 spec_col = mix(highlight_tint.rgb, ALBEDO * highlight_tint.rgb * 1.15, metallic_value);
+		SPECULAR_LIGHT += spec_col * (spec_band * specular_intensity * q_atten) * light_energy;
 	}
 }

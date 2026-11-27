@@ -106,6 +106,20 @@ const DEFAULT_RAMP_PATH := "res://render/ramps/ramp_default_warm_cool.tres"
 		rim_strength = clampf(value, 0.0, 1.0)
 		_sync_shader_params()
 
+@export_range(1.0, 8.0, 0.1) var rim_power: float = 3.8:
+	set(value):
+		rim_power = clampf(value, 1.0, 8.0)
+		_sync_shader_params()
+
+@export_range(0.05, 0.95, 0.01) var rim_threshold: float = 0.42:
+	set(value):
+		rim_threshold = clampf(value, 0.05, 0.95)
+		_sync_shader_params()
+
+var _rim_enabled: bool = true
+var _profile_rim_strength: float = 0.15
+var _specular_enabled: bool = true
+
 @export_group("Emission")
 @export var emission_color: Color = Color(0.0, 0.0, 0.0, 1.0):
 	set(value):
@@ -129,6 +143,10 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 	direct_light_bands = profile.direct_light_bands
 	quantize_shadow_penumbra = profile.quantize_shadow_penumbra
 	shadow_penumbra_bands = profile.shadow_penumbra_bands
+	_rim_enabled = profile.rim_enabled
+	_profile_rim_strength = profile.rim_strength
+	_specular_enabled = profile.specular_enabled
+	_sync_shader_params()
 
 
 func _ensure_shader() -> void:
@@ -157,9 +175,14 @@ func _sync_shader_params() -> void:
 	set_shader_parameter("shadow_penumbra_bands", shadow_penumbra_bands)
 	set_shader_parameter("roughness_value", roughness)
 	set_shader_parameter("metallic_value", metallic)
+	set_shader_parameter("specular_enabled", _specular_enabled)
 	set_shader_parameter("specular_band_count", specular_band_count)
 	set_shader_parameter("specular_intensity", specular_intensity)
 	set_shader_parameter("edge_strength", edge_strength)
+	set_shader_parameter("rim_enabled", _rim_enabled)
 	set_shader_parameter("rim_strength", rim_strength)
+	set_shader_parameter("profile_rim_strength", _profile_rim_strength)
+	set_shader_parameter("rim_power", rim_power)
+	set_shader_parameter("rim_threshold", rim_threshold)
 	set_shader_parameter("emission_color", emission_color)
 	set_shader_parameter("emission_intensity", emission_intensity)

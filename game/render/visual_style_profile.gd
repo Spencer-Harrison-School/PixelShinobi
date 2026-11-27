@@ -229,6 +229,44 @@ enum IndirectLightMode {
 		edge_highlight_strength = clamped
 		emit_changed()
 
+@export_range(0.0, 1.0, 0.01) var edge_silhouette_strength: float = 0.52:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_silhouette_strength, clamped):
+			return
+		edge_silhouette_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_concave_strength: float = 0.36:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_concave_strength, clamped):
+			return
+		edge_concave_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_convex_dark_strength: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_convex_dark_strength, clamped):
+			return
+		edge_convex_dark_strength = clamped
+		emit_changed()
+
+@export var edge_shadow_tint: Color = Color(0.36, 0.42, 0.62, 1.0):
+	set(value):
+		if edge_shadow_tint == value:
+			return
+		edge_shadow_tint = value
+		emit_changed()
+
+@export var edge_highlight_tint: Color = Color(1.18, 1.12, 0.96, 1.0):
+	set(value):
+		if edge_highlight_tint == value:
+			return
+		edge_highlight_tint = value
+		emit_changed()
+
 @export var rim_enabled: bool = true:
 	set(value):
 		if rim_enabled == value:
@@ -242,6 +280,13 @@ enum IndirectLightMode {
 		if is_equal_approx(rim_strength, clamped):
 			return
 		rim_strength = clamped
+		emit_changed()
+
+@export var specular_enabled: bool = true:
+	set(value):
+		if specular_enabled == value:
+			return
+		specular_enabled = value
 		emit_changed()
 
 @export_group("Atmosphere & Post")
