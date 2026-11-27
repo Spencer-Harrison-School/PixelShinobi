@@ -92,6 +92,17 @@ func get_ui_layer() -> CanvasLayer:
 	return ui_layer
 
 
+## Converts a root-window screen position (e.g. mouse cursor) into WorldViewport pixel coordinates.
+func screen_to_world_viewport_pos(screen_pos: Vector2) -> Vector2:
+	if display_rect == null or world_viewport == null:
+		return screen_pos
+	var rect: Rect2 = display_rect.get_global_rect()
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return screen_pos
+	var norm: Vector2 = (screen_pos - rect.position) / rect.size
+	return norm * Vector2(world_viewport.size)
+
+
 func apply_profile() -> void:
 	_resolve_or_create_nodes()
 	var target_res: Vector2i = get_internal_resolution()
