@@ -71,6 +71,58 @@ const MIN_RESOLUTION := Vector2i(64, 36)
 		ambient_strength = clamped
 		emit_changed()
 
+@export var key_light_color: Color = Color(1.0, 0.92, 0.78, 1.0):
+	set(value):
+		if key_light_color == value:
+			return
+		key_light_color = value
+		emit_changed()
+
+@export_range(0.0, 4.0, 0.05) var key_light_energy: float = 1.55:
+	set(value):
+		var clamped := clampf(value, 0.0, 4.0)
+		if is_equal_approx(key_light_energy, clamped):
+			return
+		key_light_energy = clamped
+		emit_changed()
+
+@export var ambient_sky_color: Color = Color(0.42, 0.56, 0.84, 1.0):
+	set(value):
+		if ambient_sky_color == value:
+			return
+		ambient_sky_color = value
+		emit_changed()
+
+@export var ambient_ground_color: Color = Color(0.32, 0.27, 0.25, 1.0):
+	set(value):
+		if ambient_ground_color == value:
+			return
+		ambient_ground_color = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ground_bounce_strength: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ground_bounce_strength, clamped):
+			return
+		ground_bounce_strength = clamped
+		emit_changed()
+
+@export var quantize_shadow_penumbra: bool = true:
+	set(value):
+		if quantize_shadow_penumbra == value:
+			return
+		quantize_shadow_penumbra = value
+		emit_changed()
+
+@export_range(1, 4, 1) var shadow_penumbra_bands: int = 3:
+	set(value):
+		var clamped := clampi(value, 1, 4)
+		if shadow_penumbra_bands == clamped:
+			return
+		shadow_penumbra_bands = clamped
+		emit_changed()
+
 @export_group("Environment")
 @export var ao_enabled: bool = true:
 	set(value):
