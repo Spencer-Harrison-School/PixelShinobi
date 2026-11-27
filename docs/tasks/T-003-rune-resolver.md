@@ -1,4 +1,4 @@
-# T-003: Rune resolver + tests
+# T-003: Rune (sign) resolver + tests
 
 - **Owner:** claude
 - **Status:** todo
@@ -7,9 +7,9 @@
 
 ## Goal
 
-Build the pure `RuneResolver`: `WeaveResult` + `Nature` + modifiers + seals → `SpellSpec`. It
-should implement the Form / Amplify / Graft grammar, Mirror (Resonance), Seals, and the twin
-fallback from `docs/design/01-magic-system.md`.
+Build the pure `RuneResolver`: `WeaveResult` + `Nature` + modifiers + seal techniques →
+`SpellSpec`. It should implement the Form / Amplify / Graft grammar, Mirror (Resonance), seal
+techniques, and the twin fallback from `docs/design/01-combat-and-magic.md` §5.
 
 ## May touch
 
@@ -19,18 +19,16 @@ fallback from `docs/design/01-magic-system.md`.
 ## Done when
 
 - [ ] Tests cover:
-  - a single rune;
+  - a single sign;
   - amplify chains (↑↑, ↑↑↑);
   - grafts (↑↓, ↓↑);
   - mixed sequences (↑↑↓);
   - an empty weave;
   - the weave-length cap;
   - Mirror;
-  - a Seal match;
+  - a `SealTechnique` match;
   - the twin fallback.
 - [ ] All tests pass headless.
 - [ ] No Node or scene-tree usage in the resolver.
 
 ## Notes
-
-- **Scope change (2026-11-27, design v0.2):** the twin-weave seal type is `SealTechnique`. The grammar is otherwise unchanged.

@@ -47,7 +47,7 @@ simplified.* Use Godot's real lighting (shadows, GI, SSAO, fog), and restyle how
    - Contact shadows.
    - The penumbra is optionally quantized into 2–3 bands, *independently* of the lighting
      ramp.
-4. **Indirect light.** Start with hemispherical ambient plus probes. Our arena changes
+4. **Indirect light.** Start with hemispherical ambient plus probes. Our rooms change
    dynamically (puddles, fire), so prefer dynamic GI (SDFGI or VoxelGI) over baked lightmaps.
    Evaluate the cost.
 
@@ -92,7 +92,7 @@ pixel thick.
   - metal
   - wood
   - glass
-  - organic (slimes!)
+  - organic (cloth, enemies)
   - emissive (spells!)
 
 ## Atmosphere, bloom, grading
@@ -173,4 +173,4 @@ recompiling shaders.
 - VFX match the opaque style.
 - Each feature can be toggled.
 - GPU time is profiled per feature.
-- **Gameplay readability with 200+ enemies and spell VFX on screen beats prettiness.**
+- **Gameplay readability with a full room of enemies, taijutsu hits and spell VFX on screen beats prettiness.**

@@ -1,4 +1,4 @@
-# T-006: Spell spawner + Bolt and Sigil forms
+# T-006: Spell spawner + Bolt and Seal forms
 
 - **Owner:** claude
 - **Status:** todo
@@ -8,8 +8,8 @@
 ## Goal
 
 Build a `SpellSpawner` that turns a `SpellSpec` into nodes, plus a form base class with
-`on_hit`, `on_end` and `on_tick` hooks. Implement the Bolt and Sigil forms, including grafts
-and amplify stats.
+`on_hit`, `on_end` and `on_tick` hooks. Implement the Bolt (↑) and Seal (↓, a ground zone)
+forms, including grafts and amplify stats.
 
 ## May touch
 
@@ -18,10 +18,8 @@ and amplify stats.
 
 ## Done when
 
-- [ ] ↑, ↑↑, ↓, ↓↓, ↑↓ and ↓↑ all spawn correctly in the arena. Grey-box visuals are fine.
-- [ ] Bolts aim along the player's heading, with an exported aim-assist cone.
+- [ ] ↑, ↑↑, ↓, ↓↓, ↑↓ and ↓↑ all spawn correctly in the test room. Grey-box visuals are fine.
+- [ ] Bolts fire along the player's `aim`, with an exported aim-assist cone.
 - [ ] Grafts fire on the correct hook.
 
 ## Notes
-
-- **Scope change (2026-11-27, design v0.2):** the forms are Bolt (↑) and **Seal** (↓, formerly Sigil). Bolts aim along the aim direction, not the movement heading.

@@ -23,7 +23,7 @@ quantized shadow penumbra.
 
 - [ ] Ramp textures are swappable per material, and band thresholds are exported.
 - [ ] Shadows tint cool and highlights warm. Shadowed areas keep their material identity.
-- [ ] Organic (slime) and emissive (spell) presets exist.
+- [ ] Cloth (poncho, scarf) and emissive (spell, eyes) presets exist.
 - [ ] Before/after screenshots under 3 light directions are in the notes.
 
 ## Notes

@@ -1,7 +1,7 @@
 # T-015: Shinobi model cleanup + design refocus
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-015-shinobi-refocus`
 - **Depends on:** T-014
 
