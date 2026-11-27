@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/data/jutsu_rank.gd" id="1_nvwq8"]
 [ext_resource type="Script" path="res://core/data/jutsu_def.gd" id="2_8v3x6"]
+[ext_resource type="PackedScene" path="res://jutsu/shapes/wall.tscn" id="3_shape"]
 
 [sub_resource type="Resource" id="Resource_g6vr5"]
 script = ExtResource("1_nvwq8")
@@ -25,6 +26,7 @@ script = ExtResource("2_8v3x6")
 id = &"wall"
 display_name = "Wall"
 description = "A wall across your aim that blocks and punishes anything crossing it."
+shape_scene = ExtResource("3_shape")
 recipe = Array[int]([2, 2, 3])
 chakra_cost = 30.0
 ranks = Array[ExtResource("1_nvwq8")]([SubResource("Resource_g6vr5"), SubResource("Resource_6v43m"), SubResource("Resource_hvt68")])

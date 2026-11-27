@@ -1,7 +1,7 @@
 # T-003: Jutsu matcher + tests
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-003-jutsu-matcher`
 - **Depends on:** T-001, T-002, T-004
 

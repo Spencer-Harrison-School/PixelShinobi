@@ -1,7 +1,7 @@
 # T-002: Core data resources
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-002-data-resources`
 - **Depends on:** none
 

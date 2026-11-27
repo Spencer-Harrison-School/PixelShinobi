@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/data/jutsu_rank.gd" id="1_gpy8m"]
 [ext_resource type="Script" path="res://core/data/jutsu_def.gd" id="2_0o1vf"]
+[ext_resource type="PackedScene" path="res://jutsu/shapes/bullet.tscn" id="3_shape"]
 
 [sub_resource type="Resource" id="Resource_o2h28"]
 script = ExtResource("1_gpy8m")
@@ -28,6 +29,7 @@ script = ExtResource("2_0o1vf")
 id = &"bullet"
 display_name = "Bullet"
 description = "A fast projectile along your aim."
+shape_scene = ExtResource("3_shape")
 recipe = Array[int]([0, 1])
 chakra_cost = 15.0
 ranks = Array[ExtResource("1_gpy8m")]([SubResource("Resource_o2h28"), SubResource("Resource_w10rl"), SubResource("Resource_niqyr")])

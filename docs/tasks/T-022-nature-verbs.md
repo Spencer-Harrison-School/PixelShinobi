@@ -1,7 +1,7 @@
 # T-022: Nature verbs
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-022-nature-verbs`
 - **Depends on:** T-002
 
