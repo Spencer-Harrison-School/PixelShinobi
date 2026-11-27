@@ -253,6 +253,11 @@ func _run_capture_sequence() -> void:
 	var abs_dir: String = ProjectSettings.globalize_path(_capture_dir) if _capture_dir.begins_with("res://") else _capture_dir
 	DirAccess.make_dir_recursive_absolute(abs_dir)
 
+	if nature_renderer == null or render_controller == null:
+		push_error("ShinobiRenderTestController: Missing nature_renderer or render_controller.")
+		get_tree().quit(1)
+		return
+
 	# Verify all 12 material slots exist and are recolored by every Nature.
 	var bound_slots: PackedStringArray = nature_renderer.get_bound_slot_names()
 	print("ShinobiRenderTestController: Bound slots (%d): %s" % [bound_slots.size(), ", ".join(bound_slots)])

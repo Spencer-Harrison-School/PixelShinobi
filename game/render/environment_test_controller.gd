@@ -36,6 +36,7 @@ var _cpu_ms_smooth: float = 0.0
 
 func _ready() -> void:
 	_parse_cli_args()
+	_isolate_profile()
 	_populate_enemies()
 	_setup_prop_contact_shadows()
 	_bake_voxel_gi()
@@ -100,13 +101,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_E:
 			if enemies_multimesh != null:
 				enemies_multimesh.visible = not enemies_multimesh.visible
-			if enemy_contact_shadows != null:
-				enemy_contact_shadows.visible = enemies_multimesh.visible
+				if enemy_contact_shadows != null:
+					enemy_contact_shadows.visible = enemies_multimesh.visible
 		KEY_G:
 			if dynamic_ground_effects != null:
 				dynamic_ground_effects.visible = not dynamic_ground_effects.visible
 		KEY_SPACE:
 			auto_pan_enabled = not auto_pan_enabled
+
+
+func _isolate_profile() -> void:
+	var base: VisualStyleProfile = _get_profile()
+	if base == null:
+		return
+	var dup: VisualStyleProfile = base.duplicate() as VisualStyleProfile
+	if render_controller != null:
+		render_controller.style_profile = dup
+	if camera_controller != null:
+		camera_controller.style_profile = dup
+	if lighting_controller != null:
+		lighting_controller.style_profile = dup
 
 
 func _get_profile() -> VisualStyleProfile:
@@ -356,17 +370,17 @@ func _run_benchmark_sequence() -> void:
 
 		vp.get_texture().get_image().save_png(abs_dir.path_join("%s_viewport.png" % String(entry["id"])))
 
-	# Also capture VoxelGI + all features full window screenshot.
+	# Also capture recommended SDFGI + all features full window screenshot.
 	profile.ao_enabled = true
 	profile.contact_shadows_enabled = true
 	profile.indirect_light_enabled = true
-	profile.indirect_light_mode = VisualStyleProfile.IndirectLightMode.VOXEL_GI
+	profile.indirect_light_mode = VisualStyleProfile.IndirectLightMode.SDFGI
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
 	_update_hud()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("06_all_voxelgi_window.png"))
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("07_all_sdfgi_window.png"))
 
 	print("EnvironmentTestController: Benchmark complete in ", abs_dir)
 	get_tree().quit(0)

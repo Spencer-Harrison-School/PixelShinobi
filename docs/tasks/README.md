@@ -39,6 +39,7 @@ Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.
 | T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | done | T-009 |
 | T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | done | T-010 |
 | T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | done | T-010 |
+| T-025 | [Render pipeline review fixes](T-025-render-review-fixes.md) | gemini | done | T-009–T-012, T-019 |
 
 The render spec is `docs/art/rendering-spec.md`.
 

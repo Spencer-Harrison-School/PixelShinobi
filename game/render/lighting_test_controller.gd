@@ -52,6 +52,7 @@ var _loaded_ramps: Array[Texture2D] = []
 
 func _ready() -> void:
 	_parse_cli_args()
+	_isolate_profile()
 	_cache_materials()
 	_load_ramps()
 	_apply_light_preset(0)
@@ -61,6 +62,19 @@ func _ready() -> void:
 	if not _capture_dir.is_empty():
 		auto_pan_enabled = false
 		call_deferred("_run_capture_sequence")
+
+
+func _isolate_profile() -> void:
+	var base: VisualStyleProfile = _get_profile()
+	if base == null:
+		return
+	var dup: VisualStyleProfile = base.duplicate() as VisualStyleProfile
+	if render_controller != null:
+		render_controller.style_profile = dup
+	if camera_controller != null:
+		camera_controller.style_profile = dup
+	if lighting_controller != null:
+		lighting_controller.style_profile = dup
 
 
 func _process(delta: float) -> void:

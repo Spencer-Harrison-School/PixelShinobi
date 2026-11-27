@@ -2,8 +2,8 @@
 class_name EdgePass
 extends MeshInstance3D
 ## Screen-space 1px illustrative edge post-process inside the internal pixel SubViewport.
-## Classifies edges into Silhouette, Concave, Convex-Lit, and Convex-Away from linearized depth
-## and Forward+ normal-roughness buffers, tinted from material colors (no pure black/white).
+## Uses negative render_priority (-100) and discards non-edge pixels so transparent contact
+## shadows and spell VFX render cleanly on top.
 
 const EDGE_PASS_SHADER_PATH := "res://render/edge_pass.gdshader"
 
@@ -58,6 +58,11 @@ func _ready() -> void:
 	apply_profile()
 
 
+func _exit_tree() -> void:
+	if style_profile != null and style_profile.changed.is_connected(_on_style_profile_changed):
+		style_profile.changed.disconnect(_on_style_profile_changed)
+
+
 func _process(_delta: float) -> void:
 	_sync_key_light_direction()
 
@@ -87,7 +92,8 @@ func _ensure_quad_and_material() -> void:
 			material_override = _edge_material
 	if _edge_material.shader == null and ResourceLoader.exists(EDGE_PASS_SHADER_PATH):
 		_edge_material.shader = load(EDGE_PASS_SHADER_PATH) as Shader
-	_edge_material.render_priority = 10
+	# Render before priority-0 transparents (contact shadows, spell VFX) so edges never erase them.
+	_edge_material.render_priority = -100
 
 
 func _sync_shader_params() -> void:
@@ -100,6 +106,7 @@ func _sync_shader_params() -> void:
 	var dark_str: float = style_profile.edge_convex_dark_strength if style_profile != null else 0.22
 	var sh_tint: Color = style_profile.edge_shadow_tint if style_profile != null else Color(0.36, 0.42, 0.62, 1.0)
 	var hi_tint: Color = style_profile.edge_highlight_tint if style_profile != null else Color(1.18, 1.12, 0.96, 1.0)
+	var min_col: Color = style_profile.edge_min_outline_color if style_profile != null else Color(0.08, 0.09, 0.16, 1.0)
 
 	visible = enabled or debug_visualize_classes
 	_edge_material.set_shader_parameter("edges_enabled", enabled)
@@ -114,12 +121,12 @@ func _sync_shader_params() -> void:
 	_edge_material.set_shader_parameter("convex_dark_strength", dark_str)
 	_edge_material.set_shader_parameter("edge_shadow_tint", sh_tint)
 	_edge_material.set_shader_parameter("edge_highlight_tint", hi_tint)
+	_edge_material.set_shader_parameter("min_outline_color", min_col)
 
 
 func _sync_key_light_direction() -> void:
 	if _edge_material == null or key_light == null or not key_light.is_inside_tree():
 		return
-	# DirectionalLight3D shines along its -Z axis in world space.
 	var light_dir: Vector3 = -key_light.global_basis.z.normalized()
 	_edge_material.set_shader_parameter("key_light_world_dir", light_dir)
 

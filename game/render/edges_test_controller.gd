@@ -34,6 +34,7 @@ var _gpu_ms_smooth: float = 0.0
 
 func _ready() -> void:
 	_parse_cli_args()
+	_isolate_profile()
 	_spawn_shinobi()
 	_spawn_enemy_room()
 
@@ -99,6 +100,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			auto_pan_enabled = not auto_pan_enabled
 
 
+func _isolate_profile() -> void:
+	var base: VisualStyleProfile = _get_profile()
+	if base == null:
+		return
+	var dup: VisualStyleProfile = base.duplicate() as VisualStyleProfile
+	if render_controller != null:
+		render_controller.style_profile = dup
+	if camera_controller != null:
+		camera_controller.style_profile = dup
+	if lighting_controller != null:
+		lighting_controller.style_profile = dup
+	if edge_pass != null:
+		edge_pass.style_profile = dup
+
+
 func _get_profile() -> VisualStyleProfile:
 	if lighting_controller != null and lighting_controller.style_profile != null:
 		return lighting_controller.style_profile
@@ -128,6 +144,7 @@ func _stylize_shinobi_materials(node: Node) -> void:
 				var src: Material = mi.get_active_material(i)
 				var mat_name: String = src.resource_name if src != null else ""
 				var sm := StylizedMaterial.new()
+				sm.double_sided = true
 				sm.ramp_texture = cloth_ramp
 				if src is BaseMaterial3D:
 					var base: BaseMaterial3D = src as BaseMaterial3D

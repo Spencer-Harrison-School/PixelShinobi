@@ -60,5 +60,6 @@ Show the Shinobi Mage through the pixel render pipeline, colored by chakra natur
   glowing eyes, subtly glowing filigree trim, and matching `effect_color` chakra orb.
   - Regenerate screenshots anytime with:
     `godot --path game res://render/shinobi_render_test.tscn -- --capture-dir=<out_dir>`
-  - Note: Did not commit screenshot PNGs into `art/` because `art/` is outside this task's
-    `May touch` list (`game/render/`, `game/data/natures/`). Ready for review (`review`).
+  - 35° before/after comparison sheets committed via T-025:
+    `art/renders/t019/shinobi_before_after_640x360.png` and
+    `art/renders/t019/shinobi_before_after_320x180.png`.

@@ -57,6 +57,7 @@ signal nature_applied(new_nature: Nature, effect_color: Color)
 			apply_nature(nature)
 
 var _slot_materials: Dictionary[String, StylizedMaterial] = {}
+var _original_slot_colors: Dictionary[String, Color] = {}
 var _slot_bindings: Array[Dictionary] = []
 var _original_materials: Array[Dictionary] = []
 var _bound_root: Node3D = null
@@ -72,10 +73,19 @@ func _ready() -> void:
 			apply_nature(nature)
 
 
+func _exit_tree() -> void:
+	if style_profile != null and style_profile.changed.is_connected(_on_profile_changed):
+		style_profile.changed.disconnect(_on_profile_changed)
+
+
 func bind_model(root: Node3D) -> void:
+	# Restore original materials before re-binding so stylized overrides aren't captured as originals.
+	if _bound_root != null and not _original_materials.is_empty():
+		set_stylized_enabled(false)
 	model_root = root
 	_bound_root = root
 	_slot_materials.clear()
+	_original_slot_colors.clear()
 	_slot_bindings.clear()
 	_original_materials.clear()
 	if root == null:
@@ -107,6 +117,8 @@ func _apply_current_nature() -> void:
 		var slot_col_variant: Variant = nature.slot_color(slot_name)
 		if slot_col_variant is Color:
 			mat.base_color = slot_col_variant as Color
+		elif _original_slot_colors.has(slot_name):
+			mat.base_color = _original_slot_colors[slot_name]
 
 		if slot_name == "Eyes":
 			var eye_base: Color = mat.base_color
@@ -199,11 +211,16 @@ func _resolve_slot_name(mat: Material, mesh: Mesh, surface_index: int) -> String
 
 func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMaterial:
 	var sm := StylizedMaterial.new()
+	# shinobi_mage.glb has thin double-sided scarf ribbons and filigree trim; opt into cull_disabled per model.
+	sm.double_sided = true
 	if source_mat is BaseMaterial3D:
 		var base: BaseMaterial3D = source_mat as BaseMaterial3D
 		sm.base_color = base.albedo_color
+		_original_slot_colors[slot_name] = base.albedo_color
 		sm.roughness = clampf(base.roughness, 0.15, 0.95)
 		sm.metallic = base.metallic
+	else:
+		_original_slot_colors[slot_name] = sm.base_color
 
 	var cloth_ramp: Texture2D = load(RAMP_CLOTH_PATH) as Texture2D
 	var default_ramp: Texture2D = load(RAMP_DEFAULT_PATH) as Texture2D
@@ -293,4 +310,5 @@ func _sync_profile_to_slots() -> void:
 
 
 func _on_profile_changed() -> void:
-	_sync_profile_to_slots()
+	if is_inside_tree():
+		_sync_profile_to_slots()
