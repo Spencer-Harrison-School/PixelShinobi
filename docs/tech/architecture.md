@@ -20,6 +20,7 @@ game/
 │  └─ enemies/      Enemy base + melee / ranged / caster variants
 ├─ rooms/           Room scenes, encounter director (waves per room), doors, ground effects layer
 ├─ ui/              Chakra bar, known-jutsu scroll list, sign trail, reward draft
+├─ debug/           Debug scenes (weave_lab.tscn: controller + sign weaving lab)
 ├─ render/          Pixel-art pipeline; modules and phases in docs/art/rendering-spec.md
 ├─ tests/           GUT tests, mirroring the source folders
 └─ addons/gut/      Test framework
