@@ -1,7 +1,7 @@
 # T-016: Chakra bar + chakra flow
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-016-chakra-bar`
 - **Depends on:** T-001
 
