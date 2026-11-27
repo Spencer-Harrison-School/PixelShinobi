@@ -2,9 +2,11 @@
 class_name EnvironmentLightingController
 extends Node
 ## Configures the warm key DirectionalLight3D, smooth hemispherical ambient sky,
-## linear HDR tone mapping, and runtime VisualStyleProfile propagation to StylizedMaterials.
+## subtle tinted SSAO, contact shadows, dynamic indirect light (VoxelGI / SDFGI),
+## linear HDR tone mapping, and runtime VisualStyleProfile propagation.
 
 const HEMI_SKY_SHADER_PATH := "res://render/hemispherical_sky.gdshader"
+const CONTACT_SHADOW_SHADER_PATH := "res://render/contact_shadow.gdshader"
 
 signal lighting_updated
 
@@ -24,6 +26,8 @@ signal lighting_updated
 @export var world_environment: WorldEnvironment
 @export var key_light: DirectionalLight3D
 @export var material_root: Node
+@export var voxel_gi: VoxelGI
+@export var contact_shadows_root: Node
 
 @export_group("Key Light Direction & Shadows")
 @export_range(-180.0, 180.0, 1.0, "suffix:deg") var key_light_yaw_degrees: float = -35.0:
@@ -94,6 +98,7 @@ func set_key_light_direction(yaw_deg: float, pitch_deg: float) -> void:
 func apply_profile() -> void:
 	_apply_key_light()
 	_apply_environment()
+	_apply_contact_shadows()
 	sync_stylized_materials()
 	lighting_updated.emit()
 
@@ -120,6 +125,13 @@ func _sync_recursive(node: Node, visited: Dictionary) -> void:
 			for i: int in range(surf_count):
 				_apply_profile_to_material(mi.get_surface_override_material(i), visited)
 				_apply_profile_to_material(mesh.surface_get_material(i), visited)
+	elif node is MultiMeshInstance3D:
+		var mmi: MultiMeshInstance3D = node as MultiMeshInstance3D
+		_apply_profile_to_material(mmi.material_override, visited)
+		if mmi.multimesh != null and mmi.multimesh.mesh != null:
+			var mm_mesh: Mesh = mmi.multimesh.mesh
+			for i: int in range(mm_mesh.get_surface_count()):
+				_apply_profile_to_material(mm_mesh.surface_get_material(i), visited)
 	for child: Node in node.get_children():
 		_sync_recursive(child, visited)
 
@@ -139,14 +151,15 @@ func _apply_key_light() -> void:
 		return
 	var color: Color = style_profile.key_light_color if style_profile != null else Color(1.0, 0.92, 0.78, 1.0)
 	var energy: float = style_profile.key_light_energy if style_profile != null else 1.55
+	var contact_on: bool = style_profile.contact_shadows_enabled if style_profile != null else true
 
 	key_light.light_color = color
 	key_light.light_energy = energy
 	key_light.shadow_enabled = true
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key_light.directional_shadow_max_distance = shadow_max_distance
-	key_light.shadow_bias = shadow_bias
-	key_light.shadow_normal_bias = shadow_normal_bias
+	key_light.shadow_bias = minf(shadow_bias, 0.02) if contact_on else shadow_bias
+	key_light.shadow_normal_bias = minf(shadow_normal_bias, 0.55) if contact_on else shadow_normal_bias
 	key_light.shadow_blur = shadow_blur
 
 	var yaw_rad: float = deg_to_rad(key_light_yaw_degrees)
@@ -195,6 +208,112 @@ func _apply_environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 6.0
+
+	_apply_ao(env)
+	_apply_indirect_light(env)
+
+
+func _apply_ao(env: Environment) -> void:
+	var ao_on: bool = style_profile.ao_enabled if style_profile != null else false
+	var ao_str: float = style_profile.ao_strength if style_profile != null else 0.25
+	var ao_rad: float = style_profile.ao_radius if style_profile != null else 0.85
+	var ao_light: float = style_profile.ao_light_affect if style_profile != null else 0.22
+
+	env.ssao_enabled = ao_on
+	env.ssao_radius = ao_rad
+	# Keep SSAO subtle so crevices shift cool via ambient/ramp rather than turning black.
+	env.ssao_intensity = ao_str * 2.2
+	env.ssao_power = 1.55
+	env.ssao_detail = 0.35
+	env.ssao_horizon = 0.06
+	env.ssao_sharpness = 0.92
+	env.ssao_light_affect = ao_light
+	env.ssao_ao_channel_affect = 0.0
+
+
+func _apply_indirect_light(env: Environment) -> void:
+	var enabled: bool = style_profile.indirect_light_enabled if style_profile != null else false
+	var mode: int = style_profile.indirect_light_mode if style_profile != null else VisualStyleProfile.IndirectLightMode.AMBIENT_ONLY
+	var gi_energy: float = style_profile.indirect_light_energy if style_profile != null else 0.85
+
+	if not enabled or mode == VisualStyleProfile.IndirectLightMode.AMBIENT_ONLY:
+		env.sdfgi_enabled = false
+		if voxel_gi != null:
+			voxel_gi.visible = false
+		return
+
+	if mode == VisualStyleProfile.IndirectLightMode.VOXEL_GI:
+		env.sdfgi_enabled = false
+		if voxel_gi != null:
+			voxel_gi.visible = true
+			if voxel_gi.data != null:
+				voxel_gi.data.energy = gi_energy * 0.55
+				voxel_gi.data.dynamic_range = 2.0
+				voxel_gi.data.bias = 1.5
+				voxel_gi.data.normal_bias = 1.0
+				voxel_gi.data.propagation = 0.55
+				voxel_gi.data.use_two_bounces = false
+	elif mode == VisualStyleProfile.IndirectLightMode.SDFGI:
+		if voxel_gi != null:
+			voxel_gi.visible = false
+		env.sdfgi_enabled = true
+		env.sdfgi_use_occlusion = true
+		env.sdfgi_read_sky_light = true
+		env.sdfgi_bounce_feedback = 0.45
+		env.sdfgi_cascades = 4
+		# 0.5m min cell size puts the entire 32m arena inside cascade 0 (no visible cascade seam).
+		env.sdfgi_min_cell_size = 0.5
+		env.sdfgi_energy = gi_energy * 0.45
+
+
+func _apply_contact_shadows() -> void:
+	if contact_shadows_root == null:
+		return
+	var enabled: bool = style_profile.contact_shadows_enabled if style_profile != null else true
+	var tint: Color = style_profile.ao_tint if style_profile != null else Color(0.22, 0.29, 0.50, 1.0)
+	var strength: float = style_profile.contact_shadow_strength if style_profile != null else 0.48
+	var bands: int = style_profile.contact_shadow_bands if style_profile != null else 2
+
+	if contact_shadows_root is Node3D:
+		(contact_shadows_root as Node3D).visible = enabled
+
+	var visited: Dictionary = {}
+	_sync_contact_shadow_materials(contact_shadows_root, tint, strength, bands, visited)
+
+
+func _sync_contact_shadow_materials(node: Node, tint: Color, strength: float, bands: int, visited: Dictionary) -> void:
+	if node is GeometryInstance3D:
+		var gi: GeometryInstance3D = node as GeometryInstance3D
+		_update_contact_mat(gi.material_override, tint, strength, bands, visited)
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi.mesh != null:
+			for i: int in range(mi.mesh.get_surface_count()):
+				_update_contact_mat(mi.get_surface_override_material(i), tint, strength, bands, visited)
+				_update_contact_mat(mi.mesh.surface_get_material(i), tint, strength, bands, visited)
+	elif node is MultiMeshInstance3D:
+		var mmi: MultiMeshInstance3D = node as MultiMeshInstance3D
+		if mmi.multimesh != null and mmi.multimesh.mesh != null:
+			for i: int in range(mmi.multimesh.mesh.get_surface_count()):
+				_update_contact_mat(mmi.multimesh.mesh.surface_get_material(i), tint, strength, bands, visited)
+
+	for child: Node in node.get_children():
+		_sync_contact_shadow_materials(child, tint, strength, bands, visited)
+
+
+func _update_contact_mat(mat: Material, tint: Color, strength: float, bands: int, visited: Dictionary) -> void:
+	if not (mat is ShaderMaterial):
+		return
+	var sm: ShaderMaterial = mat as ShaderMaterial
+	if sm.shader == null or sm.shader.resource_path != CONTACT_SHADOW_SHADER_PATH:
+		return
+	var id: int = sm.get_instance_id()
+	if visited.has(id):
+		return
+	visited[id] = true
+	sm.set_shader_parameter("shadow_tint", tint)
+	sm.set_shader_parameter("shadow_strength", strength)
+	sm.set_shader_parameter("bands", bands)
 
 
 func _on_style_profile_changed() -> void:

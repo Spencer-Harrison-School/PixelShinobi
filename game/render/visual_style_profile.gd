@@ -6,6 +6,12 @@ extends Resource
 
 const MIN_RESOLUTION := Vector2i(64, 36)
 
+enum IndirectLightMode {
+	AMBIENT_ONLY = 0,
+	VOXEL_GI = 1,
+	SDFGI = 2,
+}
+
 @export_group("Viewport & Scaling")
 @export var internal_resolution: Vector2i = Vector2i(640, 360):
 	set(value):
@@ -139,6 +145,29 @@ const MIN_RESOLUTION := Vector2i(64, 36)
 		ao_strength = clamped
 		emit_changed()
 
+@export_range(0.1, 3.0, 0.05) var ao_radius: float = 0.85:
+	set(value):
+		var clamped := clampf(value, 0.1, 3.0)
+		if is_equal_approx(ao_radius, clamped):
+			return
+		ao_radius = clamped
+		emit_changed()
+
+@export var ao_tint: Color = Color(0.22, 0.29, 0.50, 1.0):
+	set(value):
+		if ao_tint == value:
+			return
+		ao_tint = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ao_light_affect: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ao_light_affect, clamped):
+			return
+		ao_light_affect = clamped
+		emit_changed()
+
 @export var contact_shadows_enabled: bool = true:
 	set(value):
 		if contact_shadows_enabled == value:
@@ -146,11 +175,42 @@ const MIN_RESOLUTION := Vector2i(64, 36)
 		contact_shadows_enabled = value
 		emit_changed()
 
+@export_range(0.0, 1.0, 0.01) var contact_shadow_strength: float = 0.48:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(contact_shadow_strength, clamped):
+			return
+		contact_shadow_strength = clamped
+		emit_changed()
+
+@export_range(1, 4, 1) var contact_shadow_bands: int = 2:
+	set(value):
+		var clamped := clampi(value, 1, 4)
+		if contact_shadow_bands == clamped:
+			return
+		contact_shadow_bands = clamped
+		emit_changed()
+
 @export var indirect_light_enabled: bool = true:
 	set(value):
 		if indirect_light_enabled == value:
 			return
 		indirect_light_enabled = value
+		emit_changed()
+
+@export var indirect_light_mode: IndirectLightMode = IndirectLightMode.SDFGI:
+	set(value):
+		if indirect_light_mode == value:
+			return
+		indirect_light_mode = value
+		emit_changed()
+
+@export_range(0.0, 3.0, 0.05) var indirect_light_energy: float = 0.85:
+	set(value):
+		var clamped := clampf(value, 0.0, 3.0)
+		if is_equal_approx(indirect_light_energy, clamped):
+			return
+		indirect_light_energy = clamped
 		emit_changed()
 
 @export_group("Edges & Rim")
