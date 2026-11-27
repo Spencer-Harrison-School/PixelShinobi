@@ -9,7 +9,7 @@ What it does:
 - joins the ~70 part objects into a single mesh object;
 - scales the character to TARGET_HEIGHT metres, with its origin at the feet and the front facing +Z (glTF/Godot model front);
 - exports game/actors/player/model/shinobi_mage.glb.
-Color variants are not separate models: see palettes.json (applied as material swaps in the game).
+Colors are not baked per variant: each chakra nature recolors the slots at runtime (starting values in palettes.json).
 """
 from pathlib import Path
 

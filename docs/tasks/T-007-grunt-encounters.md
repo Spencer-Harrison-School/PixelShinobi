@@ -10,7 +10,8 @@
 Build a **grunt** melee enemy driven by `EnemyDef`:
 - it approaches the player;
 - it attacks with a telegraphed lunge;
-- it has health and takes damage.
+- it has health, takes damage and reacts to hits (hit-stun, knockback);
+- it can carry a status from a nature verb (burning, soaked).
 
 Add an **encounter director** that runs waves inside a room: it locks the door, spawns waves,
 and unlocks the door when the room is clear.
@@ -26,6 +27,7 @@ and unlocks the door when the room is clear.
 - [ ] 10–20 grunts at once stay readable and smooth (target 60 fps).
 - [ ] The lunge telegraph reads at pixel scale: a clear wind-up pose or color flash.
 - [ ] Waves are defined in data or exported variables.
-- [ ] Grunts emit `died(position, killed_by_taijutsu)` for chakra wisps (T-016).
+- [ ] Enemies expose `take_hit(hit: Dictionary)` (damage, knockback, status, source), so
+      taijutsu and jutsu share one path, and emit `died(position)`.
 
 ## Notes

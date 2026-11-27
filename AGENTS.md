@@ -34,11 +34,13 @@ notes.
 
 ## Code rules
 
-- **Content is data.** Natures, runes (signs), modifiers, seals, taijutsu, enemies and palettes are `Resource`
-  files (`.tres`) in `game/data/`. Adding content must not require editing `game/core/`.
-- **Keep the weave pipeline separate:** input reader → rune sequence → resolver →
-  `SpellSpec` → spawner. The resolver is pure logic (no nodes, no scene tree) and has unit tests.
-- Use static types in GDScript (`var x: int`, `func f(a: Rune) -> SpellSpec`).
+- **Content is data.** Natures, jutsu, scrolls, taijutsu styles and moves, and enemies are
+  `Resource` files (`.tres`) in `game/data/`. Adding content must not require editing
+  `game/core/`.
+- **Keep the jutsu pipeline separate:** `WeaveInput` → sign sequence → `JutsuMatcher` →
+  `JutsuCast` → `JutsuSpawner`. The matcher is pure logic (no nodes, no scene tree) and has
+  unit tests.
+- Use static types in GDScript (`var x: int`, `func f(a: JutsuDef) -> JutsuCast`).
 - Use `class_name` for every reusable script. Files are `snake_case.gd`; classes are `PascalCase`.
 - Don't add autoloads (singletons) without a decision-log entry.
 - Use tunable numbers via exported resource fields, not magic constants.

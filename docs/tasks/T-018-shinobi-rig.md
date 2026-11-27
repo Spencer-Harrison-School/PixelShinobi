@@ -3,15 +3,16 @@
 - **Owner:** codex
 - **Status:** todo
 - **Branch:** `codex/T-018-shinobi-rig`
-- **Depends on:** T-015
+- **Depends on:** none (the model is on `main`)
 
 ## Goal
 
-Rig `shinobi_mage.glb` and author a minimal placeholder animation set, so the grey box can show
-real motion:
+Rig `shinobi_mage.glb` and author a minimal placeholder animation set for milestone 1
+(Wind Step):
 - idle, run, dash;
-- jab 1, jab 2, finisher;
-- weave (hands together, sign pose);
+- light 1, light 2, light 3 (finisher), the light-light-heavy launcher, the light-heavy guard
+  break, a charged heavy, a dash strike;
+- weave loop (hand signs), twin weave loop, cast release;
 - hit, death.
 
 ## May touch
@@ -25,7 +26,7 @@ real motion:
       so they can swing.
 - [ ] Everything above exported as named animations in the GLB. It stays reproducible from
       scripts or a `.blend` in `art/`.
-- [ ] The material slot names are unchanged (palettes and render materials depend on them).
+- [ ] The material slot names are unchanged (nature colors depend on them).
 - [ ] Import checked in Godot; `shinobi_preview.tscn` can play each animation.
 
 ## Notes

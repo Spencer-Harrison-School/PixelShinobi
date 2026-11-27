@@ -1,12 +1,14 @@
 {
-  "_comment": "Shinobi Mage color variants as material-slot colors (hex). Slots match the material names in game/actors/player/model/shinobi_mage.glb. ScarfShadeA/B/C are the Scarf color at x0.92 / x1.09 / x0.84 brightness. Variants come from Codex's Dusk Courier color studies.",
-  "default": "Dusk",
-  "palettes": {
-    "Dusk":          {"Cloak": "314968", "Scarf": "783e44", "Trim": "bd9861", "Trousers": "333951", "Hood": "29364a", "Wraps": "958782", "Eyes": "ffe397"},
-    "Verdigris":     {"Cloak": "397c72", "Scarf": "ad5a43", "Trim": "e4be77", "Trousers": "2e4144", "Hood": "284846", "Wraps": "989680", "Eyes": "ffdc93"},
-    "Snow Heron":    {"Cloak": "d3ceba", "Scarf": "35466e", "Trim": "b6935c", "Trousers": "404c60", "Hood": "777d83", "Wraps": "a6acb3", "Eyes": "c2f5ff"},
-    "Red Lacquer":   {"Cloak": "a53540", "Scarf": "37353e", "Trim": "e1af74", "Trousers": "312e3c", "Hood": "462b3b", "Wraps": "93837f", "Eyes": "ffba81"},
-    "Night Orchid":  {"Cloak": "5f457e", "Scarf": "78aaa1", "Trim": "d7b8db", "Trousers": "363047", "Hood": "3d314e", "Wraps": "9992a1", "Eyes": "d6ffee"},
-    "Black Saffron": {"Cloak": "343841", "Scarf": "cf923c", "Trim": "eacb8e", "Trousers": "494650", "Hood": "2c2c36", "Wraps": "9e9387", "Eyes": "ffe397"}
+  "_comment": "Shinobi Mage colors per chakra NATURE (decision #28): the nature colors the whole mage. Values are material-slot hex colors; slot names match game/actors/player/model/shinobi_mage.glb. ScarfShadeA/B/C are the Scarf color at x0.92 / x1.09 / x0.84 brightness. Starting values come from Codex's Dusk Courier color studies and are meant to be tuned. 'effect' is the jutsu/VFX color for the nature.",
+  "natures": {
+    "Tide":  {"Cloak": "314968", "Scarf": "783e44", "Trim": "bd9861", "Trousers": "333951", "Hood": "29364a", "Wraps": "958782", "Eyes": "c2f5ff", "effect": "5fb8ff"},
+    "Ember": {"Cloak": "a53540", "Scarf": "37353e", "Trim": "e1af74", "Trousers": "312e3c", "Hood": "462b3b", "Wraps": "93837f", "Eyes": "ffba81", "effect": "ff7a3d"},
+    "Spark": {"Cloak": "343841", "Scarf": "cf923c", "Trim": "eacb8e", "Trousers": "494650", "Hood": "2c2c36", "Wraps": "9e9387", "Eyes": "ffe397", "effect": "ffe066"}
+  },
+  "unassigned": {
+    "_comment": "Leftover studies, kept as candidates for post-v1 natures (Gale, Stone).",
+    "Verdigris":    {"Cloak": "397c72", "Scarf": "ad5a43", "Trim": "e4be77", "Trousers": "2e4144", "Hood": "284846", "Wraps": "989680", "Eyes": "ffdc93"},
+    "Snow Heron":   {"Cloak": "d3ceba", "Scarf": "35466e", "Trim": "b6935c", "Trousers": "404c60", "Hood": "777d83", "Wraps": "a6acb3", "Eyes": "c2f5ff"},
+    "Night Orchid": {"Cloak": "5f457e", "Scarf": "78aaa1", "Trim": "d7b8db", "Trousers": "363047", "Hood": "3d314e", "Wraps": "9992a1", "Eyes": "d6ffee"}
   }
 }

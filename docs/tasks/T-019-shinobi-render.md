@@ -1,29 +1,28 @@
-# T-019: Shinobi model in the render pipeline + palette swaps
+# T-019: Shinobi model in the render pipeline + nature colors
 
 - **Owner:** gemini
 - **Status:** todo
 - **Branch:** `gemini/T-019-shinobi-render`
-- **Depends on:** T-009, T-015
+- **Depends on:** T-009, T-002
 
 ## Goal
 
-Show the Shinobi Mage through the pixel render pipeline:
+Show the Shinobi Mage through the pixel render pipeline, colored by chakra nature:
 - stylized materials per slot (Cloak, Trim, Scarf, ...);
 - glowing Eyes;
-- a `Palette` resource that recolors the slots at runtime from
-  `art/characters/shinobi/palettes.json`;
-- the trim lozenges able to light up as the chakra gauge (shader parameter: lit pip count).
+- `Nature` resources recolor **every** slot at runtime (starting values are in
+  `art/characters/shinobi/palettes.json`);
+- the nature's effect color is available for jutsu effects.
 
 ## May touch
 
 - `game/render/`
-- `game/data/palettes/`
-- `art/palettes/`
+- `game/data/natures/` (color fields only)
 
 ## Done when
 
-- [ ] All 6 palettes from `palettes.json` exist as `.tres` and swap at runtime.
-- [ ] The Trim material exposes `lit_pips` (0–N) for the chakra gauge display.
+- [ ] Tide, Ember and Spark swap at runtime on the same model.
+- [ ] The eyes and the trim glow subtly in the nature's color.
 - [ ] Before/after screenshots at the 35° camera, at 320×180 and 640×360.
 
 ## Notes

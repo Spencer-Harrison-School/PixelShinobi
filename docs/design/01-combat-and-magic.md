@@ -1,11 +1,8 @@
 # Combat & Magic
 
-Status: **v0.2 draft (2026-11-27).** This replaces `01-magic-system.md` (v0.1). The sign
-grammar carries over; auto-cast is gone. Numbers are starting values for tuning.
+Status: **LOCKED v0.3 (2026-11-27).** Numbers are starting values for tuning.
 
-The combat loop, every few seconds:
-
-**Strike → Kill → Harvest chakra → Weave → Ninjutsu**, dashing in and out throughout.
+The combat loop: **strike to fill chakra → weave signs → cast a jutsu → dash out → strike again.**
 
 ## 1. Controls (controller first)
 
@@ -13,51 +10,65 @@ The combat loop, every few seconds:
 |---|---|
 | Left stick | Move |
 | Right stick | Aim (when not weaving) |
-| X | Taijutsu: a 3-hit combo string |
-| A | Dash (brief invulnerability; cancels taijutsu recovery) |
-| Hold RT | Single weave: flick signs with the right stick, release RT to cast. You keep moving; aim locks to its last direction. |
-| Hold LT + RT | Twin weave: both sticks weave. You are rooted, time slows to about 40%, and damage breaks the weave. |
-| Y | Reserved (a signature technique, if playtests want one) |
+| X | Taijutsu **light** |
+| Y | Taijutsu **heavy** (hold to charge) |
+| A | Dash (brief invulnerability; cancels taijutsu recovery; cancels a weave for free) |
+| Hold RT | **Weave:** flick signs with the right stick, then release RT to cast. You keep moving; aim locks to its last direction. |
+| Hold LT + RT | **Twin weave** (forbidden jutsu only): both sticks weave. You are rooted, time slows to about 40%, and damage breaks the weave. |
 
 Keyboard and mouse (provisional):
-- WASD: move. Mouse: aim. LMB: taijutsu. Space: dash.
-- Hold RMB and flick signs with the arrow keys; Shift + RMB for a twin weave, with IJKL as the
-  left hand.
+- WASD: move. Mouse: aim. LMB: light. RMB: heavy. Space: dash.
+- Hold Shift and flick signs with the arrow keys; Ctrl + Shift for a twin weave, with IJKL as
+  the left hand.
 
-## 2. Taijutsu (basic combat)
+## 2. Taijutsu
 
-- A **3-hit combo**: jab, jab, then a **finisher**. Each hit lunges a short distance toward the
-  aim direction.
-- The finisher applies your **nature's mark** and a nature effect (see §4).
-- A dash cancels any taijutsu recovery. Taijutsu can follow a dash immediately (dash strike).
-- Taijutsu costs nothing. It always works, so you never run dry and stall.
-- Upgrades found during a run add **techniques**: new finishers, a charged strike, a launcher.
+### Combo tree (the same inputs for every style)
 
-## 3. Chakra (mana)
+| Input | Result |
+|---|---|
+| X X X | Basic string, ending in the style's **finisher** |
+| X X Y | **Launcher** or knockback branch |
+| X Y | **Guard break** or stagger |
+| Hold Y | Charged strike |
+| Dash → X | Dash strike (gap closer) |
 
-- **Chakra comes only from fallen enemies.** It does not regenerate on its own.
-- Each enemy releases **chakra wisps** on death, by tier: small 1, elite 3, mini-boss 6.
-  The wisps are pulled toward you within a radius.
-- **Taijutsu kills release +1 wisp.** This pays you for fighting up close.
-- **The chakra gauge holds pips.** It starts at 6 and is shown on the character: the poncho's
-  trim lozenges light up (fallback: a ring at the feet). Each sign costs 1 pip. A twin weave
-  needs a full gauge.
-- Chakra left over is kept between rooms in a floor.
+A dash cancels any recovery.
 
-## 4. Natures
+### Styles (one per run, chosen at the start; names are placeholders)
 
-One per run, chosen at the start. A nature changes every layer of combat:
+| Style | Pace | Identity | Reward for playing it well |
+|---|---|---|---|
+| **Stone Fist** | Slow | Heavy hits, armor during swings | You don't get interrupted; finishers stagger |
+| **Wind Step** | Fast | Kicks that carry you forward | Mobility and the fastest chakra flow |
+| **Flowing Palm** | Medium | Rhythm and sustain | Each hit has a rhythm window. A full string landed on rhythm makes the finisher heal and briefly boosts chakra flow. Getting hit breaks the rhythm. Healing per room is capped. |
 
-| Nature | Identity | Mark | Taijutsu finisher | Dash | Ground effect |
-|---|---|---|---|---|---|
-| **Ember** | Aggression | Burning (spreads on death) | Flame palm: a short cone | Leaves a fire trail | Fire patches |
-| **Tide** | Control | Soaked (slowed) | Wave kick: knockback | Slips through enemies | Puddles |
-| **Spark** | Speed | Charged | Lightning jab: chains to 2 | Shorter cooldown | Electrifies water and wet enemies |
+Runs can find **techniques**: a new branch on the combo tree (a launcher, an air combo, a
+counter).
 
-Post-v1: **Gale** and **Stone**, and **fusion natures** (two natures combined, unlocked
-mid-run).
+## 3. Chakra
 
-### Reactions (your nature against the enemy's element)
+- A **chakra bar that recharges on its own**, slowly. Slow passive recharge is the floor.
+- **Chakra flow:** taijutsu hits add a flat amount, and finishers add more. Repeated hits on
+  the same target give less each time.
+- **No recharge while weaving.**
+- Each **jutsu costs chakra** when it's cast. Signs themselves are free.
+- There are no cooldowns or repeat penalties: chakra is the only limit.
+
+## 4. Chakra natures
+
+One nature per run, chosen at the start. A nature:
+- **colors the whole mage** (cloth, glow, eyes) and all jutsu effects;
+- applies its **verbs** to every jutsu;
+- flavors taijutsu **finishers** with its verb (the same verb rules at a smaller scale).
+
+| Nature | Damage | Control | Ground effect | On hit |
+|---|---|---|---|---|
+| **Ember** | High, burns over time | Little | Fire patch | Spreads to nearby enemies |
+| **Tide** | Low | Knockback, slow | Puddle | Soaks the target |
+| **Spark** | Medium | Stun | Electrifies puddles | Chains to the next target |
+
+Reactions (your nature against the enemy's element):
 
 | Combination | Reaction | Effect |
 |---|---|---|
@@ -65,51 +76,60 @@ mid-run).
 | Tide + Spark | Conduct | Chains through Soaked enemies and puddles |
 | Ember + Spark | Burst | Explosion with knockback |
 
-## 5. Signs (ninjutsu input)
+Post-v1: Gale and Stone.
 
-A **sign** is one flick of the stick: past about 80% deflection, then back below about 30%,
-snapped to the 4 cardinals. Each sign shows as a glyph near the hands and plays a note.
+## 5. Jutsu
 
-| Sign | Form | What it does |
-|---|---|---|
-| ↑ | **Bolt** | A projectile along the aim direction |
-| ↓ | **Seal** | A ground zone at your feet or the aim point |
-| ← | **Ward** | Orbits or shields around you |
-| → | **Call** | A summon or clone that fights for a while |
+### Shape plus verbs
 
-### Grammar (unchanged from v0.1)
+A **jutsu** defines a **shape** (what it physically does) and a fixed **hand-sign recipe**.
+The **nature** decides the verbs. The verb rules are the same for every shape, and we
+hand-tune only the outliers.
 
-1. **The first sign is the Form.**
-2. **Repeating the previous sign Amplifies it**: ↑↑ fires 3 bolts; ↑↑↑ fires 5 larger bolts.
-3. **A different sign Grafts** its form onto the previous form's hook:
-   - ↑↓: a bolt that leaves a seal where it lands.
-   - ↓↑: a seal that fires bolts.
-   - ←↑: orbiting shards that launch outward.
-   - →←: a warded summon.
+v1 shapes:
 
-The weave length is capped: it starts at 2 and can be upgraded to 4.
+| Jutsu | Signs | Cost | Ember | Tide | Spark |
+|---|---|---|---|---|---|
+| **Bullet** (ranged) | ↑ → | Low | A fireball that bursts into a fire patch | A water jet: knockback, Soaks | A lightning bolt that chains |
+| **Wall** (defense) | ↓ ↓ ← | Medium | A fire wall that burns anything crossing it | A wave wall that shoves enemies back | A fence that stuns on contact |
+| **Flash** (mobility) | → → | Medium | A blink-step that leaves a burning trail | A slide that knocks enemies aside | A lightning step that strikes along its path |
 
-### Twin weave
+### Weaving
 
-The left and right hands each weave a sequence, and both resolve together as one spell:
-- **Mirror** (the same sequence on both hands) gives **Resonance**: the spell is cast doubled
-  and stronger.
-- **A specific asymmetric pair** gives a **Seal technique**: a named, hidden ninjutsu unique
-  to each nature.
-  - Example: Tide with Left ↓↓ and Right ↑↑ is **Geyser**.
-- Discovering a seal technique records it in the **Spellbook**.
+- **Hold RT and flick the signs.** A flick is a deflection past about 80% and a return below
+  about 30%, snapped to the 4 cardinals.
+- Each sign shows as a glyph in a **trail near the hands** and plays a note.
+- **Release RT to cast.** It casts if the sequence exactly matches a jutsu you carry and you
+  have the chakra.
+- **A wrong sequence fizzles:** a small chakra puff, not the full cost. A dash cancels the
+  weave for free.
+- Every jutsu's recipe is **fixed and unique across the whole library**, so recipes never
+  collide.
+- Known jutsu show on screen as a small scroll list with their signs.
+
+### Forbidden jutsu (twin weave)
+
+- Rare scrolls. **Hold both triggers**; each hand weaves its half of the recipe.
+- You are rooted, time slows, and damage breaks the weave. The cost is high.
+- v1 has **1** forbidden jutsu: a large area eruption, shaped by your nature.
 
 ## 6. Enemies and rooms
 
-- Enemies carry elements. They come in melee, ranged and caster types, plus elites.
-- Each room locks until it's cleared (waves inside a room). Rooms are handcrafted and shuffled.
-- Telegraphs are readable at pixel scale: wind-ups must show in silhouette and color.
+- Enemies carry elements (for reactions). They come in melee, ranged and caster types, plus
+  elites.
+- Each room locks until it's cleared (waves inside the room). Rooms are handcrafted and
+  shuffled.
+- Telegraphs read at pixel scale: wind-ups show in silhouette and color.
 
 ## 7. Implementation contract
 
-- Taijutsu, signs, natures, techniques, seal techniques and enemies are **data resources**.
-- The weave pipeline stays separate and testable:
-  `WeaveInput` → sign sequence → `RuneResolver` → `SpellSpec` → `SpellSpawner`.
-  The resolver is pure logic.
-- `ChakraGauge` is a pure component (gain, spend, cap, full check) with unit tests.
-- Combat state (combo step, dash, weave, hit-stun) is an explicit state machine on the player.
+- Natures, jutsu, styles, techniques, scrolls and enemies are **data resources**.
+- **The jutsu pipeline:**
+  `WeaveInput` → sign sequence → `JutsuMatcher` (pure) → `JutsuCast` → `JutsuSpawner`
+  - the shape scene applies the nature's verbs.
+- **`ChakraBar`** is a pure component (recharge, flow, spend, the weaving pause) with unit
+  tests.
+- **Taijutsu** is data-driven: a style is a combo tree of moves (`TaijutsuStyle` →
+  `TaijutsuMove`).
+- **Player combat state is an explicit state machine:** move, dash, attack (move id), weave,
+  twin weave, hit-stun.

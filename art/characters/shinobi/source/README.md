@@ -8,5 +8,5 @@ Provenance for `game/actors/player/model/shinobi_mage.glb`.
 - `fighter_lineup.png`, `palette_lineup.png`: Codex's reference renders of the studies and the
   color variants.
 
-The palettes now live in `../palettes.json`; the game applies them as material swaps.
+Per-nature colors live in `../palettes.json`; the game recolors the material slots by nature.
 Rebuild the game model with `../clean_export.py` (Blender).
