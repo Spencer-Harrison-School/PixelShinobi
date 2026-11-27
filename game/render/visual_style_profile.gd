@@ -153,6 +153,7 @@ enum IndirectLightMode {
 		ao_radius = clamped
 		emit_changed()
 
+## Cool tint applied to contact shadows (Forward+ SSAO pulls crevices toward cool ambient/ramp shadows).
 @export var ao_tint: Color = Color(0.22, 0.29, 0.50, 1.0):
 	set(value):
 		if ao_tint == value:
@@ -166,6 +167,38 @@ enum IndirectLightMode {
 		if is_equal_approx(ao_light_affect, clamped):
 			return
 		ao_light_affect = clamped
+		emit_changed()
+
+@export_range(0.5, 4.0, 0.05) var ssao_power: float = 1.55:
+	set(value):
+		var clamped := clampf(value, 0.5, 4.0)
+		if is_equal_approx(ssao_power, clamped):
+			return
+		ssao_power = clamped
+		emit_changed()
+
+@export_range(0.0, 2.0, 0.05) var ssao_detail: float = 0.35:
+	set(value):
+		var clamped := clampf(value, 0.0, 2.0)
+		if is_equal_approx(ssao_detail, clamped):
+			return
+		ssao_detail = clamped
+		emit_changed()
+
+@export_range(0.0, 0.5, 0.01) var ssao_horizon: float = 0.06:
+	set(value):
+		var clamped := clampf(value, 0.0, 0.5)
+		if is_equal_approx(ssao_horizon, clamped):
+			return
+		ssao_horizon = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.02) var ssao_sharpness: float = 0.92:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ssao_sharpness, clamped):
+			return
+		ssao_sharpness = clamped
 		emit_changed()
 
 @export var contact_shadows_enabled: bool = true:
@@ -211,6 +244,22 @@ enum IndirectLightMode {
 		if is_equal_approx(indirect_light_energy, clamped):
 			return
 		indirect_light_energy = clamped
+		emit_changed()
+
+@export_range(0.1, 2.0, 0.05) var sdfgi_min_cell_size: float = 0.50:
+	set(value):
+		var clamped := clampf(value, 0.1, 2.0)
+		if is_equal_approx(sdfgi_min_cell_size, clamped):
+			return
+		sdfgi_min_cell_size = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.05) var sdfgi_bounce_feedback: float = 0.45:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(sdfgi_bounce_feedback, clamped):
+			return
+		sdfgi_bounce_feedback = clamped
 		emit_changed()
 
 @export_group("Edges & Rim")
@@ -265,6 +314,13 @@ enum IndirectLightMode {
 		if edge_highlight_tint == value:
 			return
 		edge_highlight_tint = value
+		emit_changed()
+
+@export var edge_min_outline_color: Color = Color(0.08, 0.09, 0.16, 1.0):
+	set(value):
+		if edge_min_outline_color == value:
+			return
+		edge_min_outline_color = value
 		emit_changed()
 
 @export var rim_enabled: bool = true:

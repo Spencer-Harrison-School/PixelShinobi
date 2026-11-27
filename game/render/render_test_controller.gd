@@ -28,11 +28,23 @@ var _capture_started: bool = false
 
 func _ready() -> void:
 	_parse_cli_args()
+	_isolate_profile()
 	_update_camera_rig_position()
 	_update_hud()
 	if not _capture_dir.is_empty():
 		auto_pan_enabled = false
 		call_deferred("_run_capture_sequence")
+
+
+func _isolate_profile() -> void:
+	var base: VisualStyleProfile = _get_profile()
+	if base == null:
+		return
+	var dup: VisualStyleProfile = base.duplicate() as VisualStyleProfile
+	if render_controller != null:
+		render_controller.style_profile = dup
+	if camera_controller != null:
+		camera_controller.style_profile = dup
 
 
 func _process(delta: float) -> void:

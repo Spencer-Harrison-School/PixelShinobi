@@ -80,6 +80,7 @@ signal lighting_updated
 			_apply_environment()
 
 var _hemi_sky_material: ShaderMaterial
+var _suppress_light_apply: bool = false
 
 
 func _ready() -> void:
@@ -88,9 +89,16 @@ func _ready() -> void:
 	apply_profile()
 
 
+func _exit_tree() -> void:
+	if style_profile != null and style_profile.changed.is_connected(_on_style_profile_changed):
+		style_profile.changed.disconnect(_on_style_profile_changed)
+
+
 func set_key_light_direction(yaw_deg: float, pitch_deg: float) -> void:
+	_suppress_light_apply = true
 	key_light_yaw_degrees = yaw_deg
 	key_light_pitch_degrees = clampf(pitch_deg, 10.0, 85.0)
+	_suppress_light_apply = false
 	_apply_key_light()
 	lighting_updated.emit()
 
@@ -147,19 +155,18 @@ func _apply_profile_to_material(mat: Material, visited: Dictionary) -> void:
 
 
 func _apply_key_light() -> void:
-	if key_light == null:
+	if _suppress_light_apply or key_light == null:
 		return
 	var color: Color = style_profile.key_light_color if style_profile != null else Color(1.0, 0.92, 0.78, 1.0)
 	var energy: float = style_profile.key_light_energy if style_profile != null else 1.55
-	var contact_on: bool = style_profile.contact_shadows_enabled if style_profile != null else true
 
 	key_light.light_color = color
 	key_light.light_energy = energy
 	key_light.shadow_enabled = true
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key_light.directional_shadow_max_distance = shadow_max_distance
-	key_light.shadow_bias = minf(shadow_bias, 0.02) if contact_on else shadow_bias
-	key_light.shadow_normal_bias = minf(shadow_normal_bias, 0.55) if contact_on else shadow_normal_bias
+	key_light.shadow_bias = shadow_bias
+	key_light.shadow_normal_bias = shadow_normal_bias
 	key_light.shadow_blur = shadow_blur
 
 	var yaw_rad: float = deg_to_rad(key_light_yaw_degrees)
@@ -223,10 +230,10 @@ func _apply_ao(env: Environment) -> void:
 	env.ssao_radius = ao_rad
 	# Keep SSAO subtle so crevices shift cool via ambient/ramp rather than turning black.
 	env.ssao_intensity = ao_str * 2.2
-	env.ssao_power = 1.55
-	env.ssao_detail = 0.35
-	env.ssao_horizon = 0.06
-	env.ssao_sharpness = 0.92
+	env.ssao_power = style_profile.ssao_power if style_profile != null else 1.55
+	env.ssao_detail = style_profile.ssao_detail if style_profile != null else 0.35
+	env.ssao_horizon = style_profile.ssao_horizon if style_profile != null else 0.06
+	env.ssao_sharpness = style_profile.ssao_sharpness if style_profile != null else 0.92
 	env.ssao_light_affect = ao_light
 	env.ssao_ao_channel_affect = 0.0
 
@@ -259,10 +266,9 @@ func _apply_indirect_light(env: Environment) -> void:
 		env.sdfgi_enabled = true
 		env.sdfgi_use_occlusion = true
 		env.sdfgi_read_sky_light = true
-		env.sdfgi_bounce_feedback = 0.45
+		env.sdfgi_bounce_feedback = style_profile.sdfgi_bounce_feedback if style_profile != null else 0.45
 		env.sdfgi_cascades = 4
-		# 0.5m min cell size puts the entire 32m arena inside cascade 0 (no visible cascade seam).
-		env.sdfgi_min_cell_size = 0.5
+		env.sdfgi_min_cell_size = style_profile.sdfgi_min_cell_size if style_profile != null else 0.5
 		env.sdfgi_energy = gi_energy * 0.45
 
 

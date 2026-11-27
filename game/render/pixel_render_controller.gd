@@ -54,6 +54,16 @@ func _ready() -> void:
 	apply_profile()
 
 
+func _exit_tree() -> void:
+	if style_profile != null and style_profile.changed.is_connected(_on_style_profile_changed):
+		style_profile.changed.disconnect(_on_style_profile_changed)
+	if resized.is_connected(update_display_layout):
+		resized.disconnect(update_display_layout)
+	var root_vp: Viewport = get_viewport()
+	if root_vp != null and root_vp.size_changed.is_connected(update_display_layout):
+		root_vp.size_changed.disconnect(update_display_layout)
+
+
 func get_internal_resolution() -> Vector2i:
 	if style_profile != null:
 		return style_profile.internal_resolution
@@ -104,7 +114,8 @@ func apply_profile() -> void:
 			internal_resolution_changed.emit(target_res)
 
 	if display_rect != null and world_viewport != null:
-		display_rect.texture = world_viewport.get_texture()
+		if not Engine.is_editor_hint() or display_rect.texture == null:
+			display_rect.texture = world_viewport.get_texture()
 		display_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		display_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		display_rect.stretch_mode = TextureRect.STRETCH_SCALE
@@ -114,6 +125,8 @@ func apply_profile() -> void:
 
 
 func update_display_layout() -> void:
+	if not is_inside_tree():
+		return
 	var avail: Vector2 = size
 	if avail.x <= 0.0 or avail.y <= 0.0:
 		var root_vp: Viewport = get_viewport()
@@ -125,17 +138,20 @@ func update_display_layout() -> void:
 	var internal: Vector2i = get_internal_resolution()
 	var use_integer: bool = style_profile.integer_scaling if style_profile != null else true
 
+	var new_scale: int = 1
 	var target_size: Vector2
 	if use_integer and avail.x >= float(internal.x) and avail.y >= float(internal.y):
 		var scale_x: int = int(floorf(avail.x / float(internal.x)))
 		var scale_y: int = int(floorf(avail.y / float(internal.y)))
-		current_integer_scale = maxi(1, mini(scale_x, scale_y))
-		target_size = Vector2(internal * current_integer_scale)
+		new_scale = maxi(1, mini(scale_x, scale_y))
+		target_size = Vector2(internal * new_scale)
 	else:
 		var fit_scale: float = minf(avail.x / float(internal.x), avail.y / float(internal.y))
-		current_integer_scale = maxi(1, int(floorf(fit_scale)))
+		new_scale = maxi(1, int(floorf(fit_scale)))
 		target_size = (Vector2(internal) * fit_scale).floor()
 
+	var changed: bool = (new_scale != current_integer_scale) or (target_size != current_display_size)
+	current_integer_scale = new_scale
 	current_display_size = target_size
 
 	if display_rect != null:
@@ -143,7 +159,8 @@ func update_display_layout() -> void:
 		display_rect.position = ((avail - target_size) * 0.5).floor()
 		display_rect.size = target_size
 
-	display_scale_changed.emit(current_integer_scale, current_display_size)
+	if changed:
+		display_scale_changed.emit(current_integer_scale, current_display_size)
 
 
 func _resolve_or_create_nodes() -> void:

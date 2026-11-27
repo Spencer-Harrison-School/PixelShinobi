@@ -45,6 +45,11 @@ func _ready() -> void:
 	update_camera_transform()
 
 
+func _exit_tree() -> void:
+	if style_profile != null and style_profile.changed.is_connected(_on_style_profile_changed):
+		style_profile.changed.disconnect(_on_style_profile_changed)
+
+
 func _process(_delta: float) -> void:
 	update_camera_transform()
 
