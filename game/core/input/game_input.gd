@@ -1,0 +1,66 @@
+class_name GameInput
+extends RefCounted
+## Code-defined input actions for buttons and keys. They're registered at runtime, so the input
+## map lives in one reviewable place instead of serialized project settings.
+## Analog sticks and triggers are not actions: WeaveInput (and later movement) read the joypad
+## axes directly, so they get raw values and custom deadzones.
+
+const DASH := &"dash"
+const LIGHT := &"light"
+const HEAVY := &"heavy"
+## Keyboard stand-ins for the triggers: Shift = RT (weave), Ctrl = LT (twin weave, together with Shift).
+const WEAVE_KEY := &"weave_key"
+const TWIN_KEY := &"twin_key"
+## Keyboard stand-ins for the right stick (arrows) and the left stick (IJKL) while weaving.
+const SIGN_UP := &"sign_up"
+const SIGN_RIGHT := &"sign_right"
+const SIGN_DOWN := &"sign_down"
+const SIGN_LEFT := &"sign_left"
+const LSIGN_UP := &"lsign_up"
+const LSIGN_RIGHT := &"lsign_right"
+const LSIGN_DOWN := &"lsign_down"
+const LSIGN_LEFT := &"lsign_left"
+
+
+## Safe to call repeatedly; existing actions are left untouched.
+static func ensure_actions() -> void:
+	_add(DASH, [_joy(JOY_BUTTON_A), _key(KEY_SPACE)])
+	_add(LIGHT, [_joy(JOY_BUTTON_X), _mouse(MOUSE_BUTTON_LEFT)])
+	_add(HEAVY, [_joy(JOY_BUTTON_Y), _mouse(MOUSE_BUTTON_RIGHT)])
+	_add(WEAVE_KEY, [_key(KEY_SHIFT)])
+	_add(TWIN_KEY, [_key(KEY_CTRL)])
+	_add(SIGN_UP, [_key(KEY_UP)])
+	_add(SIGN_RIGHT, [_key(KEY_RIGHT)])
+	_add(SIGN_DOWN, [_key(KEY_DOWN)])
+	_add(SIGN_LEFT, [_key(KEY_LEFT)])
+	_add(LSIGN_UP, [_key(KEY_I)])
+	_add(LSIGN_RIGHT, [_key(KEY_L)])
+	_add(LSIGN_DOWN, [_key(KEY_K)])
+	_add(LSIGN_LEFT, [_key(KEY_J)])
+
+
+static func _add(action: StringName, events: Array) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action, 0.2)
+	for e: InputEvent in events:
+		InputMap.action_add_event(action, e)
+
+
+static func _joy(button: JoyButton) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.device = -1 # any controller
+	e.button_index = button
+	return e
+
+
+static func _key(key: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = key
+	return e
+
+
+static func _mouse(button: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	return e
