@@ -37,3 +37,5 @@ command line.
   runners returned 0 for the passing test and 1 for an intentional failing test; the
   temporary failure probe was removed. AGENTS.md's direct command remains valid.
 - Awaiting independent review and human merge.
+- Integrated latest local main (T-004) and added a GUT bridge for its standalone
+  flick-detector checks, so the common runner covers controller regression checks too.
