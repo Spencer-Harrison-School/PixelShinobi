@@ -21,7 +21,7 @@ that nature visibly changes a jutsu.
 | T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | done | none |
 | T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | done | T-003, T-022 |
 | T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | todo | T-005 |
-| T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | todo | T-001 |
+| T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | review | T-001 |
 | T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005, T-016 |
 | T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | todo | none |
 | T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | done | T-009, T-002 |
