@@ -10,7 +10,7 @@
 Create the `Resource` classes from `docs/tech/architecture.md`:
 - saved resources: `Nature`, `JutsuDef`, `ScrollDef`, `TaijutsuStyle`, `TaijutsuMove`,
   `EnemyDef`;
-- runtime data (RefCounted): `WeaveResult`, `JutsuCast`.
+- runtime data (RefCounted): `JutsuCast`. (`Sign` and `WeaveResult` come from T-004.)
 
 Add milestone-1 starter data:
 - natures: Ember and Tide (verbs plus the colors from `art/characters/shinobi/palettes.json`);
@@ -27,7 +27,7 @@ Add milestone-1 starter data:
 - [ ] All classes have `class_name`, static types and exported tunables.
 - [ ] These load: `data/natures/ember.tres`, `data/natures/tide.tres`,
       `data/jutsu/bullet.tres`, `data/jutsu/wall.tres`, `data/taijutsu/wind_step.tres`.
-- [ ] Signs are an enum (`UP`, `RIGHT`, `DOWN`, `LEFT`) shared by all of the code.
+- [ ] Recipes use the `Sign` enum from T-004 (if T-004 hasn't landed yet, coordinate in its task file).
 - [ ] The project imports headless with no errors.
 
 ## Notes

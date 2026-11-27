@@ -3,7 +3,7 @@
 - **Owner:** claude
 - **Status:** todo
 - **Branch:** `claude/T-003-jutsu-matcher`
-- **Depends on:** T-001, T-002
+- **Depends on:** T-001, T-002, T-004
 
 ## Goal
 
