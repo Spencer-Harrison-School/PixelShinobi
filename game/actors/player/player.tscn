@@ -1,11 +1,30 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player_controller.gd" id="1"]
 [ext_resource type="PackedScene" path="res://actors/player/model/shinobi_mage.glb" id="2"]
+[ext_resource type="Script" path="res://core/weave/weave_input.gd" id="3"]
+[ext_resource type="Script" path="res://jutsu/spawner/jutsu_spawner.gd" id="4"]
+[ext_resource type="Script" path="res://render/shinobi_nature_renderer.gd" id="5"]
+[ext_resource type="Script" path="res://actors/player/player_animator.gd" id="6"]
+[ext_resource type="Script" path="res://actors/player/overhead_weave_display.gd" id="7"]
+[ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="8"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.35
 height = 1.7
+
+[sub_resource type="ShaderMaterial" id="ContactShadowMat"]
+shader = ExtResource("8")
+shader_parameter/shadow_tint = Color(0.22, 0.29, 0.5, 1)
+shader_parameter/shadow_strength = 0.48
+shader_parameter/bands = 2
+shader_parameter/shape_boxiness = 0.0
+shader_parameter/inner_radius = 0.32
+shader_parameter/outer_radius = 0.92
+
+[sub_resource type="QuadMesh" id="ContactShadowMesh"]
+size = Vector2(1.35, 1.35)
+orientation = 1
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -19,3 +38,29 @@ shape = SubResource("BodyShape")
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="ShinobiMage" parent="Visual" instance=ExtResource("2")]
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("ContactShadowMat")
+mesh = SubResource("ContactShadowMesh")
+
+[node name="WeaveInput" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="JutsuSpawner" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="ShinobiNatureRenderer" type="Node" parent="." node_paths=PackedStringArray("model_root")]
+script = ExtResource("5")
+model_root = NodePath("../Visual/ShinobiMage")
+
+[node name="PlayerAnimator" type="Node" parent="." node_paths=PackedStringArray("model_root", "nature_renderer")]
+script = ExtResource("6")
+model_root = NodePath("../Visual/ShinobiMage")
+nature_renderer = NodePath("../ShinobiNatureRenderer")
+
+[node name="OverheadWeaveDisplay" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, 0)
+script = ExtResource("7")

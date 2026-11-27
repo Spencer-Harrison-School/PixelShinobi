@@ -1,0 +1,252 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
+[ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam"]
+[ext_resource type="Script" path="res://render/environment_lighting_controller.gd" id="3_light"]
+[ext_resource type="Script" path="res://render/edge_pass.gd" id="4_edge"]
+[ext_resource type="Resource" path="res://render/default_visual_style_profile.tres" id="5_profile"]
+[ext_resource type="Script" path="res://rooms/arena_main.gd" id="6_arena"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="7_player"]
+[ext_resource type="Script" path="res://rooms/camera_rig.gd" id="8_rig"]
+[ext_resource type="Script" path="res://rooms/room_door.gd" id="9_door"]
+[ext_resource type="Script" path="res://rooms/encounter_director.gd" id="10_enc"]
+[ext_resource type="Resource" path="res://data/enemies/grunt.tres" id="11_grunt_def"]
+[ext_resource type="Script" path="res://core/data/enemy_def.gd" id="12_enemy_def"]
+[ext_resource type="PackedScene" path="res://ui/combat_hud.tscn" id="13_hud"]
+[ext_resource type="Material" path="res://render/materials/arena_floor.tres" id="14_mat_floor"]
+[ext_resource type="Material" path="res://render/materials/stone_architecture.tres" id="15_mat_stone"]
+[ext_resource type="Material" path="res://render/materials/terracotta_block.tres" id="16_mat_door"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.09, 0.11, 0.16, 1)
+ambient_light_source = 3
+ambient_light_energy = 0.3
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(27, 1, 22)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(27, 1, 22)
+
+[sub_resource type="BoxMesh" id="WestWallMesh"]
+size = Vector3(1, 2, 21)
+
+[sub_resource type="BoxShape3D" id="WestWallShape"]
+size = Vector3(1, 2, 21)
+
+[sub_resource type="BoxMesh" id="EastWallMesh"]
+size = Vector3(1, 2, 21)
+
+[sub_resource type="BoxShape3D" id="EastWallShape"]
+size = Vector3(1, 2, 21)
+
+[sub_resource type="BoxMesh" id="SouthWallMesh"]
+size = Vector3(27, 2, 1)
+
+[sub_resource type="BoxShape3D" id="SouthWallShape"]
+size = Vector3(27, 2, 1)
+
+[sub_resource type="BoxMesh" id="NorthSideMesh"]
+size = Vector3(11.5, 2, 1)
+
+[sub_resource type="BoxShape3D" id="NorthSideShape"]
+size = Vector3(11.5, 2, 1)
+
+[sub_resource type="BoxMesh" id="DoorMesh"]
+size = Vector3(3, 2, 0.6)
+
+[sub_resource type="BoxShape3D" id="DoorShape"]
+size = Vector3(3, 2, 0.6)
+
+[node name="ArenaMain" type="Control" node_paths=PackedStringArray("world_viewport", "display_rect", "backdrop_rect", "ui_layer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_render")
+style_profile = ExtResource("5_profile")
+world_viewport = NodePath("WorldViewport")
+display_rect = NodePath("DisplayRect")
+backdrop_rect = NodePath("Backdrop")
+ui_layer = NodePath("UILayer")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.07, 1)
+
+[node name="DisplayRect" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="WorldViewport" type="SubViewport" parent="."]
+msaa_3d = 0
+screen_space_aa = 0
+use_taa = false
+use_debanding = false
+canvas_item_default_texture_filter = 0
+audio_listener_enable_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="ArenaWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "edge_pass", "player", "encounter_director", "combat_hud", "door")]
+script = ExtResource("6_arena")
+render_controller = NodePath("../..")
+camera_controller = NodePath("PixelCameraController")
+lighting_controller = NodePath("EnvironmentLightingController")
+edge_pass = NodePath("EdgePass")
+player = NodePath("Player")
+encounter_director = NodePath("EncounterDirector")
+combat_hud = NodePath("../../UILayer/CombatHUD")
+door = NodePath("Door")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldViewport/ArenaWorld"]
+environment = SubResource("Environment_arena")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="WorldViewport/ArenaWorld"]
+transform = Transform3D(0.819152, -0.426207, 0.383846, 0, 0.669131, 0.743145, -0.573576, -0.608749, 0.54812, 0, 14, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.55
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.85
+shadow_blur = 1.35
+directional_shadow_mode = 0
+directional_shadow_max_distance = 50.0
+
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root")]
+script = ExtResource("3_light")
+style_profile = ExtResource("5_profile")
+world_environment = NodePath("../WorldEnvironment")
+key_light = NodePath("../KeyLight")
+material_root = NodePath("..")
+
+[node name="EdgePass" type="MeshInstance3D" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("key_light")]
+script = ExtResource("4_edge")
+style_profile = ExtResource("5_profile")
+key_light = NodePath("../KeyLight")
+
+[node name="Floor" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(0, -0.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/Floor"]
+gi_mode = 1
+material_override = ExtResource("14_mat_floor")
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/Floor"]
+shape = SubResource("FloorShape")
+
+[node name="WestWall" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(-13, 1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/WestWall"]
+gi_mode = 1
+material_override = ExtResource("15_mat_stone")
+mesh = SubResource("WestWallMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/WestWall"]
+shape = SubResource("WestWallShape")
+
+[node name="EastWall" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(13, 1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/EastWall"]
+gi_mode = 1
+material_override = ExtResource("15_mat_stone")
+mesh = SubResource("EastWallMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/EastWall"]
+shape = SubResource("EastWallShape")
+
+[node name="SouthWall" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(0, 1, 10)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/SouthWall"]
+gi_mode = 1
+material_override = ExtResource("15_mat_stone")
+mesh = SubResource("SouthWallMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/SouthWall"]
+shape = SubResource("SouthWallShape")
+
+[node name="NorthWest" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(-7.25, 1, -10)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/NorthWest"]
+gi_mode = 1
+material_override = ExtResource("15_mat_stone")
+mesh = SubResource("NorthSideMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/NorthWest"]
+shape = SubResource("NorthSideShape")
+
+[node name="NorthEast" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(7.25, 1, -10)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/NorthEast"]
+gi_mode = 1
+material_override = ExtResource("15_mat_stone")
+mesh = SubResource("NorthSideMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/NorthEast"]
+shape = SubResource("NorthSideShape")
+
+[node name="Door" type="StaticBody3D" parent="WorldViewport/ArenaWorld"]
+position = Vector3(0, 1, -10)
+script = ExtResource("9_door")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldViewport/ArenaWorld/Door"]
+gi_mode = 1
+material_override = ExtResource("16_mat_door")
+mesh = SubResource("DoorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldViewport/ArenaWorld/Door"]
+shape = SubResource("DoorShape")
+
+[node name="Player" parent="WorldViewport/ArenaWorld" instance=ExtResource("7_player")]
+position = Vector3(0, 0.05, 1.5)
+
+[node name="EncounterDirector" type="Node3D" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("target")]
+script = ExtResource("10_enc")
+enemy_definitions = Array[ExtResource("12_enemy_def")]([ExtResource("11_grunt_def")])
+wave_counts = Array[int]([5, 8, 12])
+spawn_radius = 6.5
+target = NodePath("../Player")
+
+[node name="CameraRig" type="Node3D" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("target")]
+script = ExtResource("8_rig")
+target = NodePath("../Player")
+
+[node name="Camera3D" type="Camera3D" parent="WorldViewport/ArenaWorld/CameraRig"]
+current = false
+
+[node name="PixelCameraController" type="Camera3D" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("camera_rig")]
+projection = 1
+current = true
+size = 18.0
+near = 0.1
+far = 150.0
+script = ExtResource("2_cam")
+style_profile = ExtResource("5_profile")
+camera_rig = NodePath("../CameraRig")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="CombatHUD" parent="UILayer" instance=ExtResource("13_hud")]
