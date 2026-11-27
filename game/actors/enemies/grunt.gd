@@ -1,8 +1,8 @@
 class_name Grunt
 extends CharacterBody3D
-## Shared hit contract: damage, knockback: Vector3, status: Dictionary, source: Node.
-## Status keys: burn_dps/burn_duration, soak_duration, slow_amount/slow_duration,
-## stun_duration. Statuses refresh duration and retain the stronger magnitude.
+## Takes hits in the shared Hit format (core/combat/hit.gd) and tracks statuses with a
+## StatusSet (burning, soaked, slowed, stunned), so jutsu, taijutsu and ground patches all
+## reach it through take_hit(). A stun holds the grunt in HIT_STUN for its duration.
 
 signal died(position: Vector3)
 signal health_changed(current: float, maximum: float)
@@ -21,11 +21,7 @@ var _remaining: float = 0.0
 var _direction: Vector3 = Vector3.ZERO
 var _impulse: Vector3 = Vector3.ZERO
 var _attack_hit: bool = false
-var _burn_remaining: float = 0.0
-var _burn_dps: float = 0.0
-var _soak_remaining: float = 0.0
-var _slow_remaining: float = 0.0
-var _slow_amount: float = 0.0
+var statuses := StatusSet.new()
 var _material: StandardMaterial3D
 
 @onready var visual: Node3D = $Visual
@@ -37,6 +33,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	health = maxf(0.0, definition.max_health)
+	statuses.status_added.connect(func(id: StringName) -> void: status_changed.emit(id, true))
+	statuses.status_expired.connect(func(id: StringName) -> void: status_changed.emit(id, false))
 	var body_shape: CapsuleShape3D = $CollisionShape3D.shape.duplicate() as CapsuleShape3D
 	body_shape.radius = profile.body_radius
 	$CollisionShape3D.shape = body_shape
@@ -69,7 +67,7 @@ func _physics_process(delta: float) -> void:
 					state = State.WINDUP
 					_remaining = maxf(0.0, definition.telegraph_time)
 				else:
-					desired = offset.normalized() * definition.move_speed * (1.0 - _slow_amount) + _separation()
+					desired = offset.normalized() * definition.move_speed * statuses.move_speed_factor() + _separation()
 		State.WINDUP:
 			if _remaining <= 0.0:
 				state = State.LUNGE
@@ -97,34 +95,33 @@ func _physics_process(delta: float) -> void:
 func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD:
 		return
-	var damage: float = float(hit.get("damage", 0.0))
+	var damage: float = Hit.damage_of(hit)
 	if is_finite(damage) and damage > 0.0:
 		_damage(damage)
 	if state == State.DEAD:
 		return
-	var knockback: Variant = hit.get("knockback", Vector3.ZERO)
-	if knockback is Vector3 and (knockback as Vector3).is_finite():
-		_impulse += (knockback as Vector3) * (1.0 - definition.knockback_resistance)
+	var knockback: Vector3 = Hit.knockback_of(hit)
+	if knockback.is_finite():
+		_impulse += knockback * (1.0 - definition.knockback_resistance)
 		_impulse.y = 0.0
-	var status: Dictionary = hit.get("status", {})
-	_apply_status(status)
-	if damage > 0.0 or not _impulse.is_zero_approx():
+	statuses.apply_hit(hit)
+	var hold: float = profile.hit_stun_time if damage > 0.0 or not knockback.is_zero_approx() else 0.0
+	if statuses.is_stunned():
+		hold = maxf(hold, statuses.remaining(StatusSet.STUNNED))
+	if hold > 0.0:
 		var hit_remaining: float = _remaining if state == State.HIT_STUN else 0.0
 		state = State.HIT_STUN
-		_remaining = maxf(hit_remaining, profile.hit_stun_time)
+		_remaining = maxf(hit_remaining, hold)
 	_update_visual()
 
 
 func has_status(status: StringName) -> bool:
-	match status:
-		&"burning": return _burn_remaining > 0.0
-		&"soaked": return _soak_remaining > 0.0
-		&"slowed": return _slow_remaining > 0.0
-		&"stunned": return state == State.HIT_STUN and _remaining > 0.0
-	return false
+	return statuses.has(status)
 
 
 func _damage(amount: float) -> void:
+	if state == State.DEAD:
+		return
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, definition.max_health)
 	if health <= 0.0:
@@ -134,43 +131,10 @@ func _damage(amount: float) -> void:
 		queue_free()
 
 
-func _apply_status(status: Dictionary) -> void:
-	var burn_duration: float = maxf(0.0, float(status.get("burn_duration", 0.0)))
-	if burn_duration > 0.0:
-		if _burn_remaining <= 0.0:
-			status_changed.emit(&"burning", true)
-		_burn_remaining = maxf(_burn_remaining, burn_duration)
-		_burn_dps = maxf(_burn_dps, float(status.get("burn_dps", 0.0)))
-	var soak_duration: float = maxf(0.0, float(status.get("soak_duration", 0.0)))
-	if soak_duration > 0.0:
-		if _soak_remaining <= 0.0:
-			status_changed.emit(&"soaked", true)
-		_soak_remaining = maxf(_soak_remaining, soak_duration)
-	var slow_duration: float = maxf(0.0, float(status.get("slow_duration", 0.0)))
-	if slow_duration > 0.0:
-		_slow_remaining = maxf(_slow_remaining, slow_duration)
-		_slow_amount = maxf(_slow_amount, clampf(float(status.get("slow_amount", 0.0)), 0.0, 1.0))
-	var stun_duration: float = maxf(0.0, float(status.get("stun_duration", 0.0)))
-	if stun_duration > 0.0:
-		_remaining = maxf(_remaining if state == State.HIT_STUN else 0.0, stun_duration)
-		state = State.HIT_STUN
-
-
 func _update_statuses(delta: float) -> void:
-	if _burn_remaining > 0.0:
-		_damage(_burn_dps * minf(delta, _burn_remaining))
-		_burn_remaining = maxf(0.0, _burn_remaining - delta)
-		if _burn_remaining <= 0.0:
-			_burn_dps = 0.0
-			status_changed.emit(&"burning", false)
-	if _soak_remaining > 0.0:
-		_soak_remaining = maxf(0.0, _soak_remaining - delta)
-		if _soak_remaining <= 0.0:
-			status_changed.emit(&"soaked", false)
-	if _slow_remaining > 0.0:
-		_slow_remaining = maxf(0.0, _slow_remaining - delta)
-		if _slow_remaining <= 0.0:
-			_slow_amount = 0.0
+	var dot: float = statuses.tick(delta)
+	if dot > 0.0:
+		_damage(dot)
 
 
 func _separation() -> Vector3:
@@ -196,8 +160,8 @@ func _try_attack() -> void:
 	_attack_hit = true
 	if target.has_method("is_invulnerable") and target.call("is_invulnerable"):
 		return
-	var hit: Dictionary = {"damage": definition.attack_damage, "knockback": Vector3.ZERO,
-		"status": {}, "source": self}
+	var hit: Dictionary = Hit.make(definition.attack_damage, Vector3.ZERO, [], self,
+		definition.element, global_position)
 	attack_landed.emit(target, hit)
 	if target.has_method("take_hit"):
 		target.call("take_hit", hit)

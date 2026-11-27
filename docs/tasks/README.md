@@ -20,7 +20,7 @@ that nature visibly changes a jutsu.
 | T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | done | none |
 | T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | done | none |
 | T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | done | T-003, T-022 |
-| T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | todo | T-005 |
+| T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | done | T-005 |
 | T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | done | T-001 |
 | T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005, T-016 |
 | T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | done | none |

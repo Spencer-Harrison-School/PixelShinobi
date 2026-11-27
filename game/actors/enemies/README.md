@@ -16,21 +16,19 @@ scene and attack timings. `GruntProfile` supplies extra melee and visual tunable
 `data/enemies/grunt_profile.tres` is the default profile. Actor instances get their
 definition from the encounter director before entering the tree.
 
-Shared incoming hit dictionary:
+Incoming hits use the shared `Hit` format (`game/core/combat/hit.gd`). Build them with
+`Hit.make()` or `NatureVerbs.make_hit()` instead of writing dictionaries by hand:
 
 ```gdscript
-enemy.take_hit({
-    "damage": 10.0,
-    "knockback": Vector3(4.0, 0.0, 0.0), # horizontal velocity impulse
-    "status": {"burn_dps": 3.0, "burn_duration": 2.0, "soak_duration": 3.0},
-    "source": caster,
-})
+enemy.take_hit(Hit.make(10.0, Vector3(4.0, 0.0, 0.0), [StatusSet.burning(2.0, 3.0)], caster))
 ```
 
-Status also accepts `slow_amount` (fraction removed), `slow_duration`, and
-`stun_duration`. Durations refresh to the longer remaining duration; magnitudes
-retain the stronger value until the status expires. `has_status()` accepts
-`burning`, `soaked`, `slowed` and `stunned`. Death emits `died(position)` once.
+`status` is an array of `StatusSet` entries (burning, soaked, slowed, stunned). Each grunt
+holds a `StatusSet` (`statuses`): re-applying a status keeps the longer duration and the
+stronger dps or amount, burn damage ticks every physics frame, and a stun holds the grunt
+in hit-stun. `has_status()` accepts `burning`, `soaked`, `slowed` and `stunned`, and
+`status_changed(id, active)` fires as statuses start and end. Death emits `died(position)`
+once.
 
 `EncounterDirector` exposes `wave_counts`, `enemy_definitions`, optional local
 `spawn_points`, fallback `spawn_radius`, and `wave_delay`. It automatically connects
