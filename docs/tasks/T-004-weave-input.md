@@ -7,29 +7,29 @@
 
 ## Goal
 
-Build a `WeaveInput` node that turns trigger and stick input into rune flicks and a
-`WeaveResult`:
-- RT means a single weave with the right stick.
-- LT + RT means a twin weave with both sticks.
-
-Flick = deflection past 0.8, then a return below 0.3, snapped to the 4 cardinals.
+Build a `WeaveInput` node that turns trigger and stick input into signs and a `WeaveResult`
+(`docs/design/01-combat-and-magic.md` §1 and §5):
+- **Hold RT:** a weave with the right stick. While it's held, the right stick reads signs
+  instead of aiming, and the aim locks to its last direction.
+- **Hold LT + RT:** a twin weave with both sticks. LT alone does nothing.
+- **Flick:** deflection past 0.8, then a return below 0.3, snapped to the 4 cardinals.
+- **Release RT** emits the result.
+- **Dash** while weaving cancels it (no cost).
+- Signs are free; the chakra cost is charged at cast time (T-016 and the player, not here).
 
 ## May touch
 
 - `game/core/weave/weave_input.gd`
-- `game/project.godot` (input map only)
+- `game/project.godot` (input map: weave, twin weave, light, heavy)
 - `game/tests/core/`
 
 ## Done when
 
-- [ ] Input actions are defined in the input map for controller and for the provisional
-      keyboard and mouse scheme.
-- [ ] Signals: `rune_added(hand, rune)`, `weave_started(mode)`,
+- [ ] Input actions exist for controller and keyboard/mouse (the provisional scheme in the
+      design doc).
+- [ ] Signals: `sign_added(hand, sign)`, `weave_started(mode)`,
       `weave_released(result: WeaveResult)`, `weave_cancelled`.
-- [ ] Thresholds are exported variables.
-- [ ] Flick-detection logic is unit-tested with simulated vectors.
-- [ ] The weave-length cap is respected; extra flicks are ignored.
+- [ ] Thresholds and the maximum signs per hand (default 6) are exported.
+- [ ] Flick detection is unit-tested with simulated stick vectors.
 
 ## Notes
-
-- **Scope change (2026-11-27, design v0.2):** the right stick also aims; while RT is held, it reads signs and the aim locks to its last direction. LT alone does nothing. The keyboard/mouse scheme follows `01-combat-and-magic.md` §1. Each sign spends 1 chakra pip (`ChakraGauge`, T-016); refuse a sign when no chakra is left.

@@ -7,9 +7,15 @@
 
 ## Goal
 
-Create the `Resource` classes from `docs/tech/architecture.md` (Nature, Rune, RuneModifier,
-Seal, EnemyDef, Hat), plus `SpellSpec` and `WeaveResult` (RefCounted). Add starter `.tres` files
-for the Tide nature and the ↑ Bolt and ↓ Sigil runes.
+Create the `Resource` classes from `docs/tech/architecture.md`:
+- saved resources: `Nature`, `JutsuDef`, `ScrollDef`, `TaijutsuStyle`, `TaijutsuMove`,
+  `EnemyDef`;
+- runtime data (RefCounted): `WeaveResult`, `JutsuCast`.
+
+Add milestone-1 starter data:
+- natures: Ember and Tide (verbs plus the colors from `art/characters/shinobi/palettes.json`);
+- jutsu: Bullet (↑ →) and Wall (↓ ↓ ←);
+- a Wind Step style (X X X, X X Y, X Y, dash → X, hold Y).
 
 ## May touch
 
@@ -19,10 +25,9 @@ for the Tide nature and the ↑ Bolt and ↓ Sigil runes.
 ## Done when
 
 - [ ] All classes have `class_name`, static types and exported tunables.
-- [ ] `data/natures/tide.tres`, `data/runes/bolt.tres` and `data/runes/sigil.tres` exist and
-      load.
+- [ ] These load: `data/natures/ember.tres`, `data/natures/tide.tres`,
+      `data/jutsu/bullet.tres`, `data/jutsu/wall.tres`, `data/taijutsu/wind_step.tres`.
+- [ ] Signs are an enum (`UP`, `RIGHT`, `DOWN`, `LEFT`) shared by all of the code.
 - [ ] The project imports headless with no errors.
 
 ## Notes
-
-- **Scope change (2026-11-27, design v0.2):** also add `TaijutsuDef` and `Palette`; drop `Hat`. Rename the twin-weave resource `Seal` to `SealTechnique` (↓ is now the *Seal* form). `Nature` loses auto-cast fields and gains taijutsu finisher and dash effects. The starter `.tres` files are Tide, Bolt (↑) and Seal (↓).

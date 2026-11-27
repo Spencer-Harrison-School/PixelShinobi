@@ -1,13 +1,22 @@
 # Pixel Mages
 
-A cute survivors-like twin-stick roguelite. You play a tiny mage with a big floppy hat who
-weaves runes into spells.
+A fast, room-by-room roguelite brawler. You play a hooded shinobi mage who fights with
+taijutsu, harvests chakra from fallen enemies, and weaves hand signs into elemental ninjutsu.
+It's 3D rendered as pixel art.
 
 - Design: [docs/design/](docs/design/)
+- Decisions: [docs/decisions.md](docs/decisions.md)
 - Architecture: [docs/tech/architecture.md](docs/tech/architecture.md)
+- Rendering: [docs/art/rendering-spec.md](docs/art/rendering-spec.md)
 - Tasks: [docs/tasks/](docs/tasks/)
 - Agent rules: [AGENTS.md](AGENTS.md)
 
 ## Run
 
 Open `game/project.godot` in Godot 4.7.
+
+To preview the player model:
+
+```
+godot --path game res://actors/player/model/shinobi_preview.tscn
+```

@@ -21,6 +21,6 @@ lighting and quantized specular to `StylizedMaterial`.
 
 - [ ] Edges are 1 internal pixel thick. No edges from background pixels. Materials can opt out.
 - [ ] No pure black or white defaults.
-- [ ] Readability check with a dense crowd of slimes is in the notes.
+- [ ] Readability check with a full room of enemies (and the Shinobi Mage) is in the notes.
 
 ## Notes

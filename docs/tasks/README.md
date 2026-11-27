@@ -3,37 +3,57 @@
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) to make a new one.
 Agents update the status in both their task file and this table.
 
+Design: `docs/design/` **v0.3** (decisions #23–33).
+
 ## Milestone 1: Grey-box brawl
 
-Goal: one room, Tide only, a single enemy type in waves. The Shinobi Mage moves, dashes and
-lands a taijutsu combo; kills drop chakra; signs ↑ and ↓ cast through the full grammar.
-Placeholder animation is fine. Prove that **strike → harvest → weave** is fun.
-
-Design: `docs/design/` v0.2 (decisions #15–22). Tasks below were re-scoped on 2026-11-27; each
-affected task file has a "Scope change" note.
+Goal: one room, waves of grunts. The Shinobi Mage uses **Wind Step** taijutsu (light and heavy
+combo tree, dash), a recharging **chakra bar** with chakra flow, and weaves **Bullet** and
+**Wall** as **Ember** or **Tide**. Prove that **strike to fuel, weave to spend** is fun, and
+that nature visibly changes a jutsu.
 
 | ID | Task | Owner | Status | Depends on |
 |---|---|---|---|---|
 | T-001 | [Install GUT + test runner](T-001-gut-setup.md) | codex | todo | none |
 | T-002 | [Core data resources](T-002-data-resources.md) | claude | todo | none |
-| T-003 | [Rune (sign) resolver + tests](T-003-rune-resolver.md) | claude | todo | T-001, T-002 |
+| T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | todo | T-001, T-002 |
 | T-004 | [Weave input reader](T-004-weave-input.md) | codex | todo | T-002 |
-| T-005 | [Grey-box room, camera, movement, aim + dash](T-005-arena-player.md) | codex | todo | none |
-| T-006 | [Spell spawner + Bolt and Seal forms](T-006-spawner-forms.md) | claude | todo | T-003 |
-| T-007 | [Grunt enemy + room encounter waves](T-007-slimes-waves.md) | codex | todo | T-005 |
-| ~~T-008~~ | ~~Auto-cast + mana on the hat~~ (superseded by T-016, T-017) | n/a | dropped | |
+| T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | todo | none |
+| T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | todo | T-003, T-022 |
+| T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | todo | T-005 |
+| T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | todo | T-001 |
+| T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005, T-016 |
+| T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | todo | none |
+| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | todo | T-009, T-002 |
+| T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | todo | T-002 |
+| T-023 | [Combat HUD](T-023-combat-hud.md) | codex | todo | T-004, T-016 |
+
+**Start now (in parallel):** T-001, T-002, T-005, T-018 (codex has the most; T-018 can wait if
+needed). Then T-016, T-022, T-004 and T-007, then T-003, T-006, T-017 and T-023.
+
+## Render track (Gemini, in isolated test scenes)
+
+| ID | Task | Owner | Status | Depends on |
+|---|---|---|---|---|
 | T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | in-progress | none |
 | T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | todo | T-009 |
 | T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | todo | T-010 |
 | T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | todo | T-010 |
-| T-014 | Ninja-wizard model studies (on `codex/T-014-ninja-wizards`) | codex | done | none |
-| T-015 | [Shinobi model cleanup + design refocus](T-015-shinobi-refocus.md) | claude | done | T-014 |
-| T-016 | [Chakra gauge + wisps from fallen enemies](T-016-chakra.md) | codex | todo | T-002, T-007 |
-| T-017 | [Taijutsu combo + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005 |
-| T-018 | [Rig + placeholder animations for the Shinobi Mage](T-018-shinobi-rig.md) | codex | todo | T-015 |
-| T-019 | [Shinobi model in the render pipeline + palette swaps](T-019-shinobi-render.md) | gemini | todo | T-009, T-015 |
 
-Can start in parallel now: T-001, T-002, T-005, T-018, plus Gemini's render track.
+The render spec is `docs/art/rendering-spec.md`.
 
-Render phases run alongside gameplay, in isolated test scenes. The render spec is
-`docs/art/rendering-spec.md`.
+## Done
+
+| ID | Task | Owner |
+|---|---|---|
+| T-014 | Ninja-wizard model studies (on `codex/T-014-ninja-wizards`) | codex |
+| T-015 | [Shinobi model cleanup + design refocus](T-015-shinobi-refocus.md) | claude |
+| T-020 | Repo cleanup after the refocus | claude |
+| T-021 | Design v0.3: taijutsu styles, chakra bar, jutsu recipes, nature verbs | claude |
+
+## Milestone 2 preview (no tickets yet)
+
+- Styles: Stone Fist, Flowing Palm (rhythm healing).
+- Spark nature; Flash jutsu; 1 forbidden jutsu (twin weave).
+- Room rewards (pick 1 of 3): jutsu scrolls, seal scrolls, rank-ups, techniques; carry limit 4.
+- Floors (shuffled rooms + boss), shop room, gold.

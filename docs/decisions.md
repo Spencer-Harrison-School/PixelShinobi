@@ -26,3 +26,14 @@ Each entry is append-only. To change a locked design, add a new entry; don't edi
 | 20 | 2026-11-27 | The player character is the Shinobi Mage (Codex's Dusk Courier, cleaned up). No oversized hat; the hat-as-HUD idea is dropped, and the chakra gauge shows on the poncho trim | The human picked this model |
 | 21 | 2026-11-27 | Design docs say "signs" for runes; code keeps the `Rune*` names | Theme change only; avoids churn in planned code |
 | 22 | 2026-11-27 | Color variants are material swaps on one model (`art/characters/shinobi/palettes.json`), not separate files | One mesh to rig and animate |
+| 23 | 2026-11-27 | **Supersedes 5 and 21.** Jutsu are fixed hand-sign recipes learned from scrolls; there is no Form/Amplify/Graft grammar. Code uses `Jutsu*` names; `Rune*` is retired | Readable, bespoke effects; scrolls become the roguelite reward; the Naruto fantasy |
+| 24 | 2026-11-27 | **Supersedes 17.** Chakra is a bar that recharges on its own (slowly) plus **chakra flow** from taijutsu hits (finishers give more, diminishing on the same target); no recharge while weaving | The human's direction; strike to fuel, weave to spend |
+| 25 | 2026-11-27 | **Refines 16.** Taijutsu has light and heavy buttons on a shared combo tree; there are 3 styles (Stone Fist, Wind Step, Flowing Palm), one per run, chosen at the start | Depth without input complexity; style identity |
+| 26 | 2026-11-27 | Flowing Palm heals only on rhythm (a full string landed on rhythm), capped per room; getting hit breaks the rhythm | Skill-based sustain, not a safety net |
+| 27 | 2026-11-27 | Jutsu are agnostic to nature: a jutsu defines a shape, and the nature applies the same verbs to every shape | Content multiplies systemically; true to the lore |
+| 28 | 2026-11-27 | **Supersedes 22.** The chakra nature colors the whole mage (all material slots) and its jutsu; there are no separate cosmetic palettes in v1 | The human's direction; nature reads at a glance |
+| 29 | 2026-11-27 | Chakra is the only limit on jutsu: no cooldowns, no repeat-cast penalty | Let players play how they want; refine after playtests |
+| 30 | 2026-11-27 | Up to 4 carried jutsu; recipes are fixed and unique across the library (rank-ups never shorten them); a wrong sequence fizzles for a small cost; dash cancels a weave for free | No collisions; fair under pressure |
+| 31 | 2026-11-27 | **Supersedes 6.** Twin weave casts forbidden jutsu (rare scrolls). It's still rooted, slow-mo and interruptible | A clear home for the ultimate-tier fantasy |
+| 32 | 2026-11-27 | Scrolls are generic (any run): jutsu scrolls (active), seal scrolls (passive, must change how you play), rank-ups, techniques | A shared reward pool; builds come from combinations |
+| 33 | 2026-11-27 | v1 content: 3 natures, 3 styles, 3 jutsu shapes (Bullet, Wall, Flash), 1 forbidden jutsu. Milestone 1 uses Wind Step, Ember + Tide, and Bullet + Wall | Start small |
