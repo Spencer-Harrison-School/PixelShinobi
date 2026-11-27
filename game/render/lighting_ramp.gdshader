@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_schlick_ggx;
+render_mode diffuse_lambert, specular_schlick_ggx, cull_disabled;
 
 // Phase 2 + Phase 4 Stylized 3D Pixel-Art Surface Shader:
 // - Color-ramp quantized direct light (cool shadows / warm highlights)

@@ -24,7 +24,7 @@ that nature visibly changes a jutsu.
 | T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | todo | T-001 |
 | T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | claude | todo | T-002, T-005, T-016 |
 | T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | todo | none |
-| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | todo | T-009, T-002 |
+| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | review | T-009, T-002 |
 | T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | done | T-002 |
 | T-023 | [Combat HUD](T-023-combat-hud.md) | codex | todo | T-004, T-016 |
 
