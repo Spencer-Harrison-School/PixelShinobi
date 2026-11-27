@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="TaijutsuStyle" format=3]
+
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1_66v8c"]
+[ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2_l87u0"]
+
+[sub_resource type="Resource" id="Resource_ldnat"]
+script = ExtResource("1_66v8c")
+id = &"ws_cyclone_kick"
+display_name = "Cyclone Kick"
+damage = 18.0
+knockback = 7.0
+hitbox_size = Vector3(2.4, 1, 2.4)
+hitbox_offset = Vector3(0, 0.8, 0)
+active = 0.15
+recovery = 0.35
+cancel_window = 0.0
+lunge = 2.2
+chakra_flow = 8.0
+
+[sub_resource type="Resource" id="Resource_4tnfa"]
+script = ExtResource("1_66v8c")
+id = &"ws_rising_crescent"
+display_name = "Rising Crescent"
+damage = 9.0
+launch = 7.0
+stagger_time = 0.6
+startup = 0.1
+active = 0.1
+recovery = 0.3
+cancel_window = 0.0
+lunge = 0.6
+chakra_flow = 5.0
+
+[sub_resource type="Resource" id="Resource_7hsmq"]
+script = ExtResource("1_66v8c")
+id = &"ws_gale_heel"
+display_name = "Gale Heel"
+damage = 12.0
+knockback = 5.0
+startup = 0.1
+active = 0.1
+recovery = 0.3
+cancel_window = 0.0
+lunge = 1.8
+chakra_flow = 8.0
+is_finisher = true
+
+[sub_resource type="Resource" id="Resource_gg448"]
+script = ExtResource("1_66v8c")
+id = &"ws_wheel_kick"
+display_name = "Wheel Kick"
+damage = 7.0
+startup = 0.07
+recovery = 0.18
+lunge = 1.0
+chakra_flow = 3.0
+next_light = SubResource("Resource_7hsmq")
+next_heavy = SubResource("Resource_4tnfa")
+
+[sub_resource type="Resource" id="Resource_f3ioh"]
+script = ExtResource("1_66v8c")
+id = &"ws_swallow_dive"
+display_name = "Swallow Dive"
+damage = 8.0
+startup = 0.04
+active = 0.1
+lunge = 3.0
+chakra_flow = 3.0
+next_light = SubResource("Resource_gg448")
+
+[sub_resource type="Resource" id="Resource_0wqlv"]
+script = ExtResource("1_66v8c")
+id = &"ws_shoulder_breaker"
+display_name = "Shoulder Breaker"
+damage = 8.0
+stagger_time = 0.5
+breaks_guard = true
+startup = 0.12
+recovery = 0.28
+cancel_window = 0.0
+lunge = 1.4
+chakra_flow = 4.0
+
+[sub_resource type="Resource" id="Resource_0k4yg"]
+script = ExtResource("1_66v8c")
+id = &"ws_step_kick"
+display_name = "Step Kick"
+damage = 6.0
+startup = 0.06
+active = 0.07
+recovery = 0.16
+lunge = 1.2
+chakra_flow = 3.0
+next_light = SubResource("Resource_gg448")
+next_heavy = SubResource("Resource_0wqlv")
+
+[resource]
+script = ExtResource("2_l87u0")
+id = &"wind_step"
+display_name = "Wind Step"
+description = "Fast kicks that carry you forward. Mobility and the fastest chakra flow."
+root_light = SubResource("Resource_0k4yg")
+root_dash_light = SubResource("Resource_f3ioh")
+root_charge = SubResource("Resource_ldnat")
+charge_time = 0.45

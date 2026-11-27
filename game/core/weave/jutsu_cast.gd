@@ -1,0 +1,31 @@
+class_name JutsuCast
+extends RefCounted
+## A jutsu being cast: what, how strong, which nature, and where. Built after JutsuMatcher
+## matches and ChakraBar pays; JutsuSpawner turns it into nodes. Runtime only, never saved.
+
+var jutsu: JutsuDef
+## 1-based.
+var rank: int = 1
+var nature: Nature
+## The caster's active seal scrolls.
+var seals: Array[ScrollDef] = []
+## World-space aim direction on the ground plane (normalized).
+var aim: Vector3 = Vector3.FORWARD
+var origin: Vector3 = Vector3.ZERO
+var caster: Node3D
+
+
+static func create(p_jutsu: JutsuDef, p_nature: Nature, p_rank: int = 1) -> JutsuCast:
+	var c := JutsuCast.new()
+	c.jutsu = p_jutsu
+	c.nature = p_nature
+	c.rank = p_rank
+	return c
+
+
+func stats() -> JutsuRank:
+	return jutsu.rank_stats(rank) if jutsu else null
+
+
+func cost() -> float:
+	return jutsu.cost_at(rank) if jutsu else 0.0

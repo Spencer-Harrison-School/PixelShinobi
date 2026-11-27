@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Nature" format=3]
+
+[ext_resource type="Script" path="res://core/data/nature.gd" id="1_nnxo0"]
+
+[resource]
+script = ExtResource("1_nnxo0")
+id = &"ember"
+display_name = "Ember"
+element = 1
+damage_multiplier = 1.25
+burn_dps = 4.0
+burn_duration = 3.0
+knockback = 1.0
+ground_effect = 1
+ground_effect_radius = 1.5
+ground_effect_duration = 4.0
+ground_effect_dps = 5.0
+on_hit = 1
+on_hit_radius = 2.5
+on_hit_max_targets = 2
+slot_colors = Dictionary[String, Color]({
+"Cloak": Color(0.64705884, 0.20784314, 0.2509804, 1),
+"Eyes": Color(1, 0.7294118, 0.5058824, 1),
+"Hood": Color(0.27450982, 0.16862746, 0.23137255, 1),
+"Scarf": Color(0.21568628, 0.20784314, 0.24313726, 1),
+"Trim": Color(0.88235295, 0.6862745, 0.45490196, 1),
+"Trousers": Color(0.19215687, 0.18039216, 0.23529412, 1),
+"Wraps": Color(0.5764706, 0.5137255, 0.49803922, 1)
+})
+effect_color = Color(1, 0.47843137, 0.23921569, 1)

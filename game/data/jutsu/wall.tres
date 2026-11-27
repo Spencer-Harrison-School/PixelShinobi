@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JutsuDef" format=3]
+
+[ext_resource type="Script" path="res://core/data/jutsu_rank.gd" id="1_nvwq8"]
+[ext_resource type="Script" path="res://core/data/jutsu_def.gd" id="2_8v3x6"]
+
+[sub_resource type="Resource" id="Resource_g6vr5"]
+script = ExtResource("1_nvwq8")
+damage = 6.0
+size = 4.0
+lifetime = 4.0
+
+[sub_resource type="Resource" id="Resource_6v43m"]
+script = ExtResource("1_nvwq8")
+damage = 8.0
+size = 5.0
+lifetime = 5.0
+
+[sub_resource type="Resource" id="Resource_hvt68"]
+script = ExtResource("1_nvwq8")
+size = 6.0
+lifetime = 6.0
+
+[resource]
+script = ExtResource("2_8v3x6")
+id = &"wall"
+display_name = "Wall"
+description = "A wall across your aim that blocks and punishes anything crossing it."
+recipe = Array[int]([2, 2, 3])
+chakra_cost = 30.0
+ranks = Array[ExtResource("1_nvwq8")]([SubResource("Resource_g6vr5"), SubResource("Resource_6v43m"), SubResource("Resource_hvt68")])

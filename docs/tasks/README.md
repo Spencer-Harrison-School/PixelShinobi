@@ -15,7 +15,7 @@ that nature visibly changes a jutsu.
 | ID | Task | Owner | Status | Depends on |
 |---|---|---|---|---|
 | T-001 | [Install GUT + test runner](T-001-gut-setup.md) | codex | done | none |
-| T-002 | [Core data resources](T-002-data-resources.md) | claude | done | none |
+| T-002 | [Core data resources](T-002-data-resources.md) | claude | review | none |
 | T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | todo | T-001, T-002, T-004 |
 | T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | done | none |
 | T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | done | none |
