@@ -1,0 +1,19 @@
+{
+  "description": "Phase 2 artistic lighting ramp swatches (deep shadow -> shadow -> midtone -> light -> highlight). Shadows shift cool and highlights shift warm.",
+  "band_thresholds_default": [0.15, 0.35, 0.60, 0.85],
+  "environment_default": {
+    "key_light_color": "#ffebc7",
+    "key_light_energy": 1.55,
+    "ambient_sky_color": "#6b8fd6",
+    "ambient_ground_color": "#524540",
+    "ground_bounce_color": "#75614f",
+    "ambient_strength": 0.30,
+    "shadow_penumbra_bands": 3
+  },
+  "ramps": {
+    "ramp_default_warm_cool": ["#3d4f7a", "#7085ad", "#bdbec4", "#f5e8d1", "#fff5db"],
+    "ramp_cloth_soft": ["#454d85", "#7a87b8", "#c7c7d1", "#f7ebd6", "#fff7e6"],
+    "ramp_stone_crisp": ["#364770", "#697da1", "#b5b8ba", "#f0e3c9", "#fff2d6"],
+    "ramp_warm_metal": ["#2b3861", "#616e8f", "#b8b3a8", "#fae6bd", "#fffadb"]
+  }
+}

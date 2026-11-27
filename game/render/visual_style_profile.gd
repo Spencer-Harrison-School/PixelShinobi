@@ -1,0 +1,336 @@
+@tool
+class_name VisualStyleProfile
+extends Resource
+## Central runtime-configurable profile for the 3D pixel-art rendering pipeline.
+## See docs/art/rendering-spec.md for starting values and module responsibilities.
+
+const MIN_RESOLUTION := Vector2i(64, 36)
+
+enum IndirectLightMode {
+	AMBIENT_ONLY = 0,
+	VOXEL_GI = 1,
+	SDFGI = 2,
+}
+
+@export_group("Viewport & Scaling")
+@export var internal_resolution: Vector2i = Vector2i(640, 360):
+	set(value):
+		var clamped := Vector2i(
+			maxi(MIN_RESOLUTION.x, value.x),
+			maxi(MIN_RESOLUTION.y, value.y)
+		)
+		if internal_resolution == clamped:
+			return
+		internal_resolution = clamped
+		emit_changed()
+
+@export var integer_scaling: bool = true:
+	set(value):
+		if integer_scaling == value:
+			return
+		integer_scaling = value
+		emit_changed()
+
+@export_group("Camera")
+@export var camera_snap_enabled: bool = true:
+	set(value):
+		if camera_snap_enabled == value:
+			return
+		camera_snap_enabled = value
+		emit_changed()
+
+@export_range(30.0, 45.0, 0.5, "suffix:deg") var camera_pitch_degrees: float = 40.0:
+	set(value):
+		var clamped := clampf(value, 30.0, 45.0)
+		if is_equal_approx(camera_pitch_degrees, clamped):
+			return
+		camera_pitch_degrees = clamped
+		emit_changed()
+
+@export_range(2.0, 100.0, 0.5) var ortho_size: float = 18.0:
+	set(value):
+		var clamped := maxf(2.0, value)
+		if is_equal_approx(ortho_size, clamped):
+			return
+		ortho_size = clamped
+		emit_changed()
+
+@export var ortho_zoom_steps: Array[float] = [12.0, 18.0, 24.0]:
+	set(value):
+		ortho_zoom_steps = value
+		emit_changed()
+
+@export_group("Lighting")
+@export_range(1, 8, 1) var direct_light_bands: int = 4:
+	set(value):
+		var clamped := clampi(value, 1, 8)
+		if direct_light_bands == clamped:
+			return
+		direct_light_bands = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ambient_strength: float = 0.30:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ambient_strength, clamped):
+			return
+		ambient_strength = clamped
+		emit_changed()
+
+@export var key_light_color: Color = Color(1.0, 0.92, 0.78, 1.0):
+	set(value):
+		if key_light_color == value:
+			return
+		key_light_color = value
+		emit_changed()
+
+@export_range(0.0, 4.0, 0.05) var key_light_energy: float = 1.55:
+	set(value):
+		var clamped := clampf(value, 0.0, 4.0)
+		if is_equal_approx(key_light_energy, clamped):
+			return
+		key_light_energy = clamped
+		emit_changed()
+
+@export var ambient_sky_color: Color = Color(0.42, 0.56, 0.84, 1.0):
+	set(value):
+		if ambient_sky_color == value:
+			return
+		ambient_sky_color = value
+		emit_changed()
+
+@export var ambient_ground_color: Color = Color(0.32, 0.27, 0.25, 1.0):
+	set(value):
+		if ambient_ground_color == value:
+			return
+		ambient_ground_color = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ground_bounce_strength: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ground_bounce_strength, clamped):
+			return
+		ground_bounce_strength = clamped
+		emit_changed()
+
+@export var quantize_shadow_penumbra: bool = true:
+	set(value):
+		if quantize_shadow_penumbra == value:
+			return
+		quantize_shadow_penumbra = value
+		emit_changed()
+
+@export_range(1, 4, 1) var shadow_penumbra_bands: int = 3:
+	set(value):
+		var clamped := clampi(value, 1, 4)
+		if shadow_penumbra_bands == clamped:
+			return
+		shadow_penumbra_bands = clamped
+		emit_changed()
+
+@export_group("Environment")
+@export var ao_enabled: bool = true:
+	set(value):
+		if ao_enabled == value:
+			return
+		ao_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ao_strength: float = 0.25:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ao_strength, clamped):
+			return
+		ao_strength = clamped
+		emit_changed()
+
+@export_range(0.1, 3.0, 0.05) var ao_radius: float = 0.85:
+	set(value):
+		var clamped := clampf(value, 0.1, 3.0)
+		if is_equal_approx(ao_radius, clamped):
+			return
+		ao_radius = clamped
+		emit_changed()
+
+@export var ao_tint: Color = Color(0.22, 0.29, 0.50, 1.0):
+	set(value):
+		if ao_tint == value:
+			return
+		ao_tint = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var ao_light_affect: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(ao_light_affect, clamped):
+			return
+		ao_light_affect = clamped
+		emit_changed()
+
+@export var contact_shadows_enabled: bool = true:
+	set(value):
+		if contact_shadows_enabled == value:
+			return
+		contact_shadows_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var contact_shadow_strength: float = 0.48:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(contact_shadow_strength, clamped):
+			return
+		contact_shadow_strength = clamped
+		emit_changed()
+
+@export_range(1, 4, 1) var contact_shadow_bands: int = 2:
+	set(value):
+		var clamped := clampi(value, 1, 4)
+		if contact_shadow_bands == clamped:
+			return
+		contact_shadow_bands = clamped
+		emit_changed()
+
+@export var indirect_light_enabled: bool = true:
+	set(value):
+		if indirect_light_enabled == value:
+			return
+		indirect_light_enabled = value
+		emit_changed()
+
+@export var indirect_light_mode: IndirectLightMode = IndirectLightMode.SDFGI:
+	set(value):
+		if indirect_light_mode == value:
+			return
+		indirect_light_mode = value
+		emit_changed()
+
+@export_range(0.0, 3.0, 0.05) var indirect_light_energy: float = 0.85:
+	set(value):
+		var clamped := clampf(value, 0.0, 3.0)
+		if is_equal_approx(indirect_light_energy, clamped):
+			return
+		indirect_light_energy = clamped
+		emit_changed()
+
+@export_group("Edges & Rim")
+@export var edges_enabled: bool = true:
+	set(value):
+		if edges_enabled == value:
+			return
+		edges_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_highlight_strength: float = 0.45:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_highlight_strength, clamped):
+			return
+		edge_highlight_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_silhouette_strength: float = 0.52:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_silhouette_strength, clamped):
+			return
+		edge_silhouette_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_concave_strength: float = 0.36:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_concave_strength, clamped):
+			return
+		edge_concave_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var edge_convex_dark_strength: float = 0.22:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(edge_convex_dark_strength, clamped):
+			return
+		edge_convex_dark_strength = clamped
+		emit_changed()
+
+@export var edge_shadow_tint: Color = Color(0.36, 0.42, 0.62, 1.0):
+	set(value):
+		if edge_shadow_tint == value:
+			return
+		edge_shadow_tint = value
+		emit_changed()
+
+@export var edge_highlight_tint: Color = Color(1.18, 1.12, 0.96, 1.0):
+	set(value):
+		if edge_highlight_tint == value:
+			return
+		edge_highlight_tint = value
+		emit_changed()
+
+@export var rim_enabled: bool = true:
+	set(value):
+		if rim_enabled == value:
+			return
+		rim_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var rim_strength: float = 0.15:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(rim_strength, clamped):
+			return
+		rim_strength = clamped
+		emit_changed()
+
+@export var specular_enabled: bool = true:
+	set(value):
+		if specular_enabled == value:
+			return
+		specular_enabled = value
+		emit_changed()
+
+@export_group("Atmosphere & Post")
+@export var fog_enabled: bool = true:
+	set(value):
+		if fog_enabled == value:
+			return
+		fog_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var fog_strength: float = 0.10:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(fog_strength, clamped):
+			return
+		fog_strength = clamped
+		emit_changed()
+
+@export var bloom_enabled: bool = true:
+	set(value):
+		if bloom_enabled == value:
+			return
+		bloom_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var bloom_strength: float = 0.15:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(bloom_strength, clamped):
+			return
+		bloom_strength = clamped
+		emit_changed()
+
+@export var dither_enabled: bool = true:
+	set(value):
+		if dither_enabled == value:
+			return
+		dither_enabled = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var dither_strength: float = 0.10:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(dither_strength, clamped):
+			return
+		dither_strength = clamped
+		emit_changed()

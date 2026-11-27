@@ -37,3 +37,5 @@ design for the shinobi-brawler direction.
   - The model is **static** (no rig); T-018 covers rigging.
   - Codex's other two studies (Cinder Kite, Reed Oracle) stay on its branch, unused.
   - Claude's earlier T-013 prototypes were scrapped at the human's request.
+
+- Codex review after the human merged e798cb8: inspected the refocus and cleanup script, and verified the exported GLB in Blender as one mesh with 12 material slots and 1.8 m height. Godot import/render verification remains as recorded by Claude. Marked done following the human handoff.

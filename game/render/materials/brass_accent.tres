@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" script_class="StylizedMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://render/lighting_ramp.gdshader" id="1_shader"]
+[ext_resource type="Script" path="res://render/stylized_material.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://render/ramps/ramp_warm_metal.tres" id="3_ramp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+script = ExtResource("2_script")
+base_color = Color(0.84, 0.68, 0.36, 1)
+ramp_texture = ExtResource("3_ramp")
+band_thresholds = Vector4(0.18, 0.4, 0.65, 0.86)
+direct_light_bands = 4
+shadow_tint = Color(0.56, 0.64, 0.88, 1)
+shadow_tint_strength = 0.6
+highlight_tint = Color(1.12, 1.02, 0.82, 1)
+highlight_tint_strength = 0.55
+shadow_floor_strength = 0.28
+quantize_shadow_penumbra = true
+shadow_penumbra_bands = 3
+roughness = 0.42
+metallic = 0.45
+specular_band_count = 3
+specular_intensity = 0.65
+edge_strength = 1.0
+rim_strength = 0.25
+emission_color = Color(0, 0, 0, 1)
+emission_intensity = 0.0
