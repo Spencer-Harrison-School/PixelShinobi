@@ -1,7 +1,7 @@
 # T-005: Grey-box room, camera, movement, aim + dash
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-005-room-player`
 - **Depends on:** none
 
@@ -43,5 +43,8 @@ a fixed orthographic follow camera, and the player with movement, aim and a dash
   Captured and inspected the scene at 1280x720. A combined graphical test probe had a
   synthetic stick-aim check interrupted by real mouse motion; the deterministic headless
   probe passed. Physical controller playtesting remains part of T-004 acceptance.
-- Awaiting independent review and human merge. T-009 can replace the camera child
-  without modifying the logical follow position.
+- Independent Codex agent review found and verified the fix for joypad bindings defaulting
+  to device 0. Movement, aim and dash now match device indices 0, 1 and 3. No remaining
+  merge blockers; human explicitly authorized merging into main. Physical controller
+  playtesting of this room remains unverified.
+- T-009 can replace the camera child without modifying the logical follow position.
