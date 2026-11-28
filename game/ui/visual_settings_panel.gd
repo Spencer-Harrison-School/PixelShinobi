@@ -1,0 +1,313 @@
+class_name VisualSettingsPanel
+extends Control
+## Native-resolution toggleable Visual Settings drawer ([F2] or top-right button).
+## Lets the player toggle every atmospheric, lighting, reflection, fog, distortion,
+## water, bloom, and T3ssel8r geometry setting live in the starting room.
+
+signal panel_toggled(is_open: bool)
+signal freeze_enemies_toggled(frozen: bool)
+
+const TOGGLE_SECTIONS: Array[Dictionary] = [
+	{
+		"header": "T3SSEL8R GEOMETRY & LIGHTING",
+		"items": [
+			{"prop": "hue_shift_enabled", "label": "Hue-Shifted Illumination"},
+			{"prop": "quantized_lighting_enabled", "label": "Quantized Light & Penumbra"},
+			{"prop": "edges_enabled", "label": "1px Geometry Edges"},
+			{"prop": "camera_snap_enabled", "label": "Pixel Grid Camera Snap"},
+			{"prop": "rim_enabled", "label": "Rim Light Accents"},
+			{"prop": "specular_enabled", "label": "Quantized Specular"},
+		],
+	},
+	{
+		"header": "SHADOWS, AO & GLOBAL ILLUMINATION",
+		"items": [
+			{"prop": "dynamic_shadows_enabled", "label": "Dynamic 3D Shadows"},
+			{"prop": "ao_enabled", "label": "SSAO / Ambient Occlusion"},
+			{"prop": "contact_shadows_enabled", "label": "Contact Shadows"},
+			{"prop": "indirect_light_enabled", "label": "Global Illumination (SDFGI+SSIL)"},
+			{"prop": "baked_lighting_enabled", "label": "Baked Lighting & Probes"},
+			{"prop": "local_lights_enabled", "label": "Local Atmospheric Lights"},
+		],
+	},
+	{
+		"header": "ATMOSPHERE, WATER & REFLECTIONS",
+		"items": [
+			{"prop": "ssr_enabled", "label": "SSR (Screen-Space Reflections)"},
+			{"prop": "wet_surfaces_enabled", "label": "Wet Surface Reflections"},
+			{"prop": "water_enabled", "label": "Stylized Water Shader"},
+			{"prop": "volumetric_fog_enabled", "label": "Volumetric Fog & Magical Mist"},
+			{"prop": "fog_enabled", "label": "Atmospheric Distance Fog"},
+			{"prop": "screen_space_distortion_enabled", "label": "Screen-Space Distortion"},
+			{"prop": "emissions_enabled", "label": "HDR Emissions"},
+			{"prop": "bloom_enabled", "label": "Restrained HDR Bloom / Glow"},
+		],
+	},
+]
+
+var _profile: VisualStyleProfile
+var _is_open: bool = false
+var _enemies_frozen: bool = false
+var _syncing_ui: bool = false
+
+var _toggle_button: Button
+var _drawer_panel: PanelContainer
+var _res_button: Button
+var _freeze_button: Button
+var _checkboxes: Dictionary = {} # prop_name -> CheckBox
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_ui()
+	_refresh_from_profile()
+
+
+func _exit_tree() -> void:
+	if _profile != null and _profile.changed.is_connected(_on_profile_changed):
+		_profile.changed.disconnect(_on_profile_changed)
+
+
+func bind_profile(profile: VisualStyleProfile) -> void:
+	if _profile != null and _profile.changed.is_connected(_on_profile_changed):
+		_profile.changed.disconnect(_on_profile_changed)
+	_profile = profile
+	if _profile != null and not _profile.changed.is_connected(_on_profile_changed):
+		_profile.changed.connect(_on_profile_changed)
+	_refresh_from_profile()
+
+
+func set_panel_open(open: bool) -> void:
+	_is_open = open
+	if _drawer_panel != null:
+		_drawer_panel.visible = _is_open
+	_update_header_button()
+	panel_toggled.emit(_is_open)
+
+
+func toggle_panel() -> void:
+	set_panel_open(not _is_open)
+
+
+func is_panel_open() -> bool:
+	return _is_open
+
+
+func set_all_enabled(enabled: bool) -> void:
+	if _profile == null:
+		return
+	for key: String in get_toggle_keys():
+		_profile.set(key, enabled)
+	_refresh_from_profile()
+
+
+func get_toggle_keys() -> PackedStringArray:
+	var keys := PackedStringArray()
+	for section: Dictionary in TOGGLE_SECTIONS:
+		var items: Array = section["items"] as Array
+		for item_var: Variant in items:
+			var item: Dictionary = item_var as Dictionary
+			keys.append(String(item["prop"]))
+	return keys
+
+
+func set_toggle(prop_name: String, enabled: bool) -> void:
+	if _profile == null or not _checkboxes.has(prop_name):
+		return
+	_profile.set(prop_name, enabled)
+	_refresh_from_profile()
+
+
+func get_toggle(prop_name: String) -> bool:
+	if _profile == null:
+		return false
+	return bool(_profile.get(prop_name))
+
+
+func _build_ui() -> void:
+	# Compact top-right toggle pill button (always clickable, never blocks gameplay elsewhere).
+	_toggle_button = Button.new()
+	_toggle_button.name = "VisualsToggleButton"
+	_toggle_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_toggle_button.offset_left = -255.0
+	_toggle_button.offset_top = 18.0
+	_toggle_button.offset_right = -20.0
+	_toggle_button.offset_bottom = 52.0
+	_toggle_button.focus_mode = Control.FOCUS_NONE
+	_toggle_button.add_theme_font_size_override("font_size", 14)
+	_toggle_button.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0, 1.0))
+	_toggle_button.add_theme_stylebox_override("normal", _button_style(Color(0.08, 0.11, 0.19, 0.90), Color(0.45, 0.66, 0.95, 0.72)))
+	_toggle_button.add_theme_stylebox_override("hover", _button_style(Color(0.14, 0.19, 0.30, 0.95), Color(0.62, 0.82, 1.0, 0.90)))
+	_toggle_button.add_theme_stylebox_override("pressed", _button_style(Color(0.18, 0.25, 0.38, 0.96), Color(0.75, 0.90, 1.0, 1.0)))
+	_toggle_button.pressed.connect(toggle_panel)
+	add_child(_toggle_button)
+
+	# Collapsible drawer panel anchored along the right side above the controls legend.
+	_drawer_panel = PanelContainer.new()
+	_drawer_panel.name = "VisualsDrawer"
+	_drawer_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_drawer_panel.anchor_bottom = 1.0
+	_drawer_panel.offset_left = -360.0
+	_drawer_panel.offset_top = 60.0
+	_drawer_panel.offset_right = -20.0
+	_drawer_panel.offset_bottom = -112.0
+	_drawer_panel.visible = _is_open
+	_drawer_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.12, 0.92)))
+	add_child(_drawer_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_drawer_panel.add_child(margin)
+
+	var root_vbox := VBoxContainer.new()
+	root_vbox.add_theme_constant_override("separation", 8)
+	margin.add_child(root_vbox)
+
+	# Quick action buttons row 1: All ON / All OFF / Resolution
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 6)
+	root_vbox.add_child(action_row)
+
+	var btn_all_on := _make_small_button("All ON", Color(0.16, 0.32, 0.28, 0.95))
+	btn_all_on.pressed.connect(func() -> void: set_all_enabled(true))
+	action_row.add_child(btn_all_on)
+
+	var btn_all_off := _make_small_button("All OFF", Color(0.32, 0.16, 0.18, 0.95))
+	btn_all_off.pressed.connect(func() -> void: set_all_enabled(false))
+	action_row.add_child(btn_all_off)
+
+	_res_button = _make_small_button("640x360", Color(0.14, 0.20, 0.34, 0.95))
+	_res_button.pressed.connect(_on_toggle_resolution_pressed)
+	action_row.add_child(_res_button)
+
+	_freeze_button = _make_small_button("Freeze Foes", Color(0.22, 0.18, 0.32, 0.95))
+	_freeze_button.pressed.connect(_on_toggle_freeze_pressed)
+	action_row.add_child(_freeze_button)
+
+	# Scrollable list of all individual visual technique toggles.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_vbox.add_child(scroll)
+
+	var list_vbox := VBoxContainer.new()
+	list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_vbox.add_theme_constant_override("separation", 4)
+	scroll.add_child(list_vbox)
+
+	_checkboxes.clear()
+	for section: Dictionary in TOGGLE_SECTIONS:
+		var hdr := Label.new()
+		hdr.text = String(section["header"])
+		hdr.add_theme_font_size_override("font_size", 11)
+		hdr.add_theme_color_override("font_color", Color(0.62, 0.78, 0.98, 0.95))
+		list_vbox.add_child(hdr)
+
+		var items: Array = section["items"] as Array
+		for item_var: Variant in items:
+			var item: Dictionary = item_var as Dictionary
+			var prop_name: String = String(item["prop"])
+			var cb := CheckBox.new()
+			cb.name = "Toggle_%s" % prop_name
+			cb.text = String(item["label"])
+			cb.focus_mode = Control.FOCUS_NONE
+			cb.add_theme_font_size_override("font_size", 13)
+			cb.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98, 1.0))
+			cb.toggled.connect(func(pressed: bool) -> void: _on_checkbox_toggled(prop_name, pressed))
+			list_vbox.add_child(cb)
+			_checkboxes[prop_name] = cb
+
+		var sep := HSeparator.new()
+		sep.modulate = Color(0.45, 0.56, 0.78, 0.35)
+		list_vbox.add_child(sep)
+
+
+func _on_checkbox_toggled(prop_name: String, pressed: bool) -> void:
+	if _syncing_ui or _profile == null:
+		return
+	_profile.set(prop_name, pressed)
+	_update_header_button()
+
+
+func _on_toggle_resolution_pressed() -> void:
+	if _profile == null:
+		return
+	var is_low: bool = _profile.internal_resolution.x <= 320
+	_profile.internal_resolution = Vector2i(640, 360) if is_low else Vector2i(320, 180)
+	_refresh_from_profile()
+
+
+func _on_toggle_freeze_pressed() -> void:
+	_enemies_frozen = not _enemies_frozen
+	if _freeze_button != null:
+		_freeze_button.text = "Unfreeze" if _enemies_frozen else "Freeze Foes"
+	freeze_enemies_toggled.emit(_enemies_frozen)
+
+
+func _on_profile_changed() -> void:
+	_refresh_from_profile()
+
+
+func _refresh_from_profile() -> void:
+	_syncing_ui = true
+	if _profile != null:
+		for prop_name: Variant in _checkboxes.keys():
+			var key: String = String(prop_name)
+			var cb: CheckBox = _checkboxes[key] as CheckBox
+			if cb != null:
+				cb.button_pressed = bool(_profile.get(key))
+		if _res_button != null:
+			_res_button.text = "%dx%d" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
+	_syncing_ui = false
+	_update_header_button()
+
+
+func _update_header_button() -> void:
+	if _toggle_button == null:
+		return
+	var total: int = _checkboxes.size()
+	var active: int = 0
+	if _profile != null:
+		for prop_name: Variant in _checkboxes.keys():
+			if bool(_profile.get(String(prop_name))):
+				active += 1
+	var arrow: String = "▼" if _is_open else "▶"
+	_toggle_button.text = "%s [F2] VISUALS (%d/%d)" % [arrow, active, total]
+
+
+func _make_small_button(label_text: String, bg: Color) -> Button:
+	var btn := Button.new()
+	btn.text = label_text
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+	btn.add_theme_stylebox_override("normal", _button_style(bg, Color(0.55, 0.68, 0.90, 0.55)))
+	btn.add_theme_stylebox_override("hover", _button_style(bg.lightened(0.14), Color(0.75, 0.88, 1.0, 0.85)))
+	return btn
+
+
+func _panel_style(bg: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = Color(0.45, 0.60, 0.85, 0.62)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(5)
+	return sb
+
+
+func _button_style(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb

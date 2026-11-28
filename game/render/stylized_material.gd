@@ -3,7 +3,7 @@ class_name StylizedMaterial
 extends ShaderMaterial
 ## Stylized 3D pixel-art material backed by lighting_ramp.gdshader (or its double-sided variant).
 ## Profile overrides stay in private runtime fields so apply_profile() never mutates exported
-## properties or clobbers per-material penumbra opt-outs on shared .tres resources.
+## properties or clobbers per-material opt-outs on shared .tres resources.
 
 const LIGHTING_RAMP_SHADER_PATH := "res://render/lighting_ramp.gdshader"
 const LIGHTING_RAMP_DOUBLE_SIDED_SHADER_PATH := "res://render/lighting_ramp_double_sided.gdshader"
@@ -127,6 +127,38 @@ const DEFAULT_RAMP_PATH := "res://render/ramps/ramp_default_warm_cool.tres"
 		_ensure_shader()
 		set_shader_parameter("edge_strength", edge_strength)
 
+@export_group("Wet Surface Reflections")
+@export_range(0.0, 1.0, 0.01) var wetness_amount: float = 0.0:
+	set(value):
+		wetness_amount = clampf(value, 0.0, 1.0)
+		_ensure_shader()
+		set_shader_parameter("wetness_amount", wetness_amount)
+
+@export_range(0.02, 2.0, 0.01) var wetness_puddle_scale: float = 0.24:
+	set(value):
+		wetness_puddle_scale = clampf(value, 0.02, 2.0)
+		_ensure_shader()
+		set_shader_parameter("wetness_puddle_scale", wetness_puddle_scale)
+
+@export_range(0.06, 0.45, 0.005) var wetness_roughness: float = 0.075:
+	set(value):
+		wetness_roughness = clampf(value, 0.06, 0.45)
+		_ensure_shader()
+		set_shader_parameter("wetness_roughness", wetness_roughness)
+
+@export_range(0.0, 0.65, 0.01) var wetness_darken: float = 0.36:
+	set(value):
+		wetness_darken = clampf(value, 0.0, 0.65)
+		_ensure_shader()
+		set_shader_parameter("wetness_darken", wetness_darken)
+
+@export_range(0.0, 1.5, 0.05) var wetness_specular_boost: float = 0.65:
+	set(value):
+		wetness_specular_boost = clampf(value, 0.0, 1.5)
+		_ensure_shader()
+		set_shader_parameter("wetness_specular_boost", wetness_specular_boost)
+
+@export_group("Rim")
 @export_range(0.0, 1.0, 0.01) var rim_strength: float = 0.0:
 	set(value):
 		rim_strength = clampf(value, 0.0, 1.0)
@@ -162,6 +194,10 @@ var _has_profile_override: bool = false
 var _profile_direct_light_bands: int = 4
 var _profile_quantize_penumbra: bool = true
 var _profile_penumbra_bands: int = 3
+var _profile_hue_shift_enabled: bool = true
+var _profile_quantized_lighting_enabled: bool = true
+var _profile_wet_surfaces_enabled: bool = true
+var _profile_emissions_enabled: bool = true
 var _rim_enabled: bool = true
 var _profile_rim_strength: float = 0.15
 var _specular_enabled: bool = true
@@ -179,6 +215,10 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 	_profile_direct_light_bands = profile.direct_light_bands
 	_profile_quantize_penumbra = profile.quantize_shadow_penumbra
 	_profile_penumbra_bands = profile.shadow_penumbra_bands
+	_profile_hue_shift_enabled = profile.hue_shift_enabled
+	_profile_quantized_lighting_enabled = profile.quantized_lighting_enabled
+	_profile_wet_surfaces_enabled = profile.wet_surfaces_enabled
+	_profile_emissions_enabled = profile.emissions_enabled
 	_rim_enabled = profile.rim_enabled
 	_profile_rim_strength = profile.rim_strength
 	_specular_enabled = profile.specular_enabled
@@ -204,9 +244,12 @@ func _ensure_shader() -> void:
 func _sync_effective_lighting_overrides() -> void:
 	_ensure_shader()
 	var eff_bands: int = _profile_direct_light_bands if _has_profile_override else direct_light_bands
-	# Respect per-material quantize_shadow_penumbra opt-out (e.g., emissive eyes/spells).
 	var eff_quantize: bool = quantize_shadow_penumbra and (_profile_quantize_penumbra if _has_profile_override else true)
 	var eff_penumbra_bands: int = _profile_penumbra_bands if _has_profile_override else shadow_penumbra_bands
+	set_shader_parameter("hue_shift_enabled", _profile_hue_shift_enabled)
+	set_shader_parameter("quantized_lighting_enabled", _profile_quantized_lighting_enabled)
+	set_shader_parameter("wet_surfaces_enabled", _profile_wet_surfaces_enabled)
+	set_shader_parameter("emissions_enabled", _profile_emissions_enabled)
 	set_shader_parameter("direct_light_bands", eff_bands)
 	set_shader_parameter("quantize_shadow_penumbra", eff_quantize)
 	set_shader_parameter("shadow_penumbra_bands", eff_penumbra_bands)
@@ -234,6 +277,11 @@ func _sync_all_shader_params() -> void:
 	set_shader_parameter("specular_band_count", specular_band_count)
 	set_shader_parameter("specular_intensity", specular_intensity)
 	set_shader_parameter("edge_strength", edge_strength)
+	set_shader_parameter("wetness_amount", wetness_amount)
+	set_shader_parameter("wetness_puddle_scale", wetness_puddle_scale)
+	set_shader_parameter("wetness_roughness", wetness_roughness)
+	set_shader_parameter("wetness_darken", wetness_darken)
+	set_shader_parameter("wetness_specular_boost", wetness_specular_boost)
 	set_shader_parameter("rim_strength", rim_strength)
 	set_shader_parameter("rim_power", rim_power)
 	set_shader_parameter("rim_threshold", rim_threshold)

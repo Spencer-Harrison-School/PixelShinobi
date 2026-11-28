@@ -104,9 +104,17 @@ func _sync_shader_params() -> void:
 	var sil_str: float = style_profile.edge_silhouette_strength if style_profile != null else 0.52
 	var con_str: float = style_profile.edge_concave_strength if style_profile != null else 0.36
 	var dark_str: float = style_profile.edge_convex_dark_strength if style_profile != null else 0.22
+	var hue_shift_on: bool = style_profile.hue_shift_enabled if style_profile != null else true
 	var sh_tint: Color = style_profile.edge_shadow_tint if style_profile != null else Color(0.36, 0.42, 0.62, 1.0)
 	var hi_tint: Color = style_profile.edge_highlight_tint if style_profile != null else Color(1.18, 1.12, 0.96, 1.0)
 	var min_col: Color = style_profile.edge_min_outline_color if style_profile != null else Color(0.08, 0.09, 0.16, 1.0)
+	if not hue_shift_on:
+		var sh_l: float = sh_tint.get_luminance()
+		var hi_l: float = hi_tint.get_luminance()
+		var min_l: float = min_col.get_luminance()
+		sh_tint = Color(sh_l, sh_l, sh_l, 1.0)
+		hi_tint = Color(hi_l, hi_l, hi_l, 1.0)
+		min_col = Color(min_l, min_l, min_l, 1.0)
 
 	visible = enabled or debug_visualize_classes
 	_edge_material.set_shader_parameter("edges_enabled", enabled)
