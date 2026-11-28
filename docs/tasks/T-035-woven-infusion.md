@@ -35,7 +35,8 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - [x] Import and relevant GUT tests pass.
 - [ ] Actual-model lab and arena evidence reviewed at pixel scale.
 - [x] Independent agent review completed.
-- [ ] Human visual/controller acceptance and human merge.
+- [ ] Human visual/controller acceptance.
+- [x] Human authorized merge to main (2026-11-28).
 
 ## Notes
 
@@ -69,3 +70,5 @@ Prepared casting uses the current fixed sign recipes; reusable gesture recogniti
 
 - Handoff scope: T-032/T-033/T-034 task notes and checkboxes are updated with the integrated review evidence; their human art/controller acceptance remains unchecked.
 - 2026-11-28: Completed infusion, prepared fixed-recipe casts, HUD and lab integration. Final import, reproducible Blender export, all 39 clip validations, 131 GUT tests and independent review pass. Committed as the final stacked implementation branch; human merge and visual/controller acceptance remain pending.
+
+- 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.

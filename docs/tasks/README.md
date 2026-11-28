@@ -86,3 +86,7 @@ Both require human controller acceptance and independent review before merge.
 | T-035 | [Woven elemental infusion and integrated combat lab](T-035-woven-infusion.md) | codex | review | T-034 |
 
 This direction replaces the old milestone preview of Stone Fist/Flowing Palm rhythm rewards. T-028 integration, T-029 cloth/locomotion polish, human visual acceptance and independent review remain required.
+
+| T-036 | [Fluid combat in the shader lab](T-036-shader-lab-combat.md) | codex | done | T-027 live lab, T-032–T-035 |
+
+T-036 is complete and approved for merge by the human. T-032–T-035 implementation is included in that merge; their remaining art/controller acceptance stays recorded in their task files. T-028 gestures and T-029 cloth/locomotion work remain separate.

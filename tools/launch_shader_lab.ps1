@@ -4,10 +4,10 @@ param(
 
 if ([string]::IsNullOrWhiteSpace($GodotPath)) {
     $guiCandidate = "C:\Users\Spenc\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-    if (Test-Path $guiCandidate) {
-        $GodotPath = $guiCandidate
-    } elseif (-not [string]::IsNullOrWhiteSpace($env:GODOT)) {
+    if (-not [string]::IsNullOrWhiteSpace($env:GODOT)) {
         $GodotPath = $env:GODOT
+    } elseif (Test-Path $guiCandidate) {
+        $GodotPath = $guiCandidate
     } else {
         $GodotPath = "C:\Users\Spenc\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
     }

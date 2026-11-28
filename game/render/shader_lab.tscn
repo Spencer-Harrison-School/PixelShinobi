@@ -1,7 +1,7 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
-[ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam"]
+[ext_resource type="Script" path="res://render/shader_lab_camera.gd" id="2_cam"]
 [ext_resource type="Script" path="res://render/environment_lighting_controller.gd" id="3_light"]
 [ext_resource type="Script" path="res://render/edge_pass.gd" id="4_edge"]
 [ext_resource type="Script" path="res://render/shinobi_nature_renderer.gd" id="5_nat"]
@@ -11,6 +11,8 @@
 [ext_resource type="Material" path="res://render/materials/wet_courtyard_floor.tres" id="9_floor"]
 [ext_resource type="Material" path="res://render/materials/stone_architecture.tres" id="10_stone"]
 [ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="11_cs"]
+
+[ext_resource type="Script" path="res://render/shader_lab_input.gd" id="12_input"]
 
 [sub_resource type="Environment" id="Environment_lab"]
 background_mode = 1
@@ -185,3 +187,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="LabInputBridge" type="Node" parent="." node_paths=PackedStringArray("renderer", "controller")]
+script = ExtResource("12_input")
+renderer = NodePath("..")
+controller = NodePath("../WorldViewport/LabWorld")

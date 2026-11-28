@@ -31,6 +31,8 @@ signal died
 @export var acceleration: float = 35.0
 @export var gravity: float = 24.0
 @export var aim_deadzone: float = 0.2
+## Optional camera-relative control frame; the fixed-camera arena uses zero yaw.
+@export var control_yaw: float = 0.0
 @export var dash_distance: float = 4.0
 @export var dash_duration: float = 0.16
 @export var dash_cooldown: float = 0.5
@@ -164,7 +166,7 @@ func _physics_process(delta: float) -> void:
 
 	if enable_player_input:
 		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		heading = Vector3(movement.x, 0.0, movement.y)
+		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, control_yaw)
 		# Aim locks while weaving (design 01-combat-and-magic.md §1).
 		if state != State.WEAVE and state != State.TWIN_WEAVE:
 			_update_aim()
@@ -562,7 +564,7 @@ func _update_aim() -> void:
 				_await_aim_neutral = false
 			return
 		if not stick.is_zero_approx():
-			aim = Vector3(stick.x, 0.0, stick.y).normalized()
+			aim = Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, control_yaw)
 		return
 	var vp: Viewport = get_viewport()
 	if vp == null:

@@ -34,7 +34,8 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - [x] Import and relevant GUT tests pass.
 - [ ] Actual-model lab and arena evidence reviewed at pixel scale.
 - [x] Independent agent review completed.
-- [ ] Human visual/controller acceptance and human merge.
+- [ ] Human visual/controller acceptance.
+- [x] Human authorized merge to main (2026-11-28).
 
 ## Notes
 
@@ -45,3 +46,5 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - 2026-11-28: Added mage-rig sparring opponent, preserved grunt damage/telegraph/state logic, deterministic cosmetic hand-contact compatibility, directional recoil, private material response, bounded impact shader/audio and optional rumble/camera impulse. Local animation holds never modify simulation time. Regression suite passes 112/112; human paired-animation acceptance remains open.
 
 - 2026-11-28: Integrated independent review complete (131/131 tests rerun by reviewer). See `art/renders/fluid_combat/REVIEW.txt` and captures/timing JSON for evidence and remaining human acceptance. No merge performed.
+
+- 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.

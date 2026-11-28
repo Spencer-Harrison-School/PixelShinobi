@@ -1,0 +1,21 @@
+T-036 shader lab integration — 2026-11-28
+
+Default mode: Fluid Combat / Live Controls.
+Move WASD / left stick; aim mouse / right stick.
+Light LMB/X; heavy RMB/Y; dodge Space/A; weave Shift/RT + arrows/stick.
+Cast prepared technique E/RB; clear Backspace/Back.
+P pauses; Alt+left-drag orbits the debug camera; wheel zooms.
+Both styles and 24 individual strikes, mixed-chain loop, rigged target AI and infusion controls are available.
+Legacy presets remain under the Shinobi Mage model option.
+
+The actual player controller, shared move router, jutsu pipeline and sparring enemy run in the preview.
+Pause/slow playback use a local clock; actors remain under identity world transforms.
+The debug camera orbits independently, with camera-relative controls (default arena yaw remains zero).
+Source-clip timeline scrubbing samples poses without delivering hits.
+Reset and model switching clear spawned jutsu and restore weave eligibility.
+Shader and GLB reload update both live actors without clearing active infusion.
+Native UI consumes events first; a root input bridge forwards unhandled events to the world viewport.
+
+Validation: Godot 4.7.2 import; 145/145 GUT tests; clean independent review after five corrected findings.
+Forward+ captures at 640x360 and 320x180 alongside this file.
+Human explicitly authorized merge to main and ticket updates. Earlier martial-animation art/controller acceptance remains open in T-032–T-035; T-028 gestures and T-029 cloth remain separate.
