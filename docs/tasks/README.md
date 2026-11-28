@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-046**). Agents update the status in
+to make a new one, using the next unused number (next: **T-047**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -23,6 +23,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-040 | [Animation review mode in the shader lab](todo/T-040-lab-review-mode.md) | claude | T-038 |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](todo/T-041-mocap-kick-pilot.md) | claude | T-038 |
 | T-045 | [Use the motion capture to find what the model is missing](todo/T-045-mocap-body-gap.md) | claude | T-040, T-041 |
+| T-046 | [Base body with the new skeleton (rig only)](todo/T-046-base-body-rig.md) | claude | T-045 |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
 
 ## Completed
