@@ -23,6 +23,7 @@ enum ModelMode {
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
 const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshader"
+const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri.gdshader"
 
 const NATURE_PATHS: Array[String] = [
 	"res://data/natures/ember.tres",
@@ -89,7 +90,18 @@ var _grunt_dummy: Node3D
 var _anim_player: AnimationPlayer
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
+var _linear_smear_mesh: MeshInstance3D
 var _accent_light: OmniLight3D
+var _dust_root: Node3D
+var _dust_particles: Array[Dictionary] = []
+var _dust_mat: StandardMaterial3D
+
+var _glb_last_mtime: int = 0
+var _glb_poll_accum: float = 0.0
+var _camera_base_pos: Vector3 = Vector3(0.0, 0.98, 0.0)
+var _camera_jolt_enabled: bool = true
+var _foot_dust_enabled: bool = true
+var _prev_attack_progress: float = 0.0
 
 var _body_overlay_mat: ShaderMaterial
 var _arc_shader_mat: ShaderMaterial
@@ -146,9 +158,11 @@ func _ready() -> void:
 	_setup_hot_reloader()
 	_build_lab_ui()
 	_apply_nature_index(0)
-	_apply_target_mode()
-	_rebuild_uniform_inspector()
-	_play_clip(COMBO_CLIPS[0], true)
+	if camera_rig != null:
+		_camera_base_pos = camera_rig.position
+	_glb_last_mtime = FileAccess.get_modified_time(ProjectSettings.globalize_path(SHINOBI_GLB_PATH))
+	# Launch directly into the Sakuga Mae Geri showcase (all other presets/animations 1 click away).
+	activate_sakuga_mae_geri_preset()
 
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
@@ -167,7 +181,10 @@ func _process(delta: float) -> void:
 		_reload_flash_timer = maxf(0.0, _reload_flash_timer - delta)
 		_update_status_banner_style()
 
+	_poll_glb_hot_reload(delta)
 	_update_animation_and_attack_progress(delta)
+	_update_dust_particles(delta)
+	_update_camera_jolt()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -204,6 +221,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_R:
 				if hot_reloader != null:
 					hot_reloader.force_reload_all()
+			KEY_G:
+				reload_animations_from_glb()
 			KEY_F1:
 				_cycle_resolution()
 			KEY_H:
@@ -345,6 +364,26 @@ func _spawn_models_and_vfx() -> void:
 	_slash_arc_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_slash_arc_pivot.add_child(_slash_arc_mesh)
 
+	# 3b. Linear Sakuga Thrust Smear & Speed-Lines Mesh (crossed tapered planes along +Z kick vector).
+	_linear_smear_mesh = MeshInstance3D.new()
+	_linear_smear_mesh.name = "LinearSmearMesh"
+	_linear_smear_mesh.mesh = _build_linear_thrust_smear_mesh(0.18, 2.05, 0.34, 0.92)
+	_linear_smear_mesh.material_override = _arc_shader_mat
+	_linear_smear_mesh.position = Vector3(0.14, 0.94, 0.05)
+	_linear_smear_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_linear_smear_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_linear_smear_mesh.visible = false
+	model_turntable.add_child(_linear_smear_mesh)
+
+	# 3c. Grounded Foot-Dust Container (restrained physical dust puffs on launch & plant).
+	_dust_root = Node3D.new()
+	_dust_root.name = "FootDustRoot"
+	model_turntable.add_child(_dust_root)
+	_dust_mat = StandardMaterial3D.new()
+	_dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_dust_mat.albedo_color = Color(0.76, 0.72, 0.64, 0.72)
+
 	# 4. Nature-tinted accent light near the model so wet floor SSR & rim catch attack glow.
 	_accent_light = OmniLight3D.new()
 	_accent_light.name = "AttackAccentLight"
@@ -431,6 +470,224 @@ func _build_crescent_arc_mesh(inner_r: float, outer_r: float, sweep_deg: float, 
 	return st.commit()
 
 
+func _build_linear_thrust_smear_mesh(z_start: float, z_end: float, half_w_start: float, half_w_end: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segments: int = 12
+	# Build two crossed planes (horizontal + vertical) so the linear smear reads crisply from 3/4 side & ortho views.
+	for plane_idx: int in range(2):
+		for i: int in range(segments):
+			var t0: float = float(i) / float(segments)
+			var t1: float = float(i + 1) / float(segments)
+			var z0: float = lerpf(z_start, z_end, t0)
+			var z1: float = lerpf(z_start, z_end, t1)
+			var w0: float = lerpf(half_w_start, half_w_end, t0)
+			var w1: float = lerpf(half_w_start, half_w_end, t1)
+			var a0: Vector3
+			var b0: Vector3
+			var a1: Vector3
+			var b1: Vector3
+			var nrm: Vector3
+			if plane_idx == 0:
+				a0 = Vector3(-w0, 0.0, z0)
+				b0 = Vector3(w0, 0.0, z0)
+				a1 = Vector3(-w1, 0.0, z1)
+				b1 = Vector3(w1, 0.0, z1)
+				nrm = Vector3.UP
+			else:
+				a0 = Vector3(0.0, -w0 * 0.72, z0)
+				b0 = Vector3(0.0, w0 * 0.72, z0)
+				a1 = Vector3(0.0, -w1 * 0.72, z1)
+				b1 = Vector3(0.0, w1 * 0.72, z1)
+				nrm = Vector3.RIGHT
+
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t0, 0.0))
+			st.add_vertex(a0)
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t0, 1.0))
+			st.add_vertex(b0)
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t1, 1.0))
+			st.add_vertex(b1)
+
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t0, 0.0))
+			st.add_vertex(a0)
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t1, 1.0))
+			st.add_vertex(b1)
+			st.set_normal(nrm)
+			st.set_uv(Vector2(t1, 0.0))
+			st.add_vertex(a1)
+	return st.commit()
+
+
+func activate_sakuga_mae_geri_preset() -> void:
+	_combo_loop_enabled = false
+	if _combo_check != null:
+		_combo_check.button_pressed = false
+	_model_mode = ModelMode.SHINOBI_MAGE
+	if _model_option != null:
+		_model_option.select(_model_mode)
+	if _shinobi_instance != null:
+		_shinobi_instance.visible = true
+	if _grunt_dummy != null:
+		_grunt_dummy.visible = false
+	# Three-quarter side angle so crouch, knee chamber, linear kick thrust & cloth whip read cleanly.
+	if model_turntable != null:
+		model_turntable.rotation.y = deg_to_rad(-62.0)
+	_playback_speed = 0.85
+	if _speed_slider != null:
+		_speed_slider.set_value_no_signal(_playback_speed)
+	if _speed_value_lbl != null:
+		_speed_value_lbl.text = "%.2fx" % _playback_speed
+	_target_mode = TargetMode.ATTACK_ARC_ONLY
+	if _target_option != null:
+		_target_option.select(_target_mode)
+	if FileAccess.file_exists(ProjectSettings.globalize_path(SAKUGA_MAE_GERI_SHADER)):
+		_active_shader_path = SAKUGA_MAE_GERI_SHADER
+	_apply_target_mode()
+	_populate_shader_dropdown()
+	_rebuild_uniform_inspector()
+	_play_clip(&"charged_heavy", true)
+
+
+func reload_animations_from_glb() -> bool:
+	var abs_glb: String = ProjectSettings.globalize_path(SHINOBI_GLB_PATH)
+	if not FileAccess.file_exists(abs_glb) or _anim_player == null:
+		return false
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err: int = doc.append_from_file(abs_glb, state)
+	if err != OK:
+		return false
+	var temp_root: Node = doc.generate_scene(state)
+	if temp_root == null:
+		return false
+	var temp_ap: AnimationPlayer = _find_animation_player(temp_root)
+	var updated_count: int = 0
+	if temp_ap != null:
+		var dst_lib: AnimationLibrary = _anim_player.get_animation_library("")
+		if dst_lib == null:
+			dst_lib = AnimationLibrary.new()
+			_anim_player.add_animation_library("", dst_lib)
+		for raw_name: StringName in temp_ap.get_animation_list():
+			var clip_anim: Animation = temp_ap.get_animation(raw_name)
+			if clip_anim == null:
+				continue
+			var clean_name: String = String(raw_name)
+			var should_loop: bool = clean_name.ends_with("-loop")
+			if should_loop:
+				clean_name = clean_name.trim_suffix("-loop")
+			var dup: Animation = clip_anim.duplicate(true) as Animation
+			dup.loop_mode = Animation.LOOP_LINEAR if should_loop else Animation.LOOP_NONE
+			var key := StringName(clean_name)
+			if dst_lib.has_animation(key):
+				dst_lib.remove_animation(key)
+			dst_lib.add_animation(key, dup)
+			updated_count += 1
+	temp_root.free()
+	if updated_count > 0:
+		_glb_last_mtime = FileAccess.get_modified_time(abs_glb)
+		var td: Dictionary = Time.get_time_dict_from_system()
+		var ts: String = "%02d:%02d:%02d" % [int(td["hour"]), int(td["minute"]), int(td["second"])]
+		_last_reload_text = "RELOADED %d GLB ANIMS at %s" % [updated_count, ts]
+		_reload_flash_timer = 1.8
+		_update_status_banner_style()
+		_play_clip(_current_clip, true)
+		return true
+	return false
+
+
+func _poll_glb_hot_reload(delta: float) -> void:
+	_glb_poll_accum += delta
+	if _glb_poll_accum < 0.5:
+		return
+	_glb_poll_accum = 0.0
+	var abs_glb: String = ProjectSettings.globalize_path(SHINOBI_GLB_PATH)
+	if not FileAccess.file_exists(abs_glb):
+		return
+	var mtime: int = FileAccess.get_modified_time(abs_glb)
+	if _glb_last_mtime != 0 and mtime != _glb_last_mtime:
+		reload_animations_from_glb()
+	_glb_last_mtime = mtime
+
+
+func _spawn_foot_dust_burst(origin: Vector3, count: int, speed_scale: float) -> void:
+	if not _foot_dust_enabled or _dust_root == null:
+		return
+	for i: int in range(count):
+		var angle: float = (float(i) / float(maxi(1, count))) * TAU + _attack_progress * 3.0
+		var puff := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.065 + (i % 3) * 0.018
+		sph.height = sph.radius * 1.6
+		sph.radial_segments = 6
+		sph.rings = 3
+		puff.mesh = sph
+		var mat: StandardMaterial3D = _dust_mat.duplicate() as StandardMaterial3D
+		puff.material_override = mat
+		puff.position = origin + Vector3(cos(angle) * 0.08, 0.05, sin(angle) * 0.08)
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		puff.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_dust_root.add_child(puff)
+		var vel := Vector3(cos(angle) * 0.85, 0.55 + (i % 2) * 0.25, sin(angle) * 0.85 - 0.35) * speed_scale
+		_dust_particles.append({
+			"node": puff,
+			"mat": mat,
+			"vel": vel,
+			"age": 0.0,
+			"life": 0.42 + (i % 3) * 0.08,
+		})
+
+
+func _update_dust_particles(delta: float) -> void:
+	var keep: Array[Dictionary] = []
+	for p: Dictionary in _dust_particles:
+		var node: MeshInstance3D = p["node"] as MeshInstance3D
+		var mat: StandardMaterial3D = p["mat"] as StandardMaterial3D
+		var age: float = float(p["age"]) + delta
+		var life: float = float(p["life"])
+		if node == null or age >= life:
+			if node != null:
+				node.queue_free()
+			continue
+		var vel: Vector3 = p["vel"] as Vector3
+		vel.y = maxf(-0.35, vel.y - delta * 1.45)
+		vel.x *= maxf(0.0, 1.0 - delta * 2.8)
+		vel.z *= maxf(0.0, 1.0 - delta * 2.8)
+		node.position += vel * delta
+		node.position.y = maxf(0.03, node.position.y)
+		var t: float = age / life
+		var s: float = 0.85 + t * 0.95
+		node.scale = Vector3(s, s * 0.72, s)
+		if mat != null:
+			mat.albedo_color.a = (1.0 - t) * 0.68
+		p["vel"] = vel
+		p["age"] = age
+		keep.append(p)
+	_dust_particles = keep
+
+
+func _update_camera_jolt() -> void:
+	if camera_rig == null:
+		return
+	if not _camera_jolt_enabled or _current_clip != &"charged_heavy":
+		camera_rig.position = _camera_base_pos
+		return
+	if _attack_progress >= 0.48 and _attack_progress <= 0.61:
+		var u: float = (_attack_progress - 0.48) / 0.13
+		var decay: float = pow(1.0 - u, 1.8)
+		var jolt_dir: Vector3 = Vector3(0.0, 0.0, 1.0)
+		if model_turntable != null:
+			jolt_dir = (model_turntable.global_basis * Vector3(0.0, 0.0, 1.0)).normalized()
+		var wave: float = sin(u * PI * 3.0)
+		camera_rig.position = _camera_base_pos + jolt_dir * (0.095 * decay) + Vector3(0.0, 0.03 * wave * decay, 0.0)
+	else:
+		camera_rig.position = _camera_base_pos
+
+
 func _setup_hot_reloader() -> void:
 	if hot_reloader == null:
 		hot_reloader = ShaderHotReloader.new()
@@ -461,6 +718,7 @@ func _apply_target_mode() -> void:
 	_restore_model_materials(_shinobi_instance)
 	_restore_model_materials(_grunt_dummy)
 
+	var use_linear_smear: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER)
 	match _target_mode:
 		TargetMode.PAIRED_ATTACK:
 			var body_path: String = DEFAULT_BODY_SHADER if FileAccess.file_exists(ProjectSettings.globalize_path(DEFAULT_BODY_SHADER)) else _active_shader_path
@@ -470,25 +728,35 @@ func _apply_target_mode() -> void:
 			if _model_mode != ModelMode.ARC_ONLY:
 				_set_model_next_pass(active_model, _body_overlay_mat)
 			if _slash_arc_mesh != null:
-				_slash_arc_mesh.visible = true
+				_slash_arc_mesh.visible = not use_linear_smear
 				_slash_arc_mesh.material_override = _arc_shader_mat
+			if _linear_smear_mesh != null:
+				_linear_smear_mesh.visible = use_linear_smear
+				_linear_smear_mesh.material_override = _arc_shader_mat
 		TargetMode.MODEL_OVERLAY:
 			hot_reloader.bind_material(_active_shader_path, _body_overlay_mat)
 			if _model_mode != ModelMode.ARC_ONLY:
 				_set_model_next_pass(active_model, _body_overlay_mat)
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = false
+			if _linear_smear_mesh != null:
+				_linear_smear_mesh.visible = false
 		TargetMode.MODEL_REPLACE:
 			hot_reloader.bind_material(_active_shader_path, _replace_shader_mat)
 			if _model_mode != ModelMode.ARC_ONLY:
 				_replace_model_materials(active_model, _replace_shader_mat)
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = false
+			if _linear_smear_mesh != null:
+				_linear_smear_mesh.visible = false
 		TargetMode.ATTACK_ARC_ONLY:
 			hot_reloader.bind_material(_active_shader_path, _arc_shader_mat)
 			if _slash_arc_mesh != null:
-				_slash_arc_mesh.visible = true
+				_slash_arc_mesh.visible = not use_linear_smear
 				_slash_arc_mesh.material_override = _arc_shader_mat
+			if _linear_smear_mesh != null:
+				_linear_smear_mesh.visible = use_linear_smear
+				_linear_smear_mesh.material_override = _arc_shader_mat
 
 	_sync_nature_colors_to_shaders()
 
@@ -681,9 +949,21 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		if mat != null:
 			mat.set_shader_parameter("attack_progress", _attack_progress)
 
+	# Trigger grounded dust puffs at Mae Geri launch (0.46) and heavy foot plant (0.74).
+	if _current_clip == &"charged_heavy" and _is_playing:
+		if _prev_attack_progress < 0.46 and _attack_progress >= 0.46:
+			_spawn_foot_dust_burst(Vector3(-0.10, 0.0, -0.06), 7, 1.15)
+		if _prev_attack_progress < 0.74 and _attack_progress >= 0.74:
+			_spawn_foot_dust_burst(Vector3(0.18, 0.0, 0.08), 6, 0.85)
+	_prev_attack_progress = _attack_progress
+
 	if _accent_light != null:
-		var pulse: float = sin(_attack_progress * PI)
-		_accent_light.light_energy = 1.1 + pulse * 1.85
+		var is_physical: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER and _target_mode == TargetMode.ATTACK_ARC_ONLY)
+		if is_physical:
+			_accent_light.light_energy = 0.0
+		else:
+			var pulse: float = sin(_attack_progress * PI)
+			_accent_light.light_energy = 1.1 + pulse * 1.85
 
 	if _scrub_slider != null and _is_playing:
 		_syncing_scrub = true
@@ -828,6 +1108,16 @@ func _build_lab_ui() -> void:
 	l_vbox.add_child(HSeparator.new())
 	l_vbox.add_child(_make_section_title("ANIMATIONS (T-018)"))
 
+	var preset_row := HBoxContainer.new()
+	preset_row.add_theme_constant_override("separation", 6)
+	l_vbox.add_child(preset_row)
+	var maegeri_btn := _make_button("Sakuga Mae Geri", Color(0.32, 0.22, 0.14, 0.96))
+	maegeri_btn.pressed.connect(activate_sakuga_mae_geri_preset)
+	preset_row.add_child(maegeri_btn)
+	var reload_anim_btn := _make_button("Reload GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
+	reload_anim_btn.pressed.connect(reload_animations_from_glb)
+	preset_row.add_child(reload_anim_btn)
+
 	_combo_check = CheckBox.new()
 	_combo_check.text = "Auto-Cycle Attack Combo Loop"
 	_combo_check.button_pressed = _combo_loop_enabled
@@ -916,7 +1206,25 @@ func _build_lab_ui() -> void:
 	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
 	l_vbox.add_child(_spin_check)
 
-	var hint := _make_small_label("Keys: [Space] Play  [Tab] Nature  [Q/E] Orbit  [R] Reload  [H] Hide UI")
+	var fx_row := HBoxContainer.new()
+	fx_row.add_theme_constant_override("separation", 8)
+	l_vbox.add_child(fx_row)
+	var jolt_cb := CheckBox.new()
+	jolt_cb.text = "Impact Jolt"
+	jolt_cb.button_pressed = _camera_jolt_enabled
+	jolt_cb.focus_mode = Control.FOCUS_NONE
+	jolt_cb.add_theme_font_size_override("font_size", 12)
+	jolt_cb.toggled.connect(func(on: bool) -> void: _camera_jolt_enabled = on)
+	fx_row.add_child(jolt_cb)
+	var dust_cb := CheckBox.new()
+	dust_cb.text = "Foot Dust"
+	dust_cb.button_pressed = _foot_dust_enabled
+	dust_cb.focus_mode = Control.FOCUS_NONE
+	dust_cb.add_theme_font_size_override("font_size", 12)
+	dust_cb.toggled.connect(func(on: bool) -> void: _foot_dust_enabled = on)
+	fx_row.add_child(dust_cb)
+
+	var hint := _make_small_label("Keys: [Space] Play  [Tab] Nature  [Q/E] Orbit  [R] Shader  [G] GLB  [H] UI")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	l_vbox.add_child(hint)
@@ -944,6 +1252,8 @@ func _build_lab_ui() -> void:
 	_target_option = OptionButton.new()
 	_target_option.focus_mode = Control.FOCUS_NONE
 	_target_option.clip_text = true
+	_target_option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_target_option.custom_minimum_size = Vector2(160.0, 0.0)
 	_target_option.add_item("Paired: Body Aura + Attack Arc", TargetMode.PAIRED_ATTACK)
 	_target_option.add_item("Model Overlay (next_pass)", TargetMode.MODEL_OVERLAY)
 	_target_option.add_item("Model Surface Replace", TargetMode.MODEL_REPLACE)
@@ -957,6 +1267,8 @@ func _build_lab_ui() -> void:
 	_shader_option = OptionButton.new()
 	_shader_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shader_option.clip_text = true
+	_shader_option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_shader_option.custom_minimum_size = Vector2(160.0, 0.0)
 	_shader_option.focus_mode = Control.FOCUS_NONE
 	_shader_option.item_selected.connect(func(idx: int) -> void:
 		if idx >= 0 and idx < _shader_files.size():
@@ -1205,30 +1517,31 @@ func _run_capture_sequence() -> void:
 	var abs_dir: String = ProjectSettings.globalize_path(_capture_dir) if _capture_dir.begins_with("res://") else _capture_dir
 	DirAccess.make_dir_recursive_absolute(abs_dir)
 
-	# Pause at mid-swing impact frame of light_1 (Ember) so both body surge & slash arc pop clearly.
-	play_animation_clip(&"light_1", true)
+	activate_sakuga_mae_geri_preset()
 	_is_playing = false
-	_attack_progress = 0.52
-	if _anim_player != null and _anim_player.has_animation(&"light_1"):
-		var a: Animation = _anim_player.get_animation(&"light_1")
-		if a != null:
-			_anim_player.seek(0.52 * a.length, true)
-	await _wait_frames(8)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("01_shader_lab_ember_light1.png"))
 
-	# Switch to Tide nature + light_3 vertical slam arc.
-	_apply_nature_index(1)
-	play_animation_clip(&"light_3", true)
-	_is_playing = false
-	_attack_progress = 0.55
-	if _anim_player != null and _anim_player.has_animation(&"light_3"):
-		var a3: Animation = _anim_player.get_animation(&"light_3")
-		if a3 != null:
-			_anim_player.seek(0.55 * a3.length, true)
-	await _wait_frames(8)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("02_shader_lab_tide_light3.png"))
+	var beats: Array[Dictionary] = [
+		{"file": "01_maegeri_compress.png", "t": 0.30, "dust": false},
+		{"file": "02_maegeri_chamber.png", "t": 0.44, "dust": false},
+		{"file": "03_maegeri_impact.png", "t": 0.52, "dust": true},
+		{"file": "04_maegeri_rechamber.png", "t": 0.65, "dust": false},
+		{"file": "05_maegeri_plant.png", "t": 0.76, "dust": true},
+	]
+	for b: Dictionary in beats:
+		var t_norm: float = float(b["t"])
+		_attack_progress = t_norm
+		if _anim_player != null and _anim_player.has_animation(&"charged_heavy"):
+			var anim: Animation = _anim_player.get_animation(&"charged_heavy")
+			if anim != null:
+				_anim_player.play(&"charged_heavy")
+				_anim_player.seek(t_norm * anim.length, true)
+				_anim_player.speed_scale = 0.0
+		if bool(b["dust"]):
+			_spawn_foot_dust_burst(Vector3(-0.08, 0.0, 0.0), 7, 0.9)
+		await _wait_frames(5)
+		get_tree().root.get_texture().get_image().save_png(abs_dir.path_join(String(b["file"])))
 
-	print("ShaderLabController: Capture complete in ", abs_dir)
+	print("ShaderLabController: Sakuga Mae Geri capture complete in ", abs_dir)
 	get_tree().quit(0)
 
 

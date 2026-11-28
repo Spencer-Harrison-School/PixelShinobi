@@ -230,6 +230,228 @@ def weave(t, twin=False):
     return pose, (0, 0, -0.035 if twin else 0)
 
 
+def _lerp_vec3(a, b, alpha):
+    return (
+        a[0] + (b[0] - a[0]) * alpha,
+        a[1] + (b[1] - a[1]) * alpha,
+        a[2] + (b[2] - a[2]) * alpha,
+    )
+
+
+def _lerp_pose(pose_a, pose_b, alpha):
+    out = {}
+    keys = set(pose_a.keys()) | set(pose_b.keys())
+    for k in keys:
+        va = pose_a.get(k, (0.0, 0.0, 0.0))
+        vb = pose_b.get(k, (0.0, 0.0, 0.0))
+        out[k] = _lerp_vec3(va, vb, alpha)
+    return out
+
+
+def charged_heavy_mae_geri(t):
+    """Sakuga-timed explosive Mae Geri front kick for charged_heavy.
+
+    Choreography beats:
+      0.00-0.12 : Low, grounded combat stance with natural breathing
+      0.12-0.34 : Deep coiled anticipation compression (lowering center of gravity)
+      0.34-0.45 : Rapid high knee-chamber on grounded supporting leg
+      0.45-0.50 : Explosive 2-frame linear extension (minimal in-betweens)
+      0.50-0.59 : Peak impact hold (readable silhouette + delayed scarf/poncho whip)
+      0.59-0.67 : Crisp martial-arts re-chamber retraction
+      0.67-0.78 : Heavy foot plant & momentum-absorbing knee flex
+      0.78-1.00 : Smooth settle back into combat stance
+    """
+    stance = {
+        "Hips": (6.0, 0.0, -8.0),
+        "Spine": (4.0, 0.0, 3.0),
+        "Chest": (6.0, 0.0, 6.0),
+        "Neck": (-4.0, 0.0, 0.0),
+        "Head": (-6.0, 0.0, 2.0),
+        "UpperArm_L": (-36.0, 6.0, -14.0),
+        "Forearm_L": (-82.0, 0.0, 12.0),
+        "Hand_L": (-8.0, 0.0, 0.0),
+        "UpperArm_R": (-30.0, -6.0, 16.0),
+        "Forearm_R": (-88.0, 0.0, -12.0),
+        "Hand_R": (-8.0, 0.0, 0.0),
+        "Thigh_L": (-18.0, -4.0, -4.0),
+        "Shin_L": (34.0, 0.0, 0.0),
+        "Foot_L": (-14.0, 0.0, 0.0),
+        "Thigh_R": (-14.0, 4.0, 4.0),
+        "Shin_R": (28.0, 0.0, 0.0),
+        "Foot_R": (-12.0, 0.0, 0.0),
+    }
+    compress = {
+        "Hips": (16.0, -3.0, -18.0),
+        "Spine": (10.0, 0.0, -4.0),
+        "Chest": (14.0, 2.0, 8.0),
+        "Neck": (-10.0, 0.0, 4.0),
+        "Head": (-16.0, 0.0, 10.0),
+        "UpperArm_L": (-48.0, 10.0, -18.0),
+        "Forearm_L": (-96.0, 0.0, 18.0),
+        "Hand_L": (-12.0, 0.0, 0.0),
+        "UpperArm_R": (-14.0, -12.0, 24.0),
+        "Forearm_R": (-102.0, 0.0, -16.0),
+        "Hand_R": (-10.0, 0.0, 0.0),
+        "Thigh_L": (-36.0, -5.0, -6.0),
+        "Shin_L": (68.0, 0.0, 0.0),
+        "Foot_L": (-28.0, 0.0, 0.0),
+        "Thigh_R": (-28.0, 5.0, 8.0),
+        "Shin_R": (58.0, 0.0, 0.0),
+        "Foot_R": (-24.0, 0.0, 0.0),
+    }
+    chamber = {
+        "Hips": (-4.0, -6.0, 4.0),
+        "Spine": (2.0, -3.0, -2.0),
+        "Chest": (4.0, -2.0, -4.0),
+        "Neck": (-2.0, 2.0, 2.0),
+        "Head": (-2.0, 4.0, 0.0),
+        "UpperArm_L": (-54.0, 14.0, -22.0),
+        "Forearm_L": (-104.0, 0.0, 22.0),
+        "Hand_L": (-14.0, 0.0, 0.0),
+        "UpperArm_R": (-26.0, -10.0, 26.0),
+        "Forearm_R": (-108.0, 0.0, -18.0),
+        "Hand_R": (-14.0, 0.0, 0.0),
+        "Thigh_L": (-14.0, -3.0, -6.0),
+        "Shin_L": (24.0, 0.0, 0.0),
+        "Foot_L": (-10.0, 0.0, 0.0),
+        "Thigh_R": (-112.0, 2.0, 4.0),
+        "Shin_R": (118.0, 0.0, 0.0),
+        "Foot_R": (-22.0, 0.0, 0.0),
+    }
+    impact = {
+        "Hips": (-14.0, -7.0, 24.0),
+        "Spine": (-10.0, -4.0, -6.0),
+        "Chest": (-16.0, -3.0, -14.0),
+        "Neck": (8.0, 3.0, -4.0),
+        "Head": (18.0, 4.0, -4.0),
+        "UpperArm_L": (-48.0, 14.0, -20.0),
+        "Forearm_L": (-102.0, 0.0, 22.0),
+        "Hand_L": (-12.0, 0.0, 0.0),
+        "UpperArm_R": (36.0, -10.0, 28.0),
+        "Forearm_R": (-30.0, 0.0, -10.0),
+        "Hand_R": (10.0, 0.0, 0.0),
+        "Thigh_L": (-10.0, -4.0, -10.0),
+        "Shin_L": (18.0, 0.0, 0.0),
+        "Foot_L": (-8.0, 0.0, 0.0),
+        "Thigh_R": (-102.0, 2.0, -6.0),
+        "Shin_R": (2.0, 0.0, 0.0),
+        "Foot_R": (-28.0, 0.0, 0.0),
+    }
+    rechamber = {
+        "Hips": (-6.0, -5.0, 10.0),
+        "Spine": (-2.0, -2.0, -4.0),
+        "Chest": (2.0, -2.0, -6.0),
+        "Neck": (0.0, 2.0, 0.0),
+        "Head": (2.0, 2.0, -2.0),
+        "UpperArm_L": (-46.0, 10.0, -18.0),
+        "Forearm_L": (-96.0, 0.0, 16.0),
+        "Hand_L": (-10.0, 0.0, 0.0),
+        "UpperArm_R": (8.0, -8.0, 22.0),
+        "Forearm_R": (-68.0, 0.0, -14.0),
+        "Hand_R": (-4.0, 0.0, 0.0),
+        "Thigh_L": (-14.0, -3.0, -6.0),
+        "Shin_L": (26.0, 0.0, 0.0),
+        "Foot_L": (-12.0, 0.0, 0.0),
+        "Thigh_R": (-86.0, 2.0, 2.0),
+        "Shin_R": (102.0, 0.0, 0.0),
+        "Foot_R": (-18.0, 0.0, 0.0),
+    }
+    plant_absorb = {
+        "Hips": (12.0, 0.0, -4.0),
+        "Spine": (7.0, 0.0, 2.0),
+        "Chest": (11.0, 0.0, 4.0),
+        "Neck": (-6.0, 0.0, 0.0),
+        "Head": (-10.0, 0.0, 0.0),
+        "UpperArm_L": (-34.0, 6.0, -16.0),
+        "Forearm_L": (-80.0, 0.0, 12.0),
+        "Hand_L": (-8.0, 0.0, 0.0),
+        "UpperArm_R": (-22.0, -6.0, 20.0),
+        "Forearm_R": (-84.0, 0.0, -12.0),
+        "Hand_R": (-8.0, 0.0, 0.0),
+        "Thigh_L": (-24.0, -4.0, -4.0),
+        "Shin_L": (46.0, 0.0, 0.0),
+        "Foot_L": (-20.0, 0.0, 0.0),
+        "Thigh_R": (-26.0, 4.0, 4.0),
+        "Shin_R": (48.0, 0.0, 0.0),
+        "Foot_R": (-20.0, 0.0, 0.0),
+    }
+
+    if t < 0.12:
+        u = t / 0.12
+        pose = dict(stance)
+        breath = sin(u * pi) * 1.6
+        pose["Chest"] = (stance["Chest"][0] + breath, 0.0, stance["Chest"][2])
+        loc = (0.0, 0.0, -0.048 - 0.006 * sin(u * pi))
+    elif t < 0.34:
+        u = (t - 0.12) / 0.22
+        # Deliberate ease-out into a taut coiled anticipation hold.
+        ease = 1.0 - (1.0 - min(1.0, u * 1.15)) ** 3
+        pose = _lerp_pose(stance, compress, ease)
+        loc = (0.0, 0.018 * ease, -0.048 - 0.098 * ease)
+    elif t < 0.45:
+        u = (t - 0.34) / 0.11
+        ease = smooth(u)
+        pose = _lerp_pose(compress, chamber, ease)
+        loc = (-0.015 * ease, 0.018 * (1.0 - ease), -0.146 + 0.124 * ease)
+    elif t < 0.50:
+        # Explosive 2-frame sakuga snap from tight knee-chamber to full linear extension.
+        u = (t - 0.45) / 0.05
+        snap = pow(max(0.0, min(1.0, u)), 0.38)
+        pose = _lerp_pose(chamber, impact, snap)
+        loc = (-0.015 - 0.010 * snap, -0.032 * snap, -0.022 + 0.008 * snap)
+    elif t < 0.59:
+        # Peak impact freeze/hold with subtle physical force tremor.
+        u = (t - 0.50) / 0.09
+        pose = dict(impact)
+        tremor = sin(u * pi * 3.0) * (1.0 - u) * 1.4
+        pose["Thigh_R"] = (impact["Thigh_R"][0] - tremor, impact["Thigh_R"][1], impact["Thigh_R"][2])
+        pose["Chest"] = (impact["Chest"][0] - tremor * 0.6, impact["Chest"][1], impact["Chest"][2])
+        loc = (-0.025, -0.032 + 0.004 * u, -0.014)
+    elif t < 0.67:
+        # Rapid martial-arts re-chamber retraction.
+        u = (t - 0.59) / 0.08
+        ease = smooth(u)
+        pose = _lerp_pose(impact, rechamber, ease)
+        loc = (-0.025 + 0.012 * ease, -0.028 * (1.0 - ease), -0.014 - 0.012 * ease)
+    elif t < 0.78:
+        # Heavy foot plant & returning momentum absorption.
+        u = (t - 0.67) / 0.11
+        ease = smooth(u)
+        pose = _lerp_pose(rechamber, plant_absorb, ease)
+        loc = (-0.013 * (1.0 - ease), 0.012 * ease, -0.026 - 0.068 * ease)
+    else:
+        # Smooth recovery settle back to low combat stance.
+        u = (t - 0.78) / 0.22
+        ease = smooth(u)
+        pose = _lerp_pose(plant_absorb, stance, ease)
+        loc = (0.0, 0.012 * (1.0 - ease), -0.094 + 0.046 * ease)
+
+    # Delayed overlapping cloth follow-through (scarf chains & poncho lag behind body impulse).
+    impulse_whip = 0.0
+    if 0.48 <= t <= 0.76:
+        whip_u = (t - 0.48) / 0.28
+        impulse_whip = sin(whip_u * pi) * (1.0 - whip_u * 0.35)
+    plant_overshoot = 0.0
+    if 0.70 <= t <= 0.96:
+        po_u = (t - 0.70) / 0.26
+        plant_overshoot = sin(po_u * pi) * (1.0 - po_u * 0.4)
+
+    for i in range(1, 4):
+        lag = i * 0.045
+        t_lag = max(0.0, t - lag)
+        wave = sin(t_lag * 4.0 * pi) * 4.0
+        # Whip strongly backward (+X) on kick snap, then overshoot forward (-X) on foot plant.
+        whip_x = (18.0 + i * 9.0) * impulse_whip - (10.0 + i * 4.0) * plant_overshoot
+        whip_z = (10.0 + i * 5.0) * impulse_whip
+        pose[f"ScarfLong{i}"] = (whip_x + wave, 0.0, whip_z)
+        pose[f"ScarfSecond{i}"] = (whip_x * 0.9 - wave * 0.6, 0.0, whip_z * 0.8)
+        pose[f"ScarfWind{i}"] = (whip_x * 0.65, (14.0 + i * 6.0) * impulse_whip + wave, 0.0)
+
+    pose["PonchoFront"] = (-16.0 * impulse_whip + 10.0 * plant_overshoot - 4.0, 0.0, 0.0)
+    pose["PonchoBack"] = (24.0 * impulse_whip - 8.0 * plant_overshoot + 4.0, 0.0, 0.0)
+    return pose, loc
+
+
 def make_strike(kind):
     # Separate anticipation/contact/recovery poses, sampled into ordinary bone tracks.
     specs = {
@@ -307,7 +529,7 @@ def animate(rig):
         ("light_3", 0.6, False, make_strike("light_3")),
         ("launcher", 0.6, False, make_strike("launcher")),
         ("guard_break", 0.55, False, make_strike("guard_break")),
-        ("charged_heavy", 1.0, False, make_strike("charged_heavy")),
+        ("charged_heavy", 1.2, False, charged_heavy_mae_geri),
         ("dash_strike", 0.45, False, make_strike("dash_strike")),
         ("weave", 1.2, True, weave),
         ("twin_weave", 1.4, True, lambda t: weave(t, True)),
