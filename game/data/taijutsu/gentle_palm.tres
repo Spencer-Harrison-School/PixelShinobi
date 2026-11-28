@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]
 [ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]
+
+[ext_resource type="AudioStream" path="res://audio/hits/hit_1.wav" id="sound_0"]
+[ext_resource type="AudioStream" path="res://audio/hits/hit_2.wav" id="sound_1"]
+[ext_resource type="AudioStream" path="res://audio/hits/hit_3.wav" id="sound_2"]
+[ext_resource type="AudioStream" path="res://audio/hits/kick_2c.wav" id="sound_3"]
 
 ; Gentle Palm (T-038): Baguazhang-inspired, hand-keyed in art/characters/shinobi/rig_and_animate.py
 ; (opening_palm, piercing_palm, double_palm). Each clip ends in the next clip's opening pose, and the
@@ -13,6 +18,7 @@
 
 [sub_resource type="Resource" id="gp_opening_palm"]
 script = ExtResource("1")
+hit_sound = ExtResource("sound_0")
 id = &"gp_opening_palm"
 display_name = "opening palm (kai zhang)"
 input = 0
@@ -37,6 +43,7 @@ lunge = 0.2
 
 [sub_resource type="Resource" id="gp_piercing_palm"]
 script = ExtResource("1")
+hit_sound = ExtResource("sound_1")
 id = &"gp_piercing_palm"
 display_name = "piercing palm (chuan zhang)"
 input = 0
@@ -61,6 +68,7 @@ lunge = 0.35
 
 [sub_resource type="Resource" id="gp_double_palm"]
 script = ExtResource("1")
+hit_sound = ExtResource("sound_2")
 id = &"gp_double_palm"
 display_name = "double pushing palm"
 input = 0
@@ -85,6 +93,7 @@ lunge = 0.35
 
 [sub_resource type="Resource" id="gp_double_palm_heavy"]
 script = ExtResource("1")
+hit_sound = ExtResource("sound_3")
 id = &"gp_double_palm_heavy"
 display_name = "double pushing palm (charged)"
 input = 1

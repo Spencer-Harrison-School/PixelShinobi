@@ -22,7 +22,7 @@ enum ModelMode {
 }
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
-const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/wing_chun.tres", "res://data/taijutsu/gentle_palm.tres"]
+const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/gentle_palm.tres"]
 
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
@@ -181,6 +181,8 @@ var _review_button: Button
 
 
 func _ready() -> void:
+	# The world is rendered in a SubViewport, which must also listen to 3D impacts.
+	get_viewport().audio_listener_enable_3d = true
 	_parse_cli_args()
 	_setup_profile()
 	_load_natures()
@@ -1890,7 +1892,6 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_style_option = OptionButton.new()
 	_style_option.focus_mode = Control.FOCUS_NONE
 	_style_option.add_item("Wind Step · Taekwondo inspired")
-	_style_option.add_item("Flowing Hands · Wing Chun inspired")
 	_style_option.add_item("Gentle Palm · Baguazhang inspired")
 	_style_option.item_selected.connect(_select_combat_style)
 	_combat_controls.add_child(_style_option)
@@ -2047,7 +2048,7 @@ func _run_fluid_capture_sequence(directory: String) -> void:
 	_is_playing = false
 	_play_button.text = "Play [P]"
 	await _wait_frames(5)
-	get_tree().root.get_texture().get_image().save_png(directory.path_join("02_flowing_hands_infused.png"))
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("02_gentle_palm_infused.png"))
 	_select_combat_style(0)
 	_combat_preview.reset()
 	_combat_preview.inspect_move(_combat_preview.style.moves[2])

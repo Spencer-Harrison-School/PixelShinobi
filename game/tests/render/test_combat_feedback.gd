@@ -1,4 +1,98 @@
 extends GutTest
+
+class ContactRecorder extends ImpactFeedback:
+	var sounds: Array[AudioStream] = []
+	func contact(_at: Vector3, _direction: Vector3, _heavy: bool, _color: Color, sample: AudioStream = null) -> void:
+		if sample != null:
+			sounds.append(sample)
+
+class Target extends CharacterBody3D:
+	var hits: int = 0
+	func take_hit(_hit: Dictionary) -> void:
+		hits += 1
+
+func test_swing_plays_once_for_multiple_targets_and_whiff_is_silent() -> void:
+	var player := preload("res://actors/player/player.tscn").instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	player.set_physics_process(false)
+	player.animator = null # Use the authored hitbox, independent of animated foot placement.
+	player._feedback.queue_free()
+	var recorder := ContactRecorder.new()
+	player.add_child(recorder)
+	player._feedback = recorder
+	var targets: Array[Target] = []
+	for x: float in [-0.1, 0.1]:
+		var target := Target.new()
+		target.collision_layer = 1 << 2
+		target.collision_mask = 0
+		var collider := CollisionShape3D.new()
+		var shape := SphereShape3D.new()
+		shape.radius = 0.1
+		collider.shape = shape
+		target.add_child(collider)
+		add_child_autofree(target)
+		target.position = Vector3(x, 0.8, -0.9)
+		targets.append(target)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	player.facing = Vector3.FORWARD
+	assert_true(player.trigger_light_attack())
+	var move: TaijutsuMove = player.taijutsu.current_move
+	player.taijutsu.advance(move.startup + 0.001)
+	player._check_melee_hits()
+	player._check_melee_hits()
+	assert_eq(targets[0].hits, 1)
+	assert_eq(targets[1].hits, 1)
+	assert_eq(recorder.sounds.size(), 1)
+	if not recorder.sounds.is_empty():
+		assert_eq(recorder.sounds[0], move.hit_sound)
+	player.taijutsu.cancel_all()
+	player.state = PlayerController.State.MOVE
+	for target: Target in targets:
+		target.position.z = 20.0
+	await get_tree().physics_frame
+	assert_true(player.trigger_light_attack())
+	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
+	player._check_melee_hits()
+	assert_eq(recorder.sounds.size(), 1, "Whiff adds no sound")
+
+func test_selectable_moves_have_eight_distinct_short_non_looping_hits() -> void:
+	var paths: Array[String] = []
+	for style_path: String in ShaderLabController.STYLE_PATHS:
+		var style: TaijutsuStyle = load(style_path) as TaijutsuStyle
+		for move: TaijutsuMove in style.moves:
+			var sample := move.hit_sound as AudioStreamWAV
+			assert_not_null(sample, move.id)
+			if sample == null:
+				continue
+			assert_false(paths.has(sample.resource_path), "One distinct recording per move")
+			paths.append(sample.resource_path)
+			assert_between(sample.get_length(), 0.15, 0.4)
+			assert_eq(sample.loop_mode, AudioStreamWAV.LOOP_DISABLED)
+	assert_eq(paths.size(), 8)
+
+func test_recorded_sound_keeps_pitch_and_ignores_visual_budget() -> void:
+	var feedback := ImpactFeedback.new()
+	feedback.profile = CombatFeedbackProfile.new()
+	feedback.profile.max_bursts = 0
+	add_child_autofree(feedback)
+	assert_null(feedback._audio.stream, "No synthesized fallback")
+	var sample: AudioStream = preload("res://audio/hits/kick_1a.wav")
+	feedback.contact(Vector3.ZERO, Vector3.FORWARD, false, Color.WHITE, sample)
+	assert_eq(feedback._audio.stream, sample)
+	assert_eq(feedback._audio.pitch_scale, 1.0)
+	assert_true(feedback._audio.playing)
+	assert_true(feedback._bursts.is_empty())
+	feedback.reset()
+	assert_false(feedback._audio.playing)
+	feedback.contact(Vector3.ZERO, Vector3.FORWARD, true, Color.WHITE, sample)
+	assert_eq(feedback._audio.pitch_scale, 1.0)
+	feedback.reset()
+	feedback.profile.sound_enabled = false
+	feedback.contact(Vector3.ZERO, Vector3.FORWARD, false, Color.WHITE, sample)
+	assert_false(feedback._audio.playing)
+
 func test_bounded_bursts_private_materials_and_cleanup() -> void:
 	var feedback := ImpactFeedback.new()
 	feedback.profile = CombatFeedbackProfile.new()
