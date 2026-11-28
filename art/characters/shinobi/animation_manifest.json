@@ -35,17 +35,17 @@
     },
     {
       "name": "light_1",
-      "duration": 0.4,
+      "duration": 0.7333333333333333,
       "loop": false
     },
     {
       "name": "light_2",
-      "duration": 0.43333333333333335,
+      "duration": 0.7333333333333333,
       "loop": false
     },
     {
       "name": "light_3",
-      "duration": 0.6,
+      "duration": 1.1333333333333333,
       "loop": false
     },
     {

@@ -24,6 +24,13 @@ const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
 const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshader"
 const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri.gdshader"
+const SAKUGA_ROUNDHOUSE_SHADER := "res://render/shaders/lab/attack_sakuga_roundhouse.gdshader"
+
+const LIGHT_COMBO_CLIPS: Array[StringName] = [
+	&"light_1",
+	&"light_2",
+	&"light_3",
+]
 
 const NATURE_PATHS: Array[String] = [
 	"res://data/natures/ember.tres",
@@ -90,6 +97,7 @@ var _grunt_dummy: Node3D
 var _anim_player: AnimationPlayer
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
+var _spin_arc_mesh: MeshInstance3D
 var _linear_smear_mesh: MeshInstance3D
 var _accent_light: OmniLight3D
 var _dust_root: Node3D
@@ -101,6 +109,7 @@ var _glb_poll_accum: float = 0.0
 var _camera_base_pos: Vector3 = Vector3(0.0, 0.98, 0.0)
 var _camera_jolt_enabled: bool = true
 var _foot_dust_enabled: bool = true
+var _light_combo_mode: bool = false
 var _prev_attack_progress: float = 0.0
 
 var _body_overlay_mat: ShaderMaterial
@@ -161,8 +170,8 @@ func _ready() -> void:
 	if camera_rig != null:
 		_camera_base_pos = camera_rig.position
 	_glb_last_mtime = FileAccess.get_modified_time(ProjectSettings.globalize_path(SHINOBI_GLB_PATH))
-	# Launch directly into the Sakuga Mae Geri showcase (all other presets/animations 1 click away).
-	activate_sakuga_mae_geri_preset()
+	# Launch directly into the Wind Step Light Combo (Mawashi R -> Mawashi L -> 360 Ushiro Mawashi Geri).
+	activate_wind_step_light_combo_preset()
 
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
@@ -268,6 +277,7 @@ func select_shader_path(res_path: String) -> void:
 func play_animation_clip(clip: StringName, disable_combo: bool = true) -> void:
 	if disable_combo:
 		_combo_loop_enabled = false
+		_light_combo_mode = false
 		if _combo_check != null:
 			_combo_check.button_pressed = false
 	_play_clip(clip, true)
@@ -363,6 +373,16 @@ func _spawn_models_and_vfx() -> void:
 	_slash_arc_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_slash_arc_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_slash_arc_pivot.add_child(_slash_arc_mesh)
+
+	# 3a2. Wide 315-degree reverse circular smear ring for 360 Ushiro Mawashi Geri (light_3).
+	_spin_arc_mesh = MeshInstance3D.new()
+	_spin_arc_mesh.name = "SpinArcMesh"
+	_spin_arc_mesh.mesh = _build_crescent_arc_mesh(0.52, 1.98, 315.0, 56)
+	_spin_arc_mesh.material_override = _arc_shader_mat
+	_spin_arc_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_spin_arc_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_spin_arc_mesh.visible = false
+	_slash_arc_pivot.add_child(_spin_arc_mesh)
 
 	# 3b. Linear Sakuga Thrust Smear & Speed-Lines Mesh (crossed tapered planes along +Z kick vector).
 	_linear_smear_mesh = MeshInstance3D.new()
@@ -523,7 +543,40 @@ func _build_linear_thrust_smear_mesh(z_start: float, z_end: float, half_w_start:
 	return st.commit()
 
 
+func activate_wind_step_light_combo_preset() -> void:
+	_light_combo_mode = true
+	_combo_loop_enabled = true
+	_combo_index = 0
+	if _combo_check != null:
+		_combo_check.button_pressed = true
+	_model_mode = ModelMode.SHINOBI_MAGE
+	if _model_option != null:
+		_model_option.select(_model_mode)
+	if _shinobi_instance != null:
+		_shinobi_instance.visible = true
+	if _grunt_dummy != null:
+		_grunt_dummy.visible = false
+	# Three-quarter front-side view that clearly captures both Mawashi Geri arcs and the 360 spin.
+	if model_turntable != null:
+		model_turntable.rotation.y = deg_to_rad(-34.0)
+	_playback_speed = 0.85
+	if _speed_slider != null:
+		_speed_slider.set_value_no_signal(_playback_speed)
+	if _speed_value_lbl != null:
+		_speed_value_lbl.text = "%.2fx" % _playback_speed
+	_target_mode = TargetMode.ATTACK_ARC_ONLY
+	if _target_option != null:
+		_target_option.select(_target_mode)
+	if FileAccess.file_exists(ProjectSettings.globalize_path(SAKUGA_ROUNDHOUSE_SHADER)):
+		_active_shader_path = SAKUGA_ROUNDHOUSE_SHADER
+	_apply_target_mode()
+	_populate_shader_dropdown()
+	_rebuild_uniform_inspector()
+	_play_clip(LIGHT_COMBO_CLIPS[0], true, 0.06, 0.0)
+
+
 func activate_sakuga_mae_geri_preset() -> void:
+	_light_combo_mode = false
 	_combo_loop_enabled = false
 	if _combo_check != null:
 		_combo_check.button_pressed = false
@@ -670,20 +723,59 @@ func _update_dust_particles(delta: float) -> void:
 	_dust_particles = keep
 
 
+func _spawn_circular_dust_ring(radius: float, count: int, speed_scale: float) -> void:
+	if not _foot_dust_enabled or _dust_root == null:
+		return
+	for i: int in range(count):
+		var angle: float = (float(i) / float(maxi(1, count))) * TAU
+		var puff := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.06 + (i % 3) * 0.018
+		sph.height = sph.radius * 1.5
+		sph.radial_segments = 6
+		sph.rings = 3
+		puff.mesh = sph
+		var mat: StandardMaterial3D = _dust_mat.duplicate() as StandardMaterial3D
+		puff.material_override = mat
+		puff.position = Vector3(cos(angle) * radius * 0.55, 0.04, sin(angle) * radius * 0.55)
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		puff.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_dust_root.add_child(puff)
+		# Tangential + slight outward swirl following the grounded 360-degree rotation.
+		var tangent := Vector3(-sin(angle), 0.35, cos(angle)) * 0.95
+		var radial := Vector3(cos(angle), 0.0, sin(angle)) * 0.55
+		_dust_particles.append({
+			"node": puff,
+			"mat": mat,
+			"vel": (tangent + radial) * speed_scale,
+			"age": 0.0,
+			"life": 0.48 + (i % 3) * 0.08,
+		})
+
+
 func _update_camera_jolt() -> void:
 	if camera_rig == null:
 		return
-	if not _camera_jolt_enabled or _current_clip != &"charged_heavy":
+	var jolt_clip: bool = (
+		_current_clip == &"charged_heavy"
+		or _current_clip == &"light_1"
+		or _current_clip == &"light_2"
+		or _current_clip == &"light_3"
+	)
+	if not _camera_jolt_enabled or not jolt_clip:
 		camera_rig.position = _camera_base_pos
 		return
-	if _attack_progress >= 0.48 and _attack_progress <= 0.61:
-		var u: float = (_attack_progress - 0.48) / 0.13
+	var start_t: float = 0.47 if _current_clip != &"light_3" else 0.49
+	var end_t: float = start_t + 0.12
+	if _attack_progress >= start_t and _attack_progress <= end_t:
+		var u: float = (_attack_progress - start_t) / 0.12
 		var decay: float = pow(1.0 - u, 1.8)
 		var jolt_dir: Vector3 = Vector3(0.0, 0.0, 1.0)
 		if model_turntable != null:
 			jolt_dir = (model_turntable.global_basis * Vector3(0.0, 0.0, 1.0)).normalized()
+		var amp: float = 0.105 if _current_clip == &"light_3" else 0.08
 		var wave: float = sin(u * PI * 3.0)
-		camera_rig.position = _camera_base_pos + jolt_dir * (0.095 * decay) + Vector3(0.0, 0.03 * wave * decay, 0.0)
+		camera_rig.position = _camera_base_pos + jolt_dir * (amp * decay) + Vector3(0.0, 0.028 * wave * decay, 0.0)
 	else:
 		camera_rig.position = _camera_base_pos
 
@@ -719,6 +811,7 @@ func _apply_target_mode() -> void:
 	_restore_model_materials(_grunt_dummy)
 
 	var use_linear_smear: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER)
+	var use_spin_ring: bool = (not use_linear_smear and _current_clip == &"light_3")
 	match _target_mode:
 		TargetMode.PAIRED_ATTACK:
 			var body_path: String = DEFAULT_BODY_SHADER if FileAccess.file_exists(ProjectSettings.globalize_path(DEFAULT_BODY_SHADER)) else _active_shader_path
@@ -728,8 +821,11 @@ func _apply_target_mode() -> void:
 			if _model_mode != ModelMode.ARC_ONLY:
 				_set_model_next_pass(active_model, _body_overlay_mat)
 			if _slash_arc_mesh != null:
-				_slash_arc_mesh.visible = not use_linear_smear
+				_slash_arc_mesh.visible = (not use_linear_smear and not use_spin_ring)
 				_slash_arc_mesh.material_override = _arc_shader_mat
+			if _spin_arc_mesh != null:
+				_spin_arc_mesh.visible = use_spin_ring
+				_spin_arc_mesh.material_override = _arc_shader_mat
 			if _linear_smear_mesh != null:
 				_linear_smear_mesh.visible = use_linear_smear
 				_linear_smear_mesh.material_override = _arc_shader_mat
@@ -739,6 +835,8 @@ func _apply_target_mode() -> void:
 				_set_model_next_pass(active_model, _body_overlay_mat)
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = false
+			if _spin_arc_mesh != null:
+				_spin_arc_mesh.visible = false
 			if _linear_smear_mesh != null:
 				_linear_smear_mesh.visible = false
 		TargetMode.MODEL_REPLACE:
@@ -747,13 +845,18 @@ func _apply_target_mode() -> void:
 				_replace_model_materials(active_model, _replace_shader_mat)
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = false
+			if _spin_arc_mesh != null:
+				_spin_arc_mesh.visible = false
 			if _linear_smear_mesh != null:
 				_linear_smear_mesh.visible = false
 		TargetMode.ATTACK_ARC_ONLY:
 			hot_reloader.bind_material(_active_shader_path, _arc_shader_mat)
 			if _slash_arc_mesh != null:
-				_slash_arc_mesh.visible = not use_linear_smear
+				_slash_arc_mesh.visible = (not use_linear_smear and not use_spin_ring)
 				_slash_arc_mesh.material_override = _arc_shader_mat
+			if _spin_arc_mesh != null:
+				_spin_arc_mesh.visible = use_spin_ring
+				_spin_arc_mesh.material_override = _arc_shader_mat
 			if _linear_smear_mesh != null:
 				_linear_smear_mesh.visible = use_linear_smear
 				_linear_smear_mesh.material_override = _arc_shader_mat
@@ -876,15 +979,28 @@ func _sync_nature_colors_to_shaders() -> void:
 	_rebuild_uniform_inspector()
 
 
-func _play_clip(clip: StringName, restart: bool = true) -> void:
+func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06, start_fraction: float = 0.0) -> void:
 	_current_clip = clip
 	_configure_arc_orientation_for_clip(clip)
+	var show_arc_target: bool = (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
+	var use_linear_smear: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER)
+	var use_spin_ring: bool = (show_arc_target and not use_linear_smear and clip == &"light_3")
+	if _slash_arc_mesh != null:
+		_slash_arc_mesh.visible = (show_arc_target and not use_linear_smear and not use_spin_ring)
+	if _spin_arc_mesh != null:
+		_spin_arc_mesh.visible = use_spin_ring
 	if _anim_player != null and _anim_player.has_animation(clip):
 		_anim_player.speed_scale = _playback_speed if _is_playing else 0.0
-		_anim_player.play(clip, 0.06)
+		_anim_player.play(clip, blend_time)
 		if restart:
-			_anim_player.seek(0.0, true)
-	_attack_progress = 0.0
+			var seek_pos: float = 0.0
+			if start_fraction > 0.001:
+				var anim: Animation = _anim_player.get_animation(clip)
+				if anim != null:
+					seek_pos = start_fraction * anim.length
+			_anim_player.seek(seek_pos, true)
+	_attack_progress = start_fraction
+	_prev_attack_progress = start_fraction
 	_update_anim_button_highlights()
 
 
@@ -893,16 +1009,24 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 		return
 	_slash_arc_pivot.position = Vector3(0.0, 0.98, 0.0)
 	_slash_arc_pivot.scale = Vector3.ONE
+	var sweep_dir: float = 1.0
 	match clip:
 		&"light_1":
-			_slash_arc_pivot.rotation_degrees = Vector3(8.0, 0.0, 14.0)
+			# Right-leg Mawashi Geri: crescent smear kisses the extended right boot sweeping right -> left.
+			_slash_arc_pivot.rotation_degrees = Vector3(8.0, -32.0, 10.0)
+			_slash_arc_pivot.position = Vector3(0.0, 1.12, 0.06)
+			sweep_dir = -1.0
 		&"light_2":
-			_slash_arc_pivot.rotation_degrees = Vector3(-8.0, 15.0, -162.0)
-			_slash_arc_pivot.position.y = 1.06
+			# Left-leg Mawashi Geri: mirrored crescent smear kisses the extended left boot sweeping left -> right.
+			_slash_arc_pivot.rotation_degrees = Vector3(8.0, 32.0, -10.0)
+			_slash_arc_pivot.position = Vector3(0.0, 1.12, 0.06)
+			sweep_dir = 1.0
 		&"light_3":
-			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 90.0, 86.0)
-			_slash_arc_pivot.position = Vector3(0.0, 1.15, 0.25)
-			_slash_arc_pivot.scale = Vector3(1.12, 1.12, 1.12)
+			# 360-degree Ushiro Mawashi Geri: wide sweeping horizontal reverse wheel-kick ring!
+			_slash_arc_pivot.rotation_degrees = Vector3(6.0, 18.0, 4.0)
+			_slash_arc_pivot.position = Vector3(0.0, 1.12, 0.04)
+			_slash_arc_pivot.scale = Vector3(1.06, 1.06, 1.06)
+			sweep_dir = 1.0
 		&"launcher":
 			_slash_arc_pivot.rotation_degrees = Vector3(-18.0, 10.0, -64.0)
 			_slash_arc_pivot.position.y = 1.05
@@ -911,7 +1035,7 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 			_slash_arc_pivot.scale = Vector3(1.18, 1.18, 1.18)
 		&"charged_heavy":
 			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 4.0)
-			_slash_arc_pivot.scale = Vector3(1.30, 1.30, 1.30)
+			_slash_arc_pivot.scale = Vector3(1.22, 1.22, 1.22)
 		&"dash_strike":
 			_slash_arc_pivot.rotation_degrees = Vector3(24.0, 0.0, 8.0)
 			_slash_arc_pivot.position = Vector3(0.0, 0.90, 0.30)
@@ -920,6 +1044,8 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 			_slash_arc_pivot.position.y = 1.12
 			_slash_arc_pivot.scale = Vector3(0.86, 0.86, 0.86)
+	if _arc_shader_mat != null:
+		_arc_shader_mat.set_shader_parameter("sweep_direction", sweep_dir)
 
 
 func _update_animation_and_attack_progress(delta: float) -> void:
@@ -928,37 +1054,61 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
 		if _is_playing:
 			_anim_player.speed_scale = _playback_speed
-			if not _anim_player.is_playing():
+			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
+			# Intelligent Wind Step combo chaining: smoothly carry rotational momentum
+			# from light_1's plant (0.82) -> light_2's coil (0.09) -> light_3's 360 spin (0.10)!
+			if _light_combo_mode and _combo_loop_enabled:
+				if _current_clip == &"light_1" and _attack_progress >= 0.82:
+					_combo_index = 1
+					_play_clip(&"light_2", true, 0.09, 0.09)
+				elif _current_clip == &"light_2" and _attack_progress >= 0.82:
+					_combo_index = 2
+					_play_clip(&"light_3", true, 0.09, 0.10)
+				elif not _anim_player.is_playing():
+					_combo_index = 0
+					_play_clip(&"light_1", true, 0.08, 0.0)
+			elif not _anim_player.is_playing():
 				if _combo_loop_enabled:
 					_combo_index = (_combo_index + 1) % COMBO_CLIPS.size()
 					_play_clip(COMBO_CLIPS[_combo_index], true)
 				else:
 					_play_clip(_current_clip, true)
-			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
 		else:
 			_anim_player.speed_scale = 0.0
 	else:
 		if _is_playing:
 			_attack_progress = fmod(_attack_progress + delta * _playback_speed * 1.15, 1.0)
 
-	# Spin the cyclone ring dynamically during charged_heavy.
-	if _slash_arc_pivot != null and _current_clip == &"charged_heavy":
-		_slash_arc_pivot.rotation.y = _attack_progress * TAU * 1.5
-
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat != null:
 			mat.set_shader_parameter("attack_progress", _attack_progress)
 
-	# Trigger grounded dust puffs at Mae Geri launch (0.46) and heavy foot plant (0.74).
-	if _current_clip == &"charged_heavy" and _is_playing:
-		if _prev_attack_progress < 0.46 and _attack_progress >= 0.46:
-			_spawn_foot_dust_burst(Vector3(-0.10, 0.0, -0.06), 7, 1.15)
-		if _prev_attack_progress < 0.74 and _attack_progress >= 0.74:
-			_spawn_foot_dust_burst(Vector3(0.18, 0.0, 0.08), 6, 0.85)
+	# Trigger grounded floor dust puffs (linear scatter on Mae Geri / Mawashi Geri, circular ring on 360 spin!).
+	if _is_playing:
+		if _current_clip == &"charged_heavy":
+			if _prev_attack_progress < 0.46 and _attack_progress >= 0.46:
+				_spawn_foot_dust_burst(Vector3(-0.10, 0.0, -0.06), 7, 1.15)
+			if _prev_attack_progress < 0.74 and _attack_progress >= 0.74:
+				_spawn_foot_dust_burst(Vector3(0.18, 0.0, 0.08), 6, 0.85)
+		elif _current_clip == &"light_1" or _current_clip == &"light_2":
+			if _prev_attack_progress < 0.43 and _attack_progress >= 0.43:
+				_spawn_foot_dust_burst(Vector3(0.0, 0.0, 0.0), 7, 1.05)
+			if _prev_attack_progress < 0.76 and _attack_progress >= 0.76:
+				_spawn_foot_dust_burst(Vector3(0.0, 0.0, 0.12), 5, 0.75)
+		elif _current_clip == &"light_3":
+			if _prev_attack_progress < 0.34 and _attack_progress >= 0.34:
+				_spawn_circular_dust_ring(0.55, 8, 0.95)
+			if _prev_attack_progress < 0.48 and _attack_progress >= 0.48:
+				_spawn_circular_dust_ring(0.85, 12, 1.25)
+			if _prev_attack_progress < 0.80 and _attack_progress >= 0.80:
+				_spawn_foot_dust_burst(Vector3(0.0, 0.0, 0.0), 6, 0.85)
 	_prev_attack_progress = _attack_progress
 
 	if _accent_light != null:
-		var is_physical: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER and _target_mode == TargetMode.ATTACK_ARC_ONLY)
+		var is_physical: bool = (
+			(_active_shader_path == SAKUGA_MAE_GERI_SHADER or _active_shader_path == SAKUGA_ROUNDHOUSE_SHADER)
+			and _target_mode == TargetMode.ATTACK_ARC_ONLY
+		)
 		if is_physical:
 			_accent_light.light_energy = 0.0
 		else:
@@ -1109,12 +1259,16 @@ func _build_lab_ui() -> void:
 	l_vbox.add_child(_make_section_title("ANIMATIONS (T-018)"))
 
 	var preset_row := HBoxContainer.new()
-	preset_row.add_theme_constant_override("separation", 6)
+	preset_row.add_theme_constant_override("separation", 5)
 	l_vbox.add_child(preset_row)
-	var maegeri_btn := _make_button("Sakuga Mae Geri", Color(0.32, 0.22, 0.14, 0.96))
+	var combo_btn := _make_button("Wind Step X-X-X", Color(0.28, 0.20, 0.14, 0.96))
+	combo_btn.pressed.connect(activate_wind_step_light_combo_preset)
+	preset_row.add_child(combo_btn)
+	var maegeri_btn := _make_button("Mae Geri", Color(0.24, 0.18, 0.14, 0.96))
 	maegeri_btn.pressed.connect(activate_sakuga_mae_geri_preset)
 	preset_row.add_child(maegeri_btn)
-	var reload_anim_btn := _make_button("Reload GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
+	var reload_anim_btn := _make_button("GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
+	reload_anim_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	reload_anim_btn.pressed.connect(reload_animations_from_glb)
 	preset_row.add_child(reload_anim_btn)
 
@@ -1251,6 +1405,7 @@ func _build_lab_ui() -> void:
 
 	_target_option = OptionButton.new()
 	_target_option.focus_mode = Control.FOCUS_NONE
+	_target_option.fit_to_longest_item = false
 	_target_option.clip_text = true
 	_target_option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_target_option.custom_minimum_size = Vector2(160.0, 0.0)
@@ -1266,6 +1421,7 @@ func _build_lab_ui() -> void:
 	r_vbox.add_child(sh_row)
 	_shader_option = OptionButton.new()
 	_shader_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shader_option.fit_to_longest_item = false
 	_shader_option.clip_text = true
 	_shader_option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_shader_option.custom_minimum_size = Vector2(160.0, 0.0)
@@ -1517,31 +1673,35 @@ func _run_capture_sequence() -> void:
 	var abs_dir: String = ProjectSettings.globalize_path(_capture_dir) if _capture_dir.begins_with("res://") else _capture_dir
 	DirAccess.make_dir_recursive_absolute(abs_dir)
 
-	activate_sakuga_mae_geri_preset()
+	activate_wind_step_light_combo_preset()
 	_is_playing = false
 
 	var beats: Array[Dictionary] = [
-		{"file": "01_maegeri_compress.png", "t": 0.30, "dust": false},
-		{"file": "02_maegeri_chamber.png", "t": 0.44, "dust": false},
-		{"file": "03_maegeri_impact.png", "t": 0.52, "dust": true},
-		{"file": "04_maegeri_rechamber.png", "t": 0.65, "dust": false},
-		{"file": "05_maegeri_plant.png", "t": 0.76, "dust": true},
+		{"file": "01_light1_mawashi_r_impact.png", "clip": &"light_1", "t": 0.50, "ring": false},
+		{"file": "02_light2_mawashi_l_impact.png", "clip": &"light_2", "t": 0.50, "ring": false},
+		{"file": "03_light3_ushiro_back_tuck.png", "clip": &"light_3", "t": 0.41, "ring": true},
+		{"file": "04_light3_ushiro_360_impact.png", "clip": &"light_3", "t": 0.52, "ring": true},
 	]
 	for b: Dictionary in beats:
+		var clip_name: StringName = b["clip"] as StringName
 		var t_norm: float = float(b["t"])
+		_play_clip(clip_name, true)
+		_is_playing = false
 		_attack_progress = t_norm
-		if _anim_player != null and _anim_player.has_animation(&"charged_heavy"):
-			var anim: Animation = _anim_player.get_animation(&"charged_heavy")
+		if _anim_player != null and _anim_player.has_animation(clip_name):
+			var anim: Animation = _anim_player.get_animation(clip_name)
 			if anim != null:
-				_anim_player.play(&"charged_heavy")
+				_anim_player.play(clip_name)
 				_anim_player.seek(t_norm * anim.length, true)
 				_anim_player.speed_scale = 0.0
-		if bool(b["dust"]):
-			_spawn_foot_dust_burst(Vector3(-0.08, 0.0, 0.0), 7, 0.9)
+		if bool(b["ring"]):
+			_spawn_circular_dust_ring(0.75, 10, 0.9)
+		else:
+			_spawn_foot_dust_burst(Vector3(0.0, 0.0, 0.0), 6, 0.85)
 		await _wait_frames(5)
 		get_tree().root.get_texture().get_image().save_png(abs_dir.path_join(String(b["file"])))
 
-	print("ShaderLabController: Sakuga Mae Geri capture complete in ", abs_dir)
+	print("ShaderLabController: Wind Step light combo capture complete in ", abs_dir)
 	get_tree().quit(0)
 
 
