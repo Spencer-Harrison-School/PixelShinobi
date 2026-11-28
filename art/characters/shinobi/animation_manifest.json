@@ -60,7 +60,7 @@
     },
     {
       "name": "charged_heavy",
-      "duration": 1.0,
+      "duration": 1.2,
       "loop": false
     },
     {
