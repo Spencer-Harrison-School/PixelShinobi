@@ -44,6 +44,14 @@ Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.
 
 The render spec is `docs/art/rendering-spec.md`.
 
+## Cloth
+
+| ID | Task | Owner | Status | Depends on |
+|---|---|---|---|---|
+| T-030 | GPU cloth trial: go/no-go (on `claude/T-030-cloth-trial`) | claude | review | none |
+| T-031 | [Spring-bone follow-through for the poncho and scarf](T-031-spring-bone-cloth.md) | claude | in-progress | T-018, T-030 |
+| T-032 | [Cloth-ready poncho and scarf (real cloth simulation)](T-032-cloth-ready-garments.md) | claude | todo | T-030, T-031 |
+
 ## Done
 
 | ID | Task | Owner |
