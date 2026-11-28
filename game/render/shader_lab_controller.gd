@@ -726,30 +726,34 @@ func _update_dust_particles(delta: float) -> void:
 func _spawn_circular_dust_ring(radius: float, count: int, speed_scale: float) -> void:
 	if not _foot_dust_enabled or _dust_root == null:
 		return
-	for i: int in range(count):
-		var angle: float = (float(i) / float(maxi(1, count))) * TAU
+	# Restrained, organic swirling dust wisps (irregular angles & radii — never a uniform geometric ring).
+	var wisp_count: int = mini(count, 5)
+	for i: int in range(wisp_count):
+		var jitter: float = sin(float(i) * 4.7 + _attack_progress * 11.0) * 0.45
+		var angle: float = (float(i) / float(maxi(1, wisp_count))) * TAU + jitter
+		var r_var: float = radius * (0.35 + 0.30 * abs(cos(float(i) * 2.3)))
 		var puff := MeshInstance3D.new()
 		var sph := SphereMesh.new()
-		sph.radius = 0.06 + (i % 3) * 0.018
-		sph.height = sph.radius * 1.5
+		sph.radius = 0.045 + (i % 3) * 0.015
+		sph.height = sph.radius * 1.15
 		sph.radial_segments = 6
 		sph.rings = 3
 		puff.mesh = sph
 		var mat: StandardMaterial3D = _dust_mat.duplicate() as StandardMaterial3D
+		mat.albedo_color.a = 0.42
 		puff.material_override = mat
-		puff.position = Vector3(cos(angle) * radius * 0.55, 0.04, sin(angle) * radius * 0.55)
+		puff.position = Vector3(cos(angle) * r_var, 0.03, sin(angle) * r_var)
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		puff.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		_dust_root.add_child(puff)
-		# Tangential + slight outward swirl following the grounded 360-degree rotation.
-		var tangent := Vector3(-sin(angle), 0.35, cos(angle)) * 0.95
-		var radial := Vector3(cos(angle), 0.0, sin(angle)) * 0.55
+		var tangent := Vector3(-sin(angle), 0.25, cos(angle)) * 0.85
+		var radial := Vector3(cos(angle), 0.0, sin(angle)) * 0.45
 		_dust_particles.append({
 			"node": puff,
 			"mat": mat,
 			"vel": (tangent + radial) * speed_scale,
 			"age": 0.0,
-			"life": 0.48 + (i % 3) * 0.08,
+			"life": 0.36 + (i % 3) * 0.07,
 		})
 
 
@@ -979,7 +983,8 @@ func _sync_nature_colors_to_shaders() -> void:
 	_rebuild_uniform_inspector()
 
 
-func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06, start_fraction: float = 0.0) -> void:
+func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06, _start_fraction: float = 0.0) -> void:
+	var clip_changed: bool = (_current_clip != clip)
 	_current_clip = clip
 	_configure_arc_orientation_for_clip(clip)
 	var show_arc_target: bool = (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
@@ -992,15 +997,12 @@ func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06
 	if _anim_player != null and _anim_player.has_animation(clip):
 		_anim_player.speed_scale = _playback_speed if _is_playing else 0.0
 		_anim_player.play(clip, blend_time)
-		if restart:
-			var seek_pos: float = 0.0
-			if start_fraction > 0.001:
-				var anim: Animation = _anim_player.get_animation(clip)
-				if anim != null:
-					seek_pos = start_fraction * anim.length
-			_anim_player.seek(seek_pos, true)
-	_attack_progress = start_fraction
-	_prev_attack_progress = start_fraction
+		# Only call seek(0.0) when replaying the exact same clip; when crossfading to a DIFFERENT
+		# clip in a combo chain, NEVER seek() so Godot preserves smooth quaternion SLERP blending!
+		if restart and not clip_changed:
+			_anim_player.seek(0.0, true)
+	_attack_progress = 0.0
+	_prev_attack_progress = 0.0
 	_update_anim_button_highlights()
 
 
@@ -1022,9 +1024,9 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 			_slash_arc_pivot.position = Vector3(0.0, 1.12, 0.06)
 			sweep_dir = 1.0
 		&"light_3":
-			# 360-degree Ushiro Mawashi Geri: wide sweeping horizontal reverse wheel-kick ring!
-			_slash_arc_pivot.rotation_degrees = Vector3(6.0, 18.0, 4.0)
-			_slash_arc_pivot.position = Vector3(0.0, 1.12, 0.04)
+			# 360-degree Ushiro Mawashi Geri: smear starts on whip-out (0.44) and kisses extended heel at 0.52!
+			_slash_arc_pivot.rotation_degrees = Vector3(6.0, -110.0, 4.0)
+			_slash_arc_pivot.position = Vector3(0.0, 1.10, 0.04)
 			_slash_arc_pivot.scale = Vector3(1.06, 1.06, 1.06)
 			sweep_dir = 1.0
 		&"launcher":
@@ -1046,6 +1048,11 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 			_slash_arc_pivot.scale = Vector3(0.86, 0.86, 0.86)
 	if _arc_shader_mat != null:
 		_arc_shader_mat.set_shader_parameter("sweep_direction", sweep_dir)
+		if _active_shader_path == SAKUGA_ROUNDHOUSE_SHADER:
+			var imp_start: float = 0.44 if clip == &"light_3" else 0.38
+			var imp_end: float = 0.63 if clip == &"light_3" else 0.57
+			_arc_shader_mat.set_shader_parameter("impact_start", imp_start)
+			_arc_shader_mat.set_shader_parameter("impact_end", imp_end)
 
 
 func _update_animation_and_attack_progress(delta: float) -> void:
@@ -1055,18 +1062,18 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		if _is_playing:
 			_anim_player.speed_scale = _playback_speed
 			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
-			# Intelligent Wind Step combo chaining: smoothly carry rotational momentum
-			# from light_1's plant (0.82) -> light_2's coil (0.09) -> light_3's 360 spin (0.10)!
+			# Smooth SLERP combo chaining without seek() pops:
+			# transition cleanly as the kicking foot plants (0.85) into the next kick's rotational coil.
 			if _light_combo_mode and _combo_loop_enabled:
-				if _current_clip == &"light_1" and _attack_progress >= 0.82:
+				if _current_clip == &"light_1" and _attack_progress >= 0.85:
 					_combo_index = 1
-					_play_clip(&"light_2", true, 0.09, 0.09)
-				elif _current_clip == &"light_2" and _attack_progress >= 0.82:
+					_play_clip(&"light_2", false, 0.13)
+				elif _current_clip == &"light_2" and _attack_progress >= 0.85:
 					_combo_index = 2
-					_play_clip(&"light_3", true, 0.09, 0.10)
+					_play_clip(&"light_3", false, 0.13)
 				elif not _anim_player.is_playing():
 					_combo_index = 0
-					_play_clip(&"light_1", true, 0.08, 0.0)
+					_play_clip(&"light_1", false, 0.12)
 			elif not _anim_player.is_playing():
 				if _combo_loop_enabled:
 					_combo_index = (_combo_index + 1) % COMBO_CLIPS.size()

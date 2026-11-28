@@ -13,8 +13,8 @@ uniform vec4 ink_color : source_color = vec4(0.13, 0.15, 0.22, 1.0);
 
 uniform float attack_progress : hint_range(0.0, 1.0) = 0.50;
 uniform float sweep_direction : hint_range(-1.0, 1.0) = 1.0;
-uniform float impact_start : hint_range(0.0, 0.9) = 0.41;
-uniform float impact_end : hint_range(0.1, 1.0) = 0.66;
+uniform float impact_start : hint_range(0.0, 0.9) = 0.38;
+uniform float impact_end : hint_range(0.1, 1.0) = 0.58;
 uniform float trail_arc : hint_range(0.15, 1.0) = 0.64;
 uniform float line_density : hint_range(4.0, 28.0) = 14.0;
 uniform float smear_opacity : hint_range(0.0, 1.0) = 0.92;
