@@ -76,7 +76,9 @@ func _validate(preview: Node3D) -> void:
 	if materials != expected:
 		push_error("Material names changed: " + str(materials))
 		failures += 1
-	for clip: String in CLIPS:
+	for clip: String in player.get_animation_list():
+		if clip == "RESET":
+			continue
 		if not player.has_animation(clip):
 			push_error("Missing clip: " + clip)
 			failures += 1

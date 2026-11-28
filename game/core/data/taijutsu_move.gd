@@ -1,58 +1,42 @@
 class_name TaijutsuMove
 extends Resource
-## One taijutsu move and the moves it links into. Timings are in seconds; distances in meters.
+## Authored strike. Gameplay seconds/meters are authoritative; animation uses matching phase markers.
 
 @export var id: StringName
 @export var display_name: String
+@export var input: TaijutsuStyle.ComboInput = TaijutsuStyle.ComboInput.LIGHT
+@export var animation: StringName
+@export var entry_stances: Array[StringName] = [&"neutral", &"left", &"right"]
+@export var exit_stance: StringName = &"neutral"
+@export var preferred_distance: Vector2 = Vector2(0.0, 1.5)
+@export var striking_bone: StringName = &"Foot_R"
+@export var contact_family: StringName = &"kick"
 
 @export_group("Hit")
 @export var damage: float = 5.0
 @export var knockback: float = 0.0
-## Upward impulse (launchers).
-@export var launch: float = 0.0
-## How long a hit enemy is staggered.
-@export var stagger_time: float = 0.0
-## Breaks an enemy's guard.
-@export var breaks_guard: bool = false
-## Hitbox box size and its offset from the player (local space, -Z forward).
-@export var hitbox_size: Vector3 = Vector3(1.2, 1.0, 1.0)
+@export var hitbox_size: Vector3 = Vector3(0.45, 0.45, 0.45)
 @export var hitbox_offset: Vector3 = Vector3(0.0, 0.8, -0.9)
+@export var chakra_flow: float = 2.0
 
 @export_group("Timing")
 @export var startup: float = 0.08
 @export var active: float = 0.08
 @export var recovery: float = 0.2
-## After the active frames end, the next input links within this many seconds.
-@export var cancel_window: float = 0.25
-## Forward travel over startup + active.
+## Earliest seconds into recovery that a follow-up can start.
+@export var transition_time: float = 0.04
+## Normalized source-clip phase boundaries, used for phase-aligned playback.
+@export var animation_contact: float = 0.35
+@export var animation_recovery: float = 0.50
+@export var blend_time: float = 0.04
 @export var lunge: float = 0.0
-## Can't be interrupted while swinging (Stone Fist).
-@export var armored: bool = false
-
-@export_group("Chakra")
-## Chakra added on hit (before diminishing returns on the same target).
-@export var chakra_flow: float = 2.0
-## Ends a string: applies the nature's verbs at Nature.finisher_scale.
-@export var is_finisher: bool = false
-
-@export_group("Rhythm")
-## Flowing Palm: the next input must land within this window after the cancel window opens.
-## 0 = no rhythm.
-@export var rhythm_window: float = 0.0
-
-@export_group("Links")
-@export var next_light: TaijutsuMove
-@export var next_heavy: TaijutsuMove
-
+## Cumulative displacement over startup+active. Null means linear.
+@export var travel_curve: Curve
+@export var pivot_degrees: float = 35.0
 
 func total_time() -> float:
 	return startup + active + recovery
 
-
-func next_for(input: TaijutsuStyle.ComboInput) -> TaijutsuMove:
-	match input:
-		TaijutsuStyle.ComboInput.LIGHT:
-			return next_light
-		TaijutsuStyle.ComboInput.HEAVY:
-			return next_heavy
-	return null
+func travel_at(t: float) -> float:
+	var fraction: float = clampf(t / maxf(startup + active, 0.001), 0.0, 1.0)
+	return lunge * (travel_curve.sample_baked(fraction) if travel_curve != null else fraction)

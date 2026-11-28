@@ -64,3 +64,221 @@ func test_shader_lab_scene_loads_and_switches_modes_and_animations() -> void:
 	lab.set_model_mode(ShaderLabController.ModelMode.SHINOBI_MAGE)
 	lab.set_target_mode(ShaderLabController.TargetMode.PAIRED_ATTACK)
 	assert_not_null(lab.get_inspected_material(), "Paired attack mode active")
+
+
+func create_live_lab() -> ShaderLabController:
+	var scene: Node = preload("res://render/shader_lab.tscn").instantiate()
+	add_child_autofree(scene)
+	var lab: ShaderLabController = scene.get_node("WorldViewport/LabWorld") as ShaderLabController
+	lab.set_physics_process(false)
+	lab._combat_preview.set_physics_process(false)
+	lab._combat_preview.input_blocked = false
+	lab._combat_preview.player._mouse_aim_active = false
+	return lab
+
+func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	assert_eq(lab._model_mode, ShaderLabController.ModelMode.FLUID_COMBAT)
+	assert_true(lab._combat_preview.live_controls)
+	assert_true(lab._combat_preview.enabled)
+	for index: int in 2:
+		lab._select_combat_style(index)
+		assert_eq(lab._move_option.item_count, 13)
+		for move: TaijutsuMove in lab._combat_preview.style.moves:
+			assert_true(lab._combat_preview.player.animator.has_clip(move.animation))
+			assert_true(lab._anim_buttons.has(move.animation))
+
+func test_normal_movement_attacks_and_space_dodge_do_not_pause_lab() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var start: Vector3 = preview.player.global_position
+	Input.action_press("move_up")
+	for frame: int in 6:
+		preview._physics_process(1.0 / 60.0)
+		await get_tree().physics_frame
+	Input.action_release("move_up")
+	assert_lt(preview.player.global_position.z, start.z - 0.1)
+	await get_tree().process_frame
+	Input.action_press(GameInput.LIGHT)
+	preview._physics_process(1.0 / 60.0)
+	Input.action_release(GameInput.LIGHT)
+	assert_true(preview.player.taijutsu.is_attacking(), "state=%s input=%s blocked=%s enabled=%s playing=%s just=%s" % [preview.player.state, preview.player.enable_player_input, preview.input_blocked, preview.enabled, preview.playing, Input.is_action_just_pressed(GameInput.LIGHT)])
+	preview.player.taijutsu.cancel_all()
+	preview.player._set_state(PlayerController.State.MOVE)
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	lab._unhandled_input(key)
+	Input.action_press(GameInput.DASH)
+	preview._physics_process(1.0 / 60.0)
+	Input.action_release(GameInput.DASH)
+	assert_true(lab._is_playing)
+	assert_true(preview.player.is_dashing, "state=%s input=%s cooldown=%s just=%s" % [preview.player.state, preview.player.enable_player_input, preview.player._cooldown_remaining, Input.is_action_just_pressed(GameInput.DASH)])
+
+func test_live_cast_key_does_not_orbit_and_uses_real_chakra() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	assert_true(preview.prepare_infusion())
+	var rotation_before: float = lab.model_turntable.rotation.y
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.pressed = true
+	lab._unhandled_input(key)
+	assert_eq(lab.model_turntable.rotation.y, rotation_before)
+	Input.action_press(GameInput.CAST_PREPARED)
+	preview._physics_process(1.0 / 60.0)
+	Input.action_release(GameInput.CAST_PREPARED)
+	assert_true(preview.player.infusion.is_active())
+	assert_almost_eq(preview.player.chakra_bar.current, 80.0, 0.01)
+
+func test_pause_and_scrub_do_not_advance_or_generate_contacts() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	preview.request_attack(false)
+	preview.player.infusion.activate(preview.player.nature, InfusionDef.new())
+	lab._toggle_play_pause()
+	var elapsed: float = preview.player.taijutsu.move_elapsed
+	preview._physics_process(1.0)
+	assert_eq(preview.player.taijutsu.move_elapsed, elapsed)
+	assert_eq(preview.player.infusion.remaining, 8.0)
+	preview.scrub(0.4)
+	preview.scrub(0.8)
+	assert_eq(preview.contact_count, 0)
+	assert_eq(preview.player.chakra_bar.current, 100.0)
+	lab._toggle_play_pause()
+	assert_true(preview.playing)
+	assert_false(preview._scrubbed)
+
+func test_shader_targets_and_nature_switch_keep_live_player_materials_valid() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var model: Node3D = lab._combat_preview.player.shinobi_model
+	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_OVERLAY)
+	lab._apply_nature_index(1)
+	assert_eq(lab._combat_preview.player.nature.id, &"tide")
+	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_REPLACE)
+	lab.set_target_mode(ShaderLabController.TargetMode.ATTACK_ARC_ONLY)
+	for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
+		assert_null((mesh as MeshInstance3D).material_override)
+	assert_true(lab._shader_files.has("res://render/impact_burst.gdshader"))
+	lab.select_shader_path("res://render/impact_burst.gdshader")
+	assert_not_null(lab.get_inspected_material().shader)
+
+func test_glb_reload_updates_both_live_actor_libraries_without_clearing_infusion() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab._combat_preview.player.infusion.activate(lab._combat_preview.player.nature, InfusionDef.new())
+	lab._select_combat_style(1)
+	lab._combat_preview.request_attack(false)
+	assert_true(lab.reload_animations_from_glb())
+	assert_true(lab._combat_preview.player.animator.has_clip(&"wc_l01"))
+	assert_true(lab._combat_preview.target._animator.has_clip(&"ws_h04"))
+	assert_true(lab._combat_preview.player.infusion.is_active())
+
+func test_sidebar_blocks_mouse_actions_but_not_controller_input() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab._combat_preview.input_blocked = true
+	Input.action_press(GameInput.LIGHT)
+	lab._combat_preview._physics_process(1.0 / 60.0)
+	Input.action_release(GameInput.LIGHT)
+	assert_false(lab._combat_preview.player.taijutsu.is_attacking())
+	lab._using_controller = true
+	assert_true(lab._combat_preview.request_attack(true))
+
+func test_selected_clip_inspection_uses_shared_phase_router() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab._select_combat_style(1)
+	var move: TaijutsuMove = lab._combat_preview.style.moves[10]
+	lab._combat_preview.inspect_move(move)
+	assert_false(lab._combat_preview.live_controls)
+	assert_eq(lab._combat_preview.player.taijutsu.current_move.id, move.id)
+	assert_eq(lab._combat_preview.player.taijutsu.current_move.animation, move.animation)
+	lab._combat_preview._physics_process(0.05)
+	assert_gt(lab._combat_preview.player.taijutsu.move_elapsed, 0.0)
+
+
+func test_reset_and_legacy_return_restore_weaving_lock() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	preview.player.start_dash()
+	assert_true(preview.player.weave_input.input_locked)
+	preview.reset()
+	assert_false(preview.player.weave_input.input_locked)
+	lab.set_model_mode(ShaderLabController.ModelMode.SHINOBI_MAGE)
+	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
+	assert_false(preview.player.weave_input.input_locked)
+
+func test_orbit_keeps_actors_world_aligned_and_controls_camera_relative() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	lab._orbit_preview(PI * 0.5)
+	assert_true(preview.global_basis.is_equal_approx(Basis.IDENTITY))
+	assert_almost_eq(preview.player.control_yaw, PI * 0.5, 0.0001)
+	assert_almost_eq((lab.camera_controller as ShaderLabCamera).preview_yaw, PI * 0.5, 0.0001)
+	preview.player.aim = Vector3.FORWARD
+	preview.request_attack(false)
+	assert_true(preview.player.visual.global_basis.z.is_equal_approx(preview.player._strike_aim))
+
+func test_scrub_source_progress_round_trips_contact_and_recovery_markers() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	preview.request_attack(false)
+	for progress: float in [0.0, 0.15, 0.35, 0.42, 0.5, 0.75, 1.0]:
+		preview.scrub(progress)
+		assert_almost_eq(preview.source_progress(), progress, 0.00001)
+
+func test_twin_weave_does_not_change_host_time_scale() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	var original_scale: float = Engine.time_scale
+	Engine.time_scale = 0.8
+	Input.action_press(GameInput.WEAVE_KEY)
+	Input.action_press(GameInput.TWIN_KEY)
+	preview._physics_process(1.0 / 60.0)
+	assert_eq(preview.player.state, PlayerController.State.TWIN_WEAVE)
+	assert_almost_eq(Engine.time_scale, 0.8, 0.0001)
+	Input.action_release(GameInput.WEAVE_KEY)
+	Input.action_release(GameInput.TWIN_KEY)
+	preview.reset()
+	assert_almost_eq(Engine.time_scale, 0.8, 0.0001)
+	Engine.time_scale = original_scale
+
+func test_wall_casts_are_removed_from_physics_on_reset_and_disable() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	var weave := WeaveResult.new()
+	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
+	preview.player.resolve_weave_result(weave)
+	assert_true(preview.player.cast_prepared_jutsu())
+	var shape: JutsuShape
+	for child: Node in preview.get_children():
+		if child is JutsuShape:
+			shape = child as JutsuShape
+	assert_not_null(shape)
+	preview.reset()
+	assert_false(shape.is_inside_tree())
+	preview.player.resolve_weave_result(weave)
+	preview.player.cast_prepared_jutsu()
+	preview.set_enabled(false)
+	for child: Node in preview.get_children():
+		assert_false(child is JutsuShape)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(is_instance_valid(shape))
+
+func test_root_input_bridge_delivers_unhandled_keys_and_aim_device_events() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var bridge: ShaderLabInput = lab.render_controller.get_node("LabInputBridge") as ShaderLabInput
+	var key := InputEventKey.new()
+	key.keycode = KEY_P
+	key.pressed = true
+	bridge._unhandled_input(key)
+	assert_false(lab._is_playing)
+	lab._toggle_play_pause()
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_X
+	motion.axis_value = 0.8
+	bridge._input(motion)
+	bridge._unhandled_input(motion)
+	assert_true(lab._using_controller)
+	assert_false(lab._combat_preview.player._mouse_aim_active)

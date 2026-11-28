@@ -44,3 +44,6 @@ func rank_stats(rank: int) -> JutsuRank:
 func cost_at(rank: int) -> float:
 	var stats: JutsuRank = rank_stats(rank)
 	return chakra_cost * (stats.cost_multiplier if stats else 1.0)
+
+## Optional martial infusion configuration. Shape owns activation through the normal cast pipeline.
+@export var infusion: InfusionDef

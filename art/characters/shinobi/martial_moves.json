@@ -1,0 +1,678 @@
+{
+  "animation_contact": 0.35,
+  "animation_recovery": 0.5,
+  "moves": [
+    {
+      "style": "wind_step",
+      "id": "ws_l01",
+      "name": "front kick R",
+      "kind": "front_kick",
+      "side": "R",
+      "input": 0,
+      "animation": "ws_l01",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l02",
+      "name": "front kick L",
+      "kind": "front_kick",
+      "side": "L",
+      "input": 0,
+      "animation": "ws_l02",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l03",
+      "name": "roundhouse R",
+      "kind": "roundhouse",
+      "side": "R",
+      "input": 0,
+      "animation": "ws_l03",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l04",
+      "name": "roundhouse L",
+      "kind": "roundhouse",
+      "side": "L",
+      "input": 0,
+      "animation": "ws_l04",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l05",
+      "name": "side kick R",
+      "kind": "side_kick",
+      "side": "R",
+      "input": 0,
+      "animation": "ws_l05",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l06",
+      "name": "side kick L",
+      "kind": "side_kick",
+      "side": "L",
+      "input": 0,
+      "animation": "ws_l06",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l07",
+      "name": "knee R",
+      "kind": "knee",
+      "side": "R",
+      "input": 0,
+      "animation": "ws_l07",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_l08",
+      "name": "knee L",
+      "kind": "knee",
+      "side": "L",
+      "input": 0,
+      "animation": "ws_l08",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 6,
+      "chakra_flow": 2,
+      "startup": 0.1,
+      "active": 0.075,
+      "recovery": 0.22,
+      "transition_time": 0.045,
+      "lunge": 0.4,
+      "knockback": 0.15,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_h01",
+      "name": "spinning kick R",
+      "kind": "spinning_kick",
+      "side": "R",
+      "input": 1,
+      "animation": "ws_h01",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 14,
+      "chakra_flow": 4.7,
+      "startup": 0.18,
+      "active": 0.075,
+      "recovery": 0.33,
+      "transition_time": 0.14,
+      "lunge": 0.65,
+      "knockback": 1.8,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_h02",
+      "name": "spinning kick L",
+      "kind": "spinning_kick",
+      "side": "L",
+      "input": 1,
+      "animation": "ws_h02",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 14,
+      "chakra_flow": 4.7,
+      "startup": 0.18,
+      "active": 0.075,
+      "recovery": 0.33,
+      "transition_time": 0.14,
+      "lunge": 0.65,
+      "knockback": 1.8,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_h03",
+      "name": "back kick R",
+      "kind": "back_kick",
+      "side": "R",
+      "input": 1,
+      "animation": "ws_h03",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 14,
+      "chakra_flow": 4.7,
+      "startup": 0.18,
+      "active": 0.075,
+      "recovery": 0.33,
+      "transition_time": 0.14,
+      "lunge": 0.65,
+      "knockback": 1.8,
+      "contact_family": "kick",
+      "striking_bone": "Foot_R"
+    },
+    {
+      "style": "wind_step",
+      "id": "ws_h04",
+      "name": "back kick L",
+      "kind": "back_kick",
+      "side": "L",
+      "input": 1,
+      "animation": "ws_h04",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0.85,
+        2.1
+      ],
+      "damage": 14,
+      "chakra_flow": 4.7,
+      "startup": 0.18,
+      "active": 0.075,
+      "recovery": 0.33,
+      "transition_time": 0.14,
+      "lunge": 0.65,
+      "knockback": 1.8,
+      "contact_family": "kick",
+      "striking_bone": "Foot_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l01",
+      "name": "punch R",
+      "kind": "punch",
+      "side": "R",
+      "input": 0,
+      "animation": "wc_l01",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l02",
+      "name": "punch L",
+      "kind": "punch",
+      "side": "L",
+      "input": 0,
+      "animation": "wc_l02",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l03",
+      "name": "palm R",
+      "kind": "palm",
+      "side": "R",
+      "input": 0,
+      "animation": "wc_l03",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l04",
+      "name": "palm L",
+      "kind": "palm",
+      "side": "L",
+      "input": 0,
+      "animation": "wc_l04",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l05",
+      "name": "vertical punch R",
+      "kind": "vertical_punch",
+      "side": "R",
+      "input": 0,
+      "animation": "wc_l05",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l06",
+      "name": "vertical punch L",
+      "kind": "vertical_punch",
+      "side": "L",
+      "input": 0,
+      "animation": "wc_l06",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l07",
+      "name": "low palm R",
+      "kind": "low_palm",
+      "side": "R",
+      "input": 0,
+      "animation": "wc_l07",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_l08",
+      "name": "low palm L",
+      "kind": "low_palm",
+      "side": "L",
+      "input": 0,
+      "animation": "wc_l08",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.1
+      ],
+      "damage": 4.5,
+      "chakra_flow": 1.5,
+      "startup": 0.065,
+      "active": 0.055,
+      "recovery": 0.17,
+      "transition_time": 0.035,
+      "lunge": 0.16,
+      "knockback": 0.15,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_h01",
+      "name": "power palm R",
+      "kind": "power_palm",
+      "side": "R",
+      "input": 1,
+      "animation": "wc_h01",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 12,
+      "chakra_flow": 4,
+      "startup": 0.14,
+      "active": 0.055,
+      "recovery": 0.27,
+      "transition_time": 0.12,
+      "lunge": 0.25,
+      "knockback": 1,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_h02",
+      "name": "power palm L",
+      "kind": "power_palm",
+      "side": "L",
+      "input": 1,
+      "animation": "wc_h02",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 12,
+      "chakra_flow": 4,
+      "startup": 0.14,
+      "active": 0.055,
+      "recovery": 0.27,
+      "transition_time": 0.12,
+      "lunge": 0.25,
+      "knockback": 1,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_h03",
+      "name": "elbow R",
+      "kind": "elbow",
+      "side": "R",
+      "input": 1,
+      "animation": "wc_h03",
+      "entry_stances": [
+        "neutral",
+        "left"
+      ],
+      "exit_stance": "right",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 12,
+      "chakra_flow": 4,
+      "startup": 0.14,
+      "active": 0.055,
+      "recovery": 0.27,
+      "transition_time": 0.12,
+      "lunge": 0.25,
+      "knockback": 1,
+      "contact_family": "hand",
+      "striking_bone": "Hand_R"
+    },
+    {
+      "style": "wing_chun",
+      "id": "wc_h04",
+      "name": "elbow L",
+      "kind": "elbow",
+      "side": "L",
+      "input": 1,
+      "animation": "wc_h04",
+      "entry_stances": [
+        "neutral",
+        "right"
+      ],
+      "exit_stance": "left",
+      "preferred_distance": [
+        0,
+        1.05
+      ],
+      "damage": 12,
+      "chakra_flow": 4,
+      "startup": 0.14,
+      "active": 0.055,
+      "recovery": 0.27,
+      "transition_time": 0.12,
+      "lunge": 0.25,
+      "knockback": 1,
+      "contact_family": "hand",
+      "striking_bone": "Hand_L"
+    }
+  ]
+}

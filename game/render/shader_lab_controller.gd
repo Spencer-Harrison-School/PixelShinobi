@@ -2,7 +2,7 @@ class_name ShaderLabController
 extends Node3D
 ## Live hot-reloading 3D pixel-art Shader Lab:
 ## - Watches .gdshader files on disk (ShaderHotReloader) and updates materials within ~0.2s
-## - Plays all 15 T-018 Shinobi Mage animations (plus Attack Combo Loop, slow-mo, timeline scrub)
+## - Live player combat, two martial styles and all exported clips; legacy presets, slow-mo and scrub
 ## - Supports Paired (Body Overlay + Attack Slash Arc), Model Overlay (next_pass),
 ##   Model Surface Replace, and Attack Arc Only modes
 ## - Auto-generates live uniform sliders & color pickers from the active shader on every reload
@@ -18,7 +18,11 @@ enum ModelMode {
 	SHINOBI_MAGE = 0,
 	GRUNT_DUMMY = 1,
 	ARC_ONLY = 2,
+	FLUID_COMBAT = 3,
 }
+
+const IMPACT_SHADER := "res://render/impact_burst.gdshader"
+const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/wing_chun.tres"]
 
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
@@ -92,6 +96,18 @@ var _model_mode: int = ModelMode.SHINOBI_MAGE
 var _active_shader_path: String = DEFAULT_ARC_SHADER
 var _shader_files: PackedStringArray = PackedStringArray()
 
+var _combat_preview: ShaderLabCombatPreview
+var _style_index: int = 0
+var _using_controller: bool = false
+var _combat_yaw: float = 0.0
+var _style_option: OptionButton
+var _move_option: OptionButton
+var _live_check: CheckBox
+var _mixed_check: CheckBox
+var _combat_status: Label
+var _combat_controls: VBoxContainer
+var _legacy_controls: VBoxContainer
+var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
 var _anim_player: AnimationPlayer
@@ -156,6 +172,7 @@ var _syncing_scrub: bool = false
 
 var _capture_dir: String = ""
 var _capture_started: bool = false
+var _capture_fluid: bool = false
 
 
 func _ready() -> void:
@@ -171,7 +188,7 @@ func _ready() -> void:
 		_camera_base_pos = camera_rig.position
 	_glb_last_mtime = FileAccess.get_modified_time(ProjectSettings.globalize_path(SHINOBI_GLB_PATH))
 	# Launch directly into the Wind Step Light Combo (Mawashi R -> Mawashi L -> 360 Ushiro Mawashi Geri).
-	activate_wind_step_light_combo_preset()
+	activate_fluid_combat_preset()
 
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
@@ -183,8 +200,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _auto_spin and model_turntable != null:
-		model_turntable.rotation.y += delta * 0.55
+	if _auto_spin:
+		_orbit_preview(delta * 0.55)
 
 	if _reload_flash_timer > 0.0:
 		_reload_flash_timer = maxf(0.0, _reload_flash_timer - delta)
@@ -194,13 +211,18 @@ func _process(delta: float) -> void:
 	_update_animation_and_attack_progress(delta)
 	_update_dust_particles(delta)
 	_update_camera_jolt()
+	_update_combat_ui()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
+		_using_controller = true
+	elif event is InputEventMouseMotion or event is InputEventKey:
+		_using_controller = false
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_dragging_orbit = mb.pressed
+			_dragging_orbit = mb.pressed and (not _is_live_combat() or mb.alt_pressed)
 			_last_drag_x = mb.position.x
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_adjust_zoom(-0.6)
@@ -211,22 +233,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		var dx: float = mm.position.x - _last_drag_x
 		_last_drag_x = mm.position.x
 		if model_turntable != null:
-			model_turntable.rotation.y += dx * 0.01
+			_orbit_preview(dx * 0.01)
 	elif event is InputEventKey:
 		var ke: InputEventKey = event as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
 		match ke.keycode:
 			KEY_SPACE:
+				if not _is_live_combat():
+					_toggle_play_pause()
+			KEY_P:
 				_toggle_play_pause()
 			KEY_TAB:
 				_apply_nature_index((_nature_index + 1) % maxi(1, _natures.size()))
 			KEY_Q:
-				if model_turntable != null:
-					model_turntable.rotation.y -= 0.35
+				if model_turntable != null and not _is_live_combat():
+					_orbit_preview(-0.35)
 			KEY_E:
-				if model_turntable != null:
-					model_turntable.rotation.y += 0.35
+				if model_turntable != null and not _is_live_combat():
+					_orbit_preview(0.35)
 			KEY_R:
 				if hot_reloader != null:
 					hot_reloader.force_reload_all()
@@ -251,13 +276,26 @@ func set_target_mode(mode: int) -> void:
 
 
 func set_model_mode(mode: int) -> void:
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.ARC_ONLY)
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.FLUID_COMBAT)
+	if camera_controller is ShaderLabCamera:
+		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw if _model_mode == ModelMode.FLUID_COMBAT else 0.0
 	if _model_option != null and _model_option.selected != _model_mode:
 		_model_option.select(_model_mode)
 	if _shinobi_instance != null:
 		_shinobi_instance.visible = (_model_mode == ModelMode.SHINOBI_MAGE)
 	if _grunt_dummy != null:
 		_grunt_dummy.visible = (_model_mode == ModelMode.GRUNT_DUMMY)
+	if _combat_preview != null:
+		_combat_preview.set_enabled(_model_mode == ModelMode.FLUID_COMBAT)
+	if _combat_controls != null:
+		_combat_controls.visible = _model_mode == ModelMode.FLUID_COMBAT
+	if _legacy_controls != null:
+		_legacy_controls.visible = _model_mode != ModelMode.FLUID_COMBAT
+	if _anim_player != null:
+		_anim_player.speed_scale = 0.0 if _model_mode == ModelMode.FLUID_COMBAT else _playback_speed
+	if _speed_slider != null:
+		_speed_slider.max_value = 1.0 if _model_mode == ModelMode.FLUID_COMBAT else 1.5
+		_playback_speed = minf(_playback_speed, _speed_slider.max_value)
 	_apply_target_mode()
 
 
@@ -275,6 +313,8 @@ func select_shader_path(res_path: String) -> void:
 
 
 func play_animation_clip(clip: StringName, disable_combo: bool = true) -> void:
+	if _model_mode == ModelMode.FLUID_COMBAT:
+		set_model_mode(ModelMode.SHINOBI_MAGE)
 	if disable_combo:
 		_combo_loop_enabled = false
 		_light_combo_mode = false
@@ -414,8 +454,15 @@ func _spawn_models_and_vfx() -> void:
 	_accent_light.shadow_enabled = false
 	model_turntable.add_child(_accent_light)
 
+	_combat_preview = ShaderLabCombatPreview.new()
+	_combat_preview.name = "FluidCombatPreview"
+	add_child(_combat_preview)
+	_combat_preview.player.apply_style_profile(_profile)
+	_combat_preview.contact.connect(_on_combat_contact)
+	_combat_preview.move_changed.connect(_on_combat_move)
 	_cache_original_model_materials(_shinobi_instance)
 	_cache_original_model_materials(_grunt_dummy)
+	_cache_original_model_materials(_combat_preview.player.shinobi_model, false)
 
 
 func _build_grunt_dummy() -> Node3D:
@@ -544,6 +591,7 @@ func _build_linear_thrust_smear_mesh(z_start: float, z_end: float, half_w_start:
 
 
 func activate_wind_step_light_combo_preset() -> void:
+	set_model_mode(ModelMode.SHINOBI_MAGE)
 	_light_combo_mode = true
 	_combo_loop_enabled = true
 	_combo_index = 0
@@ -576,6 +624,7 @@ func activate_wind_step_light_combo_preset() -> void:
 
 
 func activate_sakuga_mae_geri_preset() -> void:
+	set_model_mode(ModelMode.SHINOBI_MAGE)
 	_light_combo_mode = false
 	_combo_loop_enabled = false
 	if _combo_check != null:
@@ -621,10 +670,15 @@ func reload_animations_from_glb() -> bool:
 	var temp_ap: AnimationPlayer = _find_animation_player(temp_root)
 	var updated_count: int = 0
 	if temp_ap != null:
-		var dst_lib: AnimationLibrary = _anim_player.get_animation_library("")
-		if dst_lib == null:
-			dst_lib = AnimationLibrary.new()
-			_anim_player.add_animation_library("", dst_lib)
+		var libraries: Array[AnimationLibrary] = []
+		var players: Array[AnimationPlayer] = [_anim_player, _combat_preview.player.animator._anim_player, _combat_preview.target._animator._anim_player]
+		for animation_player: AnimationPlayer in players:
+			var library: AnimationLibrary = animation_player.get_animation_library("")
+			if library == null:
+				library = AnimationLibrary.new()
+				animation_player.add_animation_library("", library)
+			if not libraries.has(library):
+				libraries.append(library)
 		for raw_name: StringName in temp_ap.get_animation_list():
 			var clip_anim: Animation = temp_ap.get_animation(raw_name)
 			if clip_anim == null:
@@ -636,9 +690,10 @@ func reload_animations_from_glb() -> bool:
 			var dup: Animation = clip_anim.duplicate(true) as Animation
 			dup.loop_mode = Animation.LOOP_LINEAR if should_loop else Animation.LOOP_NONE
 			var key := StringName(clean_name)
-			if dst_lib.has_animation(key):
-				dst_lib.remove_animation(key)
-			dst_lib.add_animation(key, dup)
+			for library: AnimationLibrary in libraries:
+				if library.has_animation(key):
+					library.remove_animation(key)
+				library.add_animation(key, dup)
 			updated_count += 1
 	temp_root.free()
 	if updated_count > 0:
@@ -648,7 +703,10 @@ func reload_animations_from_glb() -> bool:
 		_last_reload_text = "RELOADED %d GLB ANIMS at %s" % [updated_count, ts]
 		_reload_flash_timer = 1.8
 		_update_status_banner_style()
-		_play_clip(_current_clip, true)
+		if _model_mode == ModelMode.FLUID_COMBAT:
+			_combat_preview.resample_current()
+		else:
+			_play_clip(_current_clip, true)
 		return true
 	return false
 
@@ -758,6 +816,10 @@ func _spawn_circular_dust_ring(radius: float, count: int, speed_scale: float) ->
 
 
 func _update_camera_jolt() -> void:
+	if _model_mode == ModelMode.FLUID_COMBAT and _combat_preview != null:
+		if camera_rig != null:
+			camera_rig.global_position = _combat_preview.player.global_position + Vector3.UP * 0.98
+		return
 	if camera_rig == null:
 		return
 	var jolt_clip: bool = (
@@ -797,6 +859,7 @@ func _setup_hot_reloader() -> void:
 		hot_reloader.lab_files_changed.connect(_on_lab_files_changed)
 
 	_shader_files = hot_reloader.discover_lab_shaders()
+	_shader_files.append(IMPACT_SHADER)
 	for p: String in _shader_files:
 		hot_reloader.watch_shader(p)
 	if not _shader_files.is_empty() and not _shader_files.has(_active_shader_path):
@@ -811,6 +874,9 @@ func _apply_target_mode() -> void:
 	hot_reloader.unbind_material(_replace_shader_mat)
 
 	var active_model: Node3D = _shinobi_instance if _model_mode == ModelMode.SHINOBI_MAGE else _grunt_dummy
+	if _model_mode == ModelMode.FLUID_COMBAT:
+		active_model = _combat_preview.player.shinobi_model
+		_restore_model_materials(active_model)
 	_restore_model_materials(_shinobi_instance)
 	_restore_model_materials(_grunt_dummy)
 
@@ -823,7 +889,7 @@ func _apply_target_mode() -> void:
 			hot_reloader.bind_material(body_path, _body_overlay_mat)
 			hot_reloader.bind_material(arc_path, _arc_shader_mat)
 			if _model_mode != ModelMode.ARC_ONLY:
-				_set_model_next_pass(active_model, _body_overlay_mat)
+				_set_model_next_pass(active_model, _body_overlay_mat, _model_mode != ModelMode.FLUID_COMBAT)
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = (not use_linear_smear and not use_spin_ring)
 				_slash_arc_mesh.material_override = _arc_shader_mat
@@ -868,7 +934,7 @@ func _apply_target_mode() -> void:
 	_sync_nature_colors_to_shaders()
 
 
-func _cache_original_model_materials(root: Node) -> void:
+func _cache_original_model_materials(root: Node, duplicate_materials: bool = true) -> void:
 	if root == null:
 		return
 	if root is MeshInstance3D:
@@ -880,7 +946,8 @@ func _cache_original_model_materials(root: Node) -> void:
 				if m == null:
 					m = mi.mesh.surface_get_material(i)
 				if m != null:
-					m = m.duplicate() as Material
+					if duplicate_materials:
+						m = m.duplicate() as Material
 					mi.set_surface_override_material(i, m)
 				arr.append(m)
 		_saved_surface_mats[mi.get_instance_id()] = {
@@ -888,7 +955,7 @@ func _cache_original_model_materials(root: Node) -> void:
 			"surfaces": arr,
 		}
 	for child: Node in root.get_children():
-		_cache_original_model_materials(child)
+		_cache_original_model_materials(child, duplicate_materials)
 
 
 func _restore_model_materials(root: Node) -> void:
@@ -912,7 +979,7 @@ func _restore_model_materials(root: Node) -> void:
 		_restore_model_materials(child)
 
 
-func _set_model_next_pass(root: Node, overlay: Material) -> void:
+func _set_model_next_pass(root: Node, overlay: Material, duplicate_materials: bool = true) -> void:
 	if root == null:
 		return
 	if root is MeshInstance3D:
@@ -925,12 +992,13 @@ func _set_model_next_pass(root: Node, overlay: Material) -> void:
 				if mat == null:
 					mat = mi.mesh.surface_get_material(i)
 					if mat != null:
-						mat = mat.duplicate() as Material
+						if duplicate_materials:
+							mat = mat.duplicate() as Material
 						mi.set_surface_override_material(i, mat)
 				if mat != null:
 					mat.next_pass = overlay
 	for child: Node in root.get_children():
-		_set_model_next_pass(child, overlay)
+		_set_model_next_pass(child, overlay, duplicate_materials)
 
 
 func _replace_model_materials(root: Node, replacement: Material) -> void:
@@ -947,12 +1015,17 @@ func _apply_nature_index(idx: int) -> void:
 		return
 	_nature_index = clampi(idx, 0, _natures.size() - 1)
 	var nat: Nature = _natures[_nature_index]
+	if _combat_preview != null:
+		_restore_model_materials(_combat_preview.player.shinobi_model)
+		_combat_preview.set_nature(nat)
 	if nature_renderer != null and _shinobi_instance != null:
 		nature_renderer.apply_nature(nat)
 		# Refresh cached base mats so target modes keep the updated nature palette!
 		_saved_surface_mats.clear()
 		_cache_original_model_materials(_shinobi_instance)
 		_cache_original_model_materials(_grunt_dummy)
+		if _combat_preview != null:
+			_cache_original_model_materials(_combat_preview.player.shinobi_model, false)
 		_apply_target_mode()
 	else:
 		_sync_nature_colors_to_shaders()
@@ -1056,6 +1129,9 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 
 
 func _update_animation_and_attack_progress(delta: float) -> void:
+	if _model_mode == ModelMode.FLUID_COMBAT:
+		_update_fluid_attack_progress()
+		return
 	if _anim_player != null and _anim_player.has_animation(_current_clip):
 		var anim: Animation = _anim_player.get_animation(_current_clip)
 		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
@@ -1145,16 +1221,22 @@ func _on_shader_reload_failed(res_path: String, reason: String) -> void:
 
 
 func _on_lab_files_changed(paths: PackedStringArray) -> void:
-	_shader_files = paths
-	for p: String in paths:
+	_shader_files = paths.duplicate()
+	_shader_files.append(IMPACT_SHADER)
+	for p: String in _shader_files:
 		hot_reloader.watch_shader(p)
 	_populate_shader_dropdown()
 
 
 func _toggle_play_pause() -> void:
 	_is_playing = not _is_playing
+	if _combat_preview != null:
+		_combat_preview.playing = _is_playing
+		_combat_preview.process_mode = Node.PROCESS_MODE_INHERIT if _is_playing else Node.PROCESS_MODE_DISABLED
+		if _is_playing:
+			_combat_preview.resume()
 	if _play_button != null:
-		_play_button.text = "Pause [Space]" if _is_playing else "Play [Space]"
+		_play_button.text = "Pause [P]" if _is_playing else "Play [P]"
 
 
 func _adjust_zoom(delta_size: float) -> void:
@@ -1238,9 +1320,10 @@ func _build_lab_ui() -> void:
 	_model_option = OptionButton.new()
 	_model_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_model_option.focus_mode = Control.FOCUS_NONE
-	_model_option.add_item("Shinobi Mage (15 Clips)", ModelMode.SHINOBI_MAGE)
+	_model_option.add_item("Shinobi Mage (all clips)", ModelMode.SHINOBI_MAGE)
 	_model_option.add_item("Grunt Enemy Dummy", ModelMode.GRUNT_DUMMY)
 	_model_option.add_item("Attack Slash Arc Only", ModelMode.ARC_ONLY)
+	_model_option.add_item("Fluid Combat / Live Controls", ModelMode.FLUID_COMBAT)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
 
@@ -1262,12 +1345,15 @@ func _build_lab_ui() -> void:
 		nat_row.add_child(nb)
 		_nature_buttons.append(nb)
 
-	l_vbox.add_child(HSeparator.new())
-	l_vbox.add_child(_make_section_title("ANIMATIONS (T-018)"))
+	_build_combat_controls(l_vbox)
+	_legacy_controls = VBoxContainer.new()
+	l_vbox.add_child(_legacy_controls)
+	_legacy_controls.add_child(HSeparator.new())
+	_legacy_controls.add_child(_make_section_title("LEGACY PRESETS & ALL EXPORTED CLIPS"))
 
 	var preset_row := HBoxContainer.new()
 	preset_row.add_theme_constant_override("separation", 5)
-	l_vbox.add_child(preset_row)
+	_legacy_controls.add_child(preset_row)
 	var combo_btn := _make_button("Wind Step X-X-X", Color(0.28, 0.20, 0.14, 0.96))
 	combo_btn.pressed.connect(activate_wind_step_light_combo_preset)
 	preset_row.add_child(combo_btn)
@@ -1289,16 +1375,18 @@ func _build_lab_ui() -> void:
 		if on:
 			_play_clip(COMBO_CLIPS[_combo_index], true)
 	)
-	l_vbox.add_child(_combo_check)
+	_legacy_controls.add_child(_combo_check)
 
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
-	l_vbox.add_child(grid)
+	_legacy_controls.add_child(grid)
 
 	_anim_buttons.clear()
-	for clip: StringName in ALL_CLIPS:
+	for clip: StringName in _anim_player.get_animation_list():
+		if clip == &"RESET":
+			continue
 		var is_attack: bool = COMBO_CLIPS.has(clip)
 		var bg: Color = Color(0.24, 0.16, 0.14, 0.95) if is_attack else Color(0.12, 0.15, 0.24, 0.95)
 		var ab := _make_button(String(clip), bg)
@@ -1314,7 +1402,7 @@ func _build_lab_ui() -> void:
 	var play_row := HBoxContainer.new()
 	play_row.add_theme_constant_override("separation", 6)
 	l_vbox.add_child(play_row)
-	_play_button = _make_button("Pause [Space]", Color(0.16, 0.28, 0.24, 0.95))
+	_play_button = _make_button("Pause [P]", Color(0.16, 0.28, 0.24, 0.95))
 	_play_button.pressed.connect(_toggle_play_pause)
 	play_row.add_child(_play_button)
 	_res_button = _make_button("640x360 [F1]", Color(0.14, 0.20, 0.34, 0.95))
@@ -1327,6 +1415,8 @@ func _build_lab_ui() -> void:
 	_speed_value_lbl = spd_pair["label"] as Label
 	_speed_slider.value_changed.connect(func(v: float) -> void:
 		_playback_speed = v
+		if _combat_preview != null:
+			_combat_preview.speed = v
 		_speed_value_lbl.text = "%.2fx" % v
 	)
 
@@ -1342,7 +1432,10 @@ func _build_lab_ui() -> void:
 			_play_button.text = "Play [Space]"
 		_attack_progress = v
 		_scrub_value_lbl.text = "%d%%" % roundi(v * 100.0)
-		if _anim_player != null and _anim_player.has_animation(_current_clip):
+		if _model_mode == ModelMode.FLUID_COMBAT:
+			_combat_preview.scrub(v)
+			_combat_preview.process_mode = Node.PROCESS_MODE_DISABLED
+		elif _anim_player != null and _anim_player.has_animation(_current_clip):
 			var anim: Animation = _anim_player.get_animation(_current_clip)
 			if anim != null:
 				_anim_player.play(_current_clip)
@@ -1385,7 +1478,7 @@ func _build_lab_ui() -> void:
 	dust_cb.toggled.connect(func(on: bool) -> void: _foot_dust_enabled = on)
 	fx_row.add_child(dust_cb)
 
-	var hint := _make_small_label("Keys: [Space] Play  [Tab] Nature  [Q/E] Orbit  [R] Shader  [G] GLB  [H] UI")
+	var hint := _make_small_label("[P] Pause · [Tab] Nature · [Alt+Drag] Orbit · Wheel Zoom · [R] Shader · [G] GLB · [H] UI")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	l_vbox.add_child(hint)
@@ -1493,7 +1586,7 @@ func _rebuild_uniform_inspector() -> void:
 	for p_var: Variant in params:
 		var p: Dictionary = p_var as Dictionary
 		var uname: String = String(p.get("name", ""))
-		if uname.is_empty() or uname == "attack_progress":
+		if uname.is_empty() or uname in ["attack_progress", "progress"]:
 			continue
 		var ptype: int = int(p.get("type", TYPE_NIL))
 		var hint_str: String = String(p.get("hint_string", ""))
@@ -1669,6 +1762,8 @@ func _panel_style(bg: Color, border: Color) -> StyleBoxFlat:
 
 func _parse_cli_args() -> void:
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--capture-fluid":
+			_capture_fluid = true
 		if arg.begins_with("--capture-dir="):
 			_capture_dir = arg.trim_prefix("--capture-dir=").strip_edges()
 
@@ -1679,6 +1774,10 @@ func _run_capture_sequence() -> void:
 	_capture_started = true
 	var abs_dir: String = ProjectSettings.globalize_path(_capture_dir) if _capture_dir.begins_with("res://") else _capture_dir
 	DirAccess.make_dir_recursive_absolute(abs_dir)
+	if _capture_fluid:
+		await _run_fluid_capture_sequence(abs_dir)
+		get_tree().quit(0)
+		return
 
 	activate_wind_step_light_combo_preset()
 	_is_playing = false
@@ -1715,3 +1814,219 @@ func _run_capture_sequence() -> void:
 func _wait_frames(count: int) -> void:
 	for _i: int in range(count):
 		await RenderingServer.frame_post_draw
+
+
+func _is_live_combat() -> bool:
+	return _model_mode == ModelMode.FLUID_COMBAT and _combat_preview != null and _combat_preview.live_controls
+
+func activate_fluid_combat_preset() -> void:
+	_light_combo_mode = false
+	_combo_loop_enabled = false
+	_combo_check.set_pressed_no_signal(false)
+	model_turntable.rotation.y = 0.0
+	_combat_yaw = 0.0
+	_combat_preview.player.control_yaw = 0.0
+	_auto_spin = false
+	_spin_check.set_pressed_no_signal(false)
+	_playback_speed = 1.0
+	_speed_slider.set_value_no_signal(1.0)
+	_speed_value_lbl.text = "1.00x"
+	_combat_preview.speed = 1.0
+	_is_playing = true
+	_combat_preview.playing = true
+	_combat_preview.process_mode = Node.PROCESS_MODE_INHERIT
+	set_model_mode(ModelMode.FLUID_COMBAT)
+	_combat_preview.set_live_controls(true)
+	_live_check.set_pressed_no_signal(true)
+	_mixed_check.set_pressed_no_signal(false)
+	_select_combat_style(_style_index)
+	_combat_preview.reset()
+	set_target_mode(TargetMode.ATTACK_ARC_ONLY)
+	select_shader_path(DEFAULT_ARC_SHADER)
+	_play_button.text = "Pause [P]"
+
+func _select_combat_style(index: int) -> void:
+	_style_index = clampi(index, 0, STYLE_PATHS.size() - 1)
+	_style_option.select(_style_index)
+	_combat_preview.set_style(load(STYLE_PATHS[_style_index]) as TaijutsuStyle)
+	_move_option.clear()
+	_move_option.add_item("Live / free chaining")
+	for move: TaijutsuMove in _combat_preview.style.moves:
+		_move_option.add_item(("Heavy · " if move.input == TaijutsuStyle.ComboInput.HEAVY else "Light · ") + move.display_name)
+	_mixed_check.set_pressed_no_signal(false)
+	_combat_preview.mixed_loop = false
+
+func _build_combat_controls(parent: VBoxContainer) -> void:
+	_combat_controls = VBoxContainer.new()
+	_combat_controls.add_theme_constant_override("separation", 6)
+	parent.add_child(_combat_controls)
+	_combat_controls.add_child(_make_section_title("FLUID MARTIAL ARTS"))
+	_style_option = OptionButton.new()
+	_style_option.focus_mode = Control.FOCUS_NONE
+	_style_option.add_item("Wind Step · Taekwondo inspired")
+	_style_option.add_item("Flowing Hands · Wing Chun inspired")
+	_style_option.item_selected.connect(_select_combat_style)
+	_combat_controls.add_child(_style_option)
+	_live_check = CheckBox.new()
+	_live_check.text = "Live controls · move, aim and attack"
+	_live_check.focus_mode = Control.FOCUS_NONE
+	_live_check.button_pressed = true
+	_live_check.toggled.connect(func(value: bool) -> void:
+		_combat_preview.set_live_controls(value)
+		_mixed_check.set_pressed_no_signal(false)
+		_move_option.select(0))
+	_combat_controls.add_child(_live_check)
+	_move_option = OptionButton.new()
+	_move_option.focus_mode = Control.FOCUS_NONE
+	_move_option.fit_to_longest_item = false
+	_move_option.clip_text = true
+	_move_option.item_selected.connect(func(index: int) -> void:
+		if index == 0:
+			_combat_preview.set_live_controls(true)
+			_live_check.set_pressed_no_signal(true)
+		else:
+			_combat_preview.inspect_move(_combat_preview.style.moves[index - 1])
+			_live_check.set_pressed_no_signal(false)
+			_mixed_check.set_pressed_no_signal(false))
+	_combat_controls.add_child(_move_option)
+	var attacks := HBoxContainer.new()
+	_combat_controls.add_child(attacks)
+	var light: Button = _make_button("Light [X / LMB]", Color(0.14, 0.25, 0.30))
+	light.pressed.connect(func() -> void: _combat_preview.request_attack(false))
+	attacks.add_child(light)
+	var heavy: Button = _make_button("Heavy [Y / RMB]", Color(0.30, 0.21, 0.14))
+	heavy.pressed.connect(func() -> void: _combat_preview.request_attack(true))
+	attacks.add_child(heavy)
+	_mixed_check = CheckBox.new()
+	_mixed_check.text = "Repeat mixed chain · LLHLHHLL"
+	_mixed_check.focus_mode = Control.FOCUS_NONE
+	_mixed_check.toggled.connect(func(value: bool) -> void:
+		_combat_preview.set_live_controls(not value)
+		_combat_preview.mixed_loop = value
+		_live_check.set_pressed_no_signal(not value)
+		_move_option.select(0))
+	_combat_controls.add_child(_mixed_check)
+	var target_ai := CheckBox.new()
+	target_ai.text = "Sparring partner attacks"
+	target_ai.focus_mode = Control.FOCUS_NONE
+	target_ai.toggled.connect(func(value: bool) -> void: _combat_preview.target_attacks = value)
+	_combat_controls.add_child(target_ai)
+	var distance: Dictionary = _make_labeled_slider(_combat_controls, "Place target at range", 0.7, 3.5, 0.05, 1.0, "1.00 m")
+	(distance["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
+		_combat_preview.set_distance(value)
+		(distance["label"] as Label).text = "%.2f m" % value)
+	var infusion_row := HBoxContainer.new()
+	_combat_controls.add_child(infusion_row)
+	var prepare: Button = _make_button("Prepare ← ↑ →", Color(0.13, 0.25, 0.28))
+	prepare.pressed.connect(func() -> void: _combat_preview.prepare_infusion())
+	infusion_row.add_child(prepare)
+	var cast: Button = _make_button("Cast [RB / E]", Color(0.26, 0.19, 0.32))
+	cast.pressed.connect(func() -> void: _combat_preview.player.cast_prepared_jutsu())
+	infusion_row.add_child(cast)
+	var clear: Button = _make_button("Clear preparation [Back / Backspace]", Color(0.18, 0.20, 0.25))
+	clear.pressed.connect(func() -> void: _combat_preview.player.clear_preparation())
+	_combat_controls.add_child(clear)
+	var reset: Button = _make_button("Reset combat stage", Color(0.16, 0.24, 0.20))
+	reset.pressed.connect(func() -> void: _combat_preview.reset())
+	_combat_controls.add_child(reset)
+	_combat_status = _make_small_label("")
+	_combat_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_combat_controls.add_child(_combat_status)
+	_live_hint = _make_small_label("WASD / L-stick move · Mouse / R-stick aim
+LMB/X light · RMB/Y heavy · Space/A dodge
+Shift/RT + arrows/stick weave · RB/E cast
+Alt+left drag orbit · P pauses · scroll zooms")
+	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_combat_controls.add_child(_live_hint)
+
+func _update_combat_ui() -> void:
+	if _combat_preview == null or _combat_status == null:
+		return
+	var player: PlayerController = _combat_preview.player
+	var move: TaijutsuMove = player.taijutsu.current_move
+	_combat_status.text = "Move: %s · %s
+Chakra %.0f · contacts %d
+Prepared: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, player.prepared_jutsu.display_name if player.prepared_jutsu != null else "none", player.infusion.remaining]
+
+func _physics_process(_delta: float) -> void:
+	if _combat_preview == null or _model_mode != ModelMode.FLUID_COMBAT:
+		return
+	var mouse: Vector2 = ui_root.get_global_mouse_position()
+	var over_ui: bool = (_left_panel.visible and _left_panel.get_global_rect().has_point(mouse)) or (_right_panel.visible and _right_panel.get_global_rect().has_point(mouse))
+	var focus: Control = ui_root.get_viewport().gui_get_focus_owner()
+	var clicking: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_action_just_pressed(GameInput.LIGHT) or Input.is_action_just_pressed(GameInput.HEAVY)
+	_combat_preview.input_blocked = (over_ui and clicking and not _using_controller) or focus is LineEdit or focus is TextEdit
+
+func _on_combat_move(move: TaijutsuMove) -> void:
+	if _model_mode != ModelMode.FLUID_COMBAT:
+		return
+	_current_clip = move.animation
+	if _arc_shader_mat != null:
+		_arc_shader_mat.set_shader_parameter("impact_start", move.animation_contact)
+		_arc_shader_mat.set_shader_parameter("impact_end", move.animation_recovery)
+
+func _on_combat_contact(_event: Dictionary) -> void:
+	# Share the watched Shader object without retaining each transient burst material.
+	var shader: Shader = hot_reloader.get_shader(IMPACT_SHADER)
+	for burst: MeshInstance3D in _combat_preview.player._feedback._bursts:
+		(burst.material_override as ShaderMaterial).shader = shader
+
+func _update_fluid_attack_progress() -> void:
+	_attack_progress = _combat_preview.source_progress()
+	var player: PlayerController = _combat_preview.player
+	var move: TaijutsuMove = player.taijutsu.current_move
+	if _anim_player != null:
+		_anim_player.speed_scale = 0.0
+	var show_arc: bool = move != null and (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
+	_slash_arc_mesh.visible = show_arc
+	_spin_arc_mesh.visible = false
+	_linear_smear_mesh.visible = false
+	if move != null:
+		_slash_arc_pivot.global_position = player.animator.strike_position(move.striking_bone)
+		_slash_arc_pivot.global_basis = Basis.looking_at(player._strike_aim, Vector3.UP)
+		_slash_arc_pivot.scale = Vector3.ONE * (0.20 if move.contact_family == &"hand" else 0.36)
+	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
+		mat.set_shader_parameter("attack_progress", _attack_progress)
+		mat.set_shader_parameter("progress", _attack_progress)
+	if _scrub_slider != null:
+		_syncing_scrub = true
+		_scrub_slider.set_value_no_signal(_attack_progress)
+		_scrub_value_lbl.text = "%d%%" % roundi(_attack_progress * 100.0)
+		_syncing_scrub = false
+	_accent_light.global_position = player.global_position + Vector3.UP
+	_accent_light.light_energy = 0.5 if player.infusion.is_active() else 0.0
+
+func _orbit_preview(amount: float) -> void:
+	if _model_mode == ModelMode.FLUID_COMBAT:
+		_combat_yaw += amount
+		_combat_preview.player.control_yaw = _combat_yaw
+		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw
+	else:
+		model_turntable.rotation.y += amount
+
+func _run_fluid_capture_sequence(directory: String) -> void:
+	await _wait_frames(12)
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("01_live_controls.png"))
+	_select_combat_style(1)
+	_combat_preview.set_live_controls(false)
+	_live_check.set_pressed_no_signal(false)
+	_combat_preview.reset()
+	_combat_preview.prepare_infusion()
+	_combat_preview.player.cast_prepared_jutsu()
+	_combat_preview.inspect_move(_combat_preview.style.moves[0])
+	_move_option.select(1)
+	_combat_preview.scrub(0.42)
+	_combat_preview.process_mode = Node.PROCESS_MODE_DISABLED
+	_is_playing = false
+	_play_button.text = "Play [P]"
+	await _wait_frames(5)
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("02_flowing_hands_infused.png"))
+	_select_combat_style(0)
+	_combat_preview.reset()
+	_combat_preview.inspect_move(_combat_preview.style.moves[2])
+	_move_option.select(3)
+	_combat_preview.scrub(0.42)
+	_cycle_resolution()
+	await _wait_frames(5)
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("03_wind_step_320.png"))
+	print("ShaderLabController: fluid combat captures complete in ", directory)

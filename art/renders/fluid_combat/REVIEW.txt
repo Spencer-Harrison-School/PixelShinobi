@@ -1,0 +1,69 @@
+Fluid martial arts implementation review — 2026-11-28
+
+Integrated branch: codex/T-035-woven-infusion
+Worktree: C:/Users/Spenc/Projects/PixelMages-codex-fluid-combat
+Starting commit: f99650a (original worktree left untouched)
+Dependencies are stacked: T-032 -> T-033 -> T-034 -> T-035.
+The latest branch contains all four implementation checkpoints; human merges.
+
+Implemented
+- Deterministic stance/distance/history move selection; freely mix light/heavy.
+- Immediate heavy; no charge, prescribed finishers, rhythm healing, launcher/guard rewards.
+- Two data libraries, each eight light/four heavy authored strikes, exported at 60 fps.
+- Shared phase timing maps startup/contact/recovery to authored clip landmarks.
+- Active query volumes follow the actual striking limb; body collision prevents passing through targets.
+- Gameplay travel/facing remain authoritative; pivots bounded between attacks.
+- One rigged melee representative reuses the mage rig with a separate nature palette.
+- Cosmetic glancing-contact compatibility preserves damage/stun/knockback.
+- Directional recoil, per-instance material response, bounded contact shader/audio.
+- Optional local presentation holds, rumble and camera impulse; no global hitstop clock.
+- Fixed recipes prepare techniques; explicit casting spends chakra once and consumes readiness.
+- Martial Infusion scroll/jutsu costs 20 chakra, lasts eight seconds, refreshes without stacking.
+- Infusion adds 0.25-strength nature verbs, preserving physical strike base damage.
+- Nature-colored VFX follow the authored striking limb; ground patches stay on the floor.
+- Input lock/reset protects prepared/dash/stun/death states; stick aim waits for neutral on weave exit.
+- HUD and combat lab expose preparation and infusion separately.
+
+Launch from this worktree
+& $env:GODOT --path game res://debug/combat_animation_lab.tscn
+& $env:GODOT --path game res://rooms/arena_main.tscn
+Current pilot controls: X/LMB light, Y/RMB heavy, A/Space dodge, RT/Shift weave,
+RB/E cast prepared, Back/Backspace clear preparation. Existing LT+RT twin weave retained.
+Infusion recipe: LEFT, UP, RIGHT. Release weave to prepare, then explicitly cast.
+Style selection is available in the lab or through PlayerController's style Resource.
+Final T-028 shoulder layout and learned gesture recognizer are not implemented here.
+
+Verification
+- Godot 4.7.2 headless import passed; generated .uid files included.
+- 131/131 GUT tests passed; independent agent reran 131/131 and found no blockers.
+- All 39 exported animations pass the rig/material/finite-pose/loop validation.
+- Blender 5.3 rebuild exports both animation and style Resources from martial_moves.json.
+- Native Forward+ captures at 640x360 and 320x180 are alongside this report.
+- Reviewer findings fixed: elevated ground patches, moving impact marks, live-aim slash heading,
+  and discarded enemy contact holds. Dedicated regression coverage added.
+
+Performance evidence
+Hardware: AMD Ryzen 7 5700X 8-Core Processor; NVIDIA GeForce RTX 4060; 4.7.2-stable (official).
+Same scripted arena workload, five immortal enemies, L/L/H presses every 20 rendered frames.
+Warmup 1440 frames; sample 600 rendered frames; internal resolution 640x360.
+Values below are median / p95 milliseconds:
+                          Baseline              Current
+Physics monitor           0.612 / 0.631         1.416 / 1.773
+Render CPU                0.892 / 1.095         1.092 / 1.439
+Render GPU                4.706 / 5.317         4.300 / 5.124
+Frame interval            6.944 / 8.333         6.944 / 6.985
+Raw JSON records and a reproducible profiling script are included. CPU/GPU work overlaps;
+do not add these numbers. Small GPU differences are run variance, not an optimization claim.
+Early shorter-warmup runs included first-use physics spikes; longer-warmup runs did not.
+This workload measures physical combat; it does not establish a full-room infusion/VFX budget.
+Render timings use Godot's per-viewport measurements plus CPU frame setup:
+https://docs.godotengine.org/en/stable/classes/class_renderingserver.html
+Both baseline and current arena exits report the same seven Texture RID cleanup warnings.
+
+Open acceptance
+- These are an initial playable authored animation pass, not a claim of final choreography polish.
+- Human controller testing, foot-contact/transition polish and multi-direction visual acceptance remain.
+- Existing T-029 motion-generation, locomotion and reactive-cloth work stays in its own worktree;
+  this branch preserves the existing cloth-bone animation and does not replace that separate work.
+- T-028 gesture recognition/final bindings and broader progression remain separate tasks.
+- All six styles, Gale nature and new defensive mechanics are outside this first implementation.

@@ -55,3 +55,11 @@ Validate the imported skeleton, materials, tracks, loop flags and finite bone po
 ```
 
 `animation_contact_sheet.png` shows all fifteen clips at representative poses.
+
+## Fluid martial arts (T-033)
+
+`martial_moves.json` defines 24 production-source strikes (eight light/four heavy per style). `rig_and_animate.py` bakes authored guard, anticipation, contact, re-chamber and exit poses at 60 fps; existing clips remain available for previews and integration. Generated motion remains available in the independent T-029 worktree; these first libraries use authored poses because the generated trials are not yet retargeted.
+
+Phase contract: normalized clip contact 0.35, recovery 0.50. PlayerAnimator maps gameplay startup/active/recovery onto those segments; gameplay owns displacement, facing and collision. The cumulative move travel curve is sampled by the router. Entry/exit stance tags refer to the last striking side; selection is deterministic by distance, recent history, then id. Root translation stays vertical.
+
+Launch the actual-model lab with `$env:GODOT --path game res://debug/combat_animation_lab.tscn`. Select a style/clip, adjust distance, slow playback, toggle target AI or repeat a mixed-input exchange. `-- --auto --wing-chun --low-res --capture=ABSOLUTE.png` captures a repeatable scene. Lab timings are observed frame times, not a claim of GPU profiling or final art acceptance.

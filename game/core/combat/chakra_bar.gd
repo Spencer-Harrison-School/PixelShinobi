@@ -14,7 +14,6 @@ signal insufficient(cost: float)
 		changed.emit(_current, maximum)
 @export var recharge_rate: float = 3.0
 @export var flow_per_hit: float = 5.0
-@export var finisher_bonus: float = 8.0
 @export_range(0.0, 1.0) var diminishing_factor: float = 0.65
 @export var diminishing_reset_time: float = 2.0
 @export var fizzle_cost: float = 2.0
@@ -60,11 +59,8 @@ func flow(amount: float, target_id: int) -> float:
 
 
 ## Convenience path for ordinary taijutsu; explicit move amounts can call flow().
-func flow_hit(target_id: int, is_finisher: bool = false) -> float:
-	var amount: float = maxf(0.0, flow_per_hit)
-	if is_finisher:
-		amount += maxf(0.0, finisher_bonus)
-	return flow(amount, target_id)
+func flow_hit(target_id: int) -> float:
+	return flow(maxf(0.0, flow_per_hit), target_id)
 
 
 func spend(cost: float) -> bool:

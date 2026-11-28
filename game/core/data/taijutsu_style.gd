@@ -1,43 +1,44 @@
 class_name TaijutsuStyle
 extends Resource
-## A taijutsu style: the roots of its combo tree. Every style uses the same inputs
-## (X X X, X X Y, X Y, hold Y, dash then X); only the moves differ.
-
-enum ComboInput { LIGHT, HEAVY, DASH_LIGHT, CHARGE }
+## Content-only library; shared selector owns routing. Adding a style requires no core changes.
+enum ComboInput { LIGHT, HEAVY }
 
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String
-
-@export_group("Roots")
-## X from neutral.
-@export var root_light: TaijutsuMove
-## Y tapped from neutral. Optional: null means a tap does nothing until it becomes a charge.
-@export var root_heavy: TaijutsuMove
-## X pressed within dash_light_window after a dash.
-@export var root_dash_light: TaijutsuMove
-## Y held for charge_time, then released.
-@export var root_charge: TaijutsuMove
-
-@export_group("Inputs")
-@export var charge_time: float = 0.5
-@export var dash_light_window: float = 0.2
-## How early an input may be pressed before its cancel window opens and still count.
+@export var moves: Array[TaijutsuMove] = []
 @export var input_buffer: float = 0.15
+@export var context_range: float = 3.5
+@export var context_cone_degrees: float = 50.0
+@export var history_length: int = 3
 
-
-## The move an input starts. `current` is the move whose cancel window is open, or null from
-## neutral. Returns null if the input does nothing.
-func move_for(input: ComboInput, current: TaijutsuMove = null) -> TaijutsuMove:
-	if current != null and (input == ComboInput.LIGHT or input == ComboInput.HEAVY):
-		return current.next_for(input)
-	match input:
-		ComboInput.LIGHT:
-			return root_light
-		ComboInput.HEAVY:
-			return root_heavy
-		ComboInput.DASH_LIGHT:
-			return root_dash_light
-		ComboInput.CHARGE:
-			return root_charge
-	return null
+func validation_errors() -> PackedStringArray:
+	var errors := PackedStringArray()
+	var ids: Dictionary[StringName, bool] = {}
+	var stances: Array[StringName] = [&"neutral"]
+	for move: TaijutsuMove in moves:
+		if move == null:
+			errors.append("Null move")
+			continue
+		if move.id == &"" or ids.has(move.id):
+			errors.append("Missing or duplicate move id: %s" % move.id)
+		ids[move.id] = true
+		if not stances.has(move.exit_stance):
+			stances.append(move.exit_stance)
+		if move.animation == &"" or move.startup <= 0.0 or move.active <= 0.0 or move.recovery <= 0.0:
+			errors.append("Invalid clip/timing: %s" % move.id)
+		if move.transition_time < 0.0 or move.transition_time > move.recovery:
+			errors.append("Invalid transition: %s" % move.id)
+		if move.animation_contact <= 0.0 or move.animation_recovery <= move.animation_contact or move.animation_recovery >= 1.0:
+			errors.append("Invalid animation markers: %s" % move.id)
+		if move.preferred_distance.x < 0.0 or move.preferred_distance.y < move.preferred_distance.x:
+			errors.append("Invalid distance: %s" % move.id)
+	for stance: StringName in stances:
+		for kind: int in [ComboInput.LIGHT, ComboInput.HEAVY]:
+			var found: bool = false
+			for move: TaijutsuMove in moves:
+				if move != null and move.input == kind and move.entry_stances.has(stance):
+					found = true
+			if not found:
+				errors.append("No %s fallback from %s" % [kind, stance])
+	return errors

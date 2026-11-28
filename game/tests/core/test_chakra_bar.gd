@@ -53,12 +53,11 @@ func test_targets_expire_independently() -> void:
 	assert_eq(bar.flow(10.0, 2), 5.0)
 
 
-func test_hit_and_finisher_use_exported_amounts() -> void:
+func test_hits_use_exported_amount_without_sequence_bonus() -> void:
 	bar.spend(100.0)
 	bar.flow_per_hit = 4.0
-	bar.finisher_bonus = 7.0
 	assert_eq(bar.flow_hit(1), 4.0)
-	assert_eq(bar.flow_hit(2, true), 11.0)
+	assert_eq(bar.flow_hit(2), 4.0)
 
 
 func test_spend_is_atomic_and_emits_outcome() -> void:

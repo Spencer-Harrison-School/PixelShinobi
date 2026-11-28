@@ -1,128 +1,104 @@
 extends GutTest
-
-var wind_step: TaijutsuStyle
+var style: TaijutsuStyle
 var router: TaijutsuRouter
 
-
 func before_each() -> void:
-	wind_step = load("res://data/taijutsu/wind_step.tres") as TaijutsuStyle
-	router = TaijutsuRouter.new(wind_step)
+	style = load("res://data/taijutsu/wind_step.tres") as TaijutsuStyle
+	router = TaijutsuRouter.new(style)
 
+func transition() -> void:
+	router.advance(router.current_move.startup + router.current_move.active + router.current_move.transition_time + 0.001)
 
-func test_wind_step_light_string_xxx_ends_in_finisher() -> void:
-	assert_true(router.press_light())
-	assert_eq(router.current_move.id, &"ws_step_kick")
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"light_1")
+func test_library_has_both_inputs_from_every_exit() -> void:
+	assert_eq(style.validation_errors().size(), 0)
 
-	# Advance into cancel window after startup + active.
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
-	assert_true(router.is_cancel_window_open())
-	assert_true(router.press_light())
-	assert_eq(router.current_move.id, &"ws_wheel_kick")
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"light_2")
+func test_arbitrary_mixed_inputs_never_require_a_sequence() -> void:
+	for input: int in [1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1]:
+		assert_true(router.press(input as TaijutsuStyle.ComboInput))
+		assert_eq(int(router.current_move.input), input)
+		assert_false(router.can_dash_cancel())
+		transition()
+		assert_true(router.can_dash_cancel())
 
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
-	assert_true(router.press_light())
-	assert_eq(router.current_move.id, &"ws_gale_heel")
-	assert_true(router.current_move.is_finisher)
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"light_3")
-
-
-func test_wind_step_launcher_xxy() -> void:
+func test_selection_is_deterministic_and_avoids_recent_repeat() -> void:
 	router.press_light()
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
+	var first: StringName = router.current_move.id
+	transition()
 	router.press_light()
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
-	assert_true(router.press_heavy())
-	assert_eq(router.current_move.id, &"ws_rising_crescent")
-	assert_gt(router.current_move.launch, 0.0)
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"launcher")
+	assert_ne(router.current_move.id, first)
+	var other := TaijutsuRouter.new(style)
+	other.press_light()
+	assert_eq(other.current_move.id, first)
 
-
-func test_wind_step_guard_break_xy() -> void:
+func test_latest_buffered_input_wins() -> void:
 	router.press_light()
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
-	assert_true(router.press_heavy())
-	assert_eq(router.current_move.id, &"ws_shoulder_breaker")
-	assert_true(router.current_move.breaks_guard)
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"guard_break")
+	router.advance(router.current_move.startup)
+	router.press_light()
+	router.press_heavy()
+	router.advance(router.current_move.active + router.current_move.transition_time + 0.001)
+	assert_eq(router.current_move.input, TaijutsuStyle.ComboInput.HEAVY)
 
-
-func test_wind_step_charged_heavy_hold_y() -> void:
-	assert_true(router.press_heavy())
-	assert_true(router.is_charging())
-	assert_false(router.is_charge_ready())
-
-	# Early release cancels without firing charge move.
-	router.advance(wind_step.charge_time * 0.4)
-	assert_false(router.release_heavy())
+func test_expired_buffer_does_not_start_an_attack() -> void:
+	router.press_heavy()
+	router.press_light()
+	router.advance(2.0)
 	assert_false(router.is_attacking())
 
-	# Full hold fires Cyclone Kick.
-	assert_true(router.press_heavy())
-	router.advance(wind_step.charge_time + 0.02)
-	assert_true(router.is_charge_ready())
-	assert_true(router.release_heavy())
-	assert_eq(router.current_move.id, &"ws_cyclone_kick")
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"charged_heavy")
-
-
-func test_wind_step_dash_strike_and_window_expiry() -> void:
-	router.notify_dash_finished()
-	assert_true(router.press_light())
-	assert_eq(router.current_move.id, &"ws_swallow_dive")
-	assert_eq(TaijutsuRouter.animation_for_move(router.current_move), &"dash_strike")
-
-	# After dash window expires, light returns to normal root_light.
-	router.cancel_all()
-	router.notify_dash_finished()
-	router.advance(wind_step.dash_light_window + 0.05)
-	assert_true(router.press_light())
-	assert_eq(router.current_move.id, &"ws_step_kick")
-
-
-func test_input_buffer_chains_when_cancel_window_opens() -> void:
+func test_cancel_clears_buffer_and_history() -> void:
+	router.press_heavy()
 	router.press_light()
-	# Press light slightly before active ends (within 0.15s input buffer).
-	router.advance(router.current_move.startup + 0.01)
-	assert_true(router.is_active())
-	router.press_light() # buffered
-	assert_eq(router.current_move.id, &"ws_step_kick")
-
-	# Advancing past active immediately chains into Wheel Kick.
-	router.advance(router.current_move.active)
-	assert_eq(router.current_move.id, &"ws_wheel_kick")
-
-
-func test_dash_can_cancel_recovery_and_resets_state() -> void:
-	router.press_light()
-	assert_false(router.can_dash_cancel())
-	router.advance(router.current_move.startup + router.current_move.active + 0.01)
-	assert_true(router.can_dash_cancel())
 	router.cancel_all()
-	assert_false(router.is_attacking())
+	router.advance(1.0)
 	assert_eq(router.phase, TaijutsuRouter.Phase.IDLE)
+	assert_true(router.history.is_empty())
+	assert_eq(router.stance, &"neutral")
 
+func test_distance_beats_history_and_asset_order() -> void:
+	var close := TaijutsuMove.new()
+	close.id = &"close"
+	close.preferred_distance = Vector2(0.0, 0.8)
+	var far := TaijutsuMove.new()
+	far.id = &"far"
+	far.preferred_distance = Vector2(1.0, 2.0)
+	var library := TaijutsuStyle.new()
+	library.moves = [far, close]
+	assert_eq(TaijutsuSelector.choose(library, TaijutsuStyle.ComboInput.LIGHT, &"neutral", 0.4), close)
+	assert_eq(TaijutsuSelector.choose(library, TaijutsuStyle.ComboInput.LIGHT, &"neutral", 1.6), far)
+	library.moves.reverse()
+	assert_eq(TaijutsuSelector.choose(library, TaijutsuStyle.ComboInput.LIGHT, &"neutral", 1.6), far)
 
-func test_rhythm_window_flags_timely_chain() -> void:
-	var m1 := TaijutsuMove.new()
-	m1.id = &"rhythm_1"
-	m1.startup = 0.05
-	m1.active = 0.05
-	m1.recovery = 0.25
-	m1.cancel_window = 0.25
-	m1.rhythm_window = 0.10
-	var m2 := TaijutsuMove.new()
-	m2.id = &"rhythm_2"
-	m1.next_light = m2
-	var s := TaijutsuStyle.new()
-	s.root_light = m1
-	var r := TaijutsuRouter.new(s)
+func test_incompatible_pose_is_never_selected() -> void:
+	var move := TaijutsuMove.new()
+	move.id = &"restricted"
+	move.entry_stances = [&"left"]
+	var library := TaijutsuStyle.new()
+	library.moves = [move]
+	assert_null(TaijutsuSelector.choose(library, TaijutsuStyle.ComboInput.LIGHT))
+	assert_false(library.validation_errors().is_empty())
 
-	var rhythm_hits: Array[bool] = []
-	r.move_started.connect(func(_m: TaijutsuMove, on_rhythm: bool) -> void: rhythm_hits.append(on_rhythm))
+func test_phase_events_and_travel_are_tick_size_independent() -> void:
+	var coarse := TaijutsuRouter.new(style)
+	var fine := TaijutsuRouter.new(style)
+	coarse.press_heavy()
+	fine.press_heavy()
+	var a: Array[String] = []
+	var b: Array[String] = []
+	coarse.active_started.connect(func(_m: TaijutsuMove) -> void: a.append("active"))
+	coarse.active_ended.connect(func(_m: TaijutsuMove) -> void: a.append("end"))
+	fine.active_started.connect(func(_m: TaijutsuMove) -> void: b.append("active"))
+	fine.active_ended.connect(func(_m: TaijutsuMove) -> void: b.append("end"))
+	var distance: float = coarse.current_move.lunge
+	coarse.advance(2.0)
+	var traveled: float = 0.0
+	for i: int in 200:
+		fine.advance(0.01)
+		traveled += fine.travel_delta
+	assert_eq(a, b)
+	assert_almost_eq(coarse.travel_delta, distance, 0.0001)
+	assert_almost_eq(traveled, distance, 0.0001)
 
-	r.press_light()
-	r.advance(0.14) # 0.04s into cancel window -> inside 0.10s rhythm_window
-	r.press_light()
-	assert_eq(rhythm_hits, [false, true])
+func test_invalid_delta_is_ignored() -> void:
+	router.press_light()
+	router.advance(NAN)
+	router.advance(-1.0)
+	assert_eq(router.move_elapsed, 0.0)

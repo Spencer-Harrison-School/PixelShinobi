@@ -1,0 +1,251 @@
+[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]
+[ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]
+
+[sub_resource type="Resource" id="wc_l01"]
+script = ExtResource("1")
+id = &"wc_l01"
+display_name = "punch R"
+input = 0
+animation = &"wc_l01"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l02"]
+script = ExtResource("1")
+id = &"wc_l02"
+display_name = "punch L"
+input = 0
+animation = &"wc_l02"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l03"]
+script = ExtResource("1")
+id = &"wc_l03"
+display_name = "palm R"
+input = 0
+animation = &"wc_l03"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l04"]
+script = ExtResource("1")
+id = &"wc_l04"
+display_name = "palm L"
+input = 0
+animation = &"wc_l04"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l05"]
+script = ExtResource("1")
+id = &"wc_l05"
+display_name = "vertical punch R"
+input = 0
+animation = &"wc_l05"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l06"]
+script = ExtResource("1")
+id = &"wc_l06"
+display_name = "vertical punch L"
+input = 0
+animation = &"wc_l06"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l07"]
+script = ExtResource("1")
+id = &"wc_l07"
+display_name = "low palm R"
+input = 0
+animation = &"wc_l07"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_l08"]
+script = ExtResource("1")
+id = &"wc_l08"
+display_name = "low palm L"
+input = 0
+animation = &"wc_l08"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.1)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 4.5
+knockback = 0.15
+chakra_flow = 1.5
+startup = 0.065
+active = 0.055
+recovery = 0.17
+transition_time = 0.035
+lunge = 0.16
+
+[sub_resource type="Resource" id="wc_h01"]
+script = ExtResource("1")
+id = &"wc_h01"
+display_name = "power palm R"
+input = 1
+animation = &"wc_h01"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.05)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 12.0
+knockback = 1.0
+chakra_flow = 4.0
+startup = 0.14
+active = 0.055
+recovery = 0.27
+transition_time = 0.12
+lunge = 0.25
+
+[sub_resource type="Resource" id="wc_h02"]
+script = ExtResource("1")
+id = &"wc_h02"
+display_name = "power palm L"
+input = 1
+animation = &"wc_h02"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.05)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 12.0
+knockback = 1.0
+chakra_flow = 4.0
+startup = 0.14
+active = 0.055
+recovery = 0.27
+transition_time = 0.12
+lunge = 0.25
+
+[sub_resource type="Resource" id="wc_h03"]
+script = ExtResource("1")
+id = &"wc_h03"
+display_name = "elbow R"
+input = 1
+animation = &"wc_h03"
+entry_stances = Array[StringName]([&"neutral", &"left"])
+exit_stance = &"right"
+preferred_distance = Vector2(0.0, 1.05)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 12.0
+knockback = 1.0
+chakra_flow = 4.0
+startup = 0.14
+active = 0.055
+recovery = 0.27
+transition_time = 0.12
+lunge = 0.25
+
+[sub_resource type="Resource" id="wc_h04"]
+script = ExtResource("1")
+id = &"wc_h04"
+display_name = "elbow L"
+input = 1
+animation = &"wc_h04"
+entry_stances = Array[StringName]([&"neutral", &"right"])
+exit_stance = &"left"
+preferred_distance = Vector2(0.0, 1.05)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 12.0
+knockback = 1.0
+chakra_flow = 4.0
+startup = 0.14
+active = 0.055
+recovery = 0.27
+transition_time = 0.12
+lunge = 0.25
+
+[resource]
+script = ExtResource("2")
+id = &"wing_chun"
+display_name = "Flowing Hands"
+description = "Wing Chun-inspired compact punches, palms and elbows."
+moves = Array[ExtResource("1")]([SubResource("wc_l01"), SubResource("wc_l02"), SubResource("wc_l03"), SubResource("wc_l04"), SubResource("wc_l05"), SubResource("wc_l06"), SubResource("wc_l07"), SubResource("wc_l08"), SubResource("wc_h01"), SubResource("wc_h02"), SubResource("wc_h03"), SubResource("wc_h04")])

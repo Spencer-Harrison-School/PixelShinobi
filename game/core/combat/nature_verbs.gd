@@ -122,11 +122,13 @@ static func on_hit_targets(p: VerbProfile, hit_position: Vector3, primary: int,
 ## `enemies` group. Targets need a take_hit(hit: Dictionary) method.
 static func deliver(p: VerbProfile, base_damage: float, target: Node3D, direction: Vector3,
 		source: Node = null, extra_knockback: float = 0.0,
-		others: Array[Node3D] = []) -> void:
+		others: Array[Node3D] = [], secondary_damage_scale: float = 1.0, metadata: Dictionary = {}) -> void:
 	if target == null or not target.has_method("take_hit"):
 		return
 	var at := target.global_position
-	target.take_hit(make_hit(p, base_damage, direction, source, at, extra_knockback))
+	var primary_hit: Dictionary = make_hit(p, base_damage, direction, source, at, extra_knockback)
+	primary_hit.merge(metadata, true)
+	target.take_hit(primary_hit)
 	if p.on_hit != Nature.OnHit.SPREAD and p.on_hit != Nature.OnHit.CHAIN:
 		return
 	var pool: Array[Node3D] = others.duplicate()
@@ -137,7 +139,17 @@ static func deliver(p: VerbProfile, base_damage: float, target: Node3D, directio
 	var positions: Array[Vector3] = []
 	for n in pool:
 		positions.append(n.global_position)
-	var secondary := make_secondary_hit(p, base_damage, source, at)
+	var secondary := make_secondary_hit(p, base_damage * secondary_damage_scale, source, at)
 	for i in on_hit_targets(p, at, pool.find(target), positions):
 		if pool[i].has_method("take_hit"):
 			pool[i].take_hit(secondary.duplicate(true))
+
+
+static func for_infusion(nature: Nature, strength: float, jutsu: JutsuDef = null) -> VerbProfile:
+	var k: float = clampf(strength, 0.0, 1.0)
+	var p: VerbProfile = resolve(nature, jutsu, k)
+	p.damage_multiplier = 1.0
+	p.burn_dps *= k
+	p.ground_effect_dps *= k
+	p.slow_amount *= k
+	return p

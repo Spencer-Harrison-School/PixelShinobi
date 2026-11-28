@@ -21,8 +21,7 @@ enum Kind { JUTSU, SEAL, RANK_UP, TECHNIQUE }
 @export var seal_params: Dictionary = {}
 
 @export_group("Technique")
-## TECHNIQUE: a new branch on the combo tree. `technique_move` links from the style's move
-## whose id is `technique_from`, on `technique_input` (LIGHT or HEAVY).
+## TECHNIQUE: a compatible move added to the active style library. Legacy source id is metadata.
 @export var technique_move: TaijutsuMove
 @export var technique_from: StringName
 @export var technique_input: TaijutsuStyle.ComboInput = TaijutsuStyle.ComboInput.HEAVY

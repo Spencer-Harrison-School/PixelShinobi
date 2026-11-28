@@ -1,5 +1,5 @@
 {
-  "fps": 30,
+  "fps": 60,
   "bones": 29,
   "vertices": 4729,
   "material_slots": [
@@ -35,17 +35,17 @@
     },
     {
       "name": "light_1",
-      "duration": 0.7333333333333333,
+      "duration": 0.75,
       "loop": false
     },
     {
       "name": "light_2",
-      "duration": 0.7333333333333333,
+      "duration": 0.75,
       "loop": false
     },
     {
       "name": "light_3",
-      "duration": 1.1333333333333333,
+      "duration": 1.15,
       "loop": false
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "name": "guard_break",
-      "duration": 0.5333333333333333,
+      "duration": 0.55,
       "loop": false
     },
     {
@@ -65,7 +65,7 @@
     },
     {
       "name": "dash_strike",
-      "duration": 0.4666666666666667,
+      "duration": 0.45,
       "loop": false
     },
     {
@@ -91,6 +91,126 @@
     {
       "name": "death",
       "duration": 1.0,
+      "loop": false
+    },
+    {
+      "name": "ws_l01",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l02",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l03",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l04",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l05",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l06",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l07",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_l08",
+      "duration": 0.4,
+      "loop": false
+    },
+    {
+      "name": "ws_h01",
+      "duration": 0.5833333333333334,
+      "loop": false
+    },
+    {
+      "name": "ws_h02",
+      "duration": 0.5833333333333334,
+      "loop": false
+    },
+    {
+      "name": "ws_h03",
+      "duration": 0.5833333333333334,
+      "loop": false
+    },
+    {
+      "name": "ws_h04",
+      "duration": 0.5833333333333334,
+      "loop": false
+    },
+    {
+      "name": "wc_l01",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l02",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l03",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l04",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l05",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l06",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l07",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_l08",
+      "duration": 0.2833333333333333,
+      "loop": false
+    },
+    {
+      "name": "wc_h01",
+      "duration": 0.4666666666666667,
+      "loop": false
+    },
+    {
+      "name": "wc_h02",
+      "duration": 0.4666666666666667,
+      "loop": false
+    },
+    {
+      "name": "wc_h03",
+      "duration": 0.4666666666666667,
+      "loop": false
+    },
+    {
+      "name": "wc_h04",
+      "duration": 0.4666666666666667,
       "loop": false
     }
   ]

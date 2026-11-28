@@ -28,15 +28,17 @@ func test_basic_attack_transitions_state_and_plays_animation() -> void:
 	assert_eq(player.state, PlayerController.State.MOVE)
 	assert_true(player.trigger_light_attack())
 	assert_eq(player.state, PlayerController.State.ATTACK)
-	assert_eq(player.animator.current_animation_name(), &"light_1")
+	assert_eq(player.animator.current_animation_name(), player.taijutsu.current_move.animation)
+	var first_clip: StringName = player.animator.current_animation_name()
 
 	# Chain into light_2 within cancel window.
-	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + 0.01)
+	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + player.taijutsu.current_move.transition_time + 0.001)
 	assert_true(player.trigger_light_attack())
-	assert_eq(player.animator.current_animation_name(), &"light_2")
+	assert_eq(player.animator.current_animation_name(), player.taijutsu.current_move.animation)
+	assert_ne(player.animator.current_animation_name(), first_clip)
 
 	# Dash cancels recovery back to DASH state and plays dash animation.
-	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + 0.01)
+	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + player.taijutsu.current_move.transition_time + 0.001)
 	assert_true(player.start_dash())
 	assert_eq(player.state, PlayerController.State.DASH)
 	assert_eq(player.animator.current_animation_name(), &"dash")
@@ -67,6 +69,9 @@ func test_weave_pauses_chakra_updates_overhead_display_and_casts_bullet() -> voi
 
 	var outcome: JutsuMatcher.Result = player.resolve_weave_result(result)
 	assert_true(outcome.is_match())
+	assert_eq(cast_count[0], 0)
+	assert_not_null(player.prepared_jutsu)
+	assert_true(player.cast_prepared_jutsu())
 	assert_eq(cast_count[0], 1)
 	assert_false(player.chakra_bar.weaving)
 	assert_eq(player.state, PlayerController.State.MOVE)
@@ -88,3 +93,11 @@ func test_wrong_weave_fizzles_and_charges_fizzle_cost() -> void:
 	assert_true(outcome.is_fizzle())
 	assert_eq(fizzled, [&"wrong_recipe"])
 	assert_almost_eq(player.chakra_bar.current, before - player.chakra_bar.fizzle_cost, 0.001)
+
+func test_aim_change_during_startup_does_not_rotate_strike_or_slash() -> void:
+	player.aim = Vector3.RIGHT
+	player.trigger_light_attack()
+	player.aim = Vector3.FORWARD
+	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
+	assert_eq(player._strike_aim, Vector3.RIGHT)
+	assert_true((-player._slash_mesh.global_basis.z.normalized()).is_equal_approx(Vector3.RIGHT))

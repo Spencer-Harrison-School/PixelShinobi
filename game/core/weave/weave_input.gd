@@ -77,7 +77,18 @@ static func apply_deadzone(v: Vector2, deadzone: float) -> Vector2:
 	return v / m * minf(1.0, (m - deadzone) / (1.0 - deadzone))
 
 
+var input_locked: bool = false
+
+
+func set_input_locked(value: bool) -> void:
+	input_locked = value
+	if value and state != State.IDLE:
+		_cancel()
+
+
 func _physics_process(delta: float) -> void:
+	if input_locked:
+		return
 	_time += delta
 	_sync_detectors()
 	_read_inputs()
