@@ -16,7 +16,7 @@ signal chakra_spent(amount: float)
 signal chakra_insufficient(cost: float)
 signal nature_changed(new_nature: Nature)
 signal carried_jutsu_changed(jutsu_list: Array[JutsuDef])
-signal move_started(move: TaijutsuMove, on_rhythm: bool)
+signal move_started(move: TaijutsuMove)
 signal move_hit(move: TaijutsuMove, target: Node3D, chakra_gain: float)
 signal jutsu_cast_succeeded(jutsu: JutsuDef, cast: JutsuCast)
 signal jutsu_fizzled(weave: WeaveResult, reason: StringName)
@@ -25,7 +25,6 @@ signal died
 @export_group("Movement & Dash")
 @export var move_speed: float = 6.0
 @export var weave_move_scale: float = 0.78
-@export var charge_move_scale: float = 0.45
 @export var acceleration: float = 35.0
 @export var gravity: float = 24.0
 @export var aim_deadzone: float = 0.2
@@ -57,6 +56,7 @@ var is_dashing: bool = false
 var chakra_bar: ChakraBar = ChakraBar.new()
 var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
 
+var _strike_aim: Vector3 = Vector3.FORWARD
 var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
@@ -92,8 +92,6 @@ func _ready() -> void:
 	taijutsu.active_started.connect(_on_taijutsu_active_started)
 	taijutsu.active_ended.connect(_on_taijutsu_active_ended)
 	taijutsu.move_finished.connect(_on_taijutsu_move_finished)
-	taijutsu.charge_started.connect(_on_taijutsu_charge_started)
-	taijutsu.charge_cancelled.connect(_on_taijutsu_charge_cancelled)
 
 	if weave_input != null:
 		weave_input.weave_started.connect(_on_weave_started)
@@ -155,18 +153,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		heading = Vector3.ZERO
 
+	_update_attack_context()
 	taijutsu.advance(delta)
 
 	var desired: Vector3 = Vector3.ZERO
 	match state:
 		State.MOVE:
-			var speed_scale: float = charge_move_scale if taijutsu.is_charging() else 1.0
-			desired = heading * move_speed * speed_scale
+			desired = heading * move_speed
 			if animator != null:
-				if taijutsu.is_charging():
-					animator.play_charge_hold()
-				else:
-					animator.play_locomotion(not heading.is_zero_approx())
+				animator.play_locomotion(not heading.is_zero_approx())
 		State.DASH:
 			var step_time: float = minf(delta, _dash_remaining)
 			var speed: float = dash_distance / maxf(dash_duration, 0.001)
@@ -174,8 +169,9 @@ func _physics_process(delta: float) -> void:
 			_dash_remaining -= step_time
 			_dash_elapsed += step_time
 		State.ATTACK:
-			var lunge: float = taijutsu.lunge_speed()
-			desired = aim * lunge if lunge > 0.0 else Vector3.ZERO
+			desired = _strike_aim * taijutsu.travel_delta / maxf(delta, 0.000001)
+			if animator != null:
+				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta)
 			if taijutsu.is_active():
 				_check_melee_hits()
 		State.WEAVE:
@@ -198,12 +194,12 @@ func _physics_process(delta: float) -> void:
 		is_dashing = false
 		velocity.x = 0.0
 		velocity.z = 0.0
-		taijutsu.notify_dash_finished()
 		_set_state(State.MOVE)
 		dash_finished.emit()
 
 	if visual != null and not aim.is_zero_approx():
-		visual.rotation.y = atan2(aim.x, aim.z)
+		var facing: Vector3 = _strike_aim if state == State.ATTACK else aim
+		visual.rotation.y = atan2(facing.x, facing.z)
 
 
 func set_nature(new_nature: Nature) -> void:
@@ -284,9 +280,6 @@ func take_hit(hit: Dictionary) -> void:
 	# Damage breaks twin weave; armored taijutsu swings resist hit-stun.
 	if state == State.TWIN_WEAVE:
 		_end_weave_state(true)
-	if taijutsu.is_armored():
-		return
-
 	taijutsu.cancel_all()
 	is_dashing = false
 	_hit_stun_remaining = hit_stun_duration
@@ -312,9 +305,8 @@ func trigger_heavy_press() -> bool:
 
 
 func trigger_heavy_release() -> bool:
-	if state == State.DEAD or state == State.HIT_STUN:
-		return false
-	return taijutsu.release_heavy()
+	# Heavy attacks start on press. Release never generates another strike.
+	return false
 
 
 func resolve_weave_result(result: WeaveResult) -> JutsuMatcher.Result:
@@ -367,7 +359,7 @@ func _poll_combat_inputs() -> void:
 
 func _apply_gravity_and_slide(delta: float, desired: Vector3) -> void:
 	_impulse = _impulse.move_toward(Vector3.ZERO, knockback_drag * delta)
-	if state == State.DASH:
+	if state == State.DASH or state == State.ATTACK:
 		velocity.x = desired.x
 		velocity.z = desired.z
 	else:
@@ -382,23 +374,29 @@ func _check_melee_hits() -> void:
 	if move == null or not is_inside_tree():
 		return
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, aim, move, [get_rid()])
+	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()])
 	for target: Node3D in targets:
 		var tid: int = target.get_instance_id()
 		if _hit_targets_this_swing.has(tid):
 			continue
 		_hit_targets_this_swing[tid] = true
-		MeleeHitbox.deliver_move_hit(move, nature, target, aim, self, get_parent())
+		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent())
 		var gain: float = chakra_bar.flow(move.chakra_flow, tid)
 		move_hit.emit(move, target, gain)
 
 
-func _on_taijutsu_move_started(move: TaijutsuMove, on_rhythm: bool) -> void:
+func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
+	var requested: Vector3 = aim.normalized()
+	if state == State.ATTACK:
+		var angle: float = _strike_aim.signed_angle_to(requested, Vector3.UP)
+		_strike_aim = _strike_aim.rotated(Vector3.UP, clampf(angle, -deg_to_rad(move.pivot_degrees), deg_to_rad(move.pivot_degrees)))
+	else:
+		_strike_aim = requested
 	_hit_targets_this_swing.clear()
 	_set_state(State.ATTACK)
 	if animator != null:
 		animator.play_move(move)
-	move_started.emit(move, on_rhythm)
+	move_started.emit(move)
 
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
@@ -414,16 +412,6 @@ func _on_taijutsu_active_ended(_move: TaijutsuMove) -> void:
 func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
-
-
-func _on_taijutsu_charge_started() -> void:
-	if animator != null:
-		animator.play_charge_hold()
-
-
-func _on_taijutsu_charge_cancelled() -> void:
-	if state == State.MOVE and animator != null:
-		animator.play_locomotion(not heading.is_zero_approx())
 
 
 func _on_weave_started(mode: int) -> void:
@@ -533,9 +521,9 @@ func _trigger_slash_vfx(move: TaijutsuMove) -> void:
 	var xform: Transform3D = MeleeHitbox.hitbox_transform(global_position, aim, move)
 	_slash_mesh.global_transform = xform
 	var radius_scale: float = maxf(move.hitbox_size.x, move.hitbox_size.z) * 0.55
-	_slash_mesh.scale = Vector3(radius_scale, 0.25 if not move.is_finisher else 0.42, radius_scale)
+	_slash_mesh.scale = Vector3(radius_scale, 0.42 if move.input == TaijutsuStyle.ComboInput.HEAVY else 0.25, radius_scale)
 	if _slash_mat != null:
-		_slash_mat.emission_intensity = 3.8 if (move.is_finisher or move.id == &"ws_cyclone_kick") else 2.2
+		_slash_mat.emission_intensity = 3.8 if (move.input == TaijutsuStyle.ComboInput.HEAVY) else 2.2
 	_slash_duration = maxf(move.active + 0.06, 0.11)
 	_slash_timer = _slash_duration
 	_slash_mesh.visible = true
@@ -552,3 +540,29 @@ func _update_slash_vfx(delta: float) -> void:
 	_slash_mesh.rotate_y(delta * 14.0)
 	if _slash_mat != null:
 		_slash_mat.emission_intensity = 3.2 * frac
+
+
+func set_taijutsu_style(style: TaijutsuStyle) -> void:
+	if style == null or not style.validation_errors().is_empty():
+		return
+	taijutsu_style = style
+	taijutsu.set_style(style)
+	if state == State.ATTACK:
+		_set_state(State.MOVE)
+
+func _update_attack_context() -> void:
+	taijutsu.context_distance = -1.0
+	if taijutsu_style == null or not is_inside_tree():
+		return
+	var best: float = taijutsu_style.context_range
+	var facing: Vector3 = _strike_aim if state == State.ATTACK else aim
+	var threshold: float = cos(deg_to_rad(taijutsu_style.context_cone_degrees))
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if not node is Node3D or node.is_queued_for_deletion():
+			continue
+		var offset: Vector3 = (node as Node3D).global_position - global_position
+		offset.y = 0.0
+		var distance: float = offset.length()
+		if distance <= best and (distance < 0.001 or offset.normalized().dot(facing) >= threshold):
+			best = distance
+			taijutsu.context_distance = distance

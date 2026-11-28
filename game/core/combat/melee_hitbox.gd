@@ -52,16 +52,7 @@ static func deliver_move_hit(move: TaijutsuMove, nature: Nature, target: Node3D,
 		flat_dir.y = 0.0
 	var dir: Vector3 = flat_dir.normalized() if not flat_dir.is_zero_approx() else Vector3.FORWARD
 
-	if move.is_finisher and nature != null:
-		var verbs: VerbProfile = NatureVerbs.for_finisher(nature)
-		NatureVerbs.deliver(verbs, move.damage, target, dir, source, move.knockback)
-		if world_parent != null:
-			GroundPatch.spawn(world_parent, verbs, target.global_position, source)
-		return
-
 	var statuses: Array[Dictionary] = []
-	if move.stagger_time > 0.0:
-		statuses.append(StatusSet.stunned(move.stagger_time))
 	var push: Vector3 = dir * move.knockback
 	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, target.global_position)
 	target.call("take_hit", hit)

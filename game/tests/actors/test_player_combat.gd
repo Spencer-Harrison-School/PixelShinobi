@@ -28,15 +28,17 @@ func test_basic_attack_transitions_state_and_plays_animation() -> void:
 	assert_eq(player.state, PlayerController.State.MOVE)
 	assert_true(player.trigger_light_attack())
 	assert_eq(player.state, PlayerController.State.ATTACK)
-	assert_eq(player.animator.current_animation_name(), &"light_1")
+	assert_eq(player.animator.current_animation_name(), player.taijutsu.current_move.animation)
+	var first_clip: StringName = player.animator.current_animation_name()
 
 	# Chain into light_2 within cancel window.
-	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + 0.01)
+	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + player.taijutsu.current_move.transition_time + 0.001)
 	assert_true(player.trigger_light_attack())
-	assert_eq(player.animator.current_animation_name(), &"light_2")
+	assert_eq(player.animator.current_animation_name(), player.taijutsu.current_move.animation)
+	assert_ne(player.animator.current_animation_name(), first_clip)
 
 	# Dash cancels recovery back to DASH state and plays dash animation.
-	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + 0.01)
+	player.taijutsu.advance(player.taijutsu.current_move.startup + player.taijutsu.current_move.active + player.taijutsu.current_move.transition_time + 0.001)
 	assert_true(player.start_dash())
 	assert_eq(player.state, PlayerController.State.DASH)
 	assert_eq(player.animator.current_animation_name(), &"dash")

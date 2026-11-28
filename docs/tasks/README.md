@@ -53,9 +53,36 @@ The render spec is `docs/art/rendering-spec.md`.
 | T-020 | Repo cleanup after the refocus | claude |
 | T-021 | Design v0.3: taijutsu styles, chakra bar, jutsu recipes, nature verbs | claude |
 
-## Milestone 2 preview (no tickets yet)
+## Arena playtest adjustments
+
+| ID | Task | Owner | Status | Depends on |
+|---|---|---|---|---|
+| T-027 | [Arena camera angle and respawn key](T-027-camera-respawn.md) | codex | review | T-026 |
+
+## Combat controls and presentation
+
+Implement T-028's interaction model before finalizing T-029's animation integration.
+Both require human controller acceptance and independent review before merge.
+
+| ID | Task | Owner | Status | Depends on |
+|---|---|---|---|---|
+| T-028 | [Learnable hand-sign gestures and prepared ninjutsu](T-028-gesture-weaving.md) | codex | todo | T-004, T-003, T-006, T-017, T-023, T-027 |
+| T-029 | [Fluid character animation, reactive cloth and impactful combat](T-029-fluid-combat-animation.md) | codex | todo | T-018, T-019, T-017, T-026, T-027, T-028 |
+
+## Milestone 2 preview (remaining work without tickets)
 
 - Styles: Stone Fist, Flowing Palm (rhythm healing).
 - Spark nature; Flash jutsu; 1 forbidden jutsu (twin weave).
 - Room rewards (pick 1 of 3): jutsu scrolls, seal scrolls, rank-ups, techniques; carry limit 4.
 - Floors (shuffled rooms + boss), shop room, gold.
+
+## Fluid martial arts (human approved 2026-11-28)
+
+| ID | Task | Owner | Status | Depends on |
+|---|---|---|---|---|
+| T-032 | [Deterministic free attack chaining](T-032-fluid-taijutsu.md) | codex | review | T-017, T-018 |
+| T-033 | [Two martial arts animation libraries](T-033-martial-animation-library.md) | codex | todo | T-32 |
+| T-034 | [Rigged melee exchanges and contact feedback](T-034-melee-exchanges.md) | codex | todo | T-33 |
+| T-035 | [Woven elemental infusion and integrated combat lab](T-035-woven-infusion.md) | codex | todo | T-34 |
+
+This direction replaces the old milestone preview of Stone Fist/Flowing Palm rhythm rewards. T-028 integration, T-029 cloth/locomotion polish, human visual acceptance and independent review remain required.
