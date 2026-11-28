@@ -492,13 +492,14 @@ func _check_melee_hits() -> void:
 		var tid: int = target.get_instance_id()
 		if _hit_targets_this_swing.has(tid):
 			continue
+		var first_contact: bool = _hit_targets_this_swing.is_empty()
 		_hit_targets_this_swing[tid] = true
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
 		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion)
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
-		_feedback.contact(position, _strike_aim, finisher, color)
+		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null)
 		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled:
 			# Light finishers keep the short hold so spin momentum carries through the hit.
 			var hold: float = feedback_profile.heavy_hold if heavy else feedback_profile.light_hold

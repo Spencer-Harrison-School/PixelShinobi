@@ -49,6 +49,7 @@ func test_shader_lab_scene_loads_and_switches_modes_and_animations() -> void:
 
 	var lab: ShaderLabController = inst.get_node_or_null("WorldViewport/LabWorld") as ShaderLabController
 	assert_not_null(lab, "ShaderLabController resolves inside shader_lab.tscn")
+	assert_true(lab.get_viewport().audio_listener_enable_3d, "Lab world must listen to recorded 3D impacts")
 
 	lab.play_animation_clip(&"charged_heavy", true)
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_OVERLAY)
@@ -78,6 +79,8 @@ func create_live_lab() -> ShaderLabController:
 
 func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
 	var lab: ShaderLabController = create_live_lab()
+	assert_eq(lab._style_option.item_count, 2)
+	assert_false(ShaderLabController.STYLE_PATHS.has("res://data/taijutsu/wing_chun.tres"))
 	assert_eq(lab._model_mode, ShaderLabController.ModelMode.FLUID_COMBAT)
 	assert_true(lab._combat_preview.live_controls)
 	assert_true(lab._combat_preview.enabled)
@@ -188,7 +191,7 @@ func test_sidebar_blocks_mouse_actions_but_not_controller_input() -> void:
 func test_selected_clip_inspection_uses_shared_phase_router() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	lab._select_combat_style(1)
-	var move: TaijutsuMove = lab._combat_preview.style.moves[10]
+	var move: TaijutsuMove = lab._combat_preview.style.moves[2]
 	lab._combat_preview.inspect_move(move)
 	assert_false(lab._combat_preview.live_controls)
 	assert_eq(lab._combat_preview.player.taijutsu.current_move.id, move.id)

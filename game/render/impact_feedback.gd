@@ -1,6 +1,6 @@
 class_name ImpactFeedback
 extends Node3D
-## Per-owner bounded confirmed-contact effects: ink hit-splat, click, small screen shake.
+## Per-owner bounded confirmed-contact effects: ink hit-splat, recorded hit, small screen shake.
 ## Never changes global time or shared materials. Hit stop lives on the actors themselves.
 @export var profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
 const BURST_SHADER: Shader = preload("res://render/impact_burst.gdshader")
@@ -8,8 +8,6 @@ var _bursts: Array[MeshInstance3D] = []
 var _ages: Array[float] = []
 var _durations: Array[float] = []
 var _audio: AudioStreamPlayer3D
-var _sample: AudioStreamWAV
-var _last_sound_frame: int = -1
 var _camera: Camera3D
 var _camera_baseline: Vector2 = Vector2.ZERO
 var _camera_remaining: float = 0.0
@@ -23,22 +21,17 @@ func _ready() -> void:
 	_audio.top_level = true
 	_audio.max_polyphony = 2
 	add_child(_audio)
-	# Deterministically synthesized physical click, no external audio dependency.
-	_sample = AudioStreamWAV.new()
-	_sample.format = AudioStreamWAV.FORMAT_16_BITS
-	_sample.mix_rate = 22050
-	var bytes := PackedByteArray()
-	bytes.resize(2205 * 2)
-	for i: int in 2205:
-		var t: float = float(i) / 22050.0
-		var amplitude: float = sin(TAU * (180.0 * t + 400.0 * t * t)) * exp(-t * 70.0)
-		bytes.encode_s16(i * 2, int(amplitude * 16000.0))
-	_sample.data = bytes
-	_audio.stream = _sample
 
-func contact(position: Vector3, direction: Vector3, heavy: bool, color: Color) -> void:
+func contact(position: Vector3, direction: Vector3, heavy: bool, color: Color, hit_sound: AudioStream = null) -> void:
 	if profile == null or not profile.enabled or not position.is_finite():
 		return
+	# Audio is independent of the visual burst budget. No pitch lift or synthetic layer.
+	if profile.sound_enabled and _audio != null and hit_sound != null:
+		_audio.global_position = position
+		_audio.stream = hit_sound
+		_audio.volume_db = linear_to_db(maxf(profile.sound_volume, 0.00001))
+		_audio.pitch_scale = 1.0
+		_audio.play()
 	if _bursts.size() >= maxi(0, profile.max_bursts):
 		return
 	var burst := MeshInstance3D.new()
@@ -65,12 +58,6 @@ func contact(position: Vector3, direction: Vector3, heavy: bool, color: Color) -
 	_bursts.append(burst)
 	_ages.append(0.0)
 	_durations.append(profile.burst_duration * (1.25 if heavy else 1.0))
-	if profile.sound_enabled and _audio != null and _last_sound_frame != Engine.get_process_frames():
-		_last_sound_frame = Engine.get_process_frames()
-		_audio.global_position = position
-		_audio.volume_db = linear_to_db(maxf(profile.sound_volume, 0.00001))
-		_audio.pitch_scale = 0.8 if heavy else 1.2
-		_audio.play()
 	if profile.camera_impulse_enabled:
 		_start_camera_impulse(normal, heavy)
 	if profile.rumble_enabled:

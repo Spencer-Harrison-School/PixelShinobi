@@ -13,6 +13,8 @@ extends Resource
 @export var contact_family: StringName = &"kick"
 
 @export_group("Hit")
+## One recorded impact, played at original pitch on confirmed contact only.
+@export var hit_sound: AudioStream
 @export var damage: float = 5.0
 @export var knockback: float = 0.0
 @export var hitbox_size: Vector3 = Vector3(0.45, 0.45, 0.45)
