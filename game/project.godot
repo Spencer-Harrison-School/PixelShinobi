@@ -69,3 +69,5 @@ textures/canvas_textures/default_texture_filter=0
 anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/screen_space_aa=0
 anti_aliasing/quality/use_taa=false
+environment/volumetric_fog/volume_size=196
+environment/volumetric_fog/volume_depth=196

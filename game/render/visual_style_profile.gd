@@ -2,7 +2,8 @@
 class_name VisualStyleProfile
 extends Resource
 ## Central runtime-configurable profile for the 3D pixel-art rendering pipeline.
-## See docs/art/rendering-spec.md for starting values and module responsibilities.
+## Every major lighting, geometry, reflection, fog, and post-processing feature can be
+## toggled independently at runtime without recompiling shaders.
 
 const MIN_RESOLUTION := Vector2i(64, 36)
 
@@ -61,6 +62,41 @@ enum IndirectLightMode {
 		emit_changed()
 
 @export_group("Lighting")
+@export var hue_shift_enabled: bool = true:
+	set(value):
+		if hue_shift_enabled == value:
+			return
+		hue_shift_enabled = value
+		emit_changed()
+
+@export var quantized_lighting_enabled: bool = true:
+	set(value):
+		if quantized_lighting_enabled == value:
+			return
+		quantized_lighting_enabled = value
+		emit_changed()
+
+@export var dynamic_shadows_enabled: bool = true:
+	set(value):
+		if dynamic_shadows_enabled == value:
+			return
+		dynamic_shadows_enabled = value
+		emit_changed()
+
+@export var local_lights_enabled: bool = true:
+	set(value):
+		if local_lights_enabled == value:
+			return
+		local_lights_enabled = value
+		emit_changed()
+
+@export var baked_lighting_enabled: bool = true:
+	set(value):
+		if baked_lighting_enabled == value:
+			return
+		baked_lighting_enabled = value
+		emit_changed()
+
 @export_range(1, 8, 1) var direct_light_bands: int = 4:
 	set(value):
 		var clamped := clampi(value, 1, 8)
@@ -137,7 +173,7 @@ enum IndirectLightMode {
 		ao_enabled = value
 		emit_changed()
 
-@export_range(0.0, 1.0, 0.01) var ao_strength: float = 0.25:
+@export_range(0.0, 1.0, 0.01) var ao_strength: float = 0.34:
 	set(value):
 		var clamped := clampf(value, 0.0, 1.0)
 		if is_equal_approx(ao_strength, clamped):
@@ -145,7 +181,7 @@ enum IndirectLightMode {
 		ao_strength = clamped
 		emit_changed()
 
-@export_range(0.1, 3.0, 0.05) var ao_radius: float = 0.85:
+@export_range(0.1, 3.0, 0.05) var ao_radius: float = 1.05:
 	set(value):
 		var clamped := clampf(value, 0.1, 3.0)
 		if is_equal_approx(ao_radius, clamped):
@@ -161,7 +197,7 @@ enum IndirectLightMode {
 		ao_tint = value
 		emit_changed()
 
-@export_range(0.0, 1.0, 0.01) var ao_light_affect: float = 0.22:
+@export_range(0.0, 1.0, 0.01) var ao_light_affect: float = 0.28:
 	set(value):
 		var clamped := clampf(value, 0.0, 1.0)
 		if is_equal_approx(ao_light_affect, clamped):
@@ -169,7 +205,7 @@ enum IndirectLightMode {
 		ao_light_affect = clamped
 		emit_changed()
 
-@export_range(0.5, 4.0, 0.05) var ssao_power: float = 1.55:
+@export_range(0.5, 4.0, 0.05) var ssao_power: float = 1.65:
 	set(value):
 		var clamped := clampf(value, 0.5, 4.0)
 		if is_equal_approx(ssao_power, clamped):
@@ -177,7 +213,7 @@ enum IndirectLightMode {
 		ssao_power = clamped
 		emit_changed()
 
-@export_range(0.0, 2.0, 0.05) var ssao_detail: float = 0.35:
+@export_range(0.0, 2.0, 0.05) var ssao_detail: float = 0.45:
 	set(value):
 		var clamped := clampf(value, 0.0, 2.0)
 		if is_equal_approx(ssao_detail, clamped):
@@ -238,7 +274,7 @@ enum IndirectLightMode {
 		indirect_light_mode = value
 		emit_changed()
 
-@export_range(0.0, 3.0, 0.05) var indirect_light_energy: float = 0.85:
+@export_range(0.0, 3.0, 0.05) var indirect_light_energy: float = 0.95:
 	set(value):
 		var clamped := clampf(value, 0.0, 3.0)
 		if is_equal_approx(indirect_light_energy, clamped):
@@ -254,12 +290,49 @@ enum IndirectLightMode {
 		sdfgi_min_cell_size = clamped
 		emit_changed()
 
-@export_range(0.0, 1.0, 0.05) var sdfgi_bounce_feedback: float = 0.45:
+@export_range(0.0, 1.0, 0.05) var sdfgi_bounce_feedback: float = 0.50:
 	set(value):
 		var clamped := clampf(value, 0.0, 1.0)
 		if is_equal_approx(sdfgi_bounce_feedback, clamped):
 			return
 		sdfgi_bounce_feedback = clamped
+		emit_changed()
+
+@export var ssil_enabled: bool = true:
+	set(value):
+		if ssil_enabled == value:
+			return
+		ssil_enabled = value
+		emit_changed()
+
+@export_group("Reflections & Wetness")
+@export var ssr_enabled: bool = true:
+	set(value):
+		if ssr_enabled == value:
+			return
+		ssr_enabled = value
+		emit_changed()
+
+@export_range(8, 128, 4) var ssr_max_steps: int = 48:
+	set(value):
+		var clamped := clampi(value, 8, 128)
+		if ssr_max_steps == clamped:
+			return
+		ssr_max_steps = clamped
+		emit_changed()
+
+@export var wet_surfaces_enabled: bool = true:
+	set(value):
+		if wet_surfaces_enabled == value:
+			return
+		wet_surfaces_enabled = value
+		emit_changed()
+
+@export var water_enabled: bool = true:
+	set(value):
+		if water_enabled == value:
+			return
+		water_enabled = value
 		emit_changed()
 
 @export_group("Edges & Rim")
@@ -353,12 +426,62 @@ enum IndirectLightMode {
 		fog_enabled = value
 		emit_changed()
 
-@export_range(0.0, 1.0, 0.01) var fog_strength: float = 0.10:
+@export_range(0.0, 1.0, 0.01) var fog_strength: float = 0.14:
 	set(value):
 		var clamped := clampf(value, 0.0, 1.0)
 		if is_equal_approx(fog_strength, clamped):
 			return
 		fog_strength = clamped
+		emit_changed()
+
+@export var fog_color: Color = Color(0.11, 0.15, 0.25, 1.0):
+	set(value):
+		if fog_color == value:
+			return
+		fog_color = value
+		emit_changed()
+
+@export var volumetric_fog_enabled: bool = true:
+	set(value):
+		if volumetric_fog_enabled == value:
+			return
+		volumetric_fog_enabled = value
+		emit_changed()
+
+@export_range(0.0, 0.15, 0.002) var volumetric_fog_density: float = 0.018:
+	set(value):
+		var clamped := clampf(value, 0.0, 0.15)
+		if is_equal_approx(volumetric_fog_density, clamped):
+			return
+		volumetric_fog_density = clamped
+		emit_changed()
+
+@export var volumetric_fog_albedo: Color = Color(0.28, 0.42, 0.62, 1.0):
+	set(value):
+		if volumetric_fog_albedo == value:
+			return
+		volumetric_fog_albedo = value
+		emit_changed()
+
+@export var volumetric_fog_emission: Color = Color(0.03, 0.06, 0.12, 1.0):
+	set(value):
+		if volumetric_fog_emission == value:
+			return
+		volumetric_fog_emission = value
+		emit_changed()
+
+@export var screen_space_distortion_enabled: bool = true:
+	set(value):
+		if screen_space_distortion_enabled == value:
+			return
+		screen_space_distortion_enabled = value
+		emit_changed()
+
+@export var emissions_enabled: bool = true:
+	set(value):
+		if emissions_enabled == value:
+			return
+		emissions_enabled = value
 		emit_changed()
 
 @export var bloom_enabled: bool = true:
@@ -368,12 +491,20 @@ enum IndirectLightMode {
 		bloom_enabled = value
 		emit_changed()
 
-@export_range(0.0, 1.0, 0.01) var bloom_strength: float = 0.15:
+@export_range(0.0, 1.0, 0.01) var bloom_strength: float = 0.18:
 	set(value):
 		var clamped := clampf(value, 0.0, 1.0)
 		if is_equal_approx(bloom_strength, clamped):
 			return
 		bloom_strength = clamped
+		emit_changed()
+
+@export_range(0.5, 4.0, 0.05) var bloom_hdr_threshold: float = 1.12:
+	set(value):
+		var clamped := clampf(value, 0.5, 4.0)
+		if is_equal_approx(bloom_hdr_threshold, clamped):
+			return
+		bloom_hdr_threshold = clamped
 		emit_changed()
 
 @export var dither_enabled: bool = true:

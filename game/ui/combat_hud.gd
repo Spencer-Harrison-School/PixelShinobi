@@ -385,7 +385,7 @@ func _build_layout() -> void:
 	_controls_label.text = (
 		"Move: WASD / L-Stick   Aim: Mouse / R-Stick\n"
 		+ "Strike: LMB/X (Light)  RMB/Y (Heavy / Hold Charge)  Space/A (Dash)\n"
-		+ "Weave: Hold Shift/RT + Arrows/R-Stick   [Tab] Swap Nature   [F1] Res"
+		+ "Weave: Shift/RT + Arrows   [Tab] Nature   [F1] Res   [F2] Visuals"
 	)
 	c_margin.add_child(_controls_label)
 

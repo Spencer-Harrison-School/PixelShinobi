@@ -1,12 +1,14 @@
 class_name ArenaMainController
 extends Node3D
-## Unifies all Milestone 1 systems into one playable combat arena:
+## Unifies all Milestone 1 combat systems and T-026 atmospheric rendering features:
 ## - PixelRenderController (640x360 / 320x180 nearest integer upscale + native UILayer)
 ## - PixelCameraController (35° fixed ortho snapped camera following RoomCameraRig)
-## - EnvironmentLightingController + EdgePass (Phase 2-4 stylized rendering)
+## - EnvironmentLightingController + EdgePass + ArenaShowcaseProps (SSAO, SDFGI+SSIL,
+##   baked probes/bounce, dynamic 3D shadows, SSR, wet stone reflections, volumetric fog
+##   + magical mist FogVolumes, stylized water canals, screen-space distortion, bloom, hue shift)
 ## - PlayerController (Wind Step taijutsu + T-018 animations + overhead weave + jutsu)
 ## - EncounterDirector spawning stylized Grunt waves
-## - CombatHUD (T-023, signal-driven)
+## - CombatHUD (T-023) + VisualSettingsPanel ([F2] live feature toggles)
 
 const NATURE_PATHS: Array[String] = [
 	"res://data/natures/ember.tres",
@@ -18,15 +20,18 @@ const NATURE_PATHS: Array[String] = [
 @export var camera_controller: PixelCameraController
 @export var lighting_controller: EnvironmentLightingController
 @export var edge_pass: EdgePass
+@export var showcase_props: ArenaShowcaseProps
 @export var player: PlayerController
 @export var encounter_director: EncounterDirector
 @export var combat_hud: CombatHUD
+@export var visual_settings_panel: VisualSettingsPanel
 @export var door: RoomDoor
 
 var _profile: VisualStyleProfile
 var _natures: Array[Nature] = []
 var _nature_index: int = 0
 var _low_res: bool = false
+var _enemies_frozen: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 
@@ -34,11 +39,16 @@ var _capture_started: bool = false
 func _ready() -> void:
 	_parse_cli_args()
 	_setup_profile()
+	_bind_showcase_roots()
 	_load_natures()
 
 	if encounter_director != null and door != null:
 		if not encounter_director.lock_changed.is_connected(door.set_locked):
 			encounter_director.lock_changed.connect(door.set_locked)
+	if encounter_director != null:
+		if not encounter_director.wave_started.is_connected(_on_wave_started):
+			encounter_director.wave_started.connect(_on_wave_started)
+
 	if player != null and player.jutsu_spawner != null:
 		player.jutsu_spawner.world = self
 	if player != null:
@@ -48,6 +58,10 @@ func _ready() -> void:
 	if combat_hud != null:
 		combat_hud.bind_player(player)
 		combat_hud.bind_encounter(encounter_director)
+	if visual_settings_panel != null:
+		visual_settings_panel.bind_profile(_profile)
+		if not visual_settings_panel.freeze_enemies_toggled.is_connected(_on_freeze_enemies_toggled):
+			visual_settings_panel.freeze_enemies_toggled.connect(_on_freeze_enemies_toggled)
 
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
@@ -70,6 +84,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_cycle_nature()
 		KEY_F1:
 			_toggle_resolution()
+		KEY_F2:
+			if visual_settings_panel != null:
+				visual_settings_panel.toggle_panel()
 		KEY_F5:
 			get_tree().reload_current_scene()
 
@@ -89,6 +106,38 @@ func _setup_profile() -> void:
 		lighting_controller.style_profile = _profile
 	if edge_pass != null:
 		edge_pass.style_profile = _profile
+
+
+func _bind_showcase_roots() -> void:
+	if lighting_controller == null or showcase_props == null:
+		return
+	lighting_controller.local_lights_root = showcase_props.local_lights_root
+	lighting_controller.baked_lighting_root = showcase_props.baked_lighting_root
+	lighting_controller.volumetric_mist_root = showcase_props.volumetric_mist_root
+	lighting_controller.distortion_root = showcase_props.distortion_root
+	lighting_controller.water_root = showcase_props.water_root
+
+
+func _on_wave_started(_wave_index: int, _count: int) -> void:
+	# Re-sync newly spawned enemies' stylized materials and contact shadows to the live profile.
+	if lighting_controller != null:
+		lighting_controller.call_deferred("apply_profile")
+	if _enemies_frozen:
+		call_deferred("_apply_enemy_freeze_state")
+
+
+func _on_freeze_enemies_toggled(frozen: bool) -> void:
+	_enemies_frozen = frozen
+	_apply_enemy_freeze_state()
+
+
+func _apply_enemy_freeze_state() -> void:
+	if encounter_director == null:
+		return
+	for child: Node in encounter_director.get_children():
+		if child is CharacterBody3D:
+			child.set_physics_process(not _enemies_frozen)
+			child.set_process(not _enemies_frozen)
 
 
 func _load_natures() -> void:
@@ -128,18 +177,48 @@ func _run_capture_sequence() -> void:
 	DirAccess.make_dir_recursive_absolute(abs_dir)
 	player.enable_player_input = false
 
-	# Let wave 1 spawn and settle.
+	# Freeze enemies once wave 1 spawns so A/B visual comparisons stay pixel-aligned.
 	await _wait_frames(8)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("01_arena_idle_640x360.png"))
+	_on_freeze_enemies_toggled(true)
+	await _wait_frames(10)
 
-	# Trigger a Wind Step basic attack + slash VFX.
-	player.aim = Vector3(0.7, 0.0, 0.7).normalized()
-	player.trigger_light_attack()
-	await _wait_frames(5)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("02_arena_attack_animation.png"))
+	# 1. All visual techniques ON (full twilight atmospheric showcase).
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("01_all_effects_on_640x360.png"))
 
-	# Trigger overhead weave + sign trail above the Shinobi Mage's head + HUD sign trail.
-	player.taijutsu.cancel_all()
+	# 2. All visual toggles OFF (flat neutral baseline for unmistakable before/after proof).
+	if visual_settings_panel != null:
+		visual_settings_panel.set_all_enabled(false)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("02_all_effects_off_flat.png"))
+
+	# 3. Restore all ON, then turn Hue-Shifted Illumination OFF.
+	if visual_settings_panel != null:
+		visual_settings_panel.set_all_enabled(true)
+		visual_settings_panel.set_toggle("hue_shift_enabled", false)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("03_hue_shift_off.png"))
+
+	# 4. Restore Hue Shift, turn SSR + Wet Surface Reflections OFF.
+	if visual_settings_panel != null:
+		visual_settings_panel.set_toggle("hue_shift_enabled", true)
+		visual_settings_panel.set_toggle("ssr_enabled", false)
+		visual_settings_panel.set_toggle("wet_surfaces_enabled", false)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("04_ssr_wet_off.png"))
+
+	# 5. Restore SSR + Wet, turn Volumetric Fog/Mist + Water OFF.
+	if visual_settings_panel != null:
+		visual_settings_panel.set_toggle("ssr_enabled", true)
+		visual_settings_panel.set_toggle("wet_surfaces_enabled", true)
+		visual_settings_panel.set_toggle("volumetric_fog_enabled", false)
+		visual_settings_panel.set_toggle("water_enabled", false)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("05_volumetric_water_off.png"))
+
+	# 6. Restore everything ON + open [F2] Visual Settings Panel + trigger overhead weave.
+	if visual_settings_panel != null:
+		visual_settings_panel.set_all_enabled(true)
+		visual_settings_panel.set_panel_open(true)
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
 	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
 	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.RIGHT)
@@ -147,16 +226,10 @@ func _run_capture_sequence() -> void:
 		combat_hud.on_weave_started(WeaveResult.Mode.SINGLE)
 		combat_hud.on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
 		combat_hud.on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.RIGHT)
-	await _wait_frames(8)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("03_arena_overhead_weave_640x360.png"))
+	await _wait_frames(10)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("06_visual_settings_panel_open.png"))
 
-	# Verify 320x180 readability with Tide nature + native HUD.
-	_cycle_nature()
-	_toggle_resolution()
-	await _wait_frames(5)
-	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("04_arena_tide_320x180.png"))
-
-	print("ArenaMainController: Capture complete in ", abs_dir)
+	print("ArenaMainController: Visual atmosphere capture complete in ", abs_dir)
 	get_tree().quit(0)
 
 
