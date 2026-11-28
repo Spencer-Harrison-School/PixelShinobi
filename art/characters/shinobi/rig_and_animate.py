@@ -46,16 +46,19 @@ def _load_mocap_module():
 # anime beats. Source: ACCAD Open Motion Project, The Ohio State University, CC BY 3.0.
 MOCAP_CLIPS = [
     ("mocap_light_1", 0.75, "roundhouse_right.json"),
+    # Review-only (T-045): a rear-hand cross at the performer's own pace, to judge the arms and
+    # shoulders against the capture. Not in any style. Options go to retarget.MocapClip.
+    ("mocap_cross_r", 1.25, "cross_right.json", {"retime": False, "span": (48, 198)}),
 ]
 
 
 def mocap_clips(rig):
     module = _load_mocap_module()
     clips = []
-    for name, duration, joints_file in MOCAP_CLIPS:
+    for name, duration, joints_file, *options in MOCAP_CLIPS:
         path = HERE / "mocap" / joints_file
         if path.exists():
-            sampler, _clip = module.mocap_sampler(path, rig)
+            sampler, _clip = module.mocap_sampler(path, rig, **(options[0] if options else {}))
             clips.append((name, duration, False, sampler))
     return clips
 
