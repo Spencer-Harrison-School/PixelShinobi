@@ -12,6 +12,7 @@ both their task file and this board.
 When a task becomes `done`, move its file to `completed/` and move its row on this board.
 
 Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
+(#34–36) are marked proposed.
 
 ## To Do
 
