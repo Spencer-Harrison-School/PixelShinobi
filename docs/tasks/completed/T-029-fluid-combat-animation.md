@@ -1,7 +1,7 @@
 # T-029: Fluid character animation, reactive cloth and impactful combat
 
 - **Owner:** codex
-- **Status:** in-progress
+- **Status:** done
 - **Branch:** `codex/T-029-fluid-combat-animation`
 - **Depends on:** T-018, T-019, T-017, T-026, T-027, T-028
 
@@ -175,3 +175,10 @@ No new addons/autoloads without the approvals required by AGENTS.md.
 ## Approved fluid-combat integration (2026-11-28)
 
 The human approved replacing fixed trees, finishers, launcher/guard-break branches, charging and rhythm rewards with freely chained attacks. T-032 owns routing/data migration; T-033 owns expanded libraries/lab; T-034 owns rigged enemy contact presentation; T-035 owns woven infusion. Existing T-029 locomotion/cloth/generated-motion work stays intact in its original worktree. Integrate those branches rather than overwriting them. Final controller mapping remains T-028-owned.
+- 2026-11-28: Human requested live shader-lab viewing. Added the reference preview
+- 2026-11-27: Human authorized Kimodo setup following feasibility investigation. Pilot setup is isolated in this worktree; reproducible tooling/docs stay in art/characters/shinobi/motion_generation/. External Python environment, upstream checkout, model cache and generated trials stay under C:/Users/Spenc/Tools/animation/ (outside git). No runtime integration or full T-029 acceptance claimed by this setup.
+- 2026-11-27: Kimodo setup subtask completed in `C:/Users/Spenc/Projects/PixelMages-codex-T029` on the task branch. Added reproducible setup, pinned Windows dependency snapshot, CUDA/postprocess diagnostic, explicit verified LLM2Vec adapter loader, generation/export/validation scripts and usage docs under `art/characters/shinobi/motion_generation/`. Environment/model cache/outputs are external under `C:/Users/Spenc/Tools/animation/`.
+- 2026-11-27: Read all 142 human-supplied C3D captures from original-workspace `poses/` without errors. Added marker-reference and waist-derived root-path intake; front kick and side step supplied trial paths. Stand-to-run waist-marker gaps are explicitly rejected. Full-body marker fitting and shinobi retargeting remain pending; root-only constraints do not preserve source limb poses.
+- 2026-11-27: RTX 4060 CUDA inference, native MotionCorrection, NPZ/BVH export, finite/orthogonal rotation checks, 30 Hz/frame counts and dependency compatibility passed. Two 36-frame/100-step trials passed with both 448-tensor text adapters verified. Front-kick root path mean/max error was 4.94/11.22 cm. No visual, combat-timing, full T-029 or production-quality acceptance claimed; game runtime and shipped GLB untouched.
+
+- 2026-11-28: Closed during board cleanup at the human's request. Superseded by T-038, not completed: unchecked items below remain open there.

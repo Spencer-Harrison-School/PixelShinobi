@@ -1,7 +1,7 @@
 # T-032: Deterministic free attack chaining
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-032-fluid-taijutsu`
 - **Depends on:** T-017, T-018
 
@@ -46,3 +46,5 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.
 
 - Merged implementation: main merge `3c82be8` (2026-11-28), including T-036 live shader lab. Human visual/controller acceptance remains open; no unsupported art-quality signoff is implied by merge.
+
+- 2026-11-28: Closed during board cleanup at the human's request. Code is on main. Unchecked acceptance items were not verified; they are carried into T-038.

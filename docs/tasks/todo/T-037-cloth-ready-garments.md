@@ -1,9 +1,9 @@
-# T-032: Cloth-ready poncho and scarf (real cloth simulation)
+# T-037: Cloth-ready poncho and scarf (real cloth simulation)
 
 - **Owner:** claude (the model build needs coordinating with gemini; see below)
 - **Status:** todo
-- **Branch:** `claude/T-032-cloth-ready-garments`
-- **Depends on:** T-030 (trial and addon, on `claude/T-030-cloth-trial`), T-031 (spring bones)
+- **Branch:** `claude/T-037-cloth-ready-garments`
+- **Depends on:** T-030 (trial and addon, at tag `archive/T-030-cloth-trial`), T-031 (spring bones)
 
 ## Goal
 
@@ -14,7 +14,7 @@ and the fallback. This ticket is the follow-up the human asked for on 2026-11-27
 
 T-030 showed that the addon works on Godot 4.7.2 (headless-safe, ~2.6 ms for both garments
 at 4 substeps), but today's garment meshes can't be simulated. Read the "Verdict" section of
-`docs/tasks/T-030-cloth-trial.md` before starting.
+`docs/tasks/completed/T-030-cloth-trial.md` before starting.
 
 ## Work
 
@@ -72,7 +72,7 @@ shader; the cloth variant of the shader needs Gemini's review.
 - `game/addons/godot_gpu_cloth/` (patches, listed in `PATCHES.md`)
 - `game/render/` (cloth variant of the character shader, Gemini review)
 - `game/debug/cloth_trial/` (reuse the T-030 harness for before/after)
-- `docs/tasks/T-032-cloth-ready-garments.md`, `docs/tasks/README.md`
+- `docs/tasks/todo/T-037-cloth-ready-garments.md`, `docs/tasks/README.md`
 
 ## Done when
 
@@ -90,3 +90,4 @@ shader; the cloth variant of the shader needs Gemini's review.
 ## Notes
 
 Agent appends here.
+- 2026-11-28: Renumbered from T-032 during board cleanup (T-032 was used twice).

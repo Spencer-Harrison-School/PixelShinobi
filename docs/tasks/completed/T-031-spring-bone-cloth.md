@@ -1,7 +1,7 @@
 # T-031: Spring-bone follow-through for the poncho and scarf
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-031-spring-bone-cloth`
 - **Depends on:** T-018 (rig), T-030 (cloth trial verdict)
 
@@ -11,7 +11,7 @@ Give the Shinobi Mage's poncho and scarf follow-through at gameplay scale. Use G
 `SpringBoneSimulator3D` on the bones the rig already has. The mesh, the GLB and the authored
 clips stay as they are, and no addon is needed. This is the option the human chose on
 2026-11-27 after T-030 found that the current garments can't be simulated as real cloth (the
-real-cloth rebuild is T-032).
+real-cloth rebuild is T-037).
 
 The springs sit on top of the authored animation. Each clip's scarf and poncho pose is the
 rest target. The springs add lag, overshoot and settle when the body accelerates, stops,
@@ -22,7 +22,7 @@ turns, dashes or kicks.
 `T-029-fluid-combat-animation.md` section 4, "Reactive cloth", asks for bone springs on this
 same rig. That ticket isn't on `main` yet and is still `todo`. T-031 delivers the
 spring-bone part of that section. Codex can build on it (tuning, more chains) or replace it.
-Its other cloth items (topology and weight changes) belong to T-032.
+Its other cloth items (topology and weight changes) belong to T-037.
 
 ## May touch
 
@@ -96,3 +96,5 @@ Its other cloth items (topology and weight changes) belong to T-032.
     returns the animated pose (Godot restores poses after modifiers), so the lab can't
     measure the scarf. The poncho's sideways sway from authored clips is unchanged; panels
     only add fore/aft swing. Human sign-off on feel is still pending.
+
+- 2026-11-28: Closed during board cleanup at the human's request. Code is on main. Unchecked acceptance items were not verified; they are carried into T-038.

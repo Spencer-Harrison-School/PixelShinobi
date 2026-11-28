@@ -110,7 +110,7 @@ Preserve nature verbs, chakra flow, controller hot-plug/device selection and inp
 - `game/project.godot` (input mapping only)
 - `game/tests/core/`, `game/tests/actors/test_player_combat.gd`, `game/tests/ui/`
 - `.uid` sidecars for added/moved scripts and resources within this scope
-- `docs/tasks/T-028-gesture-weaving.md`, `docs/tasks/README.md`, `docs/decisions.md`
+- `docs/tasks/todo/T-028-gesture-weaving.md`, `docs/tasks/README.md`, `docs/decisions.md`
 
 ## Done when
 

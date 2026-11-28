@@ -1,100 +1,70 @@
 # Task Board
 
-One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) to make a new one.
-Agents update the status in both their task file and this table.
+One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
+to make a new one, using the next unused number (next: **T-039**). Agents update the status in
+both their task file and this board.
 
-Design: `docs/design/` **v0.3** (decisions #23–33).
+| Column | Folder | Statuses |
+|---|---|---|
+| To Do | [`todo/`](todo/) | `todo`, `review` |
+| Completed | [`completed/`](completed/) | `done` |
 
-## Milestone 1: Grey-box brawl
+When a task becomes `done`, move its file to `completed/` and move its row on this board.
 
-Goal: one room, waves of grunts. The Shinobi Mage uses **Wind Step** taijutsu (light and heavy
-combo tree, dash), a recharging **chakra bar** with chakra flow, and weaves **Bullet** and
-**Wall** as **Ember** or **Tide**. Prove that **strike to fuel, weave to spend** is fun, and
-that nature visibly changes a jutsu.
+Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
 
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-001 | [Install GUT + test runner](T-001-gut-setup.md) | codex | done | none |
-| T-002 | [Core data resources](T-002-data-resources.md) | claude | done | none |
-| T-003 | [Jutsu matcher + tests](T-003-jutsu-matcher.md) | claude | done | T-001, T-002, T-004 |
-| T-004 | [**Controller support + weave input + Weave Lab** (human playtest with Xbox controller)](T-004-weave-input.md) | claude | done | none |
-| T-005 | [Grey-box room, camera, movement, aim + dash](T-005-room-player.md) | codex | done | none |
-| T-006 | [Jutsu spawner + Bullet and Wall shapes](T-006-jutsu-spawner.md) | claude | done | T-003, T-022 |
-| T-007 | [Grunt enemy + room encounter waves](T-007-grunt-encounters.md) | codex | done | T-005 |
-| T-016 | [Chakra bar + chakra flow](T-016-chakra-bar.md) | codex | done | T-001 |
-| T-017 | [Taijutsu combo tree + player combat state machine](T-017-taijutsu.md) | gemini | done | T-002, T-005, T-016 |
-| T-018 | [Rig + placeholder animations](T-018-shinobi-rig.md) | codex | done | none |
-| T-019 | [Shinobi in the render pipeline + nature colors](T-019-shinobi-render.md) | gemini | done | T-009, T-002 |
-| T-022 | [Nature verbs](T-022-nature-verbs.md) | claude | done | T-002 |
-| T-023 | [Combat HUD](T-023-combat-hud.md) | gemini | done | T-004, T-016 |
+## To Do
 
-**Start now (in parallel):** **T-004 first** (core input; needs the human with the controller), plus T-001, T-002, T-005 and T-018.
-Then T-016, T-022 and T-007, then T-003, T-006, T-017 and T-023.
+| ID | Task | Owner | Depends on |
+|---|---|---|---|
+| T-038 | [Animation and combat feel in the shader lab](todo/T-038-animation-combat-feel.md) | claude | T-036 |
+| T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
+| T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
 
-## Render track (Gemini, in isolated test scenes)
+## Completed
 
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-009 | [Render Phase 1: foundation](T-009-render-pipeline.md) | gemini | done | none |
-| T-010 | [Render Phase 2: artistic lighting](T-010-render-lighting.md) | gemini | done | T-009 |
-| T-011 | [Render Phase 3: environment lighting](T-011-render-environment.md) | gemini | done | T-010 |
-| T-012 | [Render Phase 4: edges, rim, specular](T-012-render-edges.md) | gemini | done | T-010 |
-| T-025 | [Render pipeline review fixes](T-025-render-review-fixes.md) | gemini | done | T-009–T-012, T-019 |
-| T-026 | [Atmospheric lighting, water/mist/distortion shaders & toggleable visual settings](T-026-visual-atmosphere-and-toggles.md) | gemini | done | T-009–T-012, T-019, T-023, T-025 |
-
-The render spec is `docs/art/rendering-spec.md`.
-
-## Cloth
-
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-030 | GPU cloth trial: go/no-go (on `claude/T-030-cloth-trial`) | claude | review | none |
-| T-031 | [Spring-bone follow-through for the poncho and scarf](T-031-spring-bone-cloth.md) | claude | in-progress | T-018, T-030 |
-| T-032 | [Cloth-ready poncho and scarf (real cloth simulation)](T-032-cloth-ready-garments.md) | claude | todo | T-030, T-031 |
-
-## Done
+T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by title.
 
 | ID | Task | Owner |
 |---|---|---|
-| T-014 | Ninja-wizard model studies (on `codex/T-014-ninja-wizards`) | codex |
-| T-015 | [Shinobi model cleanup + design refocus](T-015-shinobi-refocus.md) | claude |
+| T-001 | [Install GUT + test runner](completed/T-001-gut-setup.md) | codex |
+| T-002 | [Core data resources](completed/T-002-data-resources.md) | claude |
+| T-003 | [Jutsu matcher + tests](completed/T-003-jutsu-matcher.md) | claude |
+| T-004 | [Controller support + weave input + Weave Lab](completed/T-004-weave-input.md) | claude |
+| T-005 | [Grey-box room, camera, movement, aim + dash](completed/T-005-room-player.md) | codex |
+| T-006 | [Jutsu spawner + Bullet and Wall shapes](completed/T-006-jutsu-spawner.md) | claude |
+| T-007 | [Grunt enemy + room encounter waves](completed/T-007-grunt-encounters.md) | codex |
+| T-009 | [Render Phase 1, foundation](completed/T-009-render-pipeline.md) | gemini |
+| T-010 | [Render Phase 2, artistic lighting](completed/T-010-render-lighting.md) | gemini |
+| T-011 | [Render Phase 3, environment lighting](completed/T-011-render-environment.md) | gemini |
+| T-012 | [Render Phase 4, illustrative edges, rim and specular](completed/T-012-render-edges.md) | gemini |
+| T-014 | Ninja-wizard model studies (tag `archive/T-014-ninja-wizards`) | codex |
+| T-015 | [Shinobi model cleanup + design refocus](completed/T-015-shinobi-refocus.md) | claude |
+| T-016 | [Chakra bar + chakra flow](completed/T-016-chakra-bar.md) | codex |
+| T-017 | [Taijutsu combo tree + player combat state machine](completed/T-017-taijutsu.md) | gemini |
+| T-018 | [Rig + placeholder animations for the Shinobi Mage](completed/T-018-shinobi-rig.md) | codex |
+| T-019 | [Shinobi model in the render pipeline + nature colors](completed/T-019-shinobi-render.md) | gemini |
 | T-020 | Repo cleanup after the refocus | claude |
 | T-021 | Design v0.3: taijutsu styles, chakra bar, jutsu recipes, nature verbs | claude |
+| T-022 | [Nature verbs](completed/T-022-nature-verbs.md) | claude |
+| T-023 | [Combat HUD](completed/T-023-combat-hud.md) | gemini |
+| T-025 | [Render pipeline review fixes (T-009..T-012, T-019)](completed/T-025-render-review-fixes.md) | gemini |
+| T-026 | [Atmospheric Lighting, Water/Mist/Distortion Shaders & Toggleable Visual Settings](completed/T-026-visual-atmosphere-and-toggles.md) | gemini |
+| T-027 | [Arena camera angle and respawn key](completed/T-027-camera-respawn.md) | codex |
+| T-027 | [Live Hot-Reloading Shader Lab Window](completed/T-027-live-shader-lab.md) | gemini |
+| T-028 | [Sakuga Mae Geri Charged Heavy Animation & Physical Motion-Smear Shader](completed/T-028-sakuga-charged-kick.md) | gemini |
+| T-029 | [Fluid character animation, reactive cloth and impactful combat (superseded by T-038)](completed/T-029-fluid-combat-animation.md) | codex |
+| T-029 | [Wind Step Sakuga Light Combo (Mawashi Geri R/L + 360° Ushiro Mawashi Geri)](completed/T-029-wind-step-sakuga-light-combo.md) | gemini |
+| T-030 | [GPU cloth trial (go / no-go)](completed/T-030-cloth-trial.md) | claude |
+| T-031 | [Spring-bone follow-through for the poncho and scarf](completed/T-031-spring-bone-cloth.md) | claude |
+| T-032 | [Deterministic free attack chaining](completed/T-032-fluid-taijutsu.md) | codex |
+| T-033 | [Two martial arts animation libraries](completed/T-033-martial-animation-library.md) | codex |
+| T-034 | [Rigged melee exchanges and contact feedback](completed/T-034-melee-exchanges.md) | codex |
+| T-035 | [Woven elemental infusion and integrated combat lab](completed/T-035-woven-infusion.md) | codex |
+| T-036 | [Fluid combat in the live shader lab](completed/T-036-shader-lab-combat.md) | codex |
 
-## Arena playtest adjustments
+## Ideas without tickets
 
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-027 | [Arena camera angle and respawn key](T-027-camera-respawn.md) | codex | review | T-026 |
-
-## Combat controls and presentation
-
-Implement T-028's interaction model before finalizing T-029's animation integration.
-Both require human controller acceptance and independent review before merge.
-
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-028 | [Learnable hand-sign gestures and prepared ninjutsu](T-028-gesture-weaving.md) | codex | todo | T-004, T-003, T-006, T-017, T-023, T-027 |
-| T-029 | [Fluid character animation, reactive cloth and impactful combat](T-029-fluid-combat-animation.md) | codex | todo | T-018, T-019, T-017, T-026, T-027, T-028 |
-
-## Milestone 2 preview (remaining work without tickets)
-
-- Styles: Stone Fist, Flowing Palm (rhythm healing).
 - Spark nature; Flash jutsu; 1 forbidden jutsu (twin weave).
 - Room rewards (pick 1 of 3): jutsu scrolls, seal scrolls, rank-ups, techniques; carry limit 4.
 - Floors (shuffled rooms + boss), shop room, gold.
-
-## Fluid martial arts (human approved 2026-11-28)
-
-| ID | Task | Owner | Status | Depends on |
-|---|---|---|---|---|
-| T-032 | [Deterministic free attack chaining](T-032-fluid-taijutsu.md) | codex | review | T-017, T-018 |
-| T-033 | [Two martial arts animation libraries](T-033-martial-animation-library.md) | codex | review | T-032 |
-| T-034 | [Rigged melee exchanges and contact feedback](T-034-melee-exchanges.md) | codex | review | T-033 |
-| T-035 | [Woven elemental infusion and integrated combat lab](T-035-woven-infusion.md) | codex | review | T-034 |
-
-This direction replaces the old milestone preview of Stone Fist/Flowing Palm rhythm rewards. T-028 integration, T-029 cloth/locomotion polish, human visual acceptance and independent review remain required.
-
-| T-036 | [Fluid combat in the shader lab](T-036-shader-lab-combat.md) | codex | done | T-027 live lab, T-032–T-035 |
-
-T-036 is complete and approved for merge by the human. T-032–T-035 implementation is included in that merge; their remaining art/controller acceptance stays recorded in their task files. T-028 gestures and T-029 cloth/locomotion work remain separate.

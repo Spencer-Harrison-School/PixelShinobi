@@ -1,7 +1,7 @@
 # T-035: Woven elemental infusion and integrated combat lab
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-035-woven-infusion`
 - **Depends on:** T-034
 
@@ -74,3 +74,5 @@ Prepared casting uses the current fixed sign recipes; reusable gesture recogniti
 - 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.
 
 - Merged implementation: main merge `3c82be8` (2026-11-28), including T-036 live shader lab. Human visual/controller acceptance remains open; no unsupported art-quality signoff is implied by merge.
+
+- 2026-11-28: Closed during board cleanup at the human's request. Code is on main. Unchecked acceptance items were not verified; they are carried into T-038.
