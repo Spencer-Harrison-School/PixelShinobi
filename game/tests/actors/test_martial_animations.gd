@@ -121,3 +121,32 @@ func test_double_palm_turn_flows_one_way_without_stalling() -> void:
 			total += step
 		previous = angle
 	assert_lt(rad_to_deg(total), -200.0, "Palm change should turn most of a circle before the push")
+
+
+func test_mocap_roundhouse_keeps_the_support_foot_planted_and_kicks_high_forward() -> void:
+	# T-041: mocap_light_1 is solved from a captured roundhouse. The support foot must stay on the
+	# floor while the kicking foot rises above the hips in front of the body.
+	var player: PlayerController = PLAYER.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skeleton: Skeleton3D = player.animator._skeleton
+	assert_true(ap.has_animation(&"mocap_light_1"), "Mocap clip is in the GLB")
+	var length: float = ap.get_animation(&"mocap_light_1").length
+	ap.play(&"mocap_light_1")
+	var support: int = skeleton.find_bone("Foot_L")
+	var kick: int = skeleton.find_bone("Foot_R")
+	var hips: int = skeleton.find_bone("Hips")
+	ap.seek(0.0, true)
+	var ground: float = skeleton.get_bone_global_pose(support).origin.y
+	var best: Vector3 = Vector3.ZERO
+	for i: int in range(0, 71, 2):
+		ap.seek(length * float(i) / 100.0, true)
+		assert_almost_eq(skeleton.get_bone_global_pose(support).origin.y, ground, 0.03,
+			"Support foot leaves the floor near %.2f" % (float(i) / 100.0))
+		var foot: Vector3 = skeleton.get_bone_global_pose(kick).origin
+		if foot.y > best.y:
+			best = foot
+	ap.seek(length * 0.38, true)
+	assert_gt(best.y, skeleton.get_bone_global_pose(hips).origin.y, "Kick rises above the hips")
+	assert_gt(best.z, 0.5, "Kick extends in front of the body")
