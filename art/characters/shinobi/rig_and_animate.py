@@ -123,6 +123,49 @@ def scarf_weights(point, name, points):
     return {name + "3": 1.0}
 
 
+def _segment_distance(point, head, tail):
+    direction = tail - head
+    t = max(0.0, min(1.0, (point - head).dot(direction) / direction.length_squared))
+    return (point - head - direction * t).length
+
+
+# The poncho is a cone that rests on the arms. Skinned only to the chest it stays put while
+# the arms rise, so every guard and strike pushed them through it (T-038). The cloth around
+# each arm now rides on that arm, fading out with distance, so a raised arm lifts the poncho
+# like real fabric draped over it. The middle of the front and back stays on the chest and
+# the hinged panels.
+MANTLE_ARM_NEAR = 0.14
+MANTLE_ARM_FAR = 0.27
+MANTLE_ARM_MAX = 0.92
+MANTLE_COLLAR_Z = 1.44
+
+
+def mantle_weights(point, rig, base):
+    bones = rig.data.bones
+    best = None
+    for side in ("L", "R"):
+        upper, fore = bones["UpperArm_" + side], bones["Forearm_" + side]
+        d_upper = _segment_distance(point, upper.head_local, upper.tail_local)
+        d_fore = _segment_distance(point, fore.head_local, fore.tail_local)
+        near = min(d_upper, d_fore)
+        if best is None or near < best[0]:
+            best = near, side, d_upper, d_fore
+    _, side, d_upper, d_fore = best
+    # The collar stays on the chest, so a raised arm can't tear the poncho away from the neck.
+    collar = smooth((MANTLE_COLLAR_Z - point.z) / 0.1)
+    arm = collar * MANTLE_ARM_MAX * (1.0 - smooth((min(d_upper, d_fore) - MANTLE_ARM_NEAR)
+                                                  / (MANTLE_ARM_FAR - MANTLE_ARM_NEAR)))
+    if arm <= 0.0:
+        return base
+    # Cloth goes with whichever arm segment it lies on, blending only across the elbow. An even
+    # split would leave the hem halfway between them, and the forearm would come through it.
+    fore = smooth(0.5 + (d_upper - d_fore) / 0.08)
+    weights = {bone: w * (1.0 - arm) for bone, w in base.items()}
+    weights["UpperArm_" + side] = arm * (1.0 - fore)
+    weights["Forearm_" + side] = arm * fore
+    return weights
+
+
 def skin(body, rig, chains):
     part_names = {group.index: group.name.removeprefix("part:") for group in body.vertex_groups}
     membership = {
@@ -168,7 +211,7 @@ def skin(body, rig, chains):
             weights = {"Chest": 1.0}
         elif name in {"draped mantle", "woven hem", "border field", "border top piping"} or name.startswith("hem embroidery"):
             panel = "PonchoFront" if vertex.co.y < 0 else "PonchoBack"
-            weights = blend("Chest", panel, 0.8 * smooth((1.43 - z) / 0.55))
+            weights = mantle_weights(vertex.co, rig, blend("Chest", panel, 0.8 * smooth((1.43 - z) / 0.55)))
         elif name == "woven obi":
             weights = {"Hips": 1.0}
         else:

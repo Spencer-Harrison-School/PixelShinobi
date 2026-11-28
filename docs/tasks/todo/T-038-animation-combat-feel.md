@@ -91,3 +91,12 @@ To be refined with the human. Carried over from closed tickets, none verified ye
     palm is now a continuous clockwise palm change. One monotone-cubic yaw track turns about 250°
     with left then right stepping, arms open wide, a back-to-target coil, then the push square on,
     and the turn settles one full circle later. A test checks that the turn never stalls or reverses.
+  - Cloth pilot (human chose "Pilot A"): T-031's springs were already in place. The clipping came
+    from the poncho cone being skinned only to the chest, so arms went through it in nearly every
+    attack, run and weave frame. `mantle_weights` in `rig_and_animate.py` now skins the poncho
+    near each arm to that arm (full within 0.14 m, none past 0.27 m, collar kept on the chest,
+    hem below the elbow on the forearm). Arm centre lines through the poncho: 0 of 485 sampled
+    frames (was nearly all). Remaining: a ~4 cm forearm graze near the elbow in guard poses, and
+    with both arms forward (double palm) the sides lift and show the undershirt. Arm slits or a
+    garment rebuild (T-037) are the next step if that reads badly. Human approved and asked to
+    merge.
