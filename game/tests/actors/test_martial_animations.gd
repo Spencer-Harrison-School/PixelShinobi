@@ -97,3 +97,27 @@ func test_gentle_palm_clips_hand_off_poses_seamlessly() -> void:
 		var start: Array[Vector3] = sample.call(chain[i + 1], false)
 		for j: int in end.size():
 			assert_lt(end[j].distance_to(start[j]), 0.02, "%s -> %s joint %d" % [chain[i], chain[i + 1], j])
+
+
+func test_double_palm_turn_flows_one_way_without_stalling() -> void:
+	# The palm change must keep turning the same way from the piercing palm into the push.
+	var player: PlayerController = PLAYER.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skeleton: Skeleton3D = player.animator._skeleton
+	var hips: int = skeleton.find_bone("Hips")
+	ap.play(&"gp_double_palm")
+	var length: float = ap.get_animation(&"gp_double_palm").length
+	var previous: float = NAN
+	var total: float = 0.0
+	for i: int in range(0, 26):
+		ap.seek(length * float(i) / 50.0, true)
+		var forward: Vector3 = skeleton.get_bone_global_pose(hips).basis.z
+		var angle: float = atan2(forward.x, forward.z)
+		if not is_nan(previous):
+			var step: float = wrapf(angle - previous, -PI, PI)
+			assert_lt(step, -0.02, "Turn stalls or reverses near %.2f" % (float(i) / 50.0))
+			total += step
+		previous = angle
+	assert_lt(rad_to_deg(total), -200.0, "Palm change should turn most of a circle before the push")

@@ -84,3 +84,10 @@ To be refined with the human. Carried over from closed tickets, none verified ye
     Flowing Hands (Wing Chun) keeps its name. The locked design's planned "Flowing Palm" style
     is renamed via PROPOSED decision #37 in `docs/decisions.md` (the AGENTS.md route for
     locked-doc changes; outside this task's file list). Design docs are not edited.
+  - Human review: the opening palm is good, but the piercing palm was weak. Reworked from their
+    bow-stance reference. The thread winds the waist up (+34°), then the whole body whips clockwise
+    into a deep side-on lunge (-60°, hips 0.57 m, both ankles measured on the floor). The right palm
+    pierces 0.72 m out at head height while the left arm pulls hard back (0.5 m behind). The double
+    palm is now a continuous clockwise palm change. One monotone-cubic yaw track turns about 250°
+    with left then right stepping, arms open wide, a back-to-target coil, then the push square on,
+    and the turn settles one full circle later. A test checks that the turn never stalls or reverses.

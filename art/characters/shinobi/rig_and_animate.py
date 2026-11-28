@@ -892,17 +892,54 @@ OPEN_TO_PIERCE = {
 }
 OPEN_TO_PIERCE_LOC = (0.0, -0.02, -0.08)
 
-# End of the Piercing Palm = start of the Double Palm: both palms gathered, compact and rounded.
+# End of the Piercing Palm = start of the Double Palm. The body is still turning clockwise out of
+# the lunge (Root keeps going toward a full palm-change turn); palms circle in front of the chest.
 PIERCE_TO_DOUBLE = {
-    "Root": (0.0, 0.0, -20.0),
-    "Hips": (8.0, 0.0, -4.0), "Spine": (5.0, 0.0, -4.0), "Chest": (8.0, 0.0, -6.0),
-    "Neck": (-4.0, 0.0, 6.0), "Head": (-6.0, 0.0, 10.0),
-    "UpperArm_R": (-45.0, -8.0, -25.0), "Forearm_R": (-75.0, 0.0, -20.0), "Hand_R": (-55.0, 0.0, 0.0),
-    "UpperArm_L": (-45.0, 8.0, 25.0), "Forearm_L": (-75.0, 0.0, 20.0), "Hand_L": (-55.0, 0.0, 0.0),
-    "Thigh_R": (-24.0, 0.0, 0.0), "Shin_R": (36.0, 0.0, 0.0), "Foot_R": (-12.0, 0.0, 0.0),
-    "Thigh_L": (-14.0, 4.0, 0.0), "Shin_L": (42.0, 0.0, 0.0), "Foot_L": (-22.0, 0.0, 0.0),
+    "Root": (0.0, 0.0, -110.0),
+    "Hips": (8.0, 0.0, -6.0), "Spine": (5.0, 0.0, -6.0), "Chest": (8.0, 0.0, -10.0),
+    "Neck": (-3.0, 0.0, -20.0), "Head": (-5.0, 0.0, -30.0),
+    "UpperArm_R": (-55.0, -10.0, -20.0), "Forearm_R": (-60.0, 0.0, -10.0), "Hand_R": (-40.0, 0.0, 0.0),
+    "UpperArm_L": (-50.0, 10.0, 30.0), "Forearm_L": (-70.0, 0.0, 15.0), "Hand_L": (-40.0, 0.0, 0.0),
+    "Thigh_R": (-24.0, -10.0, 0.0), "Shin_R": (40.0, 0.0, 0.0), "Foot_R": (-14.0, 0.0, 0.0),
+    "Thigh_L": (-20.0, 10.0, 0.0), "Shin_L": (44.0, 0.0, 0.0), "Foot_L": (-20.0, 0.0, 0.0),
 }
-PIERCE_TO_DOUBLE_LOC = (0.0, -0.01, -0.09)
+PIERCE_TO_DOUBLE_LOC = (0.0, -0.03, -0.12)
+
+
+def _yaw_track(points, t):
+    """Monotone cubic (Fritsch-Carlson) through (t, yaw) points: C1-smooth turning with no
+    overshoot or reversal, so a long palm-change turn never hitches between keys."""
+    ts = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    n = len(points)
+    d = [(ys[i + 1] - ys[i]) / (ts[i + 1] - ts[i]) for i in range(n - 1)]
+    m = [d[0]] + [0.0 if d[i - 1] * d[i] <= 0.0 else (d[i - 1] + d[i]) * 0.5 for i in range(1, n - 1)] + [d[-1]]
+    for i in range(n - 1):
+        if d[i] == 0.0:
+            m[i] = m[i + 1] = 0.0
+            continue
+        a, b = m[i] / d[i], m[i + 1] / d[i]
+        s = a * a + b * b
+        if s > 9.0:
+            k = 3.0 / s ** 0.5
+            m[i], m[i + 1] = k * a * d[i], k * b * d[i]
+    if t <= ts[0]:
+        return ys[0]
+    for i in range(n - 1):
+        if t <= ts[i + 1]:
+            h = ts[i + 1] - ts[i]
+            u = (t - ts[i]) / h
+            h00, h10 = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u
+            h01, h11 = -2 * u ** 3 + 3 * u ** 2, u ** 3 - u ** 2
+            return h00 * ys[i] + h10 * h * m[i] + h01 * ys[i + 1] + h11 * h * m[i + 1]
+    return ys[-1]
+
+
+def _step_bump(t, start, end):
+    """0 -> 1 -> 0 lift for a stepping leg over [start, end]."""
+    if t <= start or t >= end:
+        return 0.0
+    return sin(pi * (t - start) / (end - start))
 
 
 def _with(base, **changes):
@@ -978,69 +1015,89 @@ def opening_palm(t):
 
 
 def piercing_palm(t):
-    """Chuan Zhang (Piercing Palm): the right hand threads over the left forearm as the body
-    changes orientation, then uncoils into a fingers-first piercing palm. Ends gathered."""
+    """Chuan Zhang (Piercing Palm): the right hand threads over the left forearm while the waist
+    winds up, then the whole body whips clockwise into a deep side-on bow stance. The right palm
+    pierces at head height as the left arm pulls hard back and down (equal and opposite). The
+    turn keeps going afterwards, flowing straight into the double palm's palm change."""
     thread = _with(OPEN_TO_PIERCE,
-                   Root=(0.0, 0.0, 14.0), Chest=(8.0, 0.0, 4.0),
-                   UpperArm_L=(-62.0, 6.0, 20.0), Forearm_L=(-30.0, 0.0, 0.0), Hand_L=(-10.0, 0.0, 0.0),
-                   UpperArm_R=(-50.0, -4.0, -45.0), Forearm_R=(-60.0, 0.0, -10.0), Hand_R=(0.0, 0.0, 0.0))
-    pierce = _with(thread,
-                   Root=(0.0, 0.0, -12.0), Hips=(6.0, 0.0, -4.0), Spine=(3.0, 0.0, -4.0), Chest=(2.0, 0.0, -6.0),
-                   Neck=(-3.0, 0.0, 8.0), Head=(-5.0, 0.0, 14.0),
-                   UpperArm_R=(-92.0, -2.0, -6.0), Forearm_R=(0.0, 0.0, 0.0), Hand_R=(0.0, -70.0, 0.0),
-                   UpperArm_L=(-30.0, 8.0, 40.0), Forearm_L=(-100.0, 0.0, 20.0), Hand_L=(-30.0, 0.0, 0.0),
-                   Thigh_R=(-34.0, 0.0, 0.0), Shin_R=(46.0, 0.0, 0.0), Foot_R=(-12.0, 0.0, 0.0),
-                   Thigh_L=(-12.0, 0.0, 0.0), Shin_L=(30.0, 0.0, 0.0), Foot_L=(-20.0, 0.0, 0.0))
-    pierce_end = _with(pierce, Root=(0.0, 0.0, -16.0), UpperArm_R=(-94.0, -2.0, -4.0))
+                   Root=(0.0, 0.0, 34.0), Chest=(8.0, 0.0, 8.0), Hips=(8.0, 0.0, 6.0),
+                   UpperArm_L=(-65.0, 6.0, 15.0), Forearm_L=(-25.0, 0.0, 0.0), Hand_L=(-10.0, 0.0, 0.0),
+                   UpperArm_R=(-55.0, -4.0, -40.0), Forearm_R=(-55.0, 0.0, -10.0), Hand_R=(0.0, 0.0, 0.0),
+                   Thigh_R=(-30.0, 0.0, 0.0), Shin_R=(55.0, 0.0, 0.0), Foot_R=(-20.0, 0.0, 0.0),
+                   Thigh_L=(-20.0, 4.0, 0.0), Shin_L=(50.0, 0.0, 0.0), Foot_L=(-24.0, 0.0, 0.0))
+    # Side-on lunge: right shoulder to the target, front knee driving out, rear leg long.
+    pierce = {
+        "Root": (0.0, 0.0, -60.0),
+        "Hips": (4.0, 0.0, -10.0), "Spine": (2.0, 0.0, -8.0), "Chest": (0.0, 0.0, -10.0),
+        "Neck": (-2.0, 0.0, -18.0), "Head": (-4.0, 0.0, -30.0),
+        "UpperArm_R": (-98.0, 0.0, 60.0), "Forearm_R": (-2.0, 0.0, 0.0), "Hand_R": (-6.0, -70.0, 0.0),
+        "UpperArm_L": (30.0, 55.0, 0.0), "Forearm_L": (-22.0, 0.0, 0.0), "Hand_L": (-40.0, 0.0, 0.0),
+        "Thigh_R": (-30.0, -45.0, 0.0), "Shin_R": (58.0, 0.0, 0.0), "Foot_R": (-20.0, 0.0, 0.0),
+        "Thigh_L": (25.0, 40.0, 0.0), "Shin_L": (4.0, 0.0, 0.0), "Foot_L": (16.0, 0.0, 0.0),
+    }
+    pierce_end = _with(pierce, Root=(0.0, 0.0, -66.0),
+                       UpperArm_R=(-100.0, 0.0, 64.0), UpperArm_L=(38.0, 60.0, 0.0))
     keys = [
         (0.00, OPEN_TO_PIERCE, OPEN_TO_PIERCE_LOC, None),
-        (0.32, thread, (0.0, -0.01, -0.10), "smooth"),
-        (0.42, pierce, (0.0, -0.05, -0.09), "snap"),
-        (0.52, pierce_end, (0.0, -0.06, -0.09), "linear"),
-        (1.00, PIERCE_TO_DOUBLE, PIERCE_TO_DOUBLE_LOC, "carry"),
+        (0.28, thread, (0.0, 0.01, -0.14), "smooth"),
+        (0.40, pierce, (0.0, -0.06, -0.36), "snap"),
+        (0.52, pierce_end, (0.0, -0.08, -0.37), "linear"),
+        (1.00, PIERCE_TO_DOUBLE, PIERCE_TO_DOUBLE_LOC, "linear"),
     ]
     pose, loc = _palm_timeline(keys, t)
-    return _palm_cloth(pose, t, 0.42, -1.0), loc
+    return _palm_cloth(pose, t, 0.40, -1.0, 1.2), loc
 
 
 def double_palm(t):
-    """Double Pushing Palm: arms trace symmetrical arcs into a compressed coil during a small
-    circular step, then both palms expand forward together. Settles into BAGUA_STANCE."""
+    """Double Pushing Palm as a flowing palm change: the clockwise turn out of the piercing palm
+    never stops. Stepping around (toe-in, then the other foot), the arms open wide, gather into a
+    compressed coil with the back nearly to the target, and the turn's own speed releases both
+    palms square to the target. Arms then separate on circles and the body settles into
+    BAGUA_STANCE one full turn later (-378 deg == -18 deg), so the combo loops."""
     wide = _with(PIERCE_TO_DOUBLE,
-                 Root=(0.0, 0.0, -30.0),
-                 UpperArm_R=(-20.0, -30.0, 20.0), Forearm_R=(-40.0, 0.0, 0.0), Hand_R=(-20.0, 0.0, 0.0),
-                 UpperArm_L=(-20.0, 30.0, -20.0), Forearm_L=(-40.0, 0.0, 0.0), Hand_L=(-20.0, 0.0, 0.0),
-                 Thigh_L=(-32.0, 14.0, 0.0), Shin_L=(64.0, 0.0, 0.0), Foot_L=(-20.0, 0.0, 0.0))
+                 Chest=(6.0, 0.0, -6.0), Neck=(-3.0, 0.0, -30.0), Head=(-5.0, 0.0, -45.0),
+                 UpperArm_R=(-35.0, -45.0, 30.0), Forearm_R=(-30.0, 0.0, 0.0), Hand_R=(-30.0, 0.0, 0.0),
+                 UpperArm_L=(-35.0, 45.0, -30.0), Forearm_L=(-30.0, 0.0, 0.0), Hand_L=(-30.0, 0.0, 0.0))
     coil = _with(wide,
-                 Root=(0.0, 0.0, -36.0), Hips=(14.0, 0.0, -6.0), Spine=(8.0, 0.0, -6.0), Chest=(12.0, 0.0, -10.0),
+                 Hips=(14.0, 0.0, -6.0), Spine=(8.0, 0.0, -6.0), Chest=(12.0, 0.0, -10.0),
+                 Neck=(-3.0, 0.0, -35.0), Head=(-6.0, 0.0, -50.0),
                  UpperArm_R=(-15.0, -4.0, -10.0), Forearm_R=(-115.0, 0.0, -10.0), Hand_R=(-70.0, 0.0, 0.0),
                  UpperArm_L=(-15.0, 4.0, 10.0), Forearm_L=(-115.0, 0.0, 10.0), Hand_L=(-70.0, 0.0, 0.0),
                  Thigh_R=(-30.0, 0.0, 0.0), Shin_R=(56.0, 0.0, 0.0), Foot_R=(-24.0, 0.0, 0.0),
                  Thigh_L=(-28.0, 4.0, 0.0), Shin_L=(58.0, 0.0, 0.0), Foot_L=(-26.0, 0.0, 0.0))
     push = _with(coil,
-                 Root=(0.0, 0.0, -4.0), Hips=(2.0, 0.0, 0.0), Spine=(0.0, 0.0, 0.0), Chest=(-2.0, 0.0, 0.0),
+                 Hips=(2.0, 0.0, 0.0), Spine=(0.0, 0.0, 0.0), Chest=(-2.0, 0.0, 0.0),
                  Neck=(-2.0, 0.0, 2.0), Head=(-4.0, 0.0, 2.0),
                  UpperArm_R=(-86.0, -2.0, -22.0), Forearm_R=(-4.0, 0.0, 0.0), Hand_R=(-75.0, 0.0, 0.0),
                  UpperArm_L=(-86.0, 2.0, 22.0), Forearm_L=(-4.0, 0.0, 0.0), Hand_L=(-75.0, 0.0, 0.0),
                  Thigh_R=(-36.0, 0.0, 0.0), Shin_R=(40.0, 0.0, 0.0), Foot_R=(-10.0, 0.0, 0.0),
                  Thigh_L=(8.0, 0.0, 0.0), Shin_L=(20.0, 0.0, 0.0), Foot_L=(-30.0, 0.0, 0.0))
-    push_end = _with(push, Root=(0.0, 0.0, 0.0),
-                     UpperArm_R=(-88.0, -2.0, -20.0), UpperArm_L=(-88.0, 2.0, 20.0))
+    push_end = _with(push, UpperArm_R=(-88.0, -2.0, -20.0), UpperArm_L=(-88.0, 2.0, 20.0))
     separate = _with(BAGUA_STANCE,
-                     Root=(0.0, 0.0, -8.0),
                      UpperArm_R=(-50.0, -30.0, 40.0), Forearm_R=(-30.0, 0.0, 0.0), Hand_R=(-30.0, 0.0, 0.0),
                      UpperArm_L=(-50.0, 30.0, -40.0), Forearm_L=(-30.0, 0.0, 0.0), Hand_L=(-30.0, 0.0, 0.0))
     keys = [
         (0.00, PIERCE_TO_DOUBLE, PIERCE_TO_DOUBLE_LOC, None),
-        (0.22, wide, (0.02, 0.01, -0.12), "smooth"),
-        (0.42, coil, (0.02, 0.03, -0.15), "smooth"),
+        (0.24, wide, (0.0, 0.0, -0.13), "smooth"),
+        (0.42, coil, (0.02, 0.03, -0.16), "smooth"),
         (0.50, push, (0.0, -0.08, -0.10), "snap"),
         (0.62, push_end, (0.0, -0.09, -0.10), "linear"),
         (0.80, separate, (0.0, -0.04, -0.08), "carry"),
         (1.00, BAGUA_STANCE, BAGUA_LOC, "smooth"),
     ]
     pose, loc = _palm_timeline(keys, t)
-    return _palm_cloth(pose, t, 0.50, 1.0, 1.3), loc
+    # One continuous clockwise turn drives the whole move (overrides the per-key Root).
+    yaw = _yaw_track([(0.0, -110.0), (0.24, -200.0), (0.42, -300.0), (0.50, -360.0),
+                      (0.62, -372.0), (0.80, -376.0), (1.0, -378.0)], t)
+    pose["Root"] = (0.0, 0.0, yaw)
+    # Toe-in step with the left foot, then the right foot follows round.
+    for side, start, end in (("L", 0.04, 0.24), ("R", 0.22, 0.42)):
+        lift = _step_bump(t, start, end)
+        thigh = pose["Thigh_" + side]
+        shin = pose["Shin_" + side]
+        pose["Thigh_" + side] = (thigh[0] - 30.0 * lift, thigh[1], thigh[2])
+        pose["Shin_" + side] = (shin[0] + 48.0 * lift, shin[1], shin[2])
+    return _palm_cloth(pose, t, 0.50, -1.0, 1.3), loc
 
 
 def make_strike(kind):

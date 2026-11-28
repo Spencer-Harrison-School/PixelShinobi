@@ -6,7 +6,8 @@
 ; Gentle Palm (T-038): Baguazhang-inspired, hand-keyed in art/characters/shinobi/rig_and_animate.py
 ; (opening_palm, piercing_palm, double_palm). Each clip ends in the next clip's opening pose, and the
 ; double palm settles back into the opening stance, so the chain reads as one continuous circle.
-; Contact markers come from measured palm reach (>= ~0.6 m forward, on the centerline, chest height).
+; Contact markers come from measured palm reach (>= ~0.6 m forward, near the centerline). The piercing palm
+; strikes from a deep side-on bow stance; the double palm is a full clockwise palm-change turn.
 ; Gameplay plays the lights at ~1.5x source speed. The heavy reuses the double palm at ~1.15x until it
 ; has a dedicated clip.
 
@@ -45,18 +46,18 @@ exit_stance = &"palm_2"
 preferred_distance = Vector2(0.6, 1.6)
 striking_bone = &"Hand_R"
 contact_family = &"hand"
-damage = 6.0
+damage = 7.0
 knockback = 0.15
 chakra_flow = 2.0
-startup = 0.197
-active = 0.08
-recovery = 0.256
-transition_time = 0.139
-animation_contact = 0.37
-animation_recovery = 0.52
+startup = 0.181
+active = 0.112
+recovery = 0.24
+transition_time = 0.107
+animation_contact = 0.34
+animation_recovery = 0.55
 blend_time = 0.08
 hitbox_size = Vector3(0.55, 0.55, 0.55)
-lunge = 0.25
+lunge = 0.35
 
 [sub_resource type="Resource" id="gp_double_palm"]
 script = ExtResource("1")
