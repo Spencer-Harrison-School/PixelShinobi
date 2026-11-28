@@ -80,10 +80,21 @@ func play_dash(dash_duration: float) -> void:
 
 func play_move(move: TaijutsuMove) -> void:
 	_cast_release_timer = 0.0
+	var prev_clip: StringName = _current_clip
 	var clip: StringName = resolve_move_clip(move)
 	var target_dur: float = move.total_time() if move != null else 0.4
 	var speed: float = _speed_for_duration(clip, maxf(target_dur, 0.12))
-	_play(clip, combat_blend, speed, true)
+	# Intelligent Wind Step combo chaining: carry rotational momentum smoothly across
+	# light_1 (Mawashi R) -> light_2 (Mawashi L) -> light_3 (360 Ushiro Mawashi Geri).
+	var blend_time: float = combat_blend
+	var start_frac: float = 0.0
+	if prev_clip == &"light_1" and clip == &"light_2":
+		blend_time = 0.09
+		start_frac = 0.09
+	elif prev_clip == &"light_2" and clip == &"light_3":
+		blend_time = 0.09
+		start_frac = 0.10
+	_play(clip, blend_time, speed, true, start_frac)
 
 
 func play_charge_hold() -> void:
@@ -124,7 +135,7 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 	return TaijutsuRouter.animation_for_move(move)
 
 
-func _play(clip: StringName, blend: float, speed: float, restart: bool) -> void:
+func _play(clip: StringName, blend: float, speed: float, restart: bool, start_fraction: float = 0.0) -> void:
 	if _anim_player == null or not _anim_player.has_animation(clip):
 		_current_clip = clip
 		return
@@ -134,7 +145,12 @@ func _play(clip: StringName, blend: float, speed: float, restart: bool) -> void:
 	_anim_player.speed_scale = speed
 	_anim_player.play(clip, blend)
 	if restart:
-		_anim_player.seek(0.0, true)
+		var seek_pos: float = 0.0
+		if start_fraction > 0.001:
+			var anim: Animation = _anim_player.get_animation(clip)
+			if anim != null:
+				seek_pos = clampf(start_fraction, 0.0, 0.5) * anim.length
+		_anim_player.seek(seek_pos, true)
 	_current_clip = clip
 	animation_changed.emit(clip)
 

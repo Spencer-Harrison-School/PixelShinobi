@@ -452,6 +452,405 @@ def charged_heavy_mae_geri(t):
     return pose, loc
 
 
+def mawashi_geri(side="R", chain_entry=False):
+    """Sakuga-timed explosive Mawashi Geri (roundhouse kick) for light_1 (R) and light_2 (L).
+
+    s = +1.0 for Right leg (hips turn -Z / left, leg lifts -Y / right, sweeps right-to-left).
+    s = -1.0 for Left leg  (hips turn +Z / right, leg lifts +Y / left, sweeps left-to-right).
+    When chain_entry=True (light_2), the initial coil aligns with light_1's rotational follow-through
+    for seamless intelligent combo interpolation.
+    """
+    s = 1.0 if side == "R" else -1.0
+    kick_leg = "R" if side == "R" else "L"
+    plant_leg = "L" if side == "R" else "R"
+
+    def sample(t):
+        stance = {
+            "Hips": (6.0, 0.0, (-12.0 if chain_entry else -6.0) * s),
+            "Spine": (4.0, 0.0, 3.0 * s),
+            "Chest": (6.0, 0.0, 6.0 * s),
+            "Neck": (-4.0, 0.0, 0.0),
+            "Head": (-6.0, 0.0, 4.0 * s),
+            "UpperArm_" + plant_leg: (-36.0, 6.0 * s, -14.0 * s),
+            "Forearm_" + plant_leg: (-84.0, 0.0, 14.0 * s),
+            "UpperArm_" + kick_leg: (-30.0, -6.0 * s, 16.0 * s),
+            "Forearm_" + kick_leg: (-88.0, 0.0, -14.0 * s),
+            "Thigh_" + plant_leg: (-18.0, -4.0 * s, -4.0 * s),
+            "Shin_" + plant_leg: (34.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-14.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-14.0, 4.0 * s, 4.0 * s),
+            "Shin_" + kick_leg: (28.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (-12.0, 0.0, 0.0),
+        }
+        # Compact rotational anticipation: wind hips slightly opposite to load whip torque.
+        compress = {
+            "Hips": (14.0, 4.0 * s, 16.0 * s),
+            "Spine": (8.0, 2.0 * s, 6.0 * s),
+            "Chest": (12.0, 2.0 * s, 10.0 * s),
+            "Neck": (-8.0, -2.0 * s, -10.0 * s),
+            "Head": (-12.0, -2.0 * s, -18.0 * s),
+            "UpperArm_" + plant_leg: (-46.0, 10.0 * s, -18.0 * s),
+            "Forearm_" + plant_leg: (-98.0, 0.0, 18.0 * s),
+            "UpperArm_" + kick_leg: (-20.0, -10.0 * s, 26.0 * s),
+            "Forearm_" + kick_leg: (-102.0, 0.0, -18.0 * s),
+            "Thigh_" + plant_leg: (-34.0, -4.0 * s, -10.0 * s),
+            "Shin_" + plant_leg: (64.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-26.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-26.0, 6.0 * s, 10.0 * s),
+            "Shin_" + kick_leg: (54.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (-22.0, 0.0, 0.0),
+        }
+        # Compact sideways knee-chamber: hips turn sideways, kicking thigh lifted horizontally, shin tucked tight.
+        chamber = {
+            "Hips": (-4.0, -14.0 * s, -54.0 * s),
+            "Spine": (-2.0, -6.0 * s, 6.0 * s),
+            "Chest": (2.0, -8.0 * s, 14.0 * s),
+            "Neck": (0.0, 6.0 * s, 14.0 * s),
+            "Head": (2.0, 10.0 * s, 22.0 * s),
+            "UpperArm_" + plant_leg: (-52.0, 12.0 * s, -22.0 * s),
+            "Forearm_" + plant_leg: (-104.0, 0.0, 20.0 * s),
+            "UpperArm_" + kick_leg: (-18.0, -14.0 * s, 32.0 * s),
+            "Forearm_" + kick_leg: (-100.0, 0.0, -16.0 * s),
+            "Thigh_" + plant_leg: (-10.0, 12.0 * s, 44.0 * s),
+            "Shin_" + plant_leg: (22.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-10.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-26.0, -82.0 * s, 18.0 * s),
+            "Shin_" + kick_leg: (114.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (22.0, 0.0, 0.0),
+        }
+        # Explosive peak Mawashi Geri: broad horizontal whip extension, hips fully turned over, torso leaned away.
+        impact = {
+            "Hips": (-10.0, -22.0 * s, -80.0 * s),
+            "Spine": (-6.0, -10.0 * s, 10.0 * s),
+            "Chest": (-8.0, -12.0 * s, 18.0 * s),
+            "Neck": (4.0, 10.0 * s, 22.0 * s),
+            "Head": (8.0, 16.0 * s, 32.0 * s),
+            "UpperArm_" + plant_leg: (-46.0, 14.0 * s, -22.0 * s),
+            "Forearm_" + plant_leg: (-102.0, 0.0, 22.0 * s),
+            "UpperArm_" + kick_leg: (36.0, -18.0 * s, 36.0 * s),
+            "Forearm_" + kick_leg: (-28.0, 0.0, -12.0 * s),
+            "Thigh_" + plant_leg: (-8.0, 18.0 * s, 66.0 * s),
+            "Shin_" + plant_leg: (16.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-8.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-64.0, -72.0 * s, -14.0 * s),
+            "Shin_" + kick_leg: (2.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (30.0, 0.0, 0.0),
+        }
+        # Controlled rotational follow-through & fast re-chamber.
+        follow = {
+            "Hips": (-6.0, -12.0 * s, -64.0 * s),
+            "Spine": (-2.0, -6.0 * s, 10.0 * s),
+            "Chest": (2.0, -6.0 * s, 16.0 * s),
+            "Neck": (2.0, 6.0 * s, 16.0 * s),
+            "Head": (4.0, 8.0 * s, 22.0 * s),
+            "UpperArm_" + plant_leg: (-44.0, 10.0 * s, -18.0 * s),
+            "Forearm_" + plant_leg: (-94.0, 0.0, 16.0 * s),
+            "UpperArm_" + kick_leg: (10.0, -10.0 * s, 24.0 * s),
+            "Forearm_" + kick_leg: (-68.0, 0.0, -14.0 * s),
+            "Thigh_" + plant_leg: (-12.0, 10.0 * s, 50.0 * s),
+            "Shin_" + plant_leg: (24.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-10.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-48.0, -66.0 * s, -6.0 * s),
+            "Shin_" + kick_leg: (98.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (10.0, 0.0, 0.0),
+        }
+        # Heavy grounded landing pre-coiled slightly into the next opposite-side combo step.
+        plant_absorb = {
+            "Hips": (11.0, 0.0, -18.0 * s),
+            "Spine": (6.0, 0.0, 4.0 * s),
+            "Chest": (10.0, 0.0, 8.0 * s),
+            "Neck": (-5.0, 0.0, 4.0 * s),
+            "Head": (-8.0, 0.0, 6.0 * s),
+            "UpperArm_" + plant_leg: (-36.0, 6.0 * s, -16.0 * s),
+            "Forearm_" + plant_leg: (-82.0, 0.0, 12.0 * s),
+            "UpperArm_" + kick_leg: (-24.0, -6.0 * s, 18.0 * s),
+            "Forearm_" + kick_leg: (-86.0, 0.0, -12.0 * s),
+            "Thigh_" + plant_leg: (-22.0, -4.0 * s, -4.0 * s),
+            "Shin_" + plant_leg: (42.0, 0.0, 0.0),
+            "Foot_" + plant_leg: (-18.0, 0.0, 0.0),
+            "Thigh_" + kick_leg: (-24.0, 4.0 * s, 6.0 * s),
+            "Shin_" + kick_leg: (46.0, 0.0, 0.0),
+            "Foot_" + kick_leg: (-20.0, 0.0, 0.0),
+        }
+
+        if t < 0.10:
+            u = t / 0.10
+            pose = dict(stance)
+            loc = (0.0, 0.0, -0.048 - 0.006 * sin(u * pi))
+        elif t < 0.28:
+            u = (t - 0.10) / 0.18
+            ease = 1.0 - (1.0 - min(1.0, u * 1.15)) ** 3
+            pose = _lerp_pose(stance, compress, ease)
+            loc = (0.015 * s * ease, 0.012 * ease, -0.048 - 0.088 * ease)
+        elif t < 0.42:
+            u = (t - 0.28) / 0.14
+            ease = smooth(u)
+            pose = _lerp_pose(compress, chamber, ease)
+            loc = (-0.025 * s * ease, -0.010 * ease, -0.136 + 0.112 * ease)
+        elif t < 0.48:
+            # Explosive 2-frame whip snap from sideways chamber to full horizontal roundhouse extension.
+            u = (t - 0.42) / 0.06
+            snap = pow(max(0.0, min(1.0, u)), 0.36)
+            pose = _lerp_pose(chamber, impact, snap)
+            loc = (-0.025 * s - 0.018 * s * snap, -0.010 - 0.024 * snap, -0.024 + 0.010 * snap)
+        elif t < 0.58:
+            # Crisp 2-frame peak impact hold with rotational force tremor.
+            u = (t - 0.48) / 0.10
+            pose = dict(impact)
+            tremor = sin(u * pi * 3.0) * (1.0 - u) * 1.6
+            pose["Thigh_" + kick_leg] = (
+                impact["Thigh_" + kick_leg][0] - tremor,
+                impact["Thigh_" + kick_leg][1],
+                impact["Thigh_" + kick_leg][2] - tremor * 0.8 * s,
+            )
+            loc = (-0.043 * s, -0.034, -0.014)
+        elif t < 0.70:
+            u = (t - 0.58) / 0.12
+            ease = smooth(u)
+            pose = _lerp_pose(impact, follow, ease)
+            loc = (-0.043 * s + 0.020 * s * ease, -0.034 + 0.020 * ease, -0.014 - 0.014 * ease)
+        elif t < 0.82:
+            u = (t - 0.70) / 0.12
+            ease = smooth(u)
+            pose = _lerp_pose(follow, plant_absorb, ease)
+            loc = (-0.023 * s * (1.0 - ease), -0.014 * (1.0 - ease), -0.028 - 0.060 * ease)
+        else:
+            u = (t - 0.82) / 0.18
+            ease = smooth(u)
+            pose = _lerp_pose(plant_absorb, stance, ease)
+            loc = (0.0, 0.0, -0.088 + 0.040 * ease)
+
+        # Delayed overlapping rotational cloth trail (scarf & poncho lag behind the horizontal whip).
+        rot_whip = 0.0
+        if 0.45 <= t <= 0.80:
+            wu = (t - 0.45) / 0.35
+            rot_whip = sin(wu * pi) * (1.0 - wu * 0.25)
+        settle_wave = 0.0
+        if 0.74 <= t <= 1.0:
+            su = (t - 0.74) / 0.26
+            settle_wave = sin(su * pi) * (1.0 - su * 0.5)
+
+        for i in range(1, 4):
+            lag = i * 0.04
+            t_lag = max(0.0, t - lag)
+            wave = sin(t_lag * 4.0 * pi) * 4.0
+            # Trail opposite to hip rotation (+Z trails behind -Z right-kick whip).
+            trail_z = (22.0 + i * 11.0) * s * rot_whip - (8.0 + i * 3.0) * s * settle_wave
+            trail_y = (10.0 + i * 6.0) * s * rot_whip
+            pose[f"ScarfLong{i}"] = (10.0 * rot_whip + wave, trail_y, trail_z)
+            pose[f"ScarfSecond{i}"] = (8.0 * rot_whip - wave * 0.6, trail_y * 0.85, trail_z * 0.9)
+            pose[f"ScarfWind{i}"] = (6.0 * rot_whip, (16.0 + i * 7.0) * s * rot_whip + wave, trail_z * 0.6)
+
+        pose["PonchoFront"] = (-12.0 * rot_whip - 4.0, 10.0 * s * rot_whip, 14.0 * s * rot_whip)
+        pose["PonchoBack"] = (16.0 * rot_whip + 4.0, -10.0 * s * rot_whip, 18.0 * s * rot_whip)
+        return pose, loc
+
+    return sample
+
+
+def ushiro_mawashi_geri(t):
+    """Sakuga-timed 360-degree Ushiro Mawashi Geri (spinning reverse roundhouse finisher, light_3).
+
+    Spins clockwise from above (+Z: 0 -> 360 deg) with asymmetric sakuga angular timing:
+      0.00-0.11 : Grounded combat stance / coiled entry (blends cleanly out of light_2's +Z momentum)
+      0.11-0.26 : Rotational anticipation compression (-14 -> +28 deg)
+      0.26-0.43 : Explosive backward rotation into compact back-turned tuck (+28 -> +178 deg, back to camera!)
+      0.43-0.50 : Minimal in-between whip outward into heel-led reverse sweep (+178 -> +264 deg)
+      0.50-0.59 : Crisp 2-frame heel-led impact hold (+264 -> +278 deg, expansive striking silhouette)
+      0.59-0.78 : Controlled follow-through & rotational deceleration (+278 -> +354 deg, trailing cloth!)
+      0.78-1.00 : Grounded two-foot plant, momentum absorption & settle (+354 -> +360 deg)
+    """
+    stance = {
+        "Hips": (6.0, 0.0, 8.0),
+        "Spine": (4.0, 0.0, -2.0),
+        "Chest": (6.0, 0.0, -6.0),
+        "Neck": (-4.0, 0.0, 0.0),
+        "Head": (-6.0, 0.0, -4.0),
+        "UpperArm_L": (-36.0, 6.0, -14.0),
+        "Forearm_L": (-84.0, 0.0, 14.0),
+        "UpperArm_R": (-30.0, -6.0, 16.0),
+        "Forearm_R": (-88.0, 0.0, -14.0),
+        "Thigh_L": (-18.0, -4.0, -4.0),
+        "Shin_L": (34.0, 0.0, 0.0),
+        "Foot_L": (-14.0, 0.0, 0.0),
+        "Thigh_R": (-14.0, 4.0, 4.0),
+        "Shin_R": (28.0, 0.0, 0.0),
+        "Foot_R": (-12.0, 0.0, 0.0),
+    }
+    compress = {
+        "Hips": (16.0, -4.0, -8.0),
+        "Spine": (10.0, 0.0, 6.0),
+        "Chest": (14.0, 0.0, 14.0),
+        "Neck": (-8.0, 0.0, 12.0),
+        "Head": (-12.0, 0.0, 22.0),
+        "UpperArm_L": (-48.0, 12.0, -16.0),
+        "Forearm_L": (-98.0, 0.0, 22.0),
+        "UpperArm_R": (-24.0, -12.0, 22.0),
+        "Forearm_R": (-104.0, 0.0, -20.0),
+        "Thigh_L": (-34.0, -4.0, -6.0),
+        "Shin_L": (64.0, 0.0, 0.0),
+        "Foot_L": (-26.0, 0.0, 0.0),
+        "Thigh_R": (-28.0, 4.0, 8.0),
+        "Shin_R": (56.0, 0.0, 0.0),
+        "Foot_R": (-22.0, 0.0, 0.0),
+    }
+    # Compact back-turned tuck (Root Z ~ 178 deg: back clearly faces camera/target, limbs pulled tight to core).
+    back_tuck = {
+        "Hips": (12.0, -8.0, 6.0),
+        "Spine": (10.0, -4.0, 10.0),
+        "Chest": (14.0, -4.0, 18.0),
+        "Neck": (-4.0, 4.0, 18.0),
+        "Head": (-6.0, 6.0, 28.0),  # Spotting target over right shoulder!
+        "UpperArm_L": (-56.0, 16.0, -10.0),
+        "Forearm_L": (-110.0, 0.0, 26.0),
+        "UpperArm_R": (-42.0, -16.0, 14.0),
+        "Forearm_R": (-112.0, 0.0, -24.0),
+        "Thigh_L": (-16.0, -4.0, 0.0),
+        "Shin_L": (28.0, 0.0, 0.0),
+        "Foot_L": (-12.0, 0.0, 0.0),
+        "Thigh_R": (-46.0, -24.0, -8.0),
+        "Shin_R": (118.0, 0.0, 0.0),
+        "Foot_R": (-22.0, 0.0, 0.0),
+    }
+    # Expansive heel-led Ushiro Mawashi Geri impact (Root Z ~ 266 deg: right leg sweeping straight across front!).
+    impact = {
+        "Hips": (10.0, -24.0, -6.0),
+        "Spine": (14.0, -12.0, -8.0),
+        "Chest": (18.0, -14.0, -16.0),
+        "Neck": (-8.0, 10.0, 18.0),
+        "Head": (-10.0, 14.0, 28.0),
+        "UpperArm_L": (-36.0, 18.0, -34.0),
+        "Forearm_L": (-76.0, 0.0, 18.0),
+        "UpperArm_R": (42.0, -18.0, 38.0),
+        "Forearm_R": (-24.0, 0.0, -10.0),
+        "Thigh_L": (-10.0, 14.0, 0.0),
+        "Shin_L": (18.0, 0.0, 0.0),
+        "Foot_L": (-8.0, 0.0, 0.0),
+        # Sweeping straight horizontal heel-led reverse roundhouse leg (high, unmistakable silhouette!).
+        "Thigh_R": (-26.0, -90.0, 6.0),
+        "Shin_R": (2.0, 0.0, 0.0),
+        "Foot_R": (-30.0, 0.0, 0.0),  # Dorsiflexed heel-led strike!
+    }
+    # Controlled rotational follow-through contraction before landing.
+    follow = {
+        "Hips": (10.0, -10.0, 4.0),
+        "Spine": (8.0, -4.0, -6.0),
+        "Chest": (10.0, -4.0, -12.0),
+        "Neck": (-4.0, 4.0, 6.0),
+        "Head": (-6.0, 4.0, 10.0),
+        "UpperArm_L": (-38.0, 12.0, -24.0),
+        "Forearm_L": (-86.0, 0.0, 16.0),
+        "UpperArm_R": (16.0, -10.0, 28.0),
+        "Forearm_R": (-64.0, 0.0, -14.0),
+        "Thigh_L": (-16.0, 6.0, 0.0),
+        "Shin_L": (30.0, 0.0, 0.0),
+        "Foot_L": (-14.0, 0.0, 0.0),
+        "Thigh_R": (-32.0, -52.0, 4.0),
+        "Shin_R": (96.0, 0.0, 0.0),
+        "Foot_R": (-14.0, 0.0, 0.0),
+    }
+    plant_absorb = {
+        "Hips": (13.0, 0.0, 6.0),
+        "Spine": (8.0, 0.0, -2.0),
+        "Chest": (12.0, 0.0, -6.0),
+        "Neck": (-6.0, 0.0, 0.0),
+        "Head": (-10.0, 0.0, 0.0),
+        "UpperArm_L": (-36.0, 6.0, -16.0),
+        "Forearm_L": (-82.0, 0.0, 14.0),
+        "UpperArm_R": (-24.0, -6.0, 20.0),
+        "Forearm_R": (-86.0, 0.0, -14.0),
+        "Thigh_L": (-24.0, -4.0, -4.0),
+        "Shin_L": (46.0, 0.0, 0.0),
+        "Foot_L": (-20.0, 0.0, 0.0),
+        "Thigh_R": (-26.0, 4.0, 4.0),
+        "Shin_R": (48.0, 0.0, 0.0),
+        "Foot_R": (-20.0, 0.0, 0.0),
+    }
+
+    # Asymmetric sakuga angular trajectory across the full 360-degree spin (Root Z: 0 -> 360 deg).
+    if t < 0.11:
+        u = t / 0.11
+        pose = dict(stance)
+        root_yaw = -10.0 * smooth(u)
+        loc = (0.0, 0.0, -0.048 - 0.008 * sin(u * pi))
+    elif t < 0.26:
+        u = (t - 0.11) / 0.15
+        ease = 1.0 - (1.0 - min(1.0, u * 1.15)) ** 3
+        pose = _lerp_pose(stance, compress, ease)
+        root_yaw = -10.0 + 38.0 * ease  # -> +28 deg
+        loc = (0.0, 0.015 * ease, -0.048 - 0.088 * ease)
+    elif t < 0.43:
+        # Explosive acceleration into back-turned compact tuck (back clearly revealed at ~178 deg!).
+        u = (t - 0.26) / 0.17
+        accel = pow(u, 1.35)
+        pose = _lerp_pose(compress, back_tuck, smooth(u))
+        root_yaw = 28.0 + 150.0 * accel  # -> +178 deg
+        loc = (0.0, 0.015 * (1.0 - u), -0.136 + 0.110 * smooth(u))
+    elif t < 0.50:
+        # Ultra-fast explosive whip outward (minimal in-betweens!) across the reverse sweep arc.
+        u = (t - 0.43) / 0.07
+        snap = pow(max(0.0, min(1.0, u)), 0.42)
+        pose = _lerp_pose(back_tuck, impact, snap)
+        root_yaw = 178.0 + 88.0 * snap  # -> +266 deg
+        loc = (-0.020 * snap, -0.020 * snap, -0.026 + 0.012 * snap)
+    elif t < 0.59:
+        # Crisp 1-2 frame heel-led peak impact hold with subtle recoil tremor.
+        u = (t - 0.50) / 0.09
+        pose = dict(impact)
+        tremor = sin(u * pi * 3.0) * (1.0 - u) * 1.5
+        pose["Thigh_R"] = (impact["Thigh_R"][0], impact["Thigh_R"][1] - tremor, impact["Thigh_R"][2])
+        root_yaw = 266.0 + 14.0 * u  # -> +280 deg
+        loc = (-0.020, -0.020, -0.014)
+    elif t < 0.78:
+        # Controlled follow-through rotation & smooth deceleration.
+        u = (t - 0.59) / 0.19
+        decel = 1.0 - (1.0 - u) ** 2.2
+        pose = _lerp_pose(impact, follow, smooth(u))
+        root_yaw = 280.0 + 72.0 * decel  # -> +352 deg
+        loc = (-0.020 * (1.0 - u), -0.020 * (1.0 - u), -0.014 - 0.022 * decel)
+    elif t < 0.88:
+        # Both feet plant solidly & absorb remaining rotational momentum.
+        u = (t - 0.78) / 0.10
+        ease = smooth(u)
+        pose = _lerp_pose(follow, plant_absorb, ease)
+        root_yaw = 352.0 + 8.0 * ease  # -> +360 deg
+        loc = (0.0, 0.0, -0.036 - 0.056 * ease)
+    else:
+        # Smooth recovery settle back into balanced combat stance.
+        u = (t - 0.88) / 0.12
+        ease = smooth(u)
+        pose = _lerp_pose(plant_absorb, stance, ease)
+        root_yaw = 360.0
+        loc = (0.0, 0.0, -0.092 + 0.044 * ease)
+
+    pose["Root"] = (0.0, 0.0, root_yaw)
+
+    # Exaggerated delayed rotational cloth trail: scarf & poncho continue spinning briefly past body decel!
+    spin_trail = 0.0
+    if 0.30 <= t <= 0.90:
+        su = (t - 0.30) / 0.60
+        spin_trail = sin(su * pi) * (1.0 - su * 0.22)
+    overshoot = 0.0
+    if 0.72 <= t <= 1.0:
+        ou = (t - 0.72) / 0.28
+        overshoot = sin(ou * pi) * (1.0 - ou * 0.45)
+
+    for i in range(1, 4):
+        lag = i * 0.045
+        t_lag = max(0.0, t - lag)
+        wave = sin(t_lag * 5.0 * pi) * 4.5
+        # Negative Z lags behind the positive +Z clockwise 360 spin, flaring outward with centrifugal lift!
+        trail_z = -(26.0 + i * 13.0) * spin_trail + (12.0 + i * 5.0) * overshoot
+        lift_x = (14.0 + i * 7.0) * spin_trail
+        pose[f"ScarfLong{i}"] = (lift_x + wave, -12.0 * spin_trail, trail_z)
+        pose[f"ScarfSecond{i}"] = (lift_x * 0.9 - wave * 0.6, -10.0 * spin_trail, trail_z * 0.92)
+        pose[f"ScarfWind{i}"] = (lift_x * 0.7, -(18.0 + i * 8.0) * spin_trail + wave, trail_z * 0.7)
+
+    pose["PonchoFront"] = (-18.0 * spin_trail - 4.0, -10.0 * spin_trail, -22.0 * spin_trail + 10.0 * overshoot)
+    pose["PonchoBack"] = (22.0 * spin_trail + 4.0, 10.0 * spin_trail, -24.0 * spin_trail + 10.0 * overshoot)
+    return pose, loc
+
+
 def make_strike(kind):
     # Separate anticipation/contact/recovery poses, sampled into ordinary bone tracks.
     specs = {
@@ -524,9 +923,9 @@ def death(t):
 def animate(rig):
     clips = [
         ("idle", 2.0, True, idle), ("run", 0.8, True, run), ("dash", 0.3, False, dash),
-        ("light_1", 0.4, False, make_strike("light_1")),
-        ("light_2", 0.43, False, make_strike("light_2")),
-        ("light_3", 0.6, False, make_strike("light_3")),
+        ("light_1", 0.75, False, mawashi_geri("R", chain_entry=False)),
+        ("light_2", 0.75, False, mawashi_geri("L", chain_entry=True)),
+        ("light_3", 1.15, False, ushiro_mawashi_geri),
         ("launcher", 0.6, False, make_strike("launcher")),
         ("guard_break", 0.55, False, make_strike("guard_break")),
         ("charged_heavy", 1.2, False, charged_heavy_mae_geri),
@@ -544,6 +943,7 @@ def animate(rig):
         action.use_fake_user = True
         rig.animation_data.action = action
         frames = round(duration * FPS)
+        prev_quats = {}
         for frame in range(frames + 1):
             t = frame / frames
             pose, location = sampler(t)
@@ -551,7 +951,13 @@ def animate(rig):
                 bone.rotation_mode = "QUATERNION"
                 world_rotation = Euler(tuple(radians(v) for v in pose.get(bone.name, (0, 0, 0))), "XYZ").to_quaternion()
                 rest = bone.bone.matrix_local.to_quaternion()
-                bone.rotation_quaternion = rest.inverted() @ world_rotation @ rest
+                q = rest.inverted() @ world_rotation @ rest
+                # Enforce hemisphere continuity so 360-degree spins never flip along the shortest path.
+                prev_q = prev_quats.get(bone.name)
+                if prev_q is not None and prev_q.dot(q) < 0.0:
+                    q = -q
+                prev_quats[bone.name] = q.copy()
+                bone.rotation_quaternion = q
                 bone.location = (0, 0, 0)
                 if bone.name == "Root":
                     bone.location = rest.inverted() @ Vector(location)
