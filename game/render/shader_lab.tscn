@@ -1,0 +1,187 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
+[ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam"]
+[ext_resource type="Script" path="res://render/environment_lighting_controller.gd" id="3_light"]
+[ext_resource type="Script" path="res://render/edge_pass.gd" id="4_edge"]
+[ext_resource type="Script" path="res://render/shinobi_nature_renderer.gd" id="5_nat"]
+[ext_resource type="Script" path="res://render/shader_hot_reloader.gd" id="6_reload"]
+[ext_resource type="Script" path="res://render/shader_lab_controller.gd" id="7_lab"]
+[ext_resource type="Resource" path="res://render/default_visual_style_profile.tres" id="8_profile"]
+[ext_resource type="Material" path="res://render/materials/wet_courtyard_floor.tres" id="9_floor"]
+[ext_resource type="Material" path="res://render/materials/stone_architecture.tres" id="10_stone"]
+[ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="11_cs"]
+
+[sub_resource type="Environment" id="Environment_lab"]
+background_mode = 1
+background_color = Color(0.06, 0.08, 0.13, 1)
+ambient_light_source = 3
+ambient_light_energy = 0.32
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(22, 0.5, 22)
+
+[sub_resource type="CylinderMesh" id="DaisMesh"]
+top_radius = 2.05
+bottom_radius = 2.28
+height = 0.14
+radial_segments = 24
+
+[sub_resource type="ShaderMaterial" id="CSMat"]
+shader = ExtResource("11_cs")
+shader_parameter/shadow_tint = Color(0.18, 0.24, 0.46, 1)
+shader_parameter/shadow_strength = 0.5
+shader_parameter/bands = 2
+shader_parameter/shape_boxiness = 0.0
+shader_parameter/inner_radius = 0.34
+shader_parameter/outer_radius = 0.92
+
+[sub_resource type="QuadMesh" id="CSQuad"]
+size = Vector2(1.45, 1.45)
+orientation = 1
+
+[node name="ShaderLab" type="Control" node_paths=PackedStringArray("world_viewport", "display_rect", "backdrop_rect", "ui_layer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_render")
+style_profile = ExtResource("8_profile")
+world_viewport = NodePath("WorldViewport")
+display_rect = NodePath("DisplayRect")
+backdrop_rect = NodePath("Backdrop")
+ui_layer = NodePath("UILayer")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.08, 1)
+
+[node name="DisplayRect" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="WorldViewport" type="SubViewport" parent="."]
+msaa_3d = 0
+screen_space_aa = 0
+use_taa = false
+use_debanding = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="LabWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "edge_pass", "nature_renderer", "hot_reloader", "model_turntable", "camera_rig", "ui_root")]
+script = ExtResource("7_lab")
+render_controller = NodePath("../..")
+camera_controller = NodePath("PixelCameraController")
+lighting_controller = NodePath("EnvironmentLightingController")
+edge_pass = NodePath("EdgePass")
+nature_renderer = NodePath("ShinobiNatureRenderer")
+hot_reloader = NodePath("ShaderHotReloader")
+model_turntable = NodePath("ModelTurntable")
+camera_rig = NodePath("CameraRig")
+ui_root = NodePath("../../UILayer/LabUI")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldViewport/LabWorld"]
+environment = SubResource("Environment_lab")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="WorldViewport/LabWorld"]
+transform = Transform3D(0.819152, -0.426207, 0.383846, 0, 0.669131, 0.743145, -0.573576, -0.608749, 0.54812, 0, 12, 0)
+light_color = Color(0.96, 0.89, 0.78, 1)
+light_energy = 1.35
+shadow_enabled = true
+shadow_bias = 0.025
+shadow_normal_bias = 0.65
+shadow_blur = 1.25
+directional_shadow_mode = 0
+directional_shadow_max_distance = 35.0
+
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/LabWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+script = ExtResource("3_light")
+style_profile = ExtResource("8_profile")
+world_environment = NodePath("../WorldEnvironment")
+key_light = NodePath("../KeyLight")
+material_root = NodePath("..")
+contact_shadows_root = NodePath("../ContactShadows")
+
+[node name="EdgePass" type="MeshInstance3D" parent="WorldViewport/LabWorld" node_paths=PackedStringArray("key_light")]
+script = ExtResource("4_edge")
+style_profile = ExtResource("8_profile")
+key_light = NodePath("../KeyLight")
+
+[node name="ShinobiNatureRenderer" type="Node" parent="WorldViewport/LabWorld"]
+script = ExtResource("5_nat")
+style_profile = ExtResource("8_profile")
+
+[node name="ShaderHotReloader" type="Node" parent="WorldViewport/LabWorld"]
+script = ExtResource("6_reload")
+
+[node name="Stage" type="Node3D" parent="WorldViewport/LabWorld"]
+
+[node name="WetFloor" type="MeshInstance3D" parent="WorldViewport/LabWorld/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
+gi_mode = 1
+material_override = ExtResource("9_floor")
+mesh = SubResource("FloorMesh")
+
+[node name="Dais" type="MeshInstance3D" parent="WorldViewport/LabWorld/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+gi_mode = 1
+material_override = ExtResource("9_floor")
+mesh = SubResource("DaisMesh")
+
+[node name="RimFillLight" type="OmniLight3D" parent="WorldViewport/LabWorld/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.2, -2.4)
+light_color = Color(0.32, 0.72, 1, 1)
+light_energy = 1.9
+omni_range = 8.5
+
+[node name="ModelTurntable" type="Node3D" parent="WorldViewport/LabWorld"]
+
+[node name="ContactShadows" type="Node3D" parent="WorldViewport/LabWorld"]
+
+[node name="CS_Model" type="MeshInstance3D" parent="WorldViewport/LabWorld/ContactShadows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("CSMat")
+mesh = SubResource("CSQuad")
+
+[node name="CameraRig" type="Node3D" parent="WorldViewport/LabWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+
+[node name="PixelCameraController" type="Camera3D" parent="WorldViewport/LabWorld" node_paths=PackedStringArray("camera_rig")]
+projection = 1
+current = true
+size = 5.4
+near = 0.1
+far = 150.0
+script = ExtResource("2_cam")
+style_profile = ExtResource("8_profile")
+camera_rig = NodePath("../CameraRig")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="LabUI" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
