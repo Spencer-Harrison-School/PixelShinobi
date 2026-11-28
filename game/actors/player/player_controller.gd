@@ -57,6 +57,7 @@ signal died
 var state: State = State.MOVE
 var health: float = 100.0
 var heading: Vector3 = Vector3.ZERO
+var facing: Vector3 = Vector3.FORWARD
 var aim: Vector3 = Vector3.FORWARD
 var is_dashing: bool = false
 
@@ -180,6 +181,8 @@ func _physics_process(delta: float) -> void:
 	var desired: Vector3 = Vector3.ZERO
 	match state:
 		State.MOVE:
+			if not heading.is_zero_approx():
+				facing = heading.normalized()
 			desired = heading * move_speed
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
@@ -196,6 +199,8 @@ func _physics_process(delta: float) -> void:
 			if taijutsu.is_active():
 				_check_melee_hits()
 		State.WEAVE:
+			if not heading.is_zero_approx():
+				facing = heading.normalized()
 			desired = heading * move_speed * weave_move_scale
 			if animator != null:
 				animator.play_weave(false)
@@ -218,9 +223,9 @@ func _physics_process(delta: float) -> void:
 		_set_state(State.MOVE)
 		dash_finished.emit()
 
-	if visual != null and not aim.is_zero_approx():
-		var facing: Vector3 = _strike_aim if state == State.ATTACK else aim
-		visual.rotation.y = atan2(facing.x, facing.z)
+	var display_facing: Vector3 = _visual_facing()
+	if visual != null and not display_facing.is_zero_approx():
+		visual.rotation.y = atan2(display_facing.x, display_facing.z)
 
 
 func set_nature(new_nature: Nature) -> void:
@@ -264,7 +269,12 @@ func start_dash() -> bool:
 		_end_weave_state(true)
 	taijutsu.cancel_all()
 
-	_dash_direction = heading.normalized() if not heading.is_zero_approx() else aim
+	var fallback_dir: Vector3 = facing.normalized() if not facing.is_zero_approx() else aim.normalized()
+	_dash_direction = heading.normalized() if not heading.is_zero_approx() else fallback_dir
+	if not _dash_direction.is_zero_approx():
+		facing = _dash_direction
+		if visual != null:
+			visual.rotation.y = atan2(facing.x, facing.z)
 	_dash_remaining = dash_duration
 	_dash_elapsed = 0.0
 	_cooldown_remaining = dash_duration + dash_cooldown
@@ -649,12 +659,20 @@ func set_taijutsu_style(style: TaijutsuStyle) -> void:
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
 
+func _visual_facing() -> Vector3:
+	if state == State.ATTACK:
+		return _strike_aim
+	if state == State.DASH and not _dash_direction.is_zero_approx():
+		return _dash_direction
+	return facing
+
+
 func _update_attack_context() -> void:
 	taijutsu.context_distance = -1.0
 	if taijutsu_style == null or not is_inside_tree():
 		return
 	var best: float = taijutsu_style.context_range
-	var facing: Vector3 = _strike_aim if state == State.ATTACK else aim
+	var attack_dir: Vector3 = _strike_aim if state == State.ATTACK else aim
 	var threshold: float = cos(deg_to_rad(taijutsu_style.context_cone_degrees))
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		if not node is Node3D or node.is_queued_for_deletion():
@@ -662,7 +680,7 @@ func _update_attack_context() -> void:
 		var offset: Vector3 = (node as Node3D).global_position - global_position
 		offset.y = 0.0
 		var distance: float = offset.length()
-		if distance <= best and (distance < 0.001 or offset.normalized().dot(facing) >= threshold):
+		if distance <= best and (distance < 0.001 or offset.normalized().dot(attack_dir) >= threshold):
 			best = distance
 			taijutsu.context_distance = distance
 
