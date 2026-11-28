@@ -175,6 +175,9 @@ var _syncing_scrub: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
+## Animation review mode (T-040): scrub, step, onion skins and frame notes.
+var _review: ShaderLabReview
+var _review_button: Button
 
 
 func _ready() -> void:
@@ -185,6 +188,7 @@ func _ready() -> void:
 	_spawn_models_and_vfx()
 	_setup_hot_reloader()
 	_build_lab_ui()
+	_setup_review()
 	_apply_nature_index(0)
 	if camera_rig != null:
 		_camera_base_pos = camera_rig.position
@@ -259,6 +263,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					hot_reloader.force_reload_all()
 			KEY_G:
 				reload_animations_from_glb()
+			KEY_F2:
+				set_review_active(_review == null or not _review.active)
 			KEY_F1:
 				_cycle_resolution()
 			KEY_H:
@@ -279,6 +285,8 @@ func set_target_mode(mode: int) -> void:
 
 func set_model_mode(mode: int) -> void:
 	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.FLUID_COMBAT)
+	if _review != null and _review.active and _model_mode != ModelMode.SHINOBI_MAGE:
+		set_review_active(false)
 	if camera_controller is ShaderLabCamera:
 		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw if _model_mode == ModelMode.FLUID_COMBAT else 0.0
 	if _model_option != null and _model_option.selected != _model_mode:
@@ -1132,6 +1140,8 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 
 
 func _update_animation_and_attack_progress(delta: float) -> void:
+	if _review != null and _review.active:
+		return
 	if _model_mode == ModelMode.FLUID_COMBAT:
 		_update_fluid_attack_progress()
 		return
@@ -1312,6 +1322,10 @@ func _build_lab_ui() -> void:
 	l_scroll.add_child(l_vbox)
 
 	l_vbox.add_child(_make_section_title("LIVE SHADER LAB  •  MODEL & ANIMATIONS"))
+	_review_button = _make_button("ANIMATION REVIEW  (F2)", Color(0.32, 0.22, 0.08, 0.95))
+	_review_button.toggle_mode = true
+	_review_button.toggled.connect(set_review_active)
+	l_vbox.add_child(_review_button)
 
 	# Model selector
 	var model_row := HBoxContainer.new()
@@ -2050,3 +2064,40 @@ func _hide_slash_meshes_if_disabled() -> void:
 	for mesh: MeshInstance3D in [_slash_arc_mesh, _spin_arc_mesh, _linear_smear_mesh]:
 		if mesh != null:
 			mesh.visible = false
+
+
+# --- Animation review mode (T-040) ---------------------------------------------------------
+
+func _setup_review() -> void:
+	_review = ShaderLabReview.new()
+	_review.name = "AnimationReview"
+	add_child(_review)
+	_review.setup(_anim_player, load(SHINOBI_GLB_PATH) as PackedScene, model_turntable, ui_root)
+
+
+## Review mode takes over the Shinobi model's AnimationPlayer; leaving it resumes the lab's own
+## playback of the clip being reviewed.
+func set_review_active(value: bool) -> void:
+	if _review == null:
+		return
+	if value and _model_mode != ModelMode.SHINOBI_MAGE:
+		set_model_mode(ModelMode.SHINOBI_MAGE)
+	if value and _anim_player != null and _anim_player.has_animation(_current_clip):
+		_review.clip = _current_clip
+	_review.set_active(value)
+	# The review panel takes the shader panel's place, and the attack effects are hidden so
+	# only the body is judged. Leaving review restores both.
+	if _right_panel != null:
+		_right_panel.visible = _ui_visible and not value
+	for vfx: Node3D in [_slash_arc_pivot, _linear_smear_mesh, _dust_root]:
+		if vfx != null:
+			vfx.visible = not value
+	if not value:
+		_apply_target_mode()
+		_play_clip(_review.clip if _anim_player != null and _anim_player.has_animation(_review.clip) else _current_clip, true)
+	if _review_button != null and _review_button.button_pressed != value:
+		_review_button.set_pressed_no_signal(value)
+
+
+func review() -> ShaderLabReview:
+	return _review
