@@ -34,3 +34,31 @@ func test_contact_stays_in_world_space_when_attacker_moves() -> void:
 	feedback.contact(point, Vector3.RIGHT, false, Color.RED)
 	feedback.position += Vector3(5, 0, 0)
 	assert_eq(feedback._bursts[0].global_position, point)
+
+func test_shake_only_on_contact_and_settles_back_to_baseline() -> void:
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	camera.make_current()
+	var feedback := ImpactFeedback.new()
+	feedback.profile = CombatFeedbackProfile.new()
+	feedback.profile.sound_enabled = false
+	add_child_autofree(feedback)
+	feedback._process(0.016)
+	assert_eq(Vector2(camera.h_offset, camera.v_offset), Vector2.ZERO, "No shake without a contact")
+	feedback.contact(Vector3.ZERO, Vector3.RIGHT, true, Color.RED)
+	feedback._process(0.001)
+	assert_ne(Vector2(camera.h_offset, camera.v_offset), Vector2.ZERO)
+	feedback._process(1.0)
+	assert_eq(Vector2(camera.h_offset, camera.v_offset), Vector2.ZERO)
+
+func test_ink_splat_gets_its_own_seed_and_hit_direction() -> void:
+	var feedback := ImpactFeedback.new()
+	feedback.profile = CombatFeedbackProfile.new()
+	feedback.profile.sound_enabled = false
+	add_child_autofree(feedback)
+	feedback.contact(Vector3.ZERO, Vector3.RIGHT * 3.0, false, Color.RED)
+	feedback.contact(Vector3.ZERO, Vector3.RIGHT, false, Color.RED)
+	var a := feedback._bursts[0].material_override as ShaderMaterial
+	var b := feedback._bursts[1].material_override as ShaderMaterial
+	assert_ne(a.get_shader_parameter("seed"), b.get_shader_parameter("seed"))
+	assert_true((a.get_shader_parameter("hit_direction") as Vector3).is_equal_approx(Vector3.RIGHT))

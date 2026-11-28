@@ -37,7 +37,17 @@ func _ready() -> void:
 	_strike.active = definition.attack_active_time
 	_strike.recovery = definition.attack_recovery
 
+func apply_hit_stop(duration: float) -> void:
+	super.apply_hit_stop(duration)
+	if _animator != null and state != State.DEAD:
+		_animator.hold_contact(duration)
+
 func _physics_process(delta: float) -> void:
+	if _hit_stop_remaining > 0.0:
+		_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
+		if _animator != null:
+			_animator.tick(delta)
+		return
 	if ai_enabled:
 		super._physics_process(delta)
 	else:

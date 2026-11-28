@@ -5,10 +5,13 @@ func test_both_libraries_have_complete_valid_authored_clips() -> void:
 	var player: PlayerController = PLAYER.instantiate() as PlayerController
 	player.enable_player_input = false
 	add_child_autofree(player)
-	for path: String in ["wind_step", "wing_chun"]:
+	# Wind Step is the hand-authored sakuga kick set (T-038); Wing Chun keeps the twelve-move library.
+	var expected_moves: Dictionary = {"wind_step": 4, "wing_chun": 12, "gentle_palm": 4}
+	var expected_lights: Dictionary = {"wind_step": 3, "wing_chun": 8, "gentle_palm": 3}
+	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		assert_eq(style.validation_errors().size(), 0, str(style.validation_errors()))
-		assert_eq(style.moves.size(), 12)
+		assert_eq(style.moves.size(), expected_moves[path])
 		var lights: int = 0
 		for move: TaijutsuMove in style.moves:
 			if move.input == TaijutsuStyle.ComboInput.LIGHT:
@@ -20,13 +23,77 @@ func test_both_libraries_have_complete_valid_authored_clips() -> void:
 				var skeleton: Skeleton3D = player.animator._skeleton
 				for bone: int in skeleton.get_bone_count():
 					assert_true(skeleton.get_bone_global_pose(bone).is_finite())
-		assert_eq(lights, 8)
+		assert_eq(lights, expected_lights[path])
+
+
+func test_wind_step_lights_chain_one_two_three_then_restart() -> void:
+	var style: TaijutsuStyle = load("res://data/taijutsu/wind_step.tres") as TaijutsuStyle
+	var router := TaijutsuRouter.new(style)
+	var seen: Array[StringName] = []
+	for i: int in 4:
+		assert_true(router.press_light())
+		seen.append(router.current_move.id)
+		router.advance(router.current_move.startup + router.current_move.active + router.current_move.transition_time + 0.001)
+	assert_eq(seen, [&"light_1", &"light_2", &"light_3", &"light_1"] as Array[StringName])
 
 func test_every_compatible_transition_can_chain_without_a_missing_clip() -> void:
-	for path: String in ["wind_step", "wing_chun"]:
+	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		for previous: TaijutsuMove in style.moves:
 			for kind: int in [0, 1]:
 				var next: TaijutsuMove = TaijutsuSelector.choose(style, kind as TaijutsuStyle.ComboInput, previous.exit_stance)
 				assert_not_null(next)
 				assert_true(next.entry_stances.has(previous.exit_stance))
+
+
+func test_spin_finisher_keeps_momentum_through_the_kick() -> void:
+	# The heel must keep sweeping around the body across the contact window: no authored hang.
+	var player: PlayerController = PLAYER.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	var animator: PlayerAnimator = player.animator
+	var clip: Animation = animator._anim_player.get_animation(&"light_3")
+	animator._anim_player.play(&"light_3")
+	var skeleton: Skeleton3D = animator._skeleton
+	var foot: int = skeleton.find_bone("Foot_R")
+	var previous: float = NAN
+	for i: int in range(48, 62):
+		animator._anim_player.seek(clip.length * float(i) / 100.0, true)
+		var origin: Vector3 = skeleton.get_bone_global_pose(foot).origin
+		var angle: float = rad_to_deg(atan2(origin.x, origin.z))
+		if not is_nan(previous):
+			assert_gt(angle - previous, 3.0, "Heel stalls near %.2f" % (float(i) / 100.0))
+		previous = angle
+
+
+func test_gentle_palm_chains_open_pierce_double_then_restarts() -> void:
+	var style: TaijutsuStyle = load("res://data/taijutsu/gentle_palm.tres") as TaijutsuStyle
+	var router := TaijutsuRouter.new(style)
+	var seen: Array[StringName] = []
+	for i: int in 4:
+		assert_true(router.press_light())
+		seen.append(router.current_move.id)
+		router.advance(router.current_move.startup + router.current_move.active + router.current_move.transition_time + 0.001)
+	assert_eq(seen, [&"gp_opening_palm", &"gp_piercing_palm", &"gp_double_palm", &"gp_opening_palm"] as Array[StringName])
+
+
+func test_gentle_palm_clips_hand_off_poses_seamlessly() -> void:
+	# Each palm ends on the next one's first pose, and the double palm returns to the opening stance.
+	var player: PlayerController = PLAYER.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skeleton: Skeleton3D = player.animator._skeleton
+	var sample := func(clip: StringName, at_end: bool) -> Array[Vector3]:
+		ap.play(clip)
+		ap.seek(ap.get_animation(clip).length if at_end else 0.0, true)
+		var points: Array[Vector3] = []
+		for bone: String in ["Hand_L", "Hand_R", "Foot_L", "Foot_R", "Head"]:
+			points.append(skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin)
+		return points
+	var chain: Array[StringName] = [&"gp_opening_palm", &"gp_piercing_palm", &"gp_double_palm", &"gp_opening_palm"]
+	for i: int in 3:
+		var end: Array[Vector3] = sample.call(chain[i], true)
+		var start: Array[Vector3] = sample.call(chain[i + 1], false)
+		for j: int in end.size():
+			assert_lt(end[j].distance_to(start[j]), 0.02, "%s -> %s joint %d" % [chain[i], chain[i + 1], j])

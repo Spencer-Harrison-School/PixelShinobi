@@ -22,7 +22,7 @@ enum ModelMode {
 }
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
-const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/wing_chun.tres"]
+const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/wing_chun.tres", "res://data/taijutsu/gentle_palm.tres"]
 
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
@@ -125,6 +125,8 @@ var _glb_poll_accum: float = 0.0
 var _camera_base_pos: Vector3 = Vector3(0.0, 0.98, 0.0)
 var _camera_jolt_enabled: bool = true
 var _foot_dust_enabled: bool = true
+## Slash arc / smear shaders are off until a better design lands (T-038). Toggle in the FX row.
+var _attack_slash_enabled: bool = false
 var _light_combo_mode: bool = false
 var _prev_attack_progress: float = 0.0
 
@@ -931,6 +933,7 @@ func _apply_target_mode() -> void:
 				_linear_smear_mesh.visible = use_linear_smear
 				_linear_smear_mesh.material_override = _arc_shader_mat
 
+	_hide_slash_meshes_if_disabled()
 	_sync_nature_colors_to_shaders()
 
 
@@ -1060,7 +1063,7 @@ func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06
 	var clip_changed: bool = (_current_clip != clip)
 	_current_clip = clip
 	_configure_arc_orientation_for_clip(clip)
-	var show_arc_target: bool = (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
+	var show_arc_target: bool = _attack_slash_enabled and (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
 	var use_linear_smear: bool = (_active_shader_path == SAKUGA_MAE_GERI_SHADER)
 	var use_spin_ring: bool = (show_arc_target and not use_linear_smear and clip == &"light_3")
 	if _slash_arc_mesh != null:
@@ -1477,6 +1480,15 @@ func _build_lab_ui() -> void:
 	dust_cb.add_theme_font_size_override("font_size", 12)
 	dust_cb.toggled.connect(func(on: bool) -> void: _foot_dust_enabled = on)
 	fx_row.add_child(dust_cb)
+	var slash_cb := CheckBox.new()
+	slash_cb.text = "Attack Slash"
+	slash_cb.button_pressed = _attack_slash_enabled
+	slash_cb.focus_mode = Control.FOCUS_NONE
+	slash_cb.add_theme_font_size_override("font_size", 12)
+	slash_cb.toggled.connect(func(on: bool) -> void:
+		_attack_slash_enabled = on
+		_apply_target_mode())
+	fx_row.add_child(slash_cb)
 
 	var hint := _make_small_label("[P] Pause · [Tab] Nature · [Alt+Drag] Orbit · Wheel Zoom · [R] Shader · [G] GLB · [H] UI")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1865,6 +1877,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_style_option.focus_mode = Control.FOCUS_NONE
 	_style_option.add_item("Wind Step · Taekwondo inspired")
 	_style_option.add_item("Flowing Hands · Wing Chun inspired")
+	_style_option.add_item("Gentle Palm · Baguazhang inspired")
 	_style_option.item_selected.connect(_select_combat_style)
 	_combat_controls.add_child(_style_option)
 	_live_check = CheckBox.new()
@@ -1977,7 +1990,7 @@ func _update_fluid_attack_progress() -> void:
 	var move: TaijutsuMove = player.taijutsu.current_move
 	if _anim_player != null:
 		_anim_player.speed_scale = 0.0
-	var show_arc: bool = move != null and (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
+	var show_arc: bool = _attack_slash_enabled and move != null and (_target_mode == TargetMode.PAIRED_ATTACK or _target_mode == TargetMode.ATTACK_ARC_ONLY)
 	_slash_arc_mesh.visible = show_arc
 	_spin_arc_mesh.visible = false
 	_linear_smear_mesh.visible = false
@@ -2030,3 +2043,10 @@ func _run_fluid_capture_sequence(directory: String) -> void:
 	await _wait_frames(5)
 	get_tree().root.get_texture().get_image().save_png(directory.path_join("03_wind_step_320.png"))
 	print("ShaderLabController: fluid combat captures complete in ", directory)
+
+func _hide_slash_meshes_if_disabled() -> void:
+	if _attack_slash_enabled:
+		return
+	for mesh: MeshInstance3D in [_slash_arc_mesh, _spin_arc_mesh, _linear_smear_mesh]:
+		if mesh != null:
+			mesh.visible = false

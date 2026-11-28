@@ -23,6 +23,7 @@ var _impulse: Vector3 = Vector3.ZERO
 var _attack_hit: bool = false
 var statuses := StatusSet.new()
 var _material: StylizedMaterial
+var _hit_stop_remaining: float = 0.0
 
 @onready var visual: Node3D = $Visual
 
@@ -51,8 +52,17 @@ func _ready() -> void:
 	health_changed.emit(health, definition.max_health)
 
 
+## Freeze AI, timers and knockback travel for a few frames on a confirmed hit.
+func apply_hit_stop(duration: float) -> void:
+	if state != State.DEAD:
+		_hit_stop_remaining = maxf(_hit_stop_remaining, duration)
+
+
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD or definition == null:
+		return
+	if _hit_stop_remaining > 0.0:
+		_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
 		return
 	_update_statuses(delta)
 	if state == State.DEAD:

@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]
+[ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]
+
+; Gentle Palm (T-038): Baguazhang-inspired, hand-keyed in art/characters/shinobi/rig_and_animate.py
+; (opening_palm, piercing_palm, double_palm). Each clip ends in the next clip's opening pose, and the
+; double palm settles back into the opening stance, so the chain reads as one continuous circle.
+; Contact markers come from measured palm reach (>= ~0.6 m forward, on the centerline, chest height).
+; Gameplay plays the lights at ~1.5x source speed. The heavy reuses the double palm at ~1.15x until it
+; has a dedicated clip.
+
+[sub_resource type="Resource" id="gp_opening_palm"]
+script = ExtResource("1")
+id = &"gp_opening_palm"
+display_name = "opening palm (kai zhang)"
+input = 0
+animation = &"gp_opening_palm"
+entry_stances = Array[StringName]([&"neutral"])
+exit_stance = &"palm_1"
+preferred_distance = Vector2(0.6, 1.6)
+striking_bone = &"Hand_L"
+contact_family = &"hand"
+damage = 6.0
+knockback = 0.15
+chakra_flow = 2.0
+startup = 0.229
+active = 0.069
+recovery = 0.235
+transition_time = 0.117
+animation_contact = 0.43
+animation_recovery = 0.56
+blend_time = 0.08
+hitbox_size = Vector3(0.55, 0.55, 0.55)
+lunge = 0.2
+
+[sub_resource type="Resource" id="gp_piercing_palm"]
+script = ExtResource("1")
+id = &"gp_piercing_palm"
+display_name = "piercing palm (chuan zhang)"
+input = 0
+animation = &"gp_piercing_palm"
+entry_stances = Array[StringName]([&"palm_1"])
+exit_stance = &"palm_2"
+preferred_distance = Vector2(0.6, 1.6)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 6.0
+knockback = 0.15
+chakra_flow = 2.0
+startup = 0.197
+active = 0.08
+recovery = 0.256
+transition_time = 0.139
+animation_contact = 0.37
+animation_recovery = 0.52
+blend_time = 0.08
+hitbox_size = Vector3(0.55, 0.55, 0.55)
+lunge = 0.25
+
+[sub_resource type="Resource" id="gp_double_palm"]
+script = ExtResource("1")
+id = &"gp_double_palm"
+display_name = "double pushing palm"
+input = 0
+animation = &"gp_double_palm"
+entry_stances = Array[StringName]([&"palm_2"])
+exit_stance = &"neutral"
+preferred_distance = Vector2(0.6, 1.8)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 9.0
+knockback = 1.0
+chakra_flow = 3.0
+startup = 0.317
+active = 0.11
+recovery = 0.262
+transition_time = 0.159
+animation_contact = 0.46
+animation_recovery = 0.62
+blend_time = 0.08
+hitbox_size = Vector3(0.65, 0.6, 0.6)
+lunge = 0.35
+
+[sub_resource type="Resource" id="gp_double_palm_heavy"]
+script = ExtResource("1")
+id = &"gp_double_palm_heavy"
+display_name = "double pushing palm (charged)"
+input = 1
+animation = &"gp_double_palm"
+entry_stances = Array[StringName]([&"neutral", &"palm_1", &"palm_2"])
+exit_stance = &"neutral"
+preferred_distance = Vector2(0.7, 2.0)
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+damage = 14.0
+knockback = 1.8
+chakra_flow = 4.7
+startup = 0.4
+active = 0.139
+recovery = 0.33
+transition_time = 0.2
+animation_contact = 0.46
+animation_recovery = 0.62
+blend_time = 0.08
+hitbox_size = Vector3(0.7, 0.6, 0.6)
+lunge = 0.45
+
+[resource]
+script = ExtResource("2")
+id = &"gentle_palm"
+display_name = "Gentle Palm"
+description = "Baguazhang-inspired circular stepping, waist-led palm changes and sudden force."
+input_buffer = 0.3
+moves = Array[ExtResource("1")]([SubResource("gp_opening_palm"), SubResource("gp_piercing_palm"), SubResource("gp_double_palm"), SubResource("gp_double_palm_heavy")])
