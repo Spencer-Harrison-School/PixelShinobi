@@ -1,10 +1,13 @@
 class_name CombatHUD
 extends Control
+
 ## Native-resolution Milestone 1 Combat HUD (T-023):
 ## - Chakra bar (current/max, flashes on insufficient, weaving pause badge) + compact HP bar
 ## - Known-jutsu scroll list (up to 4 entries: name, sign arrows, cost; greyed when unaffordable)
 ## - Sign trail (woven glyphs as flicked; clears on release/cancel; shakes on fizzle)
 ## Driven purely by signals (no polling of player internals).
+
+signal respawn_requested
 
 const MAX_SCROLLS := 4
 const SIGN_GLYPHS: PackedStringArray = ["↑", "→", "↓", "←"]
@@ -44,6 +47,16 @@ var _prepared_label: Label
 var _prepared_name: String = ""
 var _infusion_remaining: float = 0.0
 var _controls_label: Label
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# The HUD receives native-window input; ArenaWorld is in a render-only SubViewport.
+	var key_event: InputEventKey = event as InputEventKey
+	if key_event == null or not key_event.pressed or key_event.echo:
+		return
+	if key_event.keycode in [KEY_R, KEY_F5]:
+		get_viewport().set_input_as_handled()
+		respawn_requested.emit()
 
 
 func _ready() -> void:
@@ -379,7 +392,7 @@ func _build_layout() -> void:
 	controls_panel.name = "ControlsPanel"
 	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	controls_panel.offset_left = -540.0
-	controls_panel.offset_top = -98.0
+	controls_panel.offset_top = -116.0
 	controls_panel.offset_right = -20.0
 	controls_panel.offset_bottom = -20.0
 	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -399,7 +412,8 @@ func _build_layout() -> void:
 	_controls_label.text = (
 		"Move: WASD / L-Stick   Aim: Mouse / R-Stick\n"
 		+ "Strike: LMB/X (Light)  RMB/Y (Heavy)  Space/A (Dash)\n"
-		+ "Weave: Shift/RT + Arrows · RB/E Cast · Back/Backspace Clear   [Tab] Nature   [F1] Res   [F2] Visuals"
+		+ "Weave: Shift/RT + Arrows · RB/E Cast · Back/Backspace Clear   [Tab] Nature   [F1] Res   [F2] Visuals\n"
+		+ "[R] Respawn / Restart arena"
 	)
 	c_margin.add_child(_controls_label)
 

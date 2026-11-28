@@ -2,7 +2,7 @@ class_name ArenaMainController
 extends Node3D
 ## Unifies all Milestone 1 combat systems and T-026 atmospheric rendering features:
 ## - PixelRenderController (640x360 / 320x180 nearest integer upscale + native UILayer)
-## - PixelCameraController (35° fixed ortho snapped camera following RoomCameraRig)
+## - PixelCameraController (45° fixed ortho snapped camera following RoomCameraRig)
 ## - EnvironmentLightingController + EdgePass + ArenaShowcaseProps (SSAO, SDFGI+SSIL,
 ##   baked probes/bounce, dynamic 3D shadows, SSR, wet stone reflections, volumetric fog
 ##   + magical mist FogVolumes, stylized water canals, screen-space distortion, bloom, hue shift)
@@ -58,6 +58,7 @@ func _ready() -> void:
 	if combat_hud != null:
 		combat_hud.bind_player(player)
 		combat_hud.bind_encounter(encounter_director)
+		combat_hud.respawn_requested.connect(_on_respawn_requested)
 	if visual_settings_panel != null:
 		visual_settings_panel.bind_profile(_profile)
 		if not visual_settings_panel.freeze_enemies_toggled.is_connected(_on_freeze_enemies_toggled):
@@ -87,14 +88,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F2:
 			if visual_settings_panel != null:
 				visual_settings_panel.toggle_panel()
-		KEY_F5:
-			get_tree().reload_current_scene()
+
+
+func _on_respawn_requested() -> void:
+	get_tree().reload_current_scene()
 
 
 func _setup_profile() -> void:
 	var base: VisualStyleProfile = render_controller.style_profile if render_controller != null else null
 	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
-	_profile.camera_pitch_degrees = 35.0
+	_profile.camera_pitch_degrees = 45.0
 	_profile.ortho_size = 18.0
 	_profile.internal_resolution = Vector2i(640, 360)
 
