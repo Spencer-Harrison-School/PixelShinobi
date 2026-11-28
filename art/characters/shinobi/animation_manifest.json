@@ -109,6 +109,11 @@
       "loop": false
     },
     {
+      "name": "mocap_light_1",
+      "duration": 0.75,
+      "loop": false
+    },
+    {
       "name": "ws_l01",
       "duration": 0.4,
       "loop": false

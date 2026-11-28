@@ -34,6 +34,32 @@ def blend(lower, upper, amount):
     return {lower: 1.0 - amount, upper: amount}
 
 
+def _load_mocap_module():
+    spec = importlib.util.spec_from_file_location("retarget", HERE / "mocap" / "retarget.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# Clips solved from motion capture (T-041): (clip name, duration s, joints file from
+# mocap/extract_joints.py). The capture gives the body mechanics; retarget.py retimes it to
+# anime beats. Source: ACCAD Open Motion Project, The Ohio State University, CC BY 3.0.
+MOCAP_CLIPS = [
+    ("mocap_light_1", 0.75, "roundhouse_right.json"),
+]
+
+
+def mocap_clips(rig):
+    module = _load_mocap_module()
+    clips = []
+    for name, duration, joints_file in MOCAP_CLIPS:
+        path = HERE / "mocap" / joints_file
+        if path.exists():
+            sampler, _clip = module.mocap_sampler(path, rig)
+            clips.append((name, duration, False, sampler))
+    return clips
+
+
 def clean_mesh():
     spec = importlib.util.spec_from_file_location("clean_export", HERE / "clean_export.py")
     module = importlib.util.module_from_spec(spec)
@@ -1317,6 +1343,7 @@ def animate(rig):
         ("gp_piercing_palm", 0.8, False, piercing_palm),
         ("gp_double_palm", 1.0, False, double_palm),
     ]
+    clips += mocap_clips(rig)
     martial = json.loads((HERE / "martial_moves.json").read_text())
     for move in martial["moves"]:
         duration = move["startup"] + move["active"] + move["recovery"]
