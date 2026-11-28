@@ -37,6 +37,7 @@ func _ready() -> void:
 	world.add_child(player)
 	player.position = Vector3(-0.6, 0.0, 0.0)
 	player.aim = Vector3.RIGHT
+	player.facing = Vector3.RIGHT
 	_build_target()
 	_build_ui()
 	set_style(0)
@@ -227,6 +228,7 @@ func _reset() -> void:
 	player.velocity = Vector3.ZERO
 	player.health = player.max_health
 	player.aim = Vector3.RIGHT
+	player.facing = Vector3.RIGHT
 	_pattern_index = 0
 	player.clear_preparation()
 	player.infusion.clear()

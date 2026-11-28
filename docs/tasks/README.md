@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-039**). Agents update the status in
+to make a new one, using the next unused number (next: **T-040**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -63,6 +63,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | T-034 | [Rigged melee exchanges and contact feedback](completed/T-034-melee-exchanges.md) | codex |
 | T-035 | [Woven elemental infusion and integrated combat lab](completed/T-035-woven-infusion.md) | codex |
 | T-036 | [Fluid combat in the live shader lab](completed/T-036-shader-lab-combat.md) | codex |
+| T-039 | [Tie character movement facing to left stick / WASD](completed/T-039-movement-facing.md) | gemini |
 
 ## Ideas without tickets
 

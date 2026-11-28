@@ -188,8 +188,9 @@ func reset() -> void:
 	player.velocity = Vector3.ZERO
 	player.position = Vector3(-0.55, 0.0, 0.0)
 	player.aim = global_basis * Vector3.RIGHT
+	player.facing = player.aim
 	player._strike_aim = player.aim
-	player.visual.rotation.y = atan2(player.aim.x, player.aim.z)
+	player.visual.rotation.y = atan2(player.facing.x, player.facing.z)
 	player.health = player.max_health
 	player._feedback.reset()
 	player._cooldown_remaining = 0.0
@@ -229,6 +230,7 @@ func _physics_process(delta: float) -> void:
 	player.enable_player_input = live_controls and not input_blocked and not Input.is_physical_key_pressed(KEY_ALT)
 	if not live_controls:
 		player.aim = global_basis * Vector3.RIGHT
+		player.facing = player.aim
 		if mixed_loop and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()) and not mixed_pattern.is_empty():
 			request_attack(mixed_pattern[_pattern_index % mixed_pattern.length()] == "H")
 			_pattern_index += 1

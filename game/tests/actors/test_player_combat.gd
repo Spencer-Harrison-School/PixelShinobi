@@ -14,6 +14,11 @@ func before_each() -> void:
 	world.add_child(player)
 
 
+func after_each() -> void:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
+		Input.action_release(action)
+
+
 func test_all_15_t018_animation_clips_exist_on_player_model() -> void:
 	var expected: Array[StringName] = [
 		&"idle", &"run", &"dash",
@@ -101,3 +106,92 @@ func test_aim_change_during_startup_does_not_rotate_strike_or_slash() -> void:
 	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
 	assert_eq(player._strike_aim, Vector3.RIGHT)
 	assert_true((-player._slash_mesh.global_basis.z.normalized()).is_equal_approx(Vector3.RIGHT))
+
+
+func test_movement_input_rotates_visual_and_retains_facing_when_idle() -> void:
+	player.enable_player_input = true
+	player.aim = Vector3.LEFT
+	Input.action_press(&"move_right")
+	player._physics_process(1.0 / 60.0)
+	Input.action_release(&"move_right")
+
+	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+	# Changing aim while idle must not rotate the character visual away from last movement facing.
+	player.aim = Vector3.BACK
+	player._physics_process(1.0 / 60.0)
+	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+
+func test_attack_faces_aim_then_returns_to_movement_facing() -> void:
+	player.facing = Vector3.RIGHT
+	player.aim = Vector3.BACK
+	player._physics_process(1.0 / 60.0)
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.state, PlayerController.State.ATTACK)
+	assert_true(player._strike_aim.is_equal_approx(Vector3.BACK))
+	assert_almost_eq(player.visual.rotation.y, atan2(0.0, 1.0), 0.001)
+
+	var total: float = player.taijutsu.current_move.total_time()
+	player._physics_process(total + 0.05)
+	assert_eq(player.state, PlayerController.State.MOVE)
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+
+func test_prepared_jutsu_casts_along_aim_independent_of_movement_facing() -> void:
+	player.facing = Vector3.RIGHT
+	player.aim = Vector3.LEFT
+	var weave := WeaveResult.new()
+	weave.mode = WeaveResult.Mode.SINGLE
+	weave.right = [Sign.UP, Sign.RIGHT]
+	assert_true(player.resolve_weave_result(weave).is_match())
+
+	var cast_aims: Array[Vector3] = []
+	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, cast: JutsuCast) -> void: cast_aims.append(cast.aim))
+	assert_true(player.cast_prepared_jutsu())
+	assert_eq(cast_aims.size(), 1)
+	assert_true(cast_aims[0].is_equal_approx(Vector3.LEFT))
+	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
+
+
+func test_dash_faces_heading_or_current_facing_not_aim() -> void:
+	player.facing = Vector3.RIGHT
+	player.aim = Vector3.LEFT
+	assert_true(player.start_dash())
+	assert_true(player._dash_direction.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+	# Finish dash and reset cooldown to test moving dash direction.
+	player._physics_process(player.dash_duration + 0.01)
+	player._cooldown_remaining = 0.0
+	player.heading = Vector3.BACK
+	player.aim = Vector3.LEFT
+	assert_true(player.start_dash())
+	assert_true(player._dash_direction.is_equal_approx(Vector3.BACK))
+	assert_true(player.facing.is_equal_approx(Vector3.BACK))
+	assert_almost_eq(player.visual.rotation.y, atan2(0.0, 1.0), 0.001)
+
+
+func test_weave_updates_facing_from_movement_and_twin_weave_locks_facing() -> void:
+	player.enable_player_input = true
+	player.facing = Vector3.FORWARD
+	player.aim = Vector3.RIGHT
+	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	Input.action_press(&"move_left")
+	player._physics_process(1.0 / 60.0)
+	Input.action_release(&"move_left")
+	assert_true(player.facing.is_equal_approx(Vector3.LEFT))
+	assert_almost_eq(player.visual.rotation.y, atan2(-1.0, 0.0), 0.001)
+
+	player._on_weave_cancelled()
+	player._on_weave_started(WeaveResult.Mode.TWIN)
+	Input.action_press(&"move_right")
+	player._physics_process(1.0 / 60.0)
+	Input.action_release(&"move_right")
+	assert_true(player.facing.is_equal_approx(Vector3.LEFT))
+	assert_almost_eq(player.visual.rotation.y, atan2(-1.0, 0.0), 0.001)
+	player._on_weave_cancelled()
