@@ -16,7 +16,7 @@ import bpy
 from mathutils import Euler, Vector
 
 HERE = Path(__file__).resolve().parent
-FPS = 30
+FPS = 60
 OUTPUT = HERE.parents[2] / "game/actors/player/model/shinobi_mage.glb"
 EXPECTED_SLOTS = {
     "Cloak", "Trim", "Scarf", "ScarfShadeA", "ScarfShadeB", "ScarfShadeC",
@@ -917,6 +917,81 @@ def death(t):
     return pose, (0, 0, 0.08 * amount)
 
 
+
+def martial_strike(move):
+    """Authored five-pose vocabulary; phase landmarks agree with TaijutsuMove.
+
+    Neutral guard -> compressed preparation -> contact -> re-chamber -> guard.
+    Only vertical root motion; collision-owned travel is specified in martial_moves.json.
+    """
+    side = move["side"]
+    other = "L" if side == "R" else "R"
+    direction = 1 if side == "R" else -1
+    kind = move["kind"]
+    hand = move["style"] == "wing_chun"
+    heavy = move["input"] == 1
+    guard = {"Chest": (4, 0, direction * -5),
+             "UpperArm_L": (-28, 0, -8), "UpperArm_R": (-28, 0, 8),
+             "Forearm_L": (-75, 0, 5), "Forearm_R": (-75, 0, -5),
+             "Thigh_L": (-6, 0, -2), "Thigh_R": (-6, 0, 2),
+             "Shin_L": (9, 0, 0), "Shin_R": (9, 0, 0)}
+    windup = dict(guard)
+    contact = dict(guard)
+    rechamber = dict(guard)
+    power = 1.5 if heavy else 1.0
+    windup["Chest"] = (7, 0, -direction * (16 if heavy else 7))
+    if hand:
+        # Centerline strike: support legs stay compressed, rotation comes from hips/chest.
+        contact["Hips"] = (0, 0, direction * (12 if heavy else 5))
+        contact["Chest"] = (5, 0, direction * (18 if heavy else 7))
+        extension = -85 if kind != "low_palm" else -64
+        contact["UpperArm_" + side] = (extension, 0, direction * -5)
+        contact["Forearm_" + side] = (-8, 0, 0)
+        contact["Hand_" + side] = ((-18 if "palm" in kind else 0), 0, direction * (12 if kind == "vertical_punch" else 0))
+        contact["UpperArm_" + other] = (-42, 0, -direction * 8)
+        contact["Forearm_" + other] = (-66, 0, 0)
+        if kind == "elbow":
+            contact["UpperArm_" + side] = (-75, direction * 18, direction * -40)
+            contact["Forearm_" + side] = (-110, 0, 0)
+        windup["UpperArm_" + side] = (-18, 0, direction * 12)
+        rechamber["Forearm_" + side] = (-95, 0, 0)
+    else:
+        windup["Thigh_" + side] = (-50, 0, 0)
+        windup["Shin_" + side] = (95, 0, 0)
+        contact["Hips"] = (0, 0, direction * (35 if kind in {"roundhouse", "side_kick"} else 8))
+        contact["Chest"] = (-9, 0, -direction * 12)
+        contact["Thigh_" + side] = (-88, 0, direction * (20 if kind in {"roundhouse", "side_kick"} else 0))
+        contact["Shin_" + side] = (8, 0, 0)
+        contact["Foot_" + side] = (-12, 0, 0)
+        contact["UpperArm_" + side] = (12, 0, direction * 35)
+        if kind == "knee":
+            contact["Thigh_" + side] = (-105, 0, 0)
+            contact["Shin_" + side] = (115, 0, 0)
+        if kind in {"spinning_kick", "back_kick"}:
+            contact["Root"] = (0, 0, direction * 180)
+            contact["Thigh_" + side] = (78, 0, direction * 12)
+            contact["Chest"] = (15, 0, 0)
+        rechamber["Thigh_" + side] = (-40, 0, 0)
+        rechamber["Shin_" + side] = (85, 0, 0)
+    keys = [(0.0, guard), (0.23, windup), (0.35, contact),
+            (0.50, contact), (0.69, rechamber), (1.0, guard)]
+    if kind == "spinning_kick":
+        # Continue the turn, with quaternion hemisphere continuity maintained by the baker.
+        rechamber["Root"] = (0, 0, direction * 270)
+        keys[-1] = (1.0, dict(guard, Root=(0, 0, direction * 360)))
+    def sample(t):
+        for (ta, a), (tb, b) in zip(keys, keys[1:]):
+            if t <= tb:
+                weight = smooth((t - ta) / (tb - ta))
+                pose = {bone: _lerp_vec3(a.get(bone, (0, 0, 0)), b.get(bone, (0, 0, 0)), weight)
+                        for bone in set(a) | set(b)}
+                energy = sin(pi * t) * power
+                add_secondary(pose, t * 2 * pi, energy)
+                return pose, (0, 0, -0.015 * sin(pi * t))
+        return guard, (0, 0, 0)
+    return sample
+
+
 def animate(rig):
     clips = [
         ("idle", 2.0, True, idle), ("run", 0.8, True, run), ("dash", 0.3, False, dash),
@@ -932,6 +1007,10 @@ def animate(rig):
         ("cast_release", 0.5, False, cast_release), ("hit", 0.4, False, hit),
         ("death", 1.0, False, death),
     ]
+    martial = json.loads((HERE / "martial_moves.json").read_text())
+    for move in martial["moves"]:
+        duration = move["startup"] + move["active"] + move["recovery"]
+        clips.append((move["animation"], duration, False, martial_strike(move)))
     rig.animation_data_create()
     manifest = []
     for name, duration, loop, sampler in clips:

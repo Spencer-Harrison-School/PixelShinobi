@@ -1,7 +1,7 @@
 # T-033: Two martial arts animation libraries
 
 - **Owner:** codex
-- **Status:** todo
+- **Status:** review
 - **Branch:** `codex/T-033-martial-animation-library`
 - **Depends on:** T-32
 
@@ -31,3 +31,5 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 ## Notes
 
 - 2026-11-28: Authorized by human instruction to implement the agreed plan. No locked design document edits.
+
+- 2026-11-28: Added 24 authored phase-aligned clips at 60 fps, two twelve-move Resource libraries and a reproducible actual-model pixel lab. All 39 exported clips pass rig/material/finite-pose validation; 106 GUT tests pass. Forward+ captures run on RTX 4060. These authored libraries are an initial playable art pass; human visual acceptance and final contact/footwork polish remain open. Player body collision now includes enemies to prevent attack travel passing through targets.
