@@ -48,3 +48,5 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - 2026-11-28: Integrated independent review complete (131/131 tests rerun by reviewer). See `art/renders/fluid_combat/REVIEW.txt` and captures/timing JSON for evidence and remaining human acceptance. No merge performed.
 
 - 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.
+
+- Merged implementation: main merge `3c82be8` (2026-11-28), including T-036 live shader lab. Human visual/controller acceptance remains open; no unsupported art-quality signoff is implied by merge.

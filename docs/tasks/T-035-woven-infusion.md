@@ -72,3 +72,5 @@ Prepared casting uses the current fixed sign recipes; reusable gesture recogniti
 - 2026-11-28: Completed infusion, prepared fixed-recipe casts, HUD and lab integration. Final import, reproducible Blender export, all 39 clip validations, 131 GUT tests and independent review pass. Committed as the final stacked implementation branch; human merge and visual/controller acceptance remain pending.
 
 - 2026-11-28: Human requested merge to main together with T-036 shader-lab integration. Implementation/review complete; remaining human visual/controller acceptance is still open, so status remains review.
+
+- Merged implementation: main merge `3c82be8` (2026-11-28), including T-036 live shader lab. Human visual/controller acceptance remains open; no unsupported art-quality signoff is implied by merge.

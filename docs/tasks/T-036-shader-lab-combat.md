@@ -43,3 +43,5 @@ Wire both martial arts libraries, shared free chaining, rigged exchanges and tim
 - Human explicitly requested merging this integration and the stacked T-032–T-035 changes to main on 2026-11-28; this supersedes the usual human-only merge workflow for this delivery. Earlier art/controller acceptance checkboxes are not treated as implicitly approved.
 
 - Handoff scope: update T-032–T-035 ticket merge notes/acceptance checkboxes with the explicit merge authorization, without marking pending human visual acceptance complete.
+
+- Merged to main as `3c82be8` on 2026-11-28 after explicit human authorization. Import and all 145 GUT tests pass in the main worktree. Shader lab launched from `C:/Users/Spenc/Projects/PixelMages-integration-main`.
