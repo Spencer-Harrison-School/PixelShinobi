@@ -1,0 +1,1237 @@
+class_name ShaderLabController
+extends Node3D
+## Live hot-reloading 3D pixel-art Shader Lab:
+## - Watches .gdshader files on disk (ShaderHotReloader) and updates materials within ~0.2s
+## - Plays all 15 T-018 Shinobi Mage animations (plus Attack Combo Loop, slow-mo, timeline scrub)
+## - Supports Paired (Body Overlay + Attack Slash Arc), Model Overlay (next_pass),
+##   Model Surface Replace, and Attack Arc Only modes
+## - Auto-generates live uniform sliders & color pickers from the active shader on every reload
+
+enum TargetMode {
+	PAIRED_ATTACK = 0,
+	MODEL_OVERLAY = 1,
+	MODEL_REPLACE = 2,
+	ATTACK_ARC_ONLY = 3,
+}
+
+enum ModelMode {
+	SHINOBI_MAGE = 0,
+	GRUNT_DUMMY = 1,
+	ARC_ONLY = 2,
+}
+
+const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
+const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
+const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshader"
+
+const NATURE_PATHS: Array[String] = [
+	"res://data/natures/ember.tres",
+	"res://data/natures/tide.tres",
+	"res://data/natures/spark.tres",
+]
+
+const ALL_CLIPS: Array[StringName] = [
+	&"light_1",
+	&"light_2",
+	&"light_3",
+	&"launcher",
+	&"guard_break",
+	&"charged_heavy",
+	&"dash_strike",
+	&"weave",
+	&"twin_weave",
+	&"cast_release",
+	&"idle",
+	&"run",
+	&"dash",
+	&"hit",
+	&"death",
+]
+
+const COMBO_CLIPS: Array[StringName] = [
+	&"light_1",
+	&"light_2",
+	&"light_3",
+	&"launcher",
+	&"guard_break",
+	&"charged_heavy",
+	&"dash_strike",
+]
+
+const RESOLUTION_PRESETS: Array[Vector2i] = [
+	Vector2i(640, 360),
+	Vector2i(320, 180),
+	Vector2i(960, 540),
+]
+
+@export var render_controller: PixelRenderController
+@export var camera_controller: PixelCameraController
+@export var lighting_controller: EnvironmentLightingController
+@export var edge_pass: EdgePass
+@export var nature_renderer: ShinobiNatureRenderer
+@export var hot_reloader: ShaderHotReloader
+@export var model_turntable: Node3D
+@export var camera_rig: Node3D
+@export var ui_root: Control
+
+var _profile: VisualStyleProfile
+var _natures: Array[Nature] = []
+var _nature_index: int = 0
+var _res_index: int = 0
+
+var _target_mode: int = TargetMode.PAIRED_ATTACK
+var _model_mode: int = ModelMode.SHINOBI_MAGE
+var _active_shader_path: String = DEFAULT_ARC_SHADER
+var _shader_files: PackedStringArray = PackedStringArray()
+
+var _shinobi_instance: Node3D
+var _grunt_dummy: Node3D
+var _anim_player: AnimationPlayer
+var _slash_arc_pivot: Node3D
+var _slash_arc_mesh: MeshInstance3D
+var _accent_light: OmniLight3D
+
+var _body_overlay_mat: ShaderMaterial
+var _arc_shader_mat: ShaderMaterial
+var _replace_shader_mat: ShaderMaterial
+var _saved_surface_mats: Dictionary = {} # instance_id -> Array[Material]
+
+var _combo_loop_enabled: bool = true
+var _combo_index: int = 0
+var _current_clip: StringName = &"light_1"
+var _is_playing: bool = true
+var _playback_speed: float = 0.75
+var _attack_progress: float = 0.0
+var _auto_spin: bool = false
+var _dragging_orbit: bool = false
+var _last_drag_x: float = 0.0
+var _ui_visible: bool = true
+var _reload_flash_timer: float = 0.0
+var _last_reload_text: String = "Watching game/render/shaders/lab/*.gdshader"
+
+# UI references
+var _left_panel: PanelContainer
+var _right_panel: PanelContainer
+var _status_banner: PanelContainer
+var _status_label: Label
+var _status_style: StyleBoxFlat
+var _shader_option: OptionButton
+var _target_option: OptionButton
+var _model_option: OptionButton
+var _combo_check: CheckBox
+var _play_button: Button
+var _speed_slider: HSlider
+var _speed_value_lbl: Label
+var _scrub_slider: HSlider
+var _scrub_value_lbl: Label
+var _zoom_slider: HSlider
+var _zoom_value_lbl: Label
+var _spin_check: CheckBox
+var _res_button: Button
+var _anim_buttons: Dictionary = {} # StringName -> Button
+var _nature_buttons: Array[Button] = []
+var _uniforms_vbox: VBoxContainer
+var _syncing_scrub: bool = false
+
+var _capture_dir: String = ""
+var _capture_started: bool = false
+
+
+func _ready() -> void:
+	_parse_cli_args()
+	_setup_profile()
+	_load_natures()
+	_setup_materials()
+	_spawn_models_and_vfx()
+	_setup_hot_reloader()
+	_build_lab_ui()
+	_apply_nature_index(0)
+	_apply_target_mode()
+	_rebuild_uniform_inspector()
+	_play_clip(COMBO_CLIPS[0], true)
+
+	if lighting_controller != null:
+		lighting_controller.apply_profile()
+	if edge_pass != null:
+		edge_pass.apply_profile()
+
+	if not _capture_dir.is_empty():
+		call_deferred("_run_capture_sequence")
+
+
+func _process(delta: float) -> void:
+	if _auto_spin and model_turntable != null:
+		model_turntable.rotation.y += delta * 0.55
+
+	if _reload_flash_timer > 0.0:
+		_reload_flash_timer = maxf(0.0, _reload_flash_timer - delta)
+		_update_status_banner_style()
+
+	_update_animation_and_attack_progress(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging_orbit = mb.pressed
+			_last_drag_x = mb.position.x
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_adjust_zoom(-0.6)
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_adjust_zoom(0.6)
+	elif event is InputEventMouseMotion and _dragging_orbit:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		var dx: float = mm.position.x - _last_drag_x
+		_last_drag_x = mm.position.x
+		if model_turntable != null:
+			model_turntable.rotation.y += dx * 0.01
+	elif event is InputEventKey:
+		var ke: InputEventKey = event as InputEventKey
+		if not ke.pressed or ke.echo:
+			return
+		match ke.keycode:
+			KEY_SPACE:
+				_toggle_play_pause()
+			KEY_TAB:
+				_apply_nature_index((_nature_index + 1) % maxi(1, _natures.size()))
+			KEY_Q:
+				if model_turntable != null:
+					model_turntable.rotation.y -= 0.35
+			KEY_E:
+				if model_turntable != null:
+					model_turntable.rotation.y += 0.35
+			KEY_R:
+				if hot_reloader != null:
+					hot_reloader.force_reload_all()
+			KEY_F1:
+				_cycle_resolution()
+			KEY_H:
+				_ui_visible = not _ui_visible
+				if _left_panel != null:
+					_left_panel.visible = _ui_visible
+				if _right_panel != null:
+					_right_panel.visible = _ui_visible
+
+
+func set_target_mode(mode: int) -> void:
+	_target_mode = clampi(mode, TargetMode.PAIRED_ATTACK, TargetMode.ATTACK_ARC_ONLY)
+	if _target_option != null and _target_option.selected != _target_mode:
+		_target_option.select(_target_mode)
+	_apply_target_mode()
+	_rebuild_uniform_inspector()
+
+
+func set_model_mode(mode: int) -> void:
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.ARC_ONLY)
+	if _model_option != null and _model_option.selected != _model_mode:
+		_model_option.select(_model_mode)
+	if _shinobi_instance != null:
+		_shinobi_instance.visible = (_model_mode == ModelMode.SHINOBI_MAGE)
+	if _grunt_dummy != null:
+		_grunt_dummy.visible = (_model_mode == ModelMode.GRUNT_DUMMY)
+	_apply_target_mode()
+
+
+func select_shader_path(res_path: String) -> void:
+	if res_path.is_empty():
+		return
+	_active_shader_path = res_path
+	_apply_target_mode()
+	_rebuild_uniform_inspector()
+	if _shader_option != null:
+		for i: int in range(_shader_files.size()):
+			if _shader_files[i] == res_path:
+				_shader_option.select(i)
+				break
+
+
+func play_animation_clip(clip: StringName, disable_combo: bool = true) -> void:
+	if disable_combo:
+		_combo_loop_enabled = false
+		if _combo_check != null:
+			_combo_check.button_pressed = false
+	_play_clip(clip, true)
+
+
+func get_inspected_material() -> ShaderMaterial:
+	match _target_mode:
+		TargetMode.PAIRED_ATTACK:
+			return _body_overlay_mat if _active_shader_path == DEFAULT_BODY_SHADER else _arc_shader_mat
+		TargetMode.MODEL_OVERLAY:
+			return _body_overlay_mat
+		TargetMode.MODEL_REPLACE:
+			return _replace_shader_mat
+		TargetMode.ATTACK_ARC_ONLY:
+			return _arc_shader_mat
+	return _arc_shader_mat
+
+
+func _setup_profile() -> void:
+	var base: VisualStyleProfile = render_controller.style_profile if render_controller != null else null
+	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
+	_profile.internal_resolution = RESOLUTION_PRESETS[0]
+	_profile.camera_pitch_degrees = 35.0
+	_profile.ortho_size = 5.4
+	_profile.volumetric_fog_enabled = false
+	_profile.fog_enabled = false
+	_profile.bloom_enabled = true
+	_profile.bloom_strength = 0.22
+	_profile.bloom_hdr_threshold = 1.08
+
+	if render_controller != null:
+		render_controller.style_profile = _profile
+	if camera_controller != null:
+		camera_controller.style_profile = _profile
+	if lighting_controller != null:
+		lighting_controller.style_profile = _profile
+	if edge_pass != null:
+		edge_pass.style_profile = _profile
+	if nature_renderer != null:
+		nature_renderer.style_profile = _profile
+
+
+func _load_natures() -> void:
+	_natures.clear()
+	for path: String in NATURE_PATHS:
+		if ResourceLoader.exists(path):
+			var res: Resource = load(path)
+			if res is Nature:
+				_natures.append(res as Nature)
+
+
+func _setup_materials() -> void:
+	_body_overlay_mat = ShaderMaterial.new()
+	_body_overlay_mat.render_priority = 12
+	_arc_shader_mat = ShaderMaterial.new()
+	_arc_shader_mat.render_priority = 16
+	_replace_shader_mat = ShaderMaterial.new()
+	_replace_shader_mat.render_priority = 0
+
+
+func _spawn_models_and_vfx() -> void:
+	if model_turntable == null:
+		model_turntable = Node3D.new()
+		model_turntable.name = "ModelTurntable"
+		add_child(model_turntable)
+
+	# 1. Rigged Shinobi Mage (all 15 T-018 animations).
+	if ResourceLoader.exists(SHINOBI_GLB_PATH):
+		var packed: PackedScene = load(SHINOBI_GLB_PATH) as PackedScene
+		if packed != null:
+			_shinobi_instance = packed.instantiate() as Node3D
+			_shinobi_instance.name = "ShinobiMage"
+			model_turntable.add_child(_shinobi_instance)
+			_anim_player = _find_animation_player(_shinobi_instance)
+			if nature_renderer != null:
+				nature_renderer.bind_model(_shinobi_instance)
+
+	# 2. Grunt Dummy model (for previewing enemy/hit/status shaders).
+	_grunt_dummy = _build_grunt_dummy()
+	_grunt_dummy.visible = false
+	model_turntable.add_child(_grunt_dummy)
+
+	# 3. Sweeping 3D Crescent Attack Slash Arc attached to the turntable.
+	_slash_arc_pivot = Node3D.new()
+	_slash_arc_pivot.name = "SlashArcPivot"
+	_slash_arc_pivot.position = Vector3(0.0, 0.98, 0.0)
+	model_turntable.add_child(_slash_arc_pivot)
+
+	_slash_arc_mesh = MeshInstance3D.new()
+	_slash_arc_mesh.name = "SlashArcMesh"
+	_slash_arc_mesh.mesh = _build_crescent_arc_mesh(0.56, 1.85, 225.0, 40)
+	_slash_arc_mesh.material_override = _arc_shader_mat
+	_slash_arc_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_slash_arc_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_slash_arc_pivot.add_child(_slash_arc_mesh)
+
+	# 4. Nature-tinted accent light near the model so wet floor SSR & rim catch attack glow.
+	_accent_light = OmniLight3D.new()
+	_accent_light.name = "AttackAccentLight"
+	_accent_light.position = Vector3(0.0, 1.25, 0.95)
+	_accent_light.light_energy = 1.65
+	_accent_light.omni_range = 6.5
+	_accent_light.omni_attenuation = 1.4
+	_accent_light.shadow_enabled = false
+	model_turntable.add_child(_accent_light)
+
+	_cache_original_model_materials(_shinobi_instance)
+	_cache_original_model_materials(_grunt_dummy)
+
+
+func _build_grunt_dummy() -> Node3D:
+	var root := Node3D.new()
+	root.name = "GruntDummy"
+
+	var body_mat := StylizedMaterial.new()
+	body_mat.base_color = Color(0.46, 0.50, 0.36, 1.0)
+	body_mat.rim_strength = 0.18
+	body_mat.apply_profile(_profile)
+
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.28
+	cyl.bottom_radius = 0.44
+	cyl.height = 1.25
+	cyl.radial_segments = 16
+	body.mesh = cyl
+	body.material_override = body_mat
+	body.position = Vector3(0.0, 0.625, 0.0)
+	root.add_child(body)
+
+	var head := MeshInstance3D.new()
+	head.name = "Head"
+	var sph := SphereMesh.new()
+	sph.radius = 0.28
+	sph.height = 0.56
+	head.mesh = sph
+	head.material_override = body_mat.duplicate() as StylizedMaterial
+	head.position = Vector3(0.0, 1.46, 0.0)
+	root.add_child(head)
+	return root
+
+
+func _build_crescent_arc_mesh(inner_r: float, outer_r: float, sweep_deg: float, segments: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half_rad: float = deg_to_rad(sweep_deg * 0.5)
+	for i: int in range(segments):
+		var t0: float = float(i) / float(segments)
+		var t1: float = float(i + 1) / float(segments)
+		var a0: float = lerpf(-half_rad, half_rad, t0)
+		var a1: float = lerpf(-half_rad, half_rad, t1)
+
+		var in0 := Vector3(sin(a0) * inner_r, 0.0, cos(a0) * inner_r)
+		var out0 := Vector3(sin(a0) * outer_r, 0.0, cos(a0) * outer_r)
+		var in1 := Vector3(sin(a1) * inner_r, 0.0, cos(a1) * inner_r)
+		var out1 := Vector3(sin(a1) * outer_r, 0.0, cos(a1) * outer_r)
+
+		# Triangle 1
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t0, 0.0))
+		st.add_vertex(in0)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t0, 1.0))
+		st.add_vertex(out0)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t1, 1.0))
+		st.add_vertex(out1)
+
+		# Triangle 2
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t0, 0.0))
+		st.add_vertex(in0)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t1, 1.0))
+		st.add_vertex(out1)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(t1, 0.0))
+		st.add_vertex(in1)
+	return st.commit()
+
+
+func _setup_hot_reloader() -> void:
+	if hot_reloader == null:
+		hot_reloader = ShaderHotReloader.new()
+		hot_reloader.name = "ShaderHotReloader"
+		add_child(hot_reloader)
+	if not hot_reloader.shader_reloaded.is_connected(_on_shader_reloaded):
+		hot_reloader.shader_reloaded.connect(_on_shader_reloaded)
+	if not hot_reloader.shader_reload_failed.is_connected(_on_shader_reload_failed):
+		hot_reloader.shader_reload_failed.connect(_on_shader_reload_failed)
+	if not hot_reloader.lab_files_changed.is_connected(_on_lab_files_changed):
+		hot_reloader.lab_files_changed.connect(_on_lab_files_changed)
+
+	_shader_files = hot_reloader.discover_lab_shaders()
+	for p: String in _shader_files:
+		hot_reloader.watch_shader(p)
+	if not _shader_files.is_empty() and not _shader_files.has(_active_shader_path):
+		_active_shader_path = _shader_files[0]
+
+
+func _apply_target_mode() -> void:
+	if hot_reloader == null:
+		return
+	hot_reloader.unbind_material(_body_overlay_mat)
+	hot_reloader.unbind_material(_arc_shader_mat)
+	hot_reloader.unbind_material(_replace_shader_mat)
+
+	var active_model: Node3D = _shinobi_instance if _model_mode == ModelMode.SHINOBI_MAGE else _grunt_dummy
+	_restore_model_materials(_shinobi_instance)
+	_restore_model_materials(_grunt_dummy)
+
+	match _target_mode:
+		TargetMode.PAIRED_ATTACK:
+			var body_path: String = DEFAULT_BODY_SHADER if FileAccess.file_exists(ProjectSettings.globalize_path(DEFAULT_BODY_SHADER)) else _active_shader_path
+			var arc_path: String = DEFAULT_ARC_SHADER if FileAccess.file_exists(ProjectSettings.globalize_path(DEFAULT_ARC_SHADER)) else _active_shader_path
+			hot_reloader.bind_material(body_path, _body_overlay_mat)
+			hot_reloader.bind_material(arc_path, _arc_shader_mat)
+			if _model_mode != ModelMode.ARC_ONLY:
+				_set_model_next_pass(active_model, _body_overlay_mat)
+			if _slash_arc_mesh != null:
+				_slash_arc_mesh.visible = true
+				_slash_arc_mesh.material_override = _arc_shader_mat
+		TargetMode.MODEL_OVERLAY:
+			hot_reloader.bind_material(_active_shader_path, _body_overlay_mat)
+			if _model_mode != ModelMode.ARC_ONLY:
+				_set_model_next_pass(active_model, _body_overlay_mat)
+			if _slash_arc_mesh != null:
+				_slash_arc_mesh.visible = false
+		TargetMode.MODEL_REPLACE:
+			hot_reloader.bind_material(_active_shader_path, _replace_shader_mat)
+			if _model_mode != ModelMode.ARC_ONLY:
+				_replace_model_materials(active_model, _replace_shader_mat)
+			if _slash_arc_mesh != null:
+				_slash_arc_mesh.visible = false
+		TargetMode.ATTACK_ARC_ONLY:
+			hot_reloader.bind_material(_active_shader_path, _arc_shader_mat)
+			if _slash_arc_mesh != null:
+				_slash_arc_mesh.visible = true
+				_slash_arc_mesh.material_override = _arc_shader_mat
+
+	_sync_nature_colors_to_shaders()
+
+
+func _cache_original_model_materials(root: Node) -> void:
+	if root == null:
+		return
+	if root is MeshInstance3D:
+		var mi: MeshInstance3D = root as MeshInstance3D
+		var arr: Array[Material] = []
+		if mi.mesh != null:
+			for i: int in range(mi.mesh.get_surface_count()):
+				var m: Material = mi.get_surface_override_material(i)
+				if m == null:
+					m = mi.mesh.surface_get_material(i)
+				if m != null:
+					m = m.duplicate() as Material
+					mi.set_surface_override_material(i, m)
+				arr.append(m)
+		_saved_surface_mats[mi.get_instance_id()] = {
+			"override": mi.material_override,
+			"surfaces": arr,
+		}
+	for child: Node in root.get_children():
+		_cache_original_model_materials(child)
+
+
+func _restore_model_materials(root: Node) -> void:
+	if root == null:
+		return
+	if root is MeshInstance3D:
+		var mi: MeshInstance3D = root as MeshInstance3D
+		var id: int = mi.get_instance_id()
+		if _saved_surface_mats.has(id):
+			var rec: Dictionary = _saved_surface_mats[id] as Dictionary
+			mi.material_override = rec["override"] as Material
+			var surfaces: Array = rec["surfaces"] as Array
+			for i: int in range(surfaces.size()):
+				var mat: Material = surfaces[i] as Material
+				if mat != null:
+					mat.next_pass = null
+				mi.set_surface_override_material(i, mat)
+		elif mi.material_override != null:
+			mi.material_override.next_pass = null
+	for child: Node in root.get_children():
+		_restore_model_materials(child)
+
+
+func _set_model_next_pass(root: Node, overlay: Material) -> void:
+	if root == null:
+		return
+	if root is MeshInstance3D:
+		var mi: MeshInstance3D = root as MeshInstance3D
+		if mi.material_override != null:
+			mi.material_override.next_pass = overlay
+		elif mi.mesh != null:
+			for i: int in range(mi.mesh.get_surface_count()):
+				var mat: Material = mi.get_surface_override_material(i)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(i)
+					if mat != null:
+						mat = mat.duplicate() as Material
+						mi.set_surface_override_material(i, mat)
+				if mat != null:
+					mat.next_pass = overlay
+	for child: Node in root.get_children():
+		_set_model_next_pass(child, overlay)
+
+
+func _replace_model_materials(root: Node, replacement: Material) -> void:
+	if root == null:
+		return
+	if root is MeshInstance3D:
+		(root as MeshInstance3D).material_override = replacement
+	for child: Node in root.get_children():
+		_replace_model_materials(child, replacement)
+
+
+func _apply_nature_index(idx: int) -> void:
+	if _natures.is_empty():
+		return
+	_nature_index = clampi(idx, 0, _natures.size() - 1)
+	var nat: Nature = _natures[_nature_index]
+	if nature_renderer != null and _shinobi_instance != null:
+		nature_renderer.apply_nature(nat)
+		# Refresh cached base mats so target modes keep the updated nature palette!
+		_saved_surface_mats.clear()
+		_cache_original_model_materials(_shinobi_instance)
+		_cache_original_model_materials(_grunt_dummy)
+		_apply_target_mode()
+	else:
+		_sync_nature_colors_to_shaders()
+
+	for i: int in range(_nature_buttons.size()):
+		var btn: Button = _nature_buttons[i]
+		btn.modulate = Color(1.15, 1.15, 1.15, 1.0) if i == _nature_index else Color(0.70, 0.72, 0.78, 0.90)
+
+
+func _sync_nature_colors_to_shaders() -> void:
+	var primary: Color = Color(1.0, 0.44, 0.14, 1.0)
+	var secondary: Color = Color(1.0, 0.90, 0.56, 1.0)
+	if _nature_index >= 0 and _nature_index < _natures.size():
+		var nat: Nature = _natures[_nature_index]
+		primary = nat.effect_color
+		secondary = primary.lightened(0.55)
+		if nat.id == &"tide":
+			secondary = Color(0.74, 0.96, 1.0, 1.0)
+		elif nat.id == &"spark":
+			secondary = Color(1.0, 0.98, 0.72, 1.0)
+	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
+		if mat == null:
+			continue
+		mat.set_shader_parameter("primary_color", primary)
+		mat.set_shader_parameter("secondary_color", secondary)
+	if _accent_light != null:
+		_accent_light.light_color = primary.lightened(0.18)
+	_rebuild_uniform_inspector()
+
+
+func _play_clip(clip: StringName, restart: bool = true) -> void:
+	_current_clip = clip
+	_configure_arc_orientation_for_clip(clip)
+	if _anim_player != null and _anim_player.has_animation(clip):
+		_anim_player.speed_scale = _playback_speed if _is_playing else 0.0
+		_anim_player.play(clip, 0.06)
+		if restart:
+			_anim_player.seek(0.0, true)
+	_attack_progress = 0.0
+	_update_anim_button_highlights()
+
+
+func _configure_arc_orientation_for_clip(clip: StringName) -> void:
+	if _slash_arc_pivot == null:
+		return
+	_slash_arc_pivot.position = Vector3(0.0, 0.98, 0.0)
+	_slash_arc_pivot.scale = Vector3.ONE
+	match clip:
+		&"light_1":
+			_slash_arc_pivot.rotation_degrees = Vector3(8.0, 0.0, 14.0)
+		&"light_2":
+			_slash_arc_pivot.rotation_degrees = Vector3(-8.0, 15.0, -162.0)
+			_slash_arc_pivot.position.y = 1.06
+		&"light_3":
+			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 90.0, 86.0)
+			_slash_arc_pivot.position = Vector3(0.0, 1.15, 0.25)
+			_slash_arc_pivot.scale = Vector3(1.12, 1.12, 1.12)
+		&"launcher":
+			_slash_arc_pivot.rotation_degrees = Vector3(-18.0, 10.0, -64.0)
+			_slash_arc_pivot.position.y = 1.05
+		&"guard_break":
+			_slash_arc_pivot.rotation_degrees = Vector3(14.0, 0.0, -24.0)
+			_slash_arc_pivot.scale = Vector3(1.18, 1.18, 1.18)
+		&"charged_heavy":
+			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 4.0)
+			_slash_arc_pivot.scale = Vector3(1.30, 1.30, 1.30)
+		&"dash_strike":
+			_slash_arc_pivot.rotation_degrees = Vector3(24.0, 0.0, 8.0)
+			_slash_arc_pivot.position = Vector3(0.0, 0.90, 0.30)
+			_slash_arc_pivot.scale = Vector3(1.15, 1.15, 1.25)
+		_:
+			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+			_slash_arc_pivot.position.y = 1.12
+			_slash_arc_pivot.scale = Vector3(0.86, 0.86, 0.86)
+
+
+func _update_animation_and_attack_progress(delta: float) -> void:
+	if _anim_player != null and _anim_player.has_animation(_current_clip):
+		var anim: Animation = _anim_player.get_animation(_current_clip)
+		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
+		if _is_playing:
+			_anim_player.speed_scale = _playback_speed
+			if not _anim_player.is_playing():
+				if _combo_loop_enabled:
+					_combo_index = (_combo_index + 1) % COMBO_CLIPS.size()
+					_play_clip(COMBO_CLIPS[_combo_index], true)
+				else:
+					_play_clip(_current_clip, true)
+			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
+		else:
+			_anim_player.speed_scale = 0.0
+	else:
+		if _is_playing:
+			_attack_progress = fmod(_attack_progress + delta * _playback_speed * 1.15, 1.0)
+
+	# Spin the cyclone ring dynamically during charged_heavy.
+	if _slash_arc_pivot != null and _current_clip == &"charged_heavy":
+		_slash_arc_pivot.rotation.y = _attack_progress * TAU * 1.5
+
+	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
+		if mat != null:
+			mat.set_shader_parameter("attack_progress", _attack_progress)
+
+	if _accent_light != null:
+		var pulse: float = sin(_attack_progress * PI)
+		_accent_light.light_energy = 1.1 + pulse * 1.85
+
+	if _scrub_slider != null and _is_playing:
+		_syncing_scrub = true
+		_scrub_slider.value = _attack_progress
+		if _scrub_value_lbl != null:
+			_scrub_value_lbl.text = "%d%%" % roundi(_attack_progress * 100.0)
+		_syncing_scrub = false
+
+
+func _on_shader_reloaded(res_path: String, _shader: Shader, ts: String) -> void:
+	_last_reload_text = "RELOADED %s at %s" % [res_path.get_file(), ts]
+	_reload_flash_timer = 1.6
+	_sync_nature_colors_to_shaders()
+	_update_status_banner_style()
+	_rebuild_uniform_inspector()
+
+
+func _on_shader_reload_failed(res_path: String, reason: String) -> void:
+	_last_reload_text = "RELOAD ERROR (%s): %s" % [res_path.get_file(), reason]
+	_reload_flash_timer = 0.0
+	_update_status_banner_style(true)
+
+
+func _on_lab_files_changed(paths: PackedStringArray) -> void:
+	_shader_files = paths
+	for p: String in paths:
+		hot_reloader.watch_shader(p)
+	_populate_shader_dropdown()
+
+
+func _toggle_play_pause() -> void:
+	_is_playing = not _is_playing
+	if _play_button != null:
+		_play_button.text = "Pause [Space]" if _is_playing else "Play [Space]"
+
+
+func _adjust_zoom(delta_size: float) -> void:
+	if _profile == null:
+		return
+	_profile.ortho_size = clampf(_profile.ortho_size + delta_size, 3.2, 18.0)
+	if _zoom_slider != null:
+		_zoom_slider.set_value_no_signal(_profile.ortho_size)
+	if _zoom_value_lbl != null:
+		_zoom_value_lbl.text = "%.1f" % _profile.ortho_size
+
+
+func _cycle_resolution() -> void:
+	_res_index = (_res_index + 1) % RESOLUTION_PRESETS.size()
+	var res: Vector2i = RESOLUTION_PRESETS[_res_index]
+	if _profile != null:
+		_profile.internal_resolution = res
+	if _res_button != null:
+		_res_button.text = "%dx%d [F1]" % [res.x, res.y]
+
+
+func _build_lab_ui() -> void:
+	if ui_root == null:
+		return
+
+	# Top-center live Hot-Reload status banner.
+	_status_banner = PanelContainer.new()
+	_status_banner.name = "HotReloadBanner"
+	_status_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_status_banner.anchor_left = 0.5
+	_status_banner.anchor_right = 0.5
+	_status_banner.offset_left = -280.0
+	_status_banner.offset_right = 280.0
+	_status_banner.offset_top = 14.0
+	_status_banner.offset_bottom = 48.0
+	_status_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_style = _panel_style(Color(0.06, 0.09, 0.14, 0.90), Color(0.32, 0.72, 0.58, 0.72))
+	_status_banner.add_theme_stylebox_override("panel", _status_style)
+	ui_root.add_child(_status_banner)
+
+	_status_label = Label.new()
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_status_label.add_theme_font_size_override("font_size", 14)
+	_status_label.add_theme_color_override("font_color", Color(0.84, 0.98, 0.90, 1.0))
+	_status_label.text = "HOT RELOAD ACTIVE  •  " + _last_reload_text
+	_status_banner.add_child(_status_label)
+
+	# LEFT SIDEBAR: Model, Nature, Animations, Playback, Camera.
+	_left_panel = PanelContainer.new()
+	_left_panel.name = "AnimationControlPanel"
+	_left_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	_left_panel.offset_left = 16.0
+	_left_panel.offset_top = 16.0
+	_left_panel.offset_right = 342.0
+	_left_panel.offset_bottom = -16.0
+	_left_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.12, 0.90), Color(0.42, 0.56, 0.82, 0.60)))
+	ui_root.add_child(_left_panel)
+
+	var l_margin := _make_margin(12)
+	_left_panel.add_child(l_margin)
+
+	var l_scroll := ScrollContainer.new()
+	l_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	l_margin.add_child(l_scroll)
+
+	var l_vbox := VBoxContainer.new()
+	l_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l_vbox.add_theme_constant_override("separation", 7)
+	l_scroll.add_child(l_vbox)
+
+	l_vbox.add_child(_make_section_title("LIVE SHADER LAB  •  MODEL & ANIMATIONS"))
+
+	# Model selector
+	var model_row := HBoxContainer.new()
+	model_row.add_theme_constant_override("separation", 6)
+	l_vbox.add_child(model_row)
+	var m_lbl := _make_small_label("Model:")
+	m_lbl.custom_minimum_size = Vector2(62.0, 0.0)
+	model_row.add_child(m_lbl)
+	_model_option = OptionButton.new()
+	_model_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_model_option.focus_mode = Control.FOCUS_NONE
+	_model_option.add_item("Shinobi Mage (15 Clips)", ModelMode.SHINOBI_MAGE)
+	_model_option.add_item("Grunt Enemy Dummy", ModelMode.GRUNT_DUMMY)
+	_model_option.add_item("Attack Slash Arc Only", ModelMode.ARC_ONLY)
+	_model_option.item_selected.connect(set_model_mode)
+	model_row.add_child(_model_option)
+
+	# Nature buttons
+	var nat_row := HBoxContainer.new()
+	nat_row.add_theme_constant_override("separation", 6)
+	l_vbox.add_child(nat_row)
+	_nature_buttons.clear()
+	var nat_names: Array[String] = ["Ember", "Tide", "Spark"]
+	var nat_colors: Array[Color] = [
+		Color(0.55, 0.22, 0.10, 0.95),
+		Color(0.12, 0.34, 0.55, 0.95),
+		Color(0.48, 0.42, 0.12, 0.95),
+	]
+	for i: int in range(nat_names.size()):
+		var nb := _make_button(nat_names[i], nat_colors[i])
+		var captured_i: int = i
+		nb.pressed.connect(func() -> void: _apply_nature_index(captured_i))
+		nat_row.add_child(nb)
+		_nature_buttons.append(nb)
+
+	l_vbox.add_child(HSeparator.new())
+	l_vbox.add_child(_make_section_title("ANIMATIONS (T-018)"))
+
+	_combo_check = CheckBox.new()
+	_combo_check.text = "Auto-Cycle Attack Combo Loop"
+	_combo_check.button_pressed = _combo_loop_enabled
+	_combo_check.focus_mode = Control.FOCUS_NONE
+	_combo_check.add_theme_font_size_override("font_size", 13)
+	_combo_check.toggled.connect(func(on: bool) -> void:
+		_combo_loop_enabled = on
+		if on:
+			_play_clip(COMBO_CLIPS[_combo_index], true)
+	)
+	l_vbox.add_child(_combo_check)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	l_vbox.add_child(grid)
+
+	_anim_buttons.clear()
+	for clip: StringName in ALL_CLIPS:
+		var is_attack: bool = COMBO_CLIPS.has(clip)
+		var bg: Color = Color(0.24, 0.16, 0.14, 0.95) if is_attack else Color(0.12, 0.15, 0.24, 0.95)
+		var ab := _make_button(String(clip), bg)
+		ab.add_theme_font_size_override("font_size", 11)
+		var captured_clip: StringName = clip
+		ab.pressed.connect(func() -> void: play_animation_clip(captured_clip, true))
+		grid.add_child(ab)
+		_anim_buttons[clip] = ab
+
+	l_vbox.add_child(HSeparator.new())
+	l_vbox.add_child(_make_section_title("PLAYBACK & CAMERA"))
+
+	var play_row := HBoxContainer.new()
+	play_row.add_theme_constant_override("separation", 6)
+	l_vbox.add_child(play_row)
+	_play_button = _make_button("Pause [Space]", Color(0.16, 0.28, 0.24, 0.95))
+	_play_button.pressed.connect(_toggle_play_pause)
+	play_row.add_child(_play_button)
+	_res_button = _make_button("640x360 [F1]", Color(0.14, 0.20, 0.34, 0.95))
+	_res_button.pressed.connect(_cycle_resolution)
+	play_row.add_child(_res_button)
+
+	# Speed slider
+	var spd_pair := _make_labeled_slider(l_vbox, "Speed", 0.08, 1.5, 0.02, _playback_speed, "%.2fx" % _playback_speed)
+	_speed_slider = spd_pair["slider"] as HSlider
+	_speed_value_lbl = spd_pair["label"] as Label
+	_speed_slider.value_changed.connect(func(v: float) -> void:
+		_playback_speed = v
+		_speed_value_lbl.text = "%.2fx" % v
+	)
+
+	# Timeline scrubber
+	var scrub_pair := _make_labeled_slider(l_vbox, "Timeline", 0.0, 1.0, 0.01, 0.0, "0%")
+	_scrub_slider = scrub_pair["slider"] as HSlider
+	_scrub_value_lbl = scrub_pair["label"] as Label
+	_scrub_slider.value_changed.connect(func(v: float) -> void:
+		if _syncing_scrub:
+			return
+		_is_playing = false
+		if _play_button != null:
+			_play_button.text = "Play [Space]"
+		_attack_progress = v
+		_scrub_value_lbl.text = "%d%%" % roundi(v * 100.0)
+		if _anim_player != null and _anim_player.has_animation(_current_clip):
+			var anim: Animation = _anim_player.get_animation(_current_clip)
+			if anim != null:
+				_anim_player.play(_current_clip)
+				_anim_player.seek(v * anim.length, true)
+				_anim_player.speed_scale = 0.0
+	)
+
+	# Camera Zoom slider
+	var zoom_pair := _make_labeled_slider(l_vbox, "Zoom", 3.2, 16.0, 0.2, _profile.ortho_size, "%.1f" % _profile.ortho_size)
+	_zoom_slider = zoom_pair["slider"] as HSlider
+	_zoom_value_lbl = zoom_pair["label"] as Label
+	_zoom_slider.value_changed.connect(func(v: float) -> void:
+		if _profile != null:
+			_profile.ortho_size = v
+		_zoom_value_lbl.text = "%.1f" % v
+	)
+
+	_spin_check = CheckBox.new()
+	_spin_check.text = "Auto-Spin Turntable (or Left-Drag)"
+	_spin_check.focus_mode = Control.FOCUS_NONE
+	_spin_check.add_theme_font_size_override("font_size", 12)
+	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
+	l_vbox.add_child(_spin_check)
+
+	var hint := _make_small_label("Keys: [Space] Play  [Tab] Nature  [Q/E] Orbit  [R] Reload  [H] Hide UI")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
+	l_vbox.add_child(hint)
+
+	# RIGHT SIDEBAR: Hot-Reload Shader Picker, Target Mode, Live Uniform Inspector.
+	_right_panel = PanelContainer.new()
+	_right_panel.name = "ShaderInspectorPanel"
+	_right_panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	_right_panel.offset_left = -380.0
+	_right_panel.offset_top = 16.0
+	_right_panel.offset_right = -16.0
+	_right_panel.offset_bottom = -16.0
+	_right_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.12, 0.90), Color(0.42, 0.56, 0.82, 0.60)))
+	ui_root.add_child(_right_panel)
+
+	var r_margin := _make_margin(12)
+	_right_panel.add_child(r_margin)
+
+	var r_vbox := VBoxContainer.new()
+	r_vbox.add_theme_constant_override("separation", 7)
+	r_margin.add_child(r_vbox)
+
+	r_vbox.add_child(_make_section_title("HOT-RELOAD SHADER TARGET"))
+
+	_target_option = OptionButton.new()
+	_target_option.focus_mode = Control.FOCUS_NONE
+	_target_option.clip_text = true
+	_target_option.add_item("Paired: Body Aura + Attack Arc", TargetMode.PAIRED_ATTACK)
+	_target_option.add_item("Model Overlay (next_pass)", TargetMode.MODEL_OVERLAY)
+	_target_option.add_item("Model Surface Replace", TargetMode.MODEL_REPLACE)
+	_target_option.add_item("Attack Slash Arc Only", TargetMode.ATTACK_ARC_ONLY)
+	_target_option.item_selected.connect(set_target_mode)
+	r_vbox.add_child(_target_option)
+
+	var sh_row := HBoxContainer.new()
+	sh_row.add_theme_constant_override("separation", 6)
+	r_vbox.add_child(sh_row)
+	_shader_option = OptionButton.new()
+	_shader_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shader_option.clip_text = true
+	_shader_option.focus_mode = Control.FOCUS_NONE
+	_shader_option.item_selected.connect(func(idx: int) -> void:
+		if idx >= 0 and idx < _shader_files.size():
+			select_shader_path(_shader_files[idx])
+	)
+	sh_row.add_child(_shader_option)
+
+	var reload_btn := _make_button("Reload [R]", Color(0.16, 0.34, 0.28, 0.95))
+	reload_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	reload_btn.pressed.connect(func() -> void:
+		if hot_reloader != null:
+			hot_reloader.force_reload_all()
+	)
+	sh_row.add_child(reload_btn)
+
+	_populate_shader_dropdown()
+
+	r_vbox.add_child(HSeparator.new())
+	r_vbox.add_child(_make_section_title("LIVE SHADER UNIFORMS"))
+
+	var u_scroll := ScrollContainer.new()
+	u_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	u_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	r_vbox.add_child(u_scroll)
+
+	_uniforms_vbox = VBoxContainer.new()
+	_uniforms_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_uniforms_vbox.add_theme_constant_override("separation", 6)
+	u_scroll.add_child(_uniforms_vbox)
+
+	_rebuild_uniform_inspector()
+
+
+func _populate_shader_dropdown() -> void:
+	if _shader_option == null:
+		return
+	_shader_option.clear()
+	var sel_idx: int = 0
+	for i: int in range(_shader_files.size()):
+		var p: String = _shader_files[i]
+		_shader_option.add_item(p.get_file(), i)
+		if p == _active_shader_path:
+			sel_idx = i
+	if _shader_option.item_count > 0:
+		_shader_option.select(sel_idx)
+
+
+func _rebuild_uniform_inspector() -> void:
+	if _uniforms_vbox == null:
+		return
+	for child: Node in _uniforms_vbox.get_children():
+		child.queue_free()
+
+	var mat: ShaderMaterial = get_inspected_material()
+	if mat == null or mat.shader == null:
+		return
+
+	var params: Array = mat.shader.get_shader_uniform_list(true)
+	for p_var: Variant in params:
+		var p: Dictionary = p_var as Dictionary
+		var uname: String = String(p.get("name", ""))
+		if uname.is_empty() or uname == "attack_progress":
+			continue
+		var ptype: int = int(p.get("type", TYPE_NIL))
+		var hint_str: String = String(p.get("hint_string", ""))
+		var cur_val: Variant = mat.get_shader_parameter(uname)
+		if cur_val == null:
+			cur_val = RenderingServer.shader_get_parameter_default(mat.shader.get_rid(), uname)
+
+		if ptype == TYPE_FLOAT:
+			var r: Vector3 = _parse_range_hint(hint_str, 0.0, 5.0, 0.05)
+			var fv: float = float(cur_val) if cur_val != null else r.x
+			var pair := _make_labeled_slider(_uniforms_vbox, uname, r.x, r.y, r.z, fv, "%.2f" % fv)
+			var sl: HSlider = pair["slider"] as HSlider
+			var vl: Label = pair["label"] as Label
+			sl.value_changed.connect(func(v: float) -> void:
+				mat.set_shader_parameter(uname, v)
+				vl.text = "%.2f" % v
+			)
+		elif ptype == TYPE_INT:
+			var r_i: Vector3 = _parse_range_hint(hint_str, 0.0, 8.0, 1.0)
+			var iv: int = int(cur_val) if cur_val != null else int(r_i.x)
+			var pair_i := _make_labeled_slider(_uniforms_vbox, uname, r_i.x, r_i.y, 1.0, float(iv), "%d" % iv)
+			var sl_i: HSlider = pair_i["slider"] as HSlider
+			var vl_i: Label = pair_i["label"] as Label
+			sl_i.value_changed.connect(func(v: float) -> void:
+				mat.set_shader_parameter(uname, roundi(v))
+				vl_i.text = "%d" % roundi(v)
+			)
+		elif ptype == TYPE_BOOL:
+			var cb := CheckBox.new()
+			cb.text = uname
+			cb.button_pressed = bool(cur_val) if cur_val != null else false
+			cb.focus_mode = Control.FOCUS_NONE
+			cb.add_theme_font_size_override("font_size", 12)
+			cb.toggled.connect(func(v: bool) -> void: mat.set_shader_parameter(uname, v))
+			_uniforms_vbox.add_child(cb)
+		elif ptype == TYPE_COLOR:
+			var crow := HBoxContainer.new()
+			crow.add_theme_constant_override("separation", 8)
+			_uniforms_vbox.add_child(crow)
+			var clbl := _make_small_label(uname)
+			clbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			crow.add_child(clbl)
+			var picker := ColorPickerButton.new()
+			picker.custom_minimum_size = Vector2(72.0, 24.0)
+			picker.color = cur_val as Color if cur_val is Color else Color.WHITE
+			picker.color_changed.connect(func(c: Color) -> void: mat.set_shader_parameter(uname, c))
+			crow.add_child(picker)
+
+
+func _parse_range_hint(hint_str: String, def_min: float, def_max: float, def_step: float) -> Vector3:
+	var parts: PackedStringArray = hint_str.split(",")
+	var lo: float = def_min
+	var hi: float = def_max
+	var st: float = def_step
+	if parts.size() >= 2:
+		lo = parts[0].to_float()
+		hi = parts[1].to_float()
+	if parts.size() >= 3 and parts[2].to_float() > 0.0:
+		st = parts[2].to_float()
+	else:
+		st = maxf((hi - lo) / 100.0, 0.005)
+	return Vector3(lo, hi, st)
+
+
+func _update_anim_button_highlights() -> void:
+	for clip_var: Variant in _anim_buttons.keys():
+		var clip: StringName = clip_var as StringName
+		var btn: Button = _anim_buttons[clip] as Button
+		if btn == null:
+			continue
+		btn.modulate = Color(1.25, 1.18, 0.92, 1.0) if clip == _current_clip else Color(0.76, 0.80, 0.88, 0.92)
+
+
+func _update_status_banner_style(is_error: bool = false) -> void:
+	if _status_label == null or _status_style == null:
+		return
+	if is_error:
+		_status_style.bg_color = Color(0.28, 0.07, 0.08, 0.95)
+		_status_style.border_color = Color(0.95, 0.32, 0.32, 0.95)
+		_status_label.text = _last_reload_text
+		return
+	var flash: float = clampf(_reload_flash_timer / 1.6, 0.0, 1.0)
+	_status_style.bg_color = Color(0.06, 0.09, 0.14, 0.90).lerp(Color(0.10, 0.34, 0.22, 0.96), flash)
+	_status_style.border_color = Color(0.32, 0.72, 0.58, 0.72).lerp(Color(0.42, 1.0, 0.65, 1.0), flash)
+	_status_label.text = "HOT RELOAD ACTIVE  •  " + _last_reload_text
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node == null:
+		return null
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child: Node in node.get_children():
+		var found: AnimationPlayer = _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _make_margin(pad: int) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", pad)
+	m.add_theme_constant_override("margin_right", pad)
+	m.add_theme_constant_override("margin_top", pad)
+	m.add_theme_constant_override("margin_bottom", pad)
+	return m
+
+
+func _make_section_title(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(0.64, 0.80, 1.0, 0.95))
+	return lbl
+
+
+func _make_small_label(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98, 1.0))
+	return lbl
+
+
+func _make_button(text: String, bg: Color) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 1.0))
+	btn.add_theme_stylebox_override("normal", _panel_style(bg, Color(0.55, 0.68, 0.90, 0.55)))
+	btn.add_theme_stylebox_override("hover", _panel_style(bg.lightened(0.14), Color(0.75, 0.88, 1.0, 0.85)))
+	return btn
+
+
+func _make_labeled_slider(parent: Control, label_text: String, lo: float, hi: float, st: float, init_val: float, val_text: String) -> Dictionary:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	parent.add_child(box)
+
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var name_lbl := _make_small_label(label_text)
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_lbl)
+	var val_lbl := _make_small_label(val_text)
+	val_lbl.add_theme_color_override("font_color", Color(0.95, 0.84, 0.62, 1.0))
+	row.add_child(val_lbl)
+
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = st
+	sl.value = clampf(init_val, lo, hi)
+	sl.focus_mode = Control.FOCUS_NONE
+	box.add_child(sl)
+	return {"slider": sl, "label": val_lbl}
+
+
+func _panel_style(bg: Color, border: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb
+
+
+func _parse_cli_args() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture-dir="):
+			_capture_dir = arg.trim_prefix("--capture-dir=").strip_edges()
+
+
+func _run_capture_sequence() -> void:
+	if _capture_started or _capture_dir.is_empty():
+		return
+	_capture_started = true
+	var abs_dir: String = ProjectSettings.globalize_path(_capture_dir) if _capture_dir.begins_with("res://") else _capture_dir
+	DirAccess.make_dir_recursive_absolute(abs_dir)
+
+	# Pause at mid-swing impact frame of light_1 (Ember) so both body surge & slash arc pop clearly.
+	play_animation_clip(&"light_1", true)
+	_is_playing = false
+	_attack_progress = 0.52
+	if _anim_player != null and _anim_player.has_animation(&"light_1"):
+		var a: Animation = _anim_player.get_animation(&"light_1")
+		if a != null:
+			_anim_player.seek(0.52 * a.length, true)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("01_shader_lab_ember_light1.png"))
+
+	# Switch to Tide nature + light_3 vertical slam arc.
+	_apply_nature_index(1)
+	play_animation_clip(&"light_3", true)
+	_is_playing = false
+	_attack_progress = 0.55
+	if _anim_player != null and _anim_player.has_animation(&"light_3"):
+		var a3: Animation = _anim_player.get_animation(&"light_3")
+		if a3 != null:
+			_anim_player.seek(0.55 * a3.length, true)
+	await _wait_frames(8)
+	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("02_shader_lab_tide_light3.png"))
+
+	print("ShaderLabController: Capture complete in ", abs_dir)
+	get_tree().quit(0)
+
+
+func _wait_frames(count: int) -> void:
+	for _i: int in range(count):
+		await RenderingServer.frame_post_draw
