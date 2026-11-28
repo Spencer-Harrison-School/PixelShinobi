@@ -11,6 +11,8 @@ var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _current_clip: StringName = &""
 var _cast_release_timer: float = 0.0
+var _hold_remaining: float = 0.0
+var _held_pose: Array[Transform3D] = []
 var _combat: bool = false
 var _blend_elapsed: float = 0.0
 var _blend_duration: float = 0.0
@@ -39,6 +41,7 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 		nature_renderer.style_profile = profile
 
 func tick(delta: float) -> void:
+	_hold_remaining = maxf(0.0, _hold_remaining - delta)
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
 	if not _combat and _anim_player != null:
 		_anim_player.advance(delta)
@@ -62,6 +65,7 @@ func play_dash(duration: float) -> void:
 		_anim_player.speed_scale = _anim_player.get_animation(&"dash").length / maxf(duration, 0.001)
 
 func play_move(move: TaijutsuMove) -> void:
+	_hold_remaining = 0.0
 	_cast_release_timer = 0.0
 	_blend_from.clear()
 	if _skeleton != null:
@@ -78,6 +82,10 @@ func play_move(move: TaijutsuMove) -> void:
 
 func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
 	if move == null or not has_clip(move.animation):
+		return
+	if _hold_remaining > 0.0 and _skeleton != null:
+		for i: int in mini(_held_pose.size(), _skeleton.get_bone_count()):
+			_skeleton.set_bone_pose(i, _held_pose[i])
 		return
 	var fraction: float
 	if elapsed < move.startup:
@@ -110,6 +118,7 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 	return move.animation if move != null else &""
 
 func _play(clip: StringName, blend: float, restart: bool) -> void:
+	_hold_remaining = 0.0
 	_combat = false
 	if not restart and clip == _current_clip:
 		return
@@ -137,3 +146,17 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 		if found != null:
 			return found
 	return null
+
+func strike_position(bone_name: StringName) -> Vector3:
+	if _skeleton != null:
+		var index: int = _skeleton.find_bone(bone_name)
+		if index >= 0:
+			return (_skeleton.global_transform * _skeleton.get_bone_global_pose(index)).origin
+	return model_root.global_position + Vector3.UP if model_root != null else Vector3.ZERO
+
+func hold_contact(duration: float) -> void:
+	_hold_remaining = maxf(_hold_remaining, duration)
+	_held_pose.clear()
+	if _skeleton != null:
+		for i: int in _skeleton.get_bone_count():
+			_held_pose.append(_skeleton.get_bone_pose(i))

@@ -3,7 +3,7 @@
 - **Owner:** codex
 - **Status:** review
 - **Branch:** `codex/T-033-martial-animation-library`
-- **Depends on:** T-32
+- **Depends on:** T-032
 
 ## Goal
 

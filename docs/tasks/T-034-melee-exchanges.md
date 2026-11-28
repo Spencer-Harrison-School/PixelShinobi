@@ -1,9 +1,9 @@
 # T-034: Rigged melee exchanges and contact feedback
 
 - **Owner:** codex
-- **Status:** todo
+- **Status:** review
 - **Branch:** `codex/T-034-melee-exchanges`
-- **Depends on:** T-33
+- **Depends on:** T-033
 
 ## Goal
 
@@ -38,3 +38,7 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 ## Notes
 
 - 2026-11-28: Authorized by human instruction to implement the agreed plan. No locked design document edits.
+
+- Scope clarification: `art/renders/fluid_combat/` stores this task’s generated visual evidence. The first exchange capture was written there before this scope note; no pre-existing art was overwritten.
+
+- 2026-11-28: Added mage-rig sparring opponent, preserved grunt damage/telegraph/state logic, deterministic cosmetic hand-contact compatibility, directional recoil, private material response, bounded impact shader/audio and optional rumble/camera impulse. Local animation holds never modify simulation time. Regression suite passes 112/112; human paired-animation acceptance remains open.

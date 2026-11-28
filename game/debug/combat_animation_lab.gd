@@ -104,7 +104,7 @@ func _build_target() -> void:
 	target.target = player
 	world.add_child(target)
 	target.position = Vector3(0.65, 0, 0)
-	target.set_physics_process(not _freeze_target)
+	_set_target_ai(not _freeze_target)
 
 func _build_ui() -> void:
 	var layer: CanvasLayer = renderer.get_ui_layer()
@@ -136,7 +136,7 @@ func _build_ui() -> void:
 	freeze.toggled.connect(func(value: bool) -> void:
 		_freeze_target = value
 		if is_instance_valid(target):
-			target.set_physics_process(not value))
+			_set_target_ai(not value))
 	panel.add_child(freeze)
 	var distance := HSlider.new()
 	distance.min_value = 0.5
@@ -243,3 +243,9 @@ func _capture() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+
+func _set_target_ai(enabled: bool) -> void:
+	if target.has_method("set_ai_enabled"):
+		target.call("set_ai_enabled", enabled)
+	else:
+		target.set_physics_process(enabled)

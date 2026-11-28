@@ -3,7 +3,7 @@
 - **Owner:** codex
 - **Status:** todo
 - **Branch:** `codex/T-035-woven-infusion`
-- **Depends on:** T-34
+- **Depends on:** T-034
 
 ## Goal
 

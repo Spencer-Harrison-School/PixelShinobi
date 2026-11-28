@@ -42,8 +42,8 @@ static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector
 	return hits
 
 
-static func deliver_move_hit(move: TaijutsuMove, nature: Nature, target: Node3D, aim: Vector3,
-		source: Node, world_parent: Node = null) -> void:
+static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D, aim: Vector3,
+		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF) -> void:
 	if move == null or target == null or not target.has_method("take_hit"):
 		return
 	var flat_dir: Vector3 = Vector3(aim.x, 0.0, aim.z)
@@ -54,5 +54,9 @@ static func deliver_move_hit(move: TaijutsuMove, nature: Nature, target: Node3D,
 
 	var statuses: Array[Dictionary] = []
 	var push: Vector3 = dir * move.knockback
-	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, target.global_position)
+	var at: Vector3 = contact_position if contact_position.is_finite() else target.global_position + Vector3.UP * 0.9
+	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, at)
+	hit[Hit.DIRECTION] = dir
+	hit[Hit.STRENGTH] = 1.0 if move.input == TaijutsuStyle.ComboInput.HEAVY else 0.0
+	hit[Hit.CONTACT_FAMILY] = move.contact_family
 	target.call("take_hit", hit)

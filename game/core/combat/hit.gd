@@ -41,3 +41,8 @@ static func knockback_of(hit: Dictionary) -> Vector3:
 
 static func statuses_of(hit: Dictionary) -> Array:
 	return hit.get(STATUS, [])
+
+## Optional presentation metadata. Combat outcomes never depend on these fields.
+const DIRECTION := "strike_direction"
+const STRENGTH := "impact_strength"
+const CONTACT_FAMILY := "contact_family"

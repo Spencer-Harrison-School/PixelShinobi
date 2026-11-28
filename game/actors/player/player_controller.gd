@@ -18,6 +18,7 @@ signal nature_changed(new_nature: Nature)
 signal carried_jutsu_changed(jutsu_list: Array[JutsuDef])
 signal move_started(move: TaijutsuMove)
 signal move_hit(move: TaijutsuMove, target: Node3D, chakra_gain: float)
+signal confirmed_contact(event: Dictionary)
 signal jutsu_cast_succeeded(jutsu: JutsuDef, cast: JutsuCast)
 signal jutsu_fizzled(weave: WeaveResult, reason: StringName)
 signal died
@@ -34,6 +35,7 @@ signal died
 @export var dash_invulnerability_window: float = 0.12
 
 @export_group("Combat")
+@export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
 @export var max_health: float = 100.0
 @export var hit_stun_duration: float = 0.24
 @export var knockback_drag: float = 22.0
@@ -56,6 +58,7 @@ var is_dashing: bool = false
 var chakra_bar: ChakraBar = ChakraBar.new()
 var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
 
+var _feedback: ImpactFeedback
 var _strike_aim: Vector3 = Vector3.FORWARD
 var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
@@ -106,6 +109,9 @@ func _ready() -> void:
 		animator.nature_renderer = nature_renderer
 		animator.bind_model(shinobi_model)
 
+	_feedback = ImpactFeedback.new()
+	_feedback.profile = feedback_profile
+	add_child(_feedback)
 	_build_slash_vfx()
 	set_nature(nature)
 	health_changed.emit(health, max_health)
@@ -274,6 +280,8 @@ func take_hit(hit: Dictionary) -> void:
 		_set_state(State.DEAD)
 		if animator != null:
 			animator.play_death()
+		if _feedback != null:
+			_feedback.reset()
 		died.emit()
 		return
 
@@ -380,7 +388,14 @@ func _check_melee_hits() -> void:
 		if _hit_targets_this_swing.has(tid):
 			continue
 		_hit_targets_this_swing[tid] = true
-		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent())
+		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
+		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position)
+		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
+		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
+		_feedback.contact(position, _strike_aim, heavy, color)
+		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled and animator != null:
+			animator.hold_contact(feedback_profile.heavy_hold if heavy else feedback_profile.light_hold)
+		confirmed_contact.emit({"position": position, "direction": _strike_aim, "heavy": heavy, "move": move, "target": target})
 		var gain: float = chakra_bar.flow(move.chakra_flow, tid)
 		move_hit.emit(move, target, gain)
 
@@ -400,6 +415,8 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
+	if animator != null:
+		animator.sync_move(move, move.startup, 0.0)
 	_hit_targets_this_swing.clear()
 	_trigger_slash_vfx(move)
 	_check_melee_hits()
