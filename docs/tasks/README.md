@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-047**). Agents update the status in
+to make a new one, using the next unused number (next: **T-055**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -24,6 +24,14 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](todo/T-041-mocap-kick-pilot.md) | claude | T-038 |
 | T-045 | [Use the motion capture to find what the model is missing](todo/T-045-mocap-body-gap.md) | claude | T-040, T-041 |
 | T-046 | [Base body with the new skeleton (rig only)](todo/T-046-base-body-rig.md) | claude | T-045 |
+| T-047 | [Ronin Shinobi build plan](todo/T-047-ronin-shinobi-plan.md) | claude | T-045, T-046 |
+| T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](todo/T-048-ronin-foundations.md) | claude | T-047 |
+| T-049 | [Ronin Shinobi phase 1: cloth layers](todo/T-049-ronin-cloth-layers.md) | claude | T-048 |
+| T-050 | [Ronin Shinobi phase 2: armour](todo/T-050-ronin-armour.md) | claude | T-049 |
+| T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](todo/T-051-ronin-cloth-pieces.md) | claude | T-049 |
+| T-052 | [Ronin Shinobi phase 4: threading and small details](todo/T-052-ronin-threading.md) | claude | T-050, T-051 |
+| T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
+| T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](todo/T-054-ronin-integration.md) | claude | T-053 |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
 
 ## Completed
