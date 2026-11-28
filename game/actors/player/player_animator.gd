@@ -84,17 +84,11 @@ func play_move(move: TaijutsuMove) -> void:
 	var clip: StringName = resolve_move_clip(move)
 	var target_dur: float = move.total_time() if move != null else 0.4
 	var speed: float = _speed_for_duration(clip, maxf(target_dur, 0.12))
-	# Intelligent Wind Step combo chaining: carry rotational momentum smoothly across
-	# light_1 (Mawashi R) -> light_2 (Mawashi L) -> light_3 (360 Ushiro Mawashi Geri).
-	var blend_time: float = combat_blend
-	var start_frac: float = 0.0
-	if prev_clip == &"light_1" and clip == &"light_2":
-		blend_time = 0.09
-		start_frac = 0.09
-	elif prev_clip == &"light_2" and clip == &"light_3":
-		blend_time = 0.09
-		start_frac = 0.10
-	_play(clip, blend_time, speed, true, start_frac)
+	# Smooth AnimationPlayer SLERP crossfade across Wind Step chains (never call seek() on crossfade,
+	# because seek() cancels Godot's blend and creates a 1-frame snap pop).
+	var is_combo_chain: bool = (prev_clip == &"light_1" and clip == &"light_2") or (prev_clip == &"light_2" and clip == &"light_3")
+	var blend_time: float = 0.12 if is_combo_chain else combat_blend
+	_play(clip, blend_time, speed, not is_combo_chain)
 
 
 func play_charge_hold() -> void:
