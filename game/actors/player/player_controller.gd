@@ -39,6 +39,8 @@ signal died
 @export var dash_invulnerability_window: float = 0.12
 
 @export_group("Combat")
+## Torus melee slash effect. Off until a better slash design lands (T-038).
+@export var slash_vfx_enabled: bool = false
 @export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
 @export var max_health: float = 100.0
 @export var hit_stun_duration: float = 0.24
@@ -76,6 +78,7 @@ var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
 var _hit_stun_remaining: float = 0.0
+var _hit_stop_remaining: float = 0.0
 var _impulse: Vector3 = Vector3.ZERO
 var _mouse_aim_active: bool = true
 var _await_aim_neutral: bool = false
@@ -152,6 +155,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_stop_remaining > 0.0:
+		_tick_hit_stop(delta)
+		return
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
 	if animator != null:
@@ -193,6 +199,9 @@ func _physics_process(delta: float) -> void:
 			_dash_remaining -= step_time
 			_dash_elapsed += step_time
 		State.ATTACK:
+			# Left stick during a chain steers the next strike (clamped by its pivot_degrees).
+			if not heading.is_zero_approx():
+				facing = heading.normalized()
 			desired = _strike_aim * taijutsu.travel_delta / maxf(delta, 0.000001)
 			if animator != null:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta)
@@ -293,6 +302,7 @@ func is_invulnerable() -> bool:
 func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD or is_invulnerable():
 		return
+	_hit_stop_remaining = 0.0
 	var dmg: float = Hit.damage_of(hit)
 	if is_finite(dmg) and dmg > 0.0:
 		health = maxf(0.0, health - dmg)
@@ -453,6 +463,24 @@ func _apply_gravity_and_slide(delta: float, desired: Vector3) -> void:
 	move_and_slide()
 
 
+## Hit stop: the move timer, travel, trails and pose freeze; attack presses still buffer.
+func _tick_hit_stop(delta: float) -> void:
+	_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
+	if animator != null:
+		animator.tick(delta)
+	if enable_player_input and state == State.ATTACK:
+		if Input.is_action_just_pressed(GameInput.LIGHT):
+			trigger_light_attack()
+		if Input.is_action_just_pressed(GameInput.HEAVY):
+			trigger_heavy_press()
+		if Input.is_action_just_released(GameInput.HEAVY):
+			trigger_heavy_release()
+
+
+func is_in_hit_stop() -> bool:
+	return _hit_stop_remaining > 0.0
+
+
 func _check_melee_hits() -> void:
 	var move: TaijutsuMove = taijutsu.current_move
 	if move == null or not is_inside_tree():
@@ -468,22 +496,31 @@ func _check_melee_hits() -> void:
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
 		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion)
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
+		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
-		_feedback.contact(position, _strike_aim, heavy, color)
-		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled and animator != null:
-			animator.hold_contact(feedback_profile.heavy_hold if heavy else feedback_profile.light_hold)
+		_feedback.contact(position, _strike_aim, finisher, color)
+		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled:
+			# Light finishers keep the short hold so spin momentum carries through the hit.
+			var hold: float = feedback_profile.heavy_hold if heavy else feedback_profile.light_hold
+			_hit_stop_remaining = maxf(_hit_stop_remaining, hold)
+			if animator != null:
+				animator.hold_contact(hold)
+			if target.has_method(&"apply_hit_stop"):
+				target.call(&"apply_hit_stop", hold)
 		confirmed_contact.emit({"position": position, "direction": _strike_aim, "heavy": heavy, "move": move, "target": target})
 		var gain: float = chakra_bar.flow(move.chakra_flow, tid)
 		move_hit.emit(move, target, gain)
 
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
-	var requested: Vector3 = aim.normalized()
+	var requested: Vector3 = melee_direction()
 	if state == State.ATTACK:
 		var angle: float = _strike_aim.signed_angle_to(requested, Vector3.UP)
 		_strike_aim = _strike_aim.rotated(Vector3.UP, clampf(angle, -deg_to_rad(move.pivot_degrees), deg_to_rad(move.pivot_degrees)))
 	else:
 		_strike_aim = requested
+	# The character keeps facing where it last struck once the move ends.
+	facing = _strike_aim
 	if visual != null:
 		visual.rotation.y = atan2(_strike_aim.x, _strike_aim.z)
 	_hit_targets_this_swing.clear()
@@ -592,6 +629,18 @@ func _update_aim() -> void:
 			aim = direction.normalized()
 
 
+## Melee strikes go where the character faces, unless the right stick is held right now.
+## Mouse aim steers jutsu only, so keyboard players kick along their WASD facing.
+func melee_direction() -> Vector3:
+	if enable_player_input and not _await_aim_neutral:
+		var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", aim_deadzone)
+		if not stick.is_zero_approx():
+			return Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, control_yaw)
+	if not facing.is_zero_approx():
+		return facing.normalized()
+	return aim.normalized()
+
+
 func _get_viewport_mouse_pos(vp: Viewport) -> Vector2:
 	if vp is SubViewport:
 		var parent_node: Node = vp.get_parent()
@@ -635,7 +684,7 @@ func _trigger_slash_vfx(move: TaijutsuMove) -> void:
 		_slash_mat.emission_intensity = 3.8 if (move.input == TaijutsuStyle.ComboInput.HEAVY) else 2.2
 	_slash_duration = maxf(move.active + 0.06, 0.11)
 	_slash_timer = _slash_duration
-	_slash_mesh.visible = true
+	_slash_mesh.visible = slash_vfx_enabled
 
 
 func _update_slash_vfx(delta: float) -> void:
@@ -672,7 +721,7 @@ func _update_attack_context() -> void:
 	if taijutsu_style == null or not is_inside_tree():
 		return
 	var best: float = taijutsu_style.context_range
-	var attack_dir: Vector3 = _strike_aim if state == State.ATTACK else aim
+	var attack_dir: Vector3 = _strike_aim if state == State.ATTACK else melee_direction()
 	var threshold: float = cos(deg_to_rad(taijutsu_style.context_cone_degrees))
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		if not node is Node3D or node.is_queued_for_deletion():

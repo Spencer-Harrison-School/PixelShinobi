@@ -81,9 +81,9 @@ func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
 	assert_eq(lab._model_mode, ShaderLabController.ModelMode.FLUID_COMBAT)
 	assert_true(lab._combat_preview.live_controls)
 	assert_true(lab._combat_preview.enabled)
-	for index: int in 2:
+	for index: int in ShaderLabController.STYLE_PATHS.size():
 		lab._select_combat_style(index)
-		assert_eq(lab._move_option.item_count, 13)
+		assert_eq(lab._move_option.item_count, lab._combat_preview.style.moves.size() + 1)
 		for move: TaijutsuMove in lab._combat_preview.style.moves:
 			assert_true(lab._combat_preview.player.animator.has_clip(move.animation))
 			assert_true(lab._anim_buttons.has(move.animation))

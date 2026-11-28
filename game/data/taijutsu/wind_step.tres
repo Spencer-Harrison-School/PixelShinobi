@@ -1,251 +1,114 @@
-[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]
 [ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]
 
-[sub_resource type="Resource" id="ws_l01"]
+; Hand-authored sakuga kicks only (T-038). Generated ws_* clips stay in the GLB for reference.
+; Hand-curated: art/characters/shinobi/rig_and_animate.py no longer regenerates this file.
+; Contact markers are where the kicking foot whips through the front of the body (measured forward reach),
+; not peak extension: the authored roundhouse extension points sideways and reads as follow-through.
+; Gameplay plays light_1/2 at ~1.6x, light_3 at ~1.65x and the heavy at ~1.35x source speed (shinobi-fast pass).
+
+[sub_resource type="Resource" id="light_1"]
 script = ExtResource("1")
-id = &"ws_l01"
-display_name = "front kick R"
+id = &"light_1"
+display_name = "mawashi geri R"
 input = 0
-animation = &"ws_l01"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
+animation = &"light_1"
+entry_stances = Array[StringName]([&"neutral"])
+exit_stance = &"kick_1"
 preferred_distance = Vector2(0.85, 2.1)
 striking_bone = &"Foot_R"
 contact_family = &"kick"
 damage = 6.0
 knockback = 0.15
 chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
+startup = 0.161
+active = 0.043
+recovery = 0.269
+transition_time = 0.136
+animation_contact = 0.34
+animation_recovery = 0.43
+blend_time = 0.1
+hitbox_size = Vector3(0.6, 0.6, 0.6)
+lunge = 0.35
 
-[sub_resource type="Resource" id="ws_l02"]
+[sub_resource type="Resource" id="light_2"]
 script = ExtResource("1")
-id = &"ws_l02"
-display_name = "front kick L"
+id = &"light_2"
+display_name = "mawashi geri L"
 input = 0
-animation = &"ws_l02"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
+animation = &"light_2"
+entry_stances = Array[StringName]([&"kick_1"])
+exit_stance = &"kick_2"
 preferred_distance = Vector2(0.85, 2.1)
 striking_bone = &"Foot_L"
 contact_family = &"kick"
 damage = 6.0
 knockback = 0.15
 chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
+startup = 0.161
+active = 0.043
+recovery = 0.269
+transition_time = 0.136
+animation_contact = 0.34
+animation_recovery = 0.43
+blend_time = 0.1
+hitbox_size = Vector3(0.6, 0.6, 0.6)
+lunge = 0.35
 
-[sub_resource type="Resource" id="ws_l03"]
+[sub_resource type="Resource" id="light_3"]
 script = ExtResource("1")
-id = &"ws_l03"
-display_name = "roundhouse R"
+id = &"light_3"
+display_name = "ushiro mawashi geri"
 input = 0
-animation = &"ws_l03"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
-preferred_distance = Vector2(0.85, 2.1)
+animation = &"light_3"
+entry_stances = Array[StringName]([&"kick_2"])
+exit_stance = &"neutral"
+preferred_distance = Vector2(0.9, 2.3)
 striking_bone = &"Foot_R"
 contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
+damage = 9.0
+knockback = 1.0
+chakra_flow = 3.0
+startup = 0.356
+active = 0.056
+recovery = 0.286
+transition_time = 0.187
+animation_contact = 0.51
+animation_recovery = 0.59
+blend_time = 0.1
+hitbox_size = Vector3(0.6, 0.6, 0.6)
+lunge = 0.55
 
-[sub_resource type="Resource" id="ws_l04"]
+[sub_resource type="Resource" id="charged_heavy"]
 script = ExtResource("1")
-id = &"ws_l04"
-display_name = "roundhouse L"
-input = 0
-animation = &"ws_l04"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_L"
-contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
-
-[sub_resource type="Resource" id="ws_l05"]
-script = ExtResource("1")
-id = &"ws_l05"
-display_name = "side kick R"
-input = 0
-animation = &"ws_l05"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_R"
-contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
-
-[sub_resource type="Resource" id="ws_l06"]
-script = ExtResource("1")
-id = &"ws_l06"
-display_name = "side kick L"
-input = 0
-animation = &"ws_l06"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_L"
-contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
-
-[sub_resource type="Resource" id="ws_l07"]
-script = ExtResource("1")
-id = &"ws_l07"
-display_name = "knee R"
-input = 0
-animation = &"ws_l07"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
-preferred_distance = Vector2(0.0, 1.05)
-striking_bone = &"Foot_R"
-contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
-
-[sub_resource type="Resource" id="ws_l08"]
-script = ExtResource("1")
-id = &"ws_l08"
-display_name = "knee L"
-input = 0
-animation = &"ws_l08"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
-preferred_distance = Vector2(0.0, 1.05)
-striking_bone = &"Foot_L"
-contact_family = &"kick"
-damage = 6.0
-knockback = 0.15
-chakra_flow = 2.0
-startup = 0.1
-active = 0.075
-recovery = 0.22
-transition_time = 0.045
-lunge = 0.4
-
-[sub_resource type="Resource" id="ws_h01"]
-script = ExtResource("1")
-id = &"ws_h01"
-display_name = "spinning kick R"
+id = &"charged_heavy"
+display_name = "mae geri"
 input = 1
-animation = &"ws_h01"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
-preferred_distance = Vector2(0.85, 2.1)
+animation = &"charged_heavy"
+entry_stances = Array[StringName]([&"neutral", &"kick_1", &"kick_2"])
+exit_stance = &"neutral"
+preferred_distance = Vector2(1.0, 2.4)
 striking_bone = &"Foot_R"
 contact_family = &"kick"
 damage = 14.0
 knockback = 1.8
 chakra_flow = 4.7
-startup = 0.18
-active = 0.075
-recovery = 0.33
-transition_time = 0.14
-lunge = 0.65
-
-[sub_resource type="Resource" id="ws_h02"]
-script = ExtResource("1")
-id = &"ws_h02"
-display_name = "spinning kick L"
-input = 1
-animation = &"ws_h02"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_L"
-contact_family = &"kick"
-damage = 14.0
-knockback = 1.8
-chakra_flow = 4.7
-startup = 0.18
-active = 0.075
-recovery = 0.33
-transition_time = 0.14
-lunge = 0.65
-
-[sub_resource type="Resource" id="ws_h03"]
-script = ExtResource("1")
-id = &"ws_h03"
-display_name = "back kick R"
-input = 1
-animation = &"ws_h03"
-entry_stances = Array[StringName]([&"neutral", &"left"])
-exit_stance = &"right"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_R"
-contact_family = &"kick"
-damage = 14.0
-knockback = 1.8
-chakra_flow = 4.7
-startup = 0.18
-active = 0.075
-recovery = 0.33
-transition_time = 0.14
-lunge = 0.65
-
-[sub_resource type="Resource" id="ws_h04"]
-script = ExtResource("1")
-id = &"ws_h04"
-display_name = "back kick L"
-input = 1
-animation = &"ws_h04"
-entry_stances = Array[StringName]([&"neutral", &"right"])
-exit_stance = &"left"
-preferred_distance = Vector2(0.85, 2.1)
-striking_bone = &"Foot_L"
-contact_family = &"kick"
-damage = 14.0
-knockback = 1.8
-chakra_flow = 4.7
-startup = 0.18
-active = 0.075
-recovery = 0.33
-transition_time = 0.14
-lunge = 0.65
+startup = 0.416
+active = 0.115
+recovery = 0.354
+transition_time = 0.212
+animation_contact = 0.47
+animation_recovery = 0.6
+blend_time = 0.1
+hitbox_size = Vector3(0.6, 0.6, 0.6)
+lunge = 0.7
 
 [resource]
 script = ExtResource("2")
 id = &"wind_step"
 display_name = "Wind Step"
 description = "Taekwondo-inspired fast kicks and powerful turns."
-moves = Array[ExtResource("1")]([SubResource("ws_l01"), SubResource("ws_l02"), SubResource("ws_l03"), SubResource("ws_l04"), SubResource("ws_l05"), SubResource("ws_l06"), SubResource("ws_l07"), SubResource("ws_l08"), SubResource("ws_h01"), SubResource("ws_h02"), SubResource("ws_h03"), SubResource("ws_h04")])
+input_buffer = 0.3
+moves = Array[ExtResource("1")]([SubResource("light_1"), SubResource("light_2"), SubResource("light_3"), SubResource("charged_heavy")])

@@ -123,6 +123,49 @@ def scarf_weights(point, name, points):
     return {name + "3": 1.0}
 
 
+def _segment_distance(point, head, tail):
+    direction = tail - head
+    t = max(0.0, min(1.0, (point - head).dot(direction) / direction.length_squared))
+    return (point - head - direction * t).length
+
+
+# The poncho is a cone that rests on the arms. Skinned only to the chest it stays put while
+# the arms rise, so every guard and strike pushed them through it (T-038). The cloth around
+# each arm now rides on that arm, fading out with distance, so a raised arm lifts the poncho
+# like real fabric draped over it. The middle of the front and back stays on the chest and
+# the hinged panels.
+MANTLE_ARM_NEAR = 0.14
+MANTLE_ARM_FAR = 0.27
+MANTLE_ARM_MAX = 0.92
+MANTLE_COLLAR_Z = 1.44
+
+
+def mantle_weights(point, rig, base):
+    bones = rig.data.bones
+    best = None
+    for side in ("L", "R"):
+        upper, fore = bones["UpperArm_" + side], bones["Forearm_" + side]
+        d_upper = _segment_distance(point, upper.head_local, upper.tail_local)
+        d_fore = _segment_distance(point, fore.head_local, fore.tail_local)
+        near = min(d_upper, d_fore)
+        if best is None or near < best[0]:
+            best = near, side, d_upper, d_fore
+    _, side, d_upper, d_fore = best
+    # The collar stays on the chest, so a raised arm can't tear the poncho away from the neck.
+    collar = smooth((MANTLE_COLLAR_Z - point.z) / 0.1)
+    arm = collar * MANTLE_ARM_MAX * (1.0 - smooth((min(d_upper, d_fore) - MANTLE_ARM_NEAR)
+                                                  / (MANTLE_ARM_FAR - MANTLE_ARM_NEAR)))
+    if arm <= 0.0:
+        return base
+    # Cloth goes with whichever arm segment it lies on, blending only across the elbow. An even
+    # split would leave the hem halfway between them, and the forearm would come through it.
+    fore = smooth(0.5 + (d_upper - d_fore) / 0.08)
+    weights = {bone: w * (1.0 - arm) for bone, w in base.items()}
+    weights["UpperArm_" + side] = arm * (1.0 - fore)
+    weights["Forearm_" + side] = arm * fore
+    return weights
+
+
 def skin(body, rig, chains):
     part_names = {group.index: group.name.removeprefix("part:") for group in body.vertex_groups}
     membership = {
@@ -168,7 +211,7 @@ def skin(body, rig, chains):
             weights = {"Chest": 1.0}
         elif name in {"draped mantle", "woven hem", "border field", "border top piping"} or name.startswith("hem embroidery"):
             panel = "PonchoFront" if vertex.co.y < 0 else "PonchoBack"
-            weights = blend("Chest", panel, 0.8 * smooth((1.43 - z) / 0.55))
+            weights = mantle_weights(vertex.co, rig, blend("Chest", panel, 0.8 * smooth((1.43 - z) / 0.55)))
         elif name == "woven obi":
             weights = {"Hips": 1.0}
         else:
@@ -770,7 +813,15 @@ def ushiro_mawashi_geri(t):
         "Foot_R": (-18.0, 0.0, 0.0),
     }
 
-    # Smooth asymmetric 360-degree spin curve (Root Z: 0 -> 360 deg).
+    # Continuous-momentum 360-degree spin (Root Z: 0 -> 360 deg), T-038.
+    # The spin accelerates into the tuck and never stalls: the extended leg sweeps through the
+    # front (foot points forward at yaw ~312 deg, t ~0.545) at full speed. Only after the kick
+    # passes does the body decelerate, overshoot a few degrees and settle. Yaw velocity is
+    # continuous at every segment boundary (units: degrees per normalized t).
+    spin_v = 156.0 * 1.6 / 0.20  # velocity reached at the end of the accelerating spin
+    whip_end_yaw = 190.0 + spin_v * 0.06
+    sweep_decel = 2.0 * (spin_v * 0.10 - (345.0 - whip_end_yaw)) / (0.10 * 0.10)
+    sweep_end_v = spin_v - sweep_decel * 0.10
     if t < 0.09:
         u = t / 0.09
         pose = dict(stance)
@@ -782,38 +833,43 @@ def ushiro_mawashi_geri(t):
         pose = _lerp_pose(stance, compress, ease)
         root_yaw = 8.0 + 26.0 * ease  # -> +34 deg
         loc = (0.0, 0.010 * ease, -0.042 - 0.078 * ease)
-    elif t < 0.42:
-        u = (t - 0.24) / 0.18
-        accel = pow(u, 1.3)
+    elif t < 0.44:
+        # Accelerating spin into the back-turned tuck.
+        u = (t - 0.24) / 0.20
         pose = _lerp_pose(compress, back_tuck, smooth(u))
-        root_yaw = 34.0 + 140.0 * accel  # -> +174 deg (back clearly facing camera!)
+        root_yaw = 34.0 + 156.0 * pow(u, 1.6)  # -> +190 deg
         loc = (0.0, 0.010 * (1.0 - u), -0.120 + 0.096 * smooth(u))
-    elif t < 0.49:
-        # Explosive minimal-in-between whip outward into reverse heel kick!
-        u = (t - 0.42) / 0.07
-        snap = pow(max(0.0, min(1.0, u)), 0.44)
+    elif t < 0.50:
+        # Whip the leg out while the spin keeps its full speed.
+        u = (t - 0.44) / 0.06
+        snap = pow(max(0.0, min(1.0, u)), 0.6)
         pose = _lerp_pose(back_tuck, impact_start_pose, snap)
-        root_yaw = 174.0 + 88.0 * snap  # -> +262 deg
+        root_yaw = 190.0 + spin_v * (t - 0.44)  # -> ~265 deg
         loc = (-0.016 * snap, -0.014 * snap, -0.024 + 0.010 * snap)
-    elif t < 0.59:
-        # Smooth moving-hold across the impact silhouette (no leg jitter).
-        u = (t - 0.49) / 0.10
+    elif t < 0.60:
+        # Extended heel sweeps through the target with momentum, easing only slightly.
+        dt = t - 0.50
+        u = dt / 0.10
         pose = _lerp_pose(impact_start_pose, impact_end_pose, smooth(u))
-        root_yaw = 262.0 + 16.0 * u  # -> +278 deg
+        root_yaw = whip_end_yaw + spin_v * dt - 0.5 * sweep_decel * dt * dt  # -> +345 deg
         loc = (-0.016, -0.014, -0.014)
-    elif t < 0.78:
-        # Smooth rotational follow-through & deceleration.
-        u = (t - 0.59) / 0.19
-        decel = 1.0 - (1.0 - u) ** 2.2
-        pose = _lerp_pose(impact_end_pose, follow, smooth(u))
-        root_yaw = 278.0 + 74.0 * decel  # -> +352 deg
-        loc = (-0.016 * (1.0 - u), -0.014 * (1.0 - u), -0.014 - 0.020 * decel)
+    elif t < 0.86:
+        # Follow-through: momentum carries a few degrees past 360, then settles (Hermite).
+        u = (t - 0.60) / 0.26
+        pose = _lerp_pose(impact_end_pose, follow, smooth(min(1.0, u * 0.26 / 0.18)))
+        if t >= 0.78:
+            pose = _lerp_pose(follow, plant_absorb, smooth((t - 0.78) / 0.11))
+        m0 = sweep_end_v * 0.26
+        h00 = 2 * u ** 3 - 3 * u ** 2 + 1
+        h10 = u ** 3 - 2 * u ** 2 + u
+        h01 = -2 * u ** 3 + 3 * u ** 2
+        root_yaw = 345.0 * h00 + m0 * h10 + 360.0 * h01
+        loc = (-0.016 * (1.0 - u), -0.014 * (1.0 - u), -0.014 - 0.070 * smooth(u))
     elif t < 0.89:
         u = (t - 0.78) / 0.11
-        ease = smooth(u)
-        pose = _lerp_pose(follow, plant_absorb, ease)
-        root_yaw = 352.0 + 8.0 * ease  # -> +360 deg
-        loc = (0.0, 0.0, -0.034 - 0.050 * ease)
+        pose = _lerp_pose(follow, plant_absorb, smooth(u))
+        root_yaw = 360.0
+        loc = (0.0, 0.0, -0.084)
     else:
         u = (t - 0.89) / 0.11
         ease = smooth(u)
@@ -846,6 +902,245 @@ def ushiro_mawashi_geri(t):
     pose["PonchoFront"] = (-14.0 * spin_trail - 4.0, -8.0 * spin_trail, -18.0 * spin_trail + 8.0 * overshoot)
     pose["PonchoBack"] = (18.0 * spin_trail + 4.0, 8.0 * spin_trail, -20.0 * spin_trail + 8.0 * overshoot)
     return pose, loc
+
+
+# --- Gentle Palm (Baguazhang-inspired), T-038 -------------------------------------------------
+# Three hand-keyed palms that chain as one continuous circle: each clip ends in the next clip's
+# opening pose, and the double palm settles back into BAGUA_STANCE so the combo repeats.
+# Softness, then sudden force: long eased arcs into a short snap, then a moving hold that keeps
+# drifting (never a dead stop). Blender axes: Z up, front -Y. X- raises a limb forward, X+ leans
+# the trunk forward, Z+ turns counter-clockwise (brings the left shoulder forward).
+
+BAGUA_STANCE = {
+    "Root": (0.0, 0.0, -18.0),
+    "Hips": (8.0, 0.0, -6.0), "Spine": (4.0, 0.0, -4.0), "Chest": (6.0, 0.0, -8.0),
+    "Neck": (-4.0, 0.0, 6.0), "Head": (-6.0, 0.0, 10.0),
+    # Lead right palm forward at chest height, rounded; rear left palm guards the lead elbow.
+    "UpperArm_R": (-72.0, -4.0, -30.0), "Forearm_R": (-28.0, 0.0, 0.0), "Hand_R": (-55.0, 0.0, 0.0),
+    "UpperArm_L": (-40.0, 6.0, 38.0), "Forearm_L": (-80.0, 0.0, 10.0), "Hand_L": (-30.0, 0.0, 0.0),
+    "Thigh_R": (-24.0, 0.0, 0.0), "Shin_R": (34.0, 0.0, 0.0), "Foot_R": (-10.0, 0.0, 0.0),
+    "Thigh_L": (-14.0, 4.0, 0.0), "Shin_L": (40.0, 0.0, 0.0), "Foot_L": (-22.0, 0.0, 0.0),
+}
+BAGUA_LOC = (0.0, 0.0, -0.07)
+
+# End of the Opening Palm = start of the Piercing Palm: rotation carried on, right palm poised.
+OPEN_TO_PIERCE = {
+    "Root": (0.0, 0.0, 26.0),
+    "Hips": (6.0, 0.0, 6.0), "Spine": (4.0, 0.0, 4.0), "Chest": (6.0, 0.0, 8.0),
+    "Neck": (-4.0, 0.0, -6.0), "Head": (-6.0, 0.0, -12.0),
+    "UpperArm_L": (-55.0, 14.0, -10.0), "Forearm_L": (-50.0, 0.0, 0.0), "Hand_L": (-20.0, 0.0, 0.0),
+    "UpperArm_R": (-30.0, -6.0, -30.0), "Forearm_R": (-100.0, 0.0, -15.0), "Hand_R": (-40.0, 0.0, 0.0),
+    "Thigh_R": (-20.0, 0.0, 0.0), "Shin_R": (36.0, 0.0, 0.0), "Foot_R": (-14.0, 0.0, 0.0),
+    "Thigh_L": (-18.0, 6.0, 0.0), "Shin_L": (40.0, 0.0, 0.0), "Foot_L": (-20.0, 0.0, 0.0),
+}
+OPEN_TO_PIERCE_LOC = (0.0, -0.02, -0.08)
+
+# End of the Piercing Palm = start of the Double Palm. The body is still turning clockwise out of
+# the lunge (Root keeps going toward a full palm-change turn); palms circle in front of the chest.
+PIERCE_TO_DOUBLE = {
+    "Root": (0.0, 0.0, -110.0),
+    "Hips": (8.0, 0.0, -6.0), "Spine": (5.0, 0.0, -6.0), "Chest": (8.0, 0.0, -10.0),
+    "Neck": (-3.0, 0.0, -20.0), "Head": (-5.0, 0.0, -30.0),
+    "UpperArm_R": (-55.0, -10.0, -20.0), "Forearm_R": (-60.0, 0.0, -10.0), "Hand_R": (-40.0, 0.0, 0.0),
+    "UpperArm_L": (-50.0, 10.0, 30.0), "Forearm_L": (-70.0, 0.0, 15.0), "Hand_L": (-40.0, 0.0, 0.0),
+    "Thigh_R": (-24.0, -10.0, 0.0), "Shin_R": (40.0, 0.0, 0.0), "Foot_R": (-14.0, 0.0, 0.0),
+    "Thigh_L": (-20.0, 10.0, 0.0), "Shin_L": (44.0, 0.0, 0.0), "Foot_L": (-20.0, 0.0, 0.0),
+}
+PIERCE_TO_DOUBLE_LOC = (0.0, -0.03, -0.12)
+
+
+def _yaw_track(points, t):
+    """Monotone cubic (Fritsch-Carlson) through (t, yaw) points: C1-smooth turning with no
+    overshoot or reversal, so a long palm-change turn never hitches between keys."""
+    ts = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    n = len(points)
+    d = [(ys[i + 1] - ys[i]) / (ts[i + 1] - ts[i]) for i in range(n - 1)]
+    m = [d[0]] + [0.0 if d[i - 1] * d[i] <= 0.0 else (d[i - 1] + d[i]) * 0.5 for i in range(1, n - 1)] + [d[-1]]
+    for i in range(n - 1):
+        if d[i] == 0.0:
+            m[i] = m[i + 1] = 0.0
+            continue
+        a, b = m[i] / d[i], m[i + 1] / d[i]
+        s = a * a + b * b
+        if s > 9.0:
+            k = 3.0 / s ** 0.5
+            m[i], m[i + 1] = k * a * d[i], k * b * d[i]
+    if t <= ts[0]:
+        return ys[0]
+    for i in range(n - 1):
+        if t <= ts[i + 1]:
+            h = ts[i + 1] - ts[i]
+            u = (t - ts[i]) / h
+            h00, h10 = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u
+            h01, h11 = -2 * u ** 3 + 3 * u ** 2, u ** 3 - u ** 2
+            return h00 * ys[i] + h10 * h * m[i] + h01 * ys[i + 1] + h11 * h * m[i + 1]
+    return ys[-1]
+
+
+def _step_bump(t, start, end):
+    """0 -> 1 -> 0 lift for a stepping leg over [start, end]."""
+    if t <= start or t >= end:
+        return 0.0
+    return sin(pi * (t - start) / (end - start))
+
+
+def _with(base, **changes):
+    out = dict(base)
+    out.update(changes)
+    return out
+
+
+def _palm_timeline(keys, t):
+    """keys: [(t, pose, loc, ease)] where ease shapes the segment arriving at that key."""
+    for (ta, pa, la, _), (tb, pb, lb, ease) in zip(keys, keys[1:]):
+        if t <= tb:
+            u = 0.0 if tb <= ta else max(0.0, min(1.0, (t - ta) / (tb - ta)))
+            if ease == "snap":
+                w = pow(u, 0.42)  # explosive: nearly all travel in the first frames
+            elif ease == "carry":
+                w = 1.0 - (1.0 - u) ** 2  # leaves with momentum, settles at the end
+            elif ease == "linear":
+                w = u
+            else:
+                w = smooth(u)
+            return _lerp_pose(pa, pb, w), _lerp_vec3(la, lb, w)
+    return dict(keys[-1][1]), keys[-1][2]
+
+
+def _palm_cloth(pose, t, impact, turn_sign, power=1.0):
+    """Sleeves/scarf/poncho trail the waist turn and keep moving after the body slows."""
+    whip = 0.0
+    if impact - 0.04 <= t <= impact + 0.42:
+        wu = (t - impact + 0.04) / 0.46
+        whip = sin(wu * pi) * (1.0 - wu * 0.3) * power
+    for i in range(1, 4):
+        wave = sin(max(0.0, t - i * 0.04) * 4.0 * pi) * 3.0
+        trail_z = (18.0 + i * 9.0) * turn_sign * whip
+        trail_x = (8.0 + i * 4.0) * whip
+        pose[f"ScarfLong{i}"] = (trail_x + wave, 6.0 * turn_sign * whip, trail_z)
+        pose[f"ScarfSecond{i}"] = (trail_x * 0.85 - wave * 0.5, 5.0 * turn_sign * whip, trail_z * 0.9)
+        pose[f"ScarfWind{i}"] = (trail_x * 0.6, (12.0 + i * 5.0) * turn_sign * whip + wave, trail_z * 0.6)
+    pose["PonchoFront"] = (-8.0 * whip - 4.0, 6.0 * turn_sign * whip, 10.0 * turn_sign * whip)
+    pose["PonchoBack"] = (12.0 * whip + 4.0, -6.0 * turn_sign * whip, 12.0 * turn_sign * whip)
+    return pose
+
+
+def opening_palm(t):
+    """Kai Zhang (Opening Palm): circular step, right hand sweeps the guard open while the waist
+    coils, then the left palm fires from the hip. Rotation carries on past the strike."""
+    gather = _with(BAGUA_STANCE,
+                   Root=(0.0, 0.0, -30.0), Chest=(8.0, 0.0, -12.0),
+                   UpperArm_R=(-62.0, -14.0, -6.0), Forearm_R=(-24.0, 0.0, 0.0), Hand_R=(-45.0, 0.0, 0.0),
+                   UpperArm_L=(-10.0, 10.0, 10.0), Forearm_L=(-95.0, 0.0, 20.0), Hand_L=(-60.0, 0.0, 0.0))
+    step_open = _with(gather,
+                      Root=(0.0, 0.0, -34.0), Chest=(8.0, 0.0, -16.0), Hips=(10.0, 0.0, -10.0),
+                      UpperArm_R=(-70.0, -30.0, 55.0), Forearm_R=(-15.0, 0.0, 0.0), Hand_R=(-40.0, 0.0, 0.0),
+                      Thigh_L=(-34.0, 12.0, 0.0), Shin_L=(62.0, 0.0, 0.0), Foot_L=(-16.0, 0.0, 0.0))
+    strike = _with(step_open,
+                   Root=(0.0, 0.0, 2.0), Hips=(4.0, 0.0, 4.0), Spine=(2.0, 0.0, 4.0), Chest=(2.0, 0.0, 6.0),
+                   Neck=(-2.0, 0.0, -4.0), Head=(-4.0, 0.0, -8.0),
+                   UpperArm_L=(-88.0, 4.0, 4.0), Forearm_L=(-6.0, 0.0, 0.0), Hand_L=(-72.0, 0.0, 0.0),
+                   UpperArm_R=(-60.0, -30.0, 40.0), Forearm_R=(-20.0, 0.0, 0.0),
+                   Thigh_L=(-20.0, 6.0, 0.0), Shin_L=(36.0, 0.0, 0.0), Foot_L=(-20.0, 0.0, 0.0),
+                   Thigh_R=(-30.0, 0.0, 0.0), Shin_R=(44.0, 0.0, 0.0), Foot_R=(-14.0, 0.0, 0.0))
+    strike_end = _with(strike, Root=(0.0, 0.0, 6.0), UpperArm_L=(-90.0, 4.0, 2.0))
+    keys = [
+        (0.00, BAGUA_STANCE, BAGUA_LOC, None),
+        (0.14, gather, (0.0, 0.0, -0.10), "smooth"),
+        (0.38, step_open, (0.03, 0.0, -0.11), "smooth"),
+        (0.46, strike, (0.0, -0.04, -0.09), "snap"),
+        (0.56, strike_end, (0.0, -0.05, -0.09), "linear"),
+        (1.00, OPEN_TO_PIERCE, OPEN_TO_PIERCE_LOC, "carry"),
+    ]
+    pose, loc = _palm_timeline(keys, t)
+    return _palm_cloth(pose, t, 0.46, 1.0), loc
+
+
+def piercing_palm(t):
+    """Chuan Zhang (Piercing Palm): the right hand threads over the left forearm while the waist
+    winds up, then the whole body whips clockwise into a deep side-on bow stance. The right palm
+    pierces at head height as the left arm pulls hard back and down (equal and opposite). The
+    turn keeps going afterwards, flowing straight into the double palm's palm change."""
+    thread = _with(OPEN_TO_PIERCE,
+                   Root=(0.0, 0.0, 34.0), Chest=(8.0, 0.0, 8.0), Hips=(8.0, 0.0, 6.0),
+                   UpperArm_L=(-65.0, 6.0, 15.0), Forearm_L=(-25.0, 0.0, 0.0), Hand_L=(-10.0, 0.0, 0.0),
+                   UpperArm_R=(-55.0, -4.0, -40.0), Forearm_R=(-55.0, 0.0, -10.0), Hand_R=(0.0, 0.0, 0.0),
+                   Thigh_R=(-30.0, 0.0, 0.0), Shin_R=(55.0, 0.0, 0.0), Foot_R=(-20.0, 0.0, 0.0),
+                   Thigh_L=(-20.0, 4.0, 0.0), Shin_L=(50.0, 0.0, 0.0), Foot_L=(-24.0, 0.0, 0.0))
+    # Side-on lunge: right shoulder to the target, front knee driving out, rear leg long.
+    pierce = {
+        "Root": (0.0, 0.0, -60.0),
+        "Hips": (4.0, 0.0, -10.0), "Spine": (2.0, 0.0, -8.0), "Chest": (0.0, 0.0, -10.0),
+        "Neck": (-2.0, 0.0, -18.0), "Head": (-4.0, 0.0, -30.0),
+        "UpperArm_R": (-98.0, 0.0, 60.0), "Forearm_R": (-2.0, 0.0, 0.0), "Hand_R": (-6.0, -70.0, 0.0),
+        "UpperArm_L": (30.0, 55.0, 0.0), "Forearm_L": (-22.0, 0.0, 0.0), "Hand_L": (-40.0, 0.0, 0.0),
+        "Thigh_R": (-30.0, -45.0, 0.0), "Shin_R": (58.0, 0.0, 0.0), "Foot_R": (-20.0, 0.0, 0.0),
+        "Thigh_L": (25.0, 40.0, 0.0), "Shin_L": (4.0, 0.0, 0.0), "Foot_L": (16.0, 0.0, 0.0),
+    }
+    pierce_end = _with(pierce, Root=(0.0, 0.0, -66.0),
+                       UpperArm_R=(-100.0, 0.0, 64.0), UpperArm_L=(38.0, 60.0, 0.0))
+    keys = [
+        (0.00, OPEN_TO_PIERCE, OPEN_TO_PIERCE_LOC, None),
+        (0.28, thread, (0.0, 0.01, -0.14), "smooth"),
+        (0.40, pierce, (0.0, -0.06, -0.36), "snap"),
+        (0.52, pierce_end, (0.0, -0.08, -0.37), "linear"),
+        (1.00, PIERCE_TO_DOUBLE, PIERCE_TO_DOUBLE_LOC, "linear"),
+    ]
+    pose, loc = _palm_timeline(keys, t)
+    return _palm_cloth(pose, t, 0.40, -1.0, 1.2), loc
+
+
+def double_palm(t):
+    """Double Pushing Palm as a flowing palm change: the clockwise turn out of the piercing palm
+    never stops. Stepping around (toe-in, then the other foot), the arms open wide, gather into a
+    compressed coil with the back nearly to the target, and the turn's own speed releases both
+    palms square to the target. Arms then separate on circles and the body settles into
+    BAGUA_STANCE one full turn later (-378 deg == -18 deg), so the combo loops."""
+    wide = _with(PIERCE_TO_DOUBLE,
+                 Chest=(6.0, 0.0, -6.0), Neck=(-3.0, 0.0, -30.0), Head=(-5.0, 0.0, -45.0),
+                 UpperArm_R=(-35.0, -45.0, 30.0), Forearm_R=(-30.0, 0.0, 0.0), Hand_R=(-30.0, 0.0, 0.0),
+                 UpperArm_L=(-35.0, 45.0, -30.0), Forearm_L=(-30.0, 0.0, 0.0), Hand_L=(-30.0, 0.0, 0.0))
+    coil = _with(wide,
+                 Hips=(14.0, 0.0, -6.0), Spine=(8.0, 0.0, -6.0), Chest=(12.0, 0.0, -10.0),
+                 Neck=(-3.0, 0.0, -35.0), Head=(-6.0, 0.0, -50.0),
+                 UpperArm_R=(-15.0, -4.0, -10.0), Forearm_R=(-115.0, 0.0, -10.0), Hand_R=(-70.0, 0.0, 0.0),
+                 UpperArm_L=(-15.0, 4.0, 10.0), Forearm_L=(-115.0, 0.0, 10.0), Hand_L=(-70.0, 0.0, 0.0),
+                 Thigh_R=(-30.0, 0.0, 0.0), Shin_R=(56.0, 0.0, 0.0), Foot_R=(-24.0, 0.0, 0.0),
+                 Thigh_L=(-28.0, 4.0, 0.0), Shin_L=(58.0, 0.0, 0.0), Foot_L=(-26.0, 0.0, 0.0))
+    push = _with(coil,
+                 Hips=(2.0, 0.0, 0.0), Spine=(0.0, 0.0, 0.0), Chest=(-2.0, 0.0, 0.0),
+                 Neck=(-2.0, 0.0, 2.0), Head=(-4.0, 0.0, 2.0),
+                 UpperArm_R=(-86.0, -2.0, -22.0), Forearm_R=(-4.0, 0.0, 0.0), Hand_R=(-75.0, 0.0, 0.0),
+                 UpperArm_L=(-86.0, 2.0, 22.0), Forearm_L=(-4.0, 0.0, 0.0), Hand_L=(-75.0, 0.0, 0.0),
+                 Thigh_R=(-36.0, 0.0, 0.0), Shin_R=(40.0, 0.0, 0.0), Foot_R=(-10.0, 0.0, 0.0),
+                 Thigh_L=(8.0, 0.0, 0.0), Shin_L=(20.0, 0.0, 0.0), Foot_L=(-30.0, 0.0, 0.0))
+    push_end = _with(push, UpperArm_R=(-88.0, -2.0, -20.0), UpperArm_L=(-88.0, 2.0, 20.0))
+    separate = _with(BAGUA_STANCE,
+                     UpperArm_R=(-50.0, -30.0, 40.0), Forearm_R=(-30.0, 0.0, 0.0), Hand_R=(-30.0, 0.0, 0.0),
+                     UpperArm_L=(-50.0, 30.0, -40.0), Forearm_L=(-30.0, 0.0, 0.0), Hand_L=(-30.0, 0.0, 0.0))
+    keys = [
+        (0.00, PIERCE_TO_DOUBLE, PIERCE_TO_DOUBLE_LOC, None),
+        (0.24, wide, (0.0, 0.0, -0.13), "smooth"),
+        (0.42, coil, (0.02, 0.03, -0.16), "smooth"),
+        (0.50, push, (0.0, -0.08, -0.10), "snap"),
+        (0.62, push_end, (0.0, -0.09, -0.10), "linear"),
+        (0.80, separate, (0.0, -0.04, -0.08), "carry"),
+        (1.00, BAGUA_STANCE, BAGUA_LOC, "smooth"),
+    ]
+    pose, loc = _palm_timeline(keys, t)
+    # One continuous clockwise turn drives the whole move (overrides the per-key Root).
+    yaw = _yaw_track([(0.0, -110.0), (0.24, -200.0), (0.42, -300.0), (0.50, -360.0),
+                      (0.62, -372.0), (0.80, -376.0), (1.0, -378.0)], t)
+    pose["Root"] = (0.0, 0.0, yaw)
+    # Toe-in step with the left foot, then the right foot follows round.
+    for side, start, end in (("L", 0.04, 0.24), ("R", 0.22, 0.42)):
+        lift = _step_bump(t, start, end)
+        thigh = pose["Thigh_" + side]
+        shin = pose["Shin_" + side]
+        pose["Thigh_" + side] = (thigh[0] - 30.0 * lift, thigh[1], thigh[2])
+        pose["Shin_" + side] = (shin[0] + 48.0 * lift, shin[1], shin[2])
+    return _palm_cloth(pose, t, 0.50, -1.0, 1.3), loc
 
 
 def make_strike(kind):
@@ -1018,6 +1313,9 @@ def animate(rig):
         ("twin_weave", 1.4, True, lambda t: weave(t, True)),
         ("cast_release", 0.5, False, cast_release), ("hit", 0.4, False, hit),
         ("death", 1.0, False, death),
+        ("gp_opening_palm", 0.8, False, opening_palm),
+        ("gp_piercing_palm", 0.8, False, piercing_palm),
+        ("gp_double_palm", 1.0, False, double_palm),
     ]
     martial = json.loads((HERE / "martial_moves.json").read_text())
     for move in martial["moves"]:
@@ -1065,7 +1363,8 @@ def export_martial_resources():
     """Runtime content exports from the same source used to author the clips."""
     content = json.loads((HERE / "martial_moves.json").read_text())
     folder = OUTPUT.parents[3] / "data/taijutsu"
-    for style in ("wind_step", "wing_chun"):
+    # wind_step.tres is hand-curated since T-038 (sakuga light_1/2/3 + charged_heavy); only regenerate wing_chun.
+    for style in ("wing_chun",):
         moves = [move for move in content["moves"] if move["style"] == style]
         lines = ['[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=15 format=3]', '',
                  '[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]',

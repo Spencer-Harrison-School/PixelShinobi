@@ -94,6 +94,21 @@
       "loop": false
     },
     {
+      "name": "gp_opening_palm",
+      "duration": 0.8,
+      "loop": false
+    },
+    {
+      "name": "gp_piercing_palm",
+      "duration": 0.8,
+      "loop": false
+    },
+    {
+      "name": "gp_double_palm",
+      "duration": 1.0,
+      "loop": false
+    },
+    {
       "name": "ws_l01",
       "duration": 0.4,
       "loop": false

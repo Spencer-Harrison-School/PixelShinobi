@@ -193,6 +193,8 @@ func reset() -> void:
 	player.visual.rotation.y = atan2(player.facing.x, player.facing.z)
 	player.health = player.max_health
 	player._feedback.reset()
+	player._hit_stop_remaining = 0.0
+	target._hit_stop_remaining = 0.0
 	player._cooldown_remaining = 0.0
 	player.chakra_bar.flow(10000.0, -1)
 	target.state = Grunt.State.APPROACH

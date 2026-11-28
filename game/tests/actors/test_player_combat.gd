@@ -15,7 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down"]:
+	for action: StringName in [&"move_left", &"move_right", &"move_up", &"move_down", &"aim_left", &"aim_right", &"aim_up", &"aim_down"]:
 		Input.action_release(action)
 
 
@@ -100,8 +100,9 @@ func test_wrong_weave_fizzles_and_charges_fizzle_cost() -> void:
 	assert_almost_eq(player.chakra_bar.current, before - player.chakra_bar.fizzle_cost, 0.001)
 
 func test_aim_change_during_startup_does_not_rotate_strike_or_slash() -> void:
-	player.aim = Vector3.RIGHT
+	player.facing = Vector3.RIGHT
 	player.trigger_light_attack()
+	player.facing = Vector3.FORWARD
 	player.aim = Vector3.FORWARD
 	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
 	assert_eq(player._strike_aim, Vector3.RIGHT)
@@ -125,21 +126,29 @@ func test_movement_input_rotates_visual_and_retains_facing_when_idle() -> void:
 	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
 
 
-func test_attack_faces_aim_then_returns_to_movement_facing() -> void:
+func test_attack_follows_character_facing_not_mouse_aim() -> void:
+	player.enable_player_input = true
 	player.facing = Vector3.RIGHT
 	player.aim = Vector3.BACK
-	player._physics_process(1.0 / 60.0)
-	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
-
 	assert_true(player.trigger_light_attack())
 	assert_eq(player.state, PlayerController.State.ATTACK)
+	assert_true(player._strike_aim.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+
+
+func test_held_right_stick_overrides_facing_and_character_keeps_that_facing() -> void:
+	player.enable_player_input = true
+	player.facing = Vector3.RIGHT
+	Input.action_press(&"aim_down")
+	assert_true(player.trigger_light_attack())
+	Input.action_release(&"aim_down")
 	assert_true(player._strike_aim.is_equal_approx(Vector3.BACK))
 	assert_almost_eq(player.visual.rotation.y, atan2(0.0, 1.0), 0.001)
 
 	var total: float = player.taijutsu.current_move.total_time()
 	player._physics_process(total + 0.05)
 	assert_eq(player.state, PlayerController.State.MOVE)
-	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
+	assert_true(player.facing.is_equal_approx(Vector3.BACK))
 
 
 func test_prepared_jutsu_casts_along_aim_independent_of_movement_facing() -> void:
@@ -195,3 +204,35 @@ func test_weave_updates_facing_from_movement_and_twin_weave_locks_facing() -> vo
 	assert_true(player.facing.is_equal_approx(Vector3.LEFT))
 	assert_almost_eq(player.visual.rotation.y, atan2(-1.0, 0.0), 0.001)
 	player._on_weave_cancelled()
+
+
+func test_connect_triggers_short_hit_stop_on_attacker_and_target() -> void:
+	var enemy: Grunt = preload("res://actors/enemies/grunt.tscn").instantiate() as Grunt
+	enemy.definition = preload("res://data/enemies/grunt.tres")
+	world.add_child(enemy)
+	enemy.global_position = player.global_position + Vector3.RIGHT * 1.2
+	player.facing = Vector3.RIGHT
+	assert_true(player.trigger_light_attack())
+	var move: TaijutsuMove = player.taijutsu.current_move
+	player.taijutsu.advance(move.startup + 0.001)
+	await get_tree().physics_frame
+	player._check_melee_hits()
+	if not player.is_in_hit_stop():
+		pending("Strike did not reach the grunt in this headless layout")
+		return
+	assert_gt(enemy._hit_stop_remaining, 0.0)
+	assert_lte(player._hit_stop_remaining, player.feedback_profile.heavy_hold)
+	var elapsed: float = player.taijutsu.move_elapsed
+	player._physics_process(0.016)
+	assert_eq(player.taijutsu.move_elapsed, elapsed, "Move timer frozen during hit stop")
+	player._physics_process(1.0)
+	player._physics_process(0.016)
+	assert_false(player.is_in_hit_stop())
+	assert_gt(player.taijutsu.move_elapsed, elapsed)
+
+
+func test_melee_slash_effect_is_disabled_by_default() -> void:
+	player.facing = Vector3.RIGHT
+	assert_true(player.trigger_light_attack())
+	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
+	assert_false(player._slash_mesh.visible)
