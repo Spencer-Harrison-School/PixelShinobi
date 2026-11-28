@@ -51,7 +51,7 @@ func test_once_per_swing_contact_and_whiff_has_no_feedback() -> void:
 	player.enable_player_input = false
 	add_child_autofree(player)
 	var enemy: SparringPartner = partner()
-	enemy.position = Vector3(0, 0, -0.8)
+	enemy.position = Vector3(-0.15, 0, -0.4)
 	var contacts: Array[Dictionary] = []
 	player.confirmed_contact.connect(func(event: Dictionary) -> void: contacts.append(event))
 	await get_tree().physics_frame
@@ -70,3 +70,22 @@ func test_once_per_swing_contact_and_whiff_has_no_feedback() -> void:
 	player.trigger_heavy_press()
 	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
 	assert_eq(contacts.size(), 1)
+
+func test_target_hold_preserves_pose_while_gameplay_stun_is_immediate() -> void:
+	var enemy: SparringPartner = partner()
+	enemy.feedback_profile = enemy.feedback_profile.duplicate() as CombatFeedbackProfile
+	enemy.feedback_profile.heavy_hold = 0.05
+	enemy._animator.play_move(enemy._strike)
+	enemy._animator.sync_move(enemy._strike, enemy._strike.startup, 1.0)
+	enemy.state = Grunt.State.LUNGE
+	var hit: Dictionary = Hit.make(1.0)
+	hit[Hit.STRENGTH] = 1.0
+	enemy.take_hit(hit)
+	assert_eq(enemy.state, Grunt.State.HIT_STUN)
+	enemy._physics_process(0.01)
+	assert_true(enemy._animator.is_holding_contact())
+	assert_true(enemy._pending_hit)
+	enemy._physics_process(0.06)
+	assert_false(enemy._animator.is_holding_contact())
+	assert_false(enemy._pending_hit)
+	assert_eq(enemy._animator.current_animation_name(), &"hit")

@@ -30,10 +30,11 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 
 ## Done when
 
-- [ ] Scoped behavior implemented and documented.
-- [ ] Import and relevant GUT tests pass.
+- [x] Scoped behavior implemented and documented.
+- [x] Import and relevant GUT tests pass.
 - [ ] Actual-model lab and arena evidence reviewed at pixel scale.
-- [ ] Independent review completed; human merges.
+- [x] Independent agent review completed.
+- [ ] Human visual/controller acceptance and human merge.
 
 ## Notes
 
@@ -42,3 +43,5 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 - Scope clarification: `art/renders/fluid_combat/` stores this task’s generated visual evidence. The first exchange capture was written there before this scope note; no pre-existing art was overwritten.
 
 - 2026-11-28: Added mage-rig sparring opponent, preserved grunt damage/telegraph/state logic, deterministic cosmetic hand-contact compatibility, directional recoil, private material response, bounded impact shader/audio and optional rumble/camera impulse. Local animation holds never modify simulation time. Regression suite passes 112/112; human paired-animation acceptance remains open.
+
+- 2026-11-28: Integrated independent review complete (131/131 tests rerun by reviewer). See `art/renders/fluid_combat/REVIEW.txt` and captures/timing JSON for evidence and remaining human acceptance. No merge performed.

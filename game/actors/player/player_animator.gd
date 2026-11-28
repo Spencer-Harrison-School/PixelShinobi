@@ -42,6 +42,10 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 
 func tick(delta: float) -> void:
 	_hold_remaining = maxf(0.0, _hold_remaining - delta)
+	if _hold_remaining > 0.0 and _skeleton != null:
+		for i: int in mini(_held_pose.size(), _skeleton.get_bone_count()):
+			_skeleton.set_bone_pose(i, _held_pose[i])
+		return
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
 	if not _combat and _anim_player != null:
 		_anim_player.advance(delta)
@@ -160,3 +164,6 @@ func hold_contact(duration: float) -> void:
 	if _skeleton != null:
 		for i: int in _skeleton.get_bone_count():
 			_held_pose.append(_skeleton.get_bone_pose(i))
+
+func is_holding_contact() -> bool:
+	return _hold_remaining > 0.0

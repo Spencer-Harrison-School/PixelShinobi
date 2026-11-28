@@ -83,6 +83,6 @@ Both require human controller acceptance and independent review before merge.
 | T-032 | [Deterministic free attack chaining](T-032-fluid-taijutsu.md) | codex | review | T-017, T-018 |
 | T-033 | [Two martial arts animation libraries](T-033-martial-animation-library.md) | codex | review | T-032 |
 | T-034 | [Rigged melee exchanges and contact feedback](T-034-melee-exchanges.md) | codex | review | T-033 |
-| T-035 | [Woven elemental infusion and integrated combat lab](T-035-woven-infusion.md) | codex | todo | T-034 |
+| T-035 | [Woven elemental infusion and integrated combat lab](T-035-woven-infusion.md) | codex | review | T-034 |
 
 This direction replaces the old milestone preview of Stone Fist/Flowing Palm rhythm rewards. T-028 integration, T-029 cloth/locomotion polish, human visual acceptance and independent review remain required.

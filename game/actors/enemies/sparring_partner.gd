@@ -13,7 +13,7 @@ var _recoil_remaining: float = 0.0
 var _recoil_direction: Vector3 = Vector3.ZERO
 var _glance_remaining: float = 0.0
 var _glance_side: float = 1.0
-var _hold_remaining: float = 0.0
+var _pending_hit: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -49,7 +49,9 @@ func _physics_process(delta: float) -> void:
 			_attack_elapsed = 0.0
 			_animator.play_move(_strike)
 		elif state == State.HIT_STUN:
-			_animator.play_hit()
+			_pending_hit = _animator.is_holding_contact()
+			if not _pending_hit:
+				_animator.play_hit()
 		_last_state = state
 	if state in [State.WINDUP, State.LUNGE, State.RECOVER]:
 		_attack_elapsed += delta
@@ -57,7 +59,9 @@ func _physics_process(delta: float) -> void:
 	elif state == State.APPROACH:
 		_animator.play_locomotion(velocity.length_squared() > 0.1)
 	_animator.tick(delta)
-	_hold_remaining = maxf(0.0, _hold_remaining - delta)
+	if _pending_hit and not _animator.is_holding_contact():
+		_pending_hit = false
+		_animator.play_hit()
 	_recoil_remaining = maxf(0.0, _recoil_remaining - delta)
 	_glance_remaining = maxf(0.0, _glance_remaining - delta)
 	_apply_material_response()

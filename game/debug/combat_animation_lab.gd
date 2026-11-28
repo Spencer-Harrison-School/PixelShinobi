@@ -8,6 +8,9 @@ var player: PlayerController
 var target: Grunt
 var camera: Camera3D
 var status: Label
+var _style_picker: OptionButton
+var _loop_toggle: CheckButton
+var _resolution_toggle: CheckButton
 var move_picker: OptionButton
 var hitbox: MeshInstance3D
 var _style: TaijutsuStyle
@@ -19,6 +22,7 @@ var _pattern_index: int = 0
 var _freeze_target: bool = true
 var _samples: Array[float] = []
 var _overlay: bool = true
+var _infusion_label: Label
 var _capture_path: String = ""
 var _capture_frames: int = 0
 
@@ -41,10 +45,15 @@ func _ready() -> void:
 			_capture_path = argument.trim_prefix("--capture=")
 		if argument == "--low-res":
 			renderer.set_internal_resolution(Vector2i(320, 180))
+			_resolution_toggle.set_pressed_no_signal(true)
 		if argument == "--wing-chun":
 			set_style(1)
+		if argument == "--infused":
+			_prepare_infusion()
+			player.cast_prepared_jutsu()
 		if argument == "--auto":
 			_loop = true
+			_loop_toggle.set_pressed_no_signal(true)
 			player.enable_player_input = false
 
 func _build_stage() -> void:
@@ -116,6 +125,7 @@ func _build_ui() -> void:
 	title.text = "MARTIAL ARTS LAB"
 	panel.add_child(title)
 	var styles := OptionButton.new()
+	_style_picker = styles
 	styles.add_item("Wind Step — kicks")
 	styles.add_item("Flowing Hands — Wing Chun inspired")
 	styles.item_selected.connect(set_style)
@@ -125,6 +135,7 @@ func _build_ui() -> void:
 	move_picker.item_selected.connect(_select_preview)
 	panel.add_child(move_picker)
 	var loop_button := CheckButton.new()
+	_loop_toggle = loop_button
 	loop_button.text = "Repeat LLHLHHLL"
 	loop_button.toggled.connect(func(value: bool) -> void:
 		_loop = value
@@ -154,6 +165,7 @@ func _build_ui() -> void:
 	speed.item_selected.connect(func(index: int) -> void: Engine.time_scale = [1.0, 0.25, 0.1][index])
 	panel.add_child(speed)
 	var resolution := CheckButton.new()
+	_resolution_toggle = resolution
 	resolution.text = "320 × 180"
 	resolution.toggled.connect(func(value: bool) -> void: renderer.set_internal_resolution(Vector2i(320, 180) if value else Vector2i(640, 360)))
 	panel.add_child(resolution)
@@ -162,16 +174,36 @@ func _build_ui() -> void:
 	overlays.button_pressed = true
 	overlays.toggled.connect(func(value: bool) -> void: _overlay = value)
 	panel.add_child(overlays)
+	var natures := OptionButton.new()
+	for name: String in ["Ember", "Tide", "Spark"]:
+		natures.add_item(name)
+	natures.item_selected.connect(func(index: int) -> void: player.set_nature(load("res://data/natures/%s.tres" % ["ember", "tide", "spark"][index]) as Nature))
+	panel.add_child(natures)
+	var prepare := Button.new()
+	prepare.text = "Weave infusion recipe ← ↑ →"
+	prepare.pressed.connect(_prepare_infusion)
+	panel.add_child(prepare)
+	var cast := Button.new()
+	cast.text = "Cast prepared (RB / E)"
+	cast.pressed.connect(player.cast_prepared_jutsu)
+	panel.add_child(cast)
+	var clear := Button.new()
+	clear.text = "Clear preparation"
+	clear.pressed.connect(player.clear_preparation)
+	panel.add_child(clear)
+	_infusion_label = Label.new()
+	panel.add_child(_infusion_label)
 	var reset := Button.new()
 	reset.text = "Reset encounter"
 	reset.pressed.connect(_reset)
 	panel.add_child(reset)
 	status = Label.new()
-	status.position = Vector2(18, 440)
+	status.position = Vector2(18, 570)
 	status.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status)
 
 func set_style(index: int) -> void:
+	_style_picker.select(index)
 	_style = load("res://data/taijutsu/wing_chun.tres" if index == 1 else "res://data/taijutsu/wind_step.tres") as TaijutsuStyle
 	player.set_taijutsu_style(_style)
 	move_picker.clear()
@@ -196,6 +228,8 @@ func _reset() -> void:
 	player.health = player.max_health
 	player.aim = Vector3.RIGHT
 	_pattern_index = 0
+	player.clear_preparation()
+	player.infusion.clear()
 	if is_instance_valid(target):
 		target.queue_free()
 	_build_target()
@@ -220,6 +254,8 @@ func _process(delta: float) -> void:
 	if move != null:
 		(hitbox.mesh as BoxMesh).size = move.hitbox_size
 		hitbox.global_transform = MeleeHitbox.hitbox_transform(player.global_position, player._strike_aim, move)
+		hitbox.global_position = player.animator.strike_position(move.striking_bone)
+	_infusion_label.text = "Prepared: %s | infusion %.1fs" % [player.prepared_jutsu.display_name if player.prepared_jutsu != null else "none", player.infusion.remaining]
 	var sorted: Array[float] = _samples.duplicate()
 	sorted.sort()
 	var median: float = sorted[sorted.size() / 2] if not sorted.is_empty() else 0.0
@@ -249,3 +285,11 @@ func _set_target_ai(enabled: bool) -> void:
 		target.call("set_ai_enabled", enabled)
 	else:
 		target.set_physics_process(enabled)
+
+
+func _prepare_infusion() -> void:
+	if player.state != PlayerController.State.MOVE:
+		return
+	var weave := WeaveResult.new()
+	weave.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	player.resolve_weave_result(weave)

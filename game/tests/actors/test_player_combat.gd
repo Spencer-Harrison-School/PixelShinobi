@@ -69,6 +69,9 @@ func test_weave_pauses_chakra_updates_overhead_display_and_casts_bullet() -> voi
 
 	var outcome: JutsuMatcher.Result = player.resolve_weave_result(result)
 	assert_true(outcome.is_match())
+	assert_eq(cast_count[0], 0)
+	assert_not_null(player.prepared_jutsu)
+	assert_true(player.cast_prepared_jutsu())
 	assert_eq(cast_count[0], 1)
 	assert_false(player.chakra_bar.weaving)
 	assert_eq(player.state, PlayerController.State.MOVE)
@@ -90,3 +93,11 @@ func test_wrong_weave_fizzles_and_charges_fizzle_cost() -> void:
 	assert_true(outcome.is_fizzle())
 	assert_eq(fizzled, [&"wrong_recipe"])
 	assert_almost_eq(player.chakra_bar.current, before - player.chakra_bar.fizzle_cost, 0.001)
+
+func test_aim_change_during_startup_does_not_rotate_strike_or_slash() -> void:
+	player.aim = Vector3.RIGHT
+	player.trigger_light_attack()
+	player.aim = Vector3.FORWARD
+	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
+	assert_eq(player._strike_aim, Vector3.RIGHT)
+	assert_true((-player._slash_mesh.global_basis.z.normalized()).is_equal_approx(Vector3.RIGHT))

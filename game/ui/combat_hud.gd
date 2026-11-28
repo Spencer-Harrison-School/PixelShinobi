@@ -40,6 +40,9 @@ var _scrolls_box: VBoxContainer
 var _scroll_rows: Array[Dictionary] = []
 var _trail_panel: PanelContainer
 var _trail_label: Label
+var _prepared_label: Label
+var _prepared_name: String = ""
+var _infusion_remaining: float = 0.0
 var _controls_label: Label
 
 
@@ -75,6 +78,12 @@ func bind_player(player: PlayerController) -> void:
 	if player == null:
 		return
 	_jutsu_rank = player.jutsu_rank
+	if not player.prepared_changed.is_connected(on_prepared_changed):
+		player.prepared_changed.connect(on_prepared_changed)
+	if not player.infusion_changed.is_connected(on_infusion_changed):
+		player.infusion_changed.connect(on_infusion_changed)
+	on_prepared_changed(player.prepared_jutsu)
+	on_infusion_changed(player.infusion.remaining)
 	if not player.health_changed.is_connected(on_health_changed):
 		player.health_changed.connect(on_health_changed)
 	if not player.chakra_changed.is_connected(on_chakra_changed):
@@ -238,6 +247,11 @@ func trail_text() -> String:
 
 
 func _build_layout() -> void:
+	_prepared_label = Label.new()
+	_prepared_label.position = Vector2(24, 175)
+	_prepared_label.add_theme_font_size_override("font_size", 18)
+	add_child(_prepared_label)
+	_refresh_prepared()
 	# Top-left: Health + Chakra + Nature panel
 	var top_left := PanelContainer.new()
 	top_left.name = "VitalsPanel"
@@ -384,8 +398,8 @@ func _build_layout() -> void:
 	_controls_label.add_theme_color_override("font_color", Color(0.82, 0.86, 0.94, 0.92))
 	_controls_label.text = (
 		"Move: WASD / L-Stick   Aim: Mouse / R-Stick\n"
-		+ "Strike: LMB/X (Light)  RMB/Y (Heavy / Hold Charge)  Space/A (Dash)\n"
-		+ "Weave: Shift/RT + Arrows   [Tab] Nature   [F1] Res   [F2] Visuals"
+		+ "Strike: LMB/X (Light)  RMB/Y (Heavy)  Space/A (Dash)\n"
+		+ "Weave: Shift/RT + Arrows · RB/E Cast · Back/Backspace Clear   [Tab] Nature   [F1] Res   [F2] Visuals"
 	)
 	c_margin.add_child(_controls_label)
 
@@ -528,3 +542,19 @@ func _bar_fill_style(col: Color) -> StyleBoxFlat:
 	sb.bg_color = col
 	sb.set_corner_radius_all(3)
 	return sb
+
+
+func on_prepared_changed(jutsu: JutsuDef) -> void:
+	_prepared_name = jutsu.display_name if jutsu != null else ""
+	_refresh_prepared()
+
+func on_infusion_changed(remaining: float) -> void:
+	_infusion_remaining = remaining
+	_refresh_prepared()
+
+func _refresh_prepared() -> void:
+	if _prepared_label == null:
+		return
+	var ready: String = "READY: %s\nRB / E cast · Back / Backspace clear" % _prepared_name if not _prepared_name.is_empty() else "Weave to prepare · RB / E casts"
+	var active: String = "  |  INFUSED %.1fs" % _infusion_remaining if _infusion_remaining > 0.0 else ""
+	_prepared_label.text = ready + active

@@ -13,6 +13,7 @@ var _camera_remaining: float = 0.0
 
 func _ready() -> void:
 	_audio = AudioStreamPlayer3D.new()
+	_audio.top_level = true
 	_audio.max_polyphony = 2
 	add_child(_audio)
 	# Deterministically synthesized physical click, no external audio dependency.
@@ -34,6 +35,7 @@ func contact(position: Vector3, direction: Vector3, heavy: bool, color: Color) -
 	if _bursts.size() >= maxi(0, profile.max_bursts):
 		return
 	var burst := MeshInstance3D.new()
+	burst.top_level = true
 	var quad := QuadMesh.new()
 	var size: float = profile.heavy_size if heavy else profile.light_size
 	quad.size = Vector2.ONE * size * 2.0

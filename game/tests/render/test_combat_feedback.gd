@@ -24,3 +24,13 @@ func test_disabled_feedback_does_not_allocate() -> void:
 	add_child_autofree(feedback)
 	feedback.contact(Vector3.ZERO, Vector3.FORWARD, false, Color.WHITE)
 	assert_true(feedback._bursts.is_empty())
+
+func test_contact_stays_in_world_space_when_attacker_moves() -> void:
+	var feedback := ImpactFeedback.new()
+	feedback.profile = CombatFeedbackProfile.new()
+	feedback.profile.sound_enabled = false
+	add_child_autofree(feedback)
+	var point := Vector3(1, 2, 3)
+	feedback.contact(point, Vector3.RIGHT, false, Color.RED)
+	feedback.position += Vector3(5, 0, 0)
+	assert_eq(feedback._bursts[0].global_position, point)

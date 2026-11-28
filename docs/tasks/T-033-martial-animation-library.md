@@ -23,13 +23,16 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 
 ## Done when
 
-- [ ] Scoped behavior implemented and documented.
-- [ ] Import and relevant GUT tests pass.
+- [x] Scoped behavior implemented and documented.
+- [x] Import and relevant GUT tests pass.
 - [ ] Actual-model lab and arena evidence reviewed at pixel scale.
-- [ ] Independent review completed; human merges.
+- [x] Independent agent review completed.
+- [ ] Human visual/controller acceptance and human merge.
 
 ## Notes
 
 - 2026-11-28: Authorized by human instruction to implement the agreed plan. No locked design document edits.
 
 - 2026-11-28: Added 24 authored phase-aligned clips at 60 fps, two twelve-move Resource libraries and a reproducible actual-model pixel lab. All 39 exported clips pass rig/material/finite-pose validation; 106 GUT tests pass. Forward+ captures run on RTX 4060. These authored libraries are an initial playable art pass; human visual acceptance and final contact/footwork polish remain open. Player body collision now includes enemies to prevent attack travel passing through targets.
+
+- 2026-11-28: Integrated independent review complete (131/131 tests rerun by reviewer). See `art/renders/fluid_combat/REVIEW.txt` and captures/timing JSON for evidence and remaining human acceptance. No merge performed.

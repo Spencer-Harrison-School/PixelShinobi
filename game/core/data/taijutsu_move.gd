@@ -15,7 +15,7 @@ extends Resource
 @export_group("Hit")
 @export var damage: float = 5.0
 @export var knockback: float = 0.0
-@export var hitbox_size: Vector3 = Vector3(1.2, 1.0, 1.0)
+@export var hitbox_size: Vector3 = Vector3(0.45, 0.45, 0.45)
 @export var hitbox_offset: Vector3 = Vector3(0.0, 0.8, -0.9)
 @export var chakra_flow: float = 2.0
 

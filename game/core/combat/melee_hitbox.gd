@@ -19,7 +19,7 @@ static func hitbox_transform(origin: Vector3, aim: Vector3, move: TaijutsuMove) 
 
 
 static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector3, aim: Vector3,
-		move: TaijutsuMove, exclude: Array[RID] = []) -> Array[Node3D]:
+		move: TaijutsuMove, exclude: Array[RID] = [], contact_position: Vector3 = Vector3.INF) -> Array[Node3D]:
 	var hits: Array[Node3D] = []
 	if space_state == null or move == null:
 		return hits
@@ -28,6 +28,8 @@ static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector
 	var params := PhysicsShapeQueryParameters3D.new()
 	params.shape = shape
 	params.transform = hitbox_transform(origin, aim, move)
+	if contact_position.is_finite():
+		params.transform.origin = contact_position
 	params.collision_mask = ENEMIES_LAYER_MASK
 	params.collide_with_bodies = true
 	params.collide_with_areas = false
@@ -43,7 +45,7 @@ static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector
 
 
 static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D, aim: Vector3,
-		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF) -> void:
+		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF, infusion: InfusionState = null) -> void:
 	if move == null or target == null or not target.has_method("take_hit"):
 		return
 	var flat_dir: Vector3 = Vector3(aim.x, 0.0, aim.z)
@@ -59,4 +61,11 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 	hit[Hit.DIRECTION] = dir
 	hit[Hit.STRENGTH] = 1.0 if move.input == TaijutsuStyle.ComboInput.HEAVY else 0.0
 	hit[Hit.CONTACT_FAMILY] = move.contact_family
-	target.call("take_hit", hit)
+	if infusion != null and infusion.is_active():
+		var verbs: VerbProfile = NatureVerbs.for_infusion(infusion.nature, infusion.definition.effect_strength)
+		var metadata: Dictionary = {Hit.DIRECTION: dir, Hit.STRENGTH: hit[Hit.STRENGTH], Hit.CONTACT_FAMILY: move.contact_family, Hit.POSITION: at}
+		NatureVerbs.deliver(verbs, move.damage, target, dir, source, move.knockback, [], infusion.definition.effect_strength, metadata)
+		if _world_parent != null:
+			GroundPatch.spawn(_world_parent, verbs, Vector3(at.x, target.global_position.y, at.z), source)
+	else:
+		target.call("take_hit", hit)

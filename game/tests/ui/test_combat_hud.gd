@@ -49,3 +49,14 @@ func test_sign_trail_appends_clears_and_shakes_on_fizzle() -> void:
 	hud.on_weave_cancelled()
 	assert_false(hud.is_trail_shaking())
 	assert_eq(hud.trail_text(), "")
+
+func test_preparation_and_infusion_are_visible_separately() -> void:
+	var hud := CombatHUD.new()
+	add_child_autofree(hud)
+	hud.on_prepared_changed(preload("res://data/jutsu/infusion.tres"))
+	hud.on_infusion_changed(5.0)
+	assert_true(hud._prepared_label.text.contains("READY: Martial Infusion"))
+	assert_true(hud._prepared_label.text.contains("INFUSED 5.0s"))
+	hud.on_prepared_changed(null)
+	assert_false(hud._prepared_label.text.contains("READY:"))
+	assert_true(hud._prepared_label.text.contains("INFUSED 5.0s"))

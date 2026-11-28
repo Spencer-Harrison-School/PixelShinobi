@@ -1,0 +1,29 @@
+{
+  "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+  "frame_interval_ms": {
+    "median": 6.94444444444444,
+    "p95": 8.33333333333333
+  },
+  "godot": "4.7.2-stable (official)",
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "notes": "Same arena with automated L/L/H presses every 20 rendered frames. Combatants kept alive. Process/physics metrics are Godot monitors, render timings sum all viewports plus CPU frame setup. GPU and CPU measures may overlap; do not add them. Frame interval reflects display pacing. Cloth from separate T-029 worktree is not included.",
+  "physics_ms": {
+    "median": 0.612,
+    "p95": 0.631
+  },
+  "process_ms": {
+    "median": 14.844,
+    "p95": 15.104
+  },
+  "render_cpu_ms": {
+    "median": 0.892000026851893,
+    "p95": 1.09500001597404
+  },
+  "render_gpu_ms": {
+    "median": 4.70600014925003,
+    "p95": 5.31700013577938
+  },
+  "resolution": "640x360",
+  "sample_frames": 600,
+  "warmup_frames": 1440
+}

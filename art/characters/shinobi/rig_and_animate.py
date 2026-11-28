@@ -945,13 +945,13 @@ def martial_strike(move):
         contact["Hips"] = (0, 0, direction * (12 if heavy else 5))
         contact["Chest"] = (5, 0, direction * (18 if heavy else 7))
         extension = -85 if kind != "low_palm" else -64
-        contact["UpperArm_" + side] = (extension, 0, direction * -5)
+        contact["UpperArm_" + side] = (extension, 0, direction * -35)
         contact["Forearm_" + side] = (-8, 0, 0)
         contact["Hand_" + side] = ((-18 if "palm" in kind else 0), 0, direction * (12 if kind == "vertical_punch" else 0))
         contact["UpperArm_" + other] = (-42, 0, -direction * 8)
         contact["Forearm_" + other] = (-66, 0, 0)
         if kind == "elbow":
-            contact["UpperArm_" + side] = (-75, direction * 18, direction * -40)
+            contact["UpperArm_" + side] = (-75, direction * 18, direction * -65)
             contact["Forearm_" + side] = (-110, 0, 0)
         windup["UpperArm_" + side] = (-18, 0, direction * 12)
         rechamber["Forearm_" + side] = (-95, 0, 0)
@@ -964,6 +964,18 @@ def martial_strike(move):
         contact["Shin_" + side] = (8, 0, 0)
         contact["Foot_" + side] = (-12, 0, 0)
         contact["UpperArm_" + side] = (12, 0, direction * 35)
+        if kind == "roundhouse":
+            windup["Hips"] = (0, 0, -direction * 35)
+            windup["Thigh_" + side] = (-55, 0, -direction * 40)
+            contact["Hips"] = (0, 0, -direction * 8)
+            contact["Thigh_" + side] = (-88, 0, -direction * 8)
+        if kind == "side_kick":
+            windup["Thigh_" + side] = (-75, 0, direction * 18)
+            windup["Shin_" + side] = (125, 0, 0)
+            contact["Hips"] = (0, 0, -direction * 15)
+            contact["Thigh_" + side] = (-86, direction * 8, -direction * 8)
+            contact["Chest"] = (-17, 0, direction * 10)
+            contact["Foot_" + side] = (0, direction * 35, 0)
         if kind == "knee":
             contact["Thigh_" + side] = (-105, 0, 0)
             contact["Shin_" + side] = (115, 0, 0)
@@ -1048,6 +1060,41 @@ def animate(rig):
     return manifest
 
 
+
+def export_martial_resources():
+    """Runtime content exports from the same source used to author the clips."""
+    content = json.loads((HERE / "martial_moves.json").read_text())
+    folder = OUTPUT.parents[3] / "data/taijutsu"
+    for style in ("wind_step", "wing_chun"):
+        moves = [move for move in content["moves"] if move["style"] == style]
+        lines = ['[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=15 format=3]', '',
+                 '[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]',
+                 '[ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]']
+        fields = ["id", "display_name", "input", "animation", "entry_stances", "exit_stance", "preferred_distance",
+                  "striking_bone", "contact_family", "damage", "knockback", "chakra_flow", "startup", "active",
+                  "recovery", "transition_time", "lunge"]
+        for move in moves:
+            lines += ['', '[sub_resource type="Resource" id="%s"]' % move["id"], 'script = ExtResource("1")']
+            for field in fields:
+                value = move["name"] if field == "display_name" else move[field]
+                if field == "input":
+                    text = str(value)
+                elif isinstance(value, (int, float)):
+                    text = str(float(value))
+                elif field == "preferred_distance":
+                    text = "Vector2(%s, %s)" % tuple(float(v) for v in value)
+                elif field == "entry_stances":
+                    text = "Array[StringName]([%s])" % ", ".join('&"%s"' % v for v in value)
+                else:
+                    text = ('"%s"' if field == "display_name" else '&"%s"') % value
+                lines.append(field + " = " + text)
+        lines += ['', '[resource]', 'script = ExtResource("2")', 'id = &"%s"' % style,
+                  'display_name = "%s"' % ("Flowing Hands" if style == "wing_chun" else "Wind Step"),
+                  'description = "%s"' % ("Wing Chun-inspired compact punches, palms and elbows." if style == "wing_chun" else "Taekwondo-inspired fast kicks and powerful turns."),
+                  'moves = Array[ExtResource("1")]([%s])' % ", ".join('SubResource("%s")' % m["id"] for m in moves), '']
+        (folder / (style + ".tres")).write_text("\n".join(lines))
+
+
 def main():
     body = clean_mesh()
     bpy.ops.object.select_all(action="DESELECT")
@@ -1056,6 +1103,7 @@ def main():
     assert {s.material.name for s in body.material_slots} == EXPECTED_SLOTS
     bpy.context.scene.render.fps = FPS
     manifest = animate(rig)
+    export_martial_resources()
     bpy.ops.export_scene.gltf(
         filepath=str(OUTPUT), export_format="GLB", export_yup=True,
         export_animations=True, export_animation_mode="ACTIONS", export_frame_range=False,

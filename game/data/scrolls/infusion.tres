@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ScrollDef" load_steps=3 format=3]
+[ext_resource type="Script" path="res://core/data/scroll_def.gd" id="1"]
+[ext_resource type="Resource" path="res://data/jutsu/infusion.tres" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"martial_infusion_scroll"
+display_name = "Martial Infusion Scroll"
+jutsu = ExtResource("2")

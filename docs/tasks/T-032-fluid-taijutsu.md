@@ -28,13 +28,16 @@ Implement the human-approved fluid martial arts plan (2026-11-28). Two styles, i
 
 ## Done when
 
-- [ ] Scoped behavior implemented and documented.
-- [ ] Import and relevant GUT tests pass.
+- [x] Scoped behavior implemented and documented.
+- [x] Import and relevant GUT tests pass.
 - [ ] Actual-model lab and arena evidence reviewed at pixel scale.
-- [ ] Independent review completed; human merges.
+- [x] Independent agent review completed.
+- [ ] Human visual/controller acceptance and human merge.
 
 ## Notes
 
 - 2026-11-28: Authorized by human instruction to implement the agreed plan. No locked design document edits.
 
 - 2026-11-28: Implemented deterministic stance/distance/history selector, phase router with latest-input buffer and immediate heavy, resource migration, collision-owned travel and locked strike facing. Removed live finisher/rhythm/charge rewards. Animation samples phase markers with bounded bone-pose transition blends. All 104 GUT tests pass after adapting fixed-string expectations.
+
+- 2026-11-28: Integrated independent review complete (131/131 tests rerun by reviewer). See `art/renders/fluid_combat/REVIEW.txt` and captures/timing JSON for evidence and remaining human acceptance. No merge performed.
