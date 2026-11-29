@@ -168,3 +168,22 @@ def _turn(pb, axis, degrees):
 
 def palm_normal(s):
     return arm_axes(-1.0 if s == "L" else 1.0)[1]
+
+def expose_hands(body, joints):
+    """Keep the full driver available for fitting. Only the exposed hands enter the portrait."""
+    import bmesh
+    hands = body.copy()
+    hands.data = body.data.copy()
+    hands.name = "Hands"
+    bpy.context.collection.objects.link(hands)
+    bm = bmesh.new()
+    bm.from_mesh(hands.data)
+    def exposed(p):
+        side = "L" if p.x < 0 else "R"
+        delta = p - joints["wrist_" + side]
+        return delta.length < .24 and delta.dot(arm_axes(-1 if side == "L" else 1)[0]) > -.014
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not exposed(v.co)], context="VERTS")
+    bm.to_mesh(hands.data)
+    bm.free()
+    body.hide_render = True
+    body.hide_set(True)

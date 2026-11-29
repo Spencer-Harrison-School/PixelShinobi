@@ -1,30 +1,68 @@
-"""4.1-4.2 The red braided rope around the obi, the large central knot (a core with two side loops)
-and the two long tassels ending in tufts."""
-import math
+"""A laid three-ply sash cord, an off-centre knot and weighted silk tassels."""
 
+import math
+from mathutils import Vector
+from fabric import spline, grid
 from parts import mat
-from shapes import ellipsoid, loft, ring, tube
+from shapes import tube
 
 NAME, LAYER, PASS = "rope, knot and tassels", 4, "D0"
 
 
-def _loop(z, rx, ry, count=28):
-    return [(rx * math.sin(2 * math.pi * k / count), -ry * math.cos(2 * math.pi * k / count), z) for k in range(count)]
+def braid(name, path, material, radius, turns, closed=False):
+    out = []
+    for strand in range(3):
+        pts = []
+        for j, p in enumerate(path):
+            axis = (path[min(j + 1, len(path) - 1)] - path[max(0, j - 1)]).normalized()
+            up = Vector((0, -1, 0)) if abs(axis.z) > 0.75 else Vector((0, 0, 1))
+            normal = axis.cross(up).normalized()
+            across = axis.cross(normal)
+            a = 2 * math.pi * (turns * j / (len(path) - (0 if closed else 1)) + strand / 3)
+            pts.append(p + radius * 0.55 * (normal * math.cos(a) + across * math.sin(a)))
+        out.append((tube(f"{name} ply {strand + 1}", pts, radius * 0.64, material, 4, closed), "Hips"))
+    return out
 
 
 def build(ctx):
-    m = mat("rope")
-    out = [(tube("Rope0", _loop(0.985, 0.176, 0.137), 0.008, m, closed=True), "Hips"),
-           (tube("Rope1", _loop(0.962, 0.178, 0.139), 0.008, m, closed=True), "Hips"),
-           (tube("Rope2", _loop(0.94, 0.177, 0.138), 0.008, m, closed=True), "Hips"),
-           (ellipsoid("Knot", (0, -0.148, 0.962), (0.03, 0.018, 0.028), m), "Hips")]
-    for x in (-1, 1):
-        loop = [(x * 0.02, -0.15, 0.975), (x * 0.05, -0.152, 0.992), (x * 0.068, -0.148, 0.965),
-                (x * 0.05, -0.152, 0.94), (x * 0.02, -0.15, 0.955)]
-        out.append((tube(f"KnotLoop_{x:+d}", loop, 0.009, m), "Hips"))
-        cord = [(x * 0.015, -0.156, 0.94), (x * 0.022, -0.162, 0.8), (x * 0.028, -0.166, 0.7)]
-        out.append((tube(f"TasselCord_{x:+d}", cord, 0.005, m), "Hips"))
-        tuft = [ring((x * 0.028, -0.166, 0.7), 0.008, 0.008), ring((x * 0.03, -0.167, 0.67), 0.014, 0.012),
-                ring((x * 0.032, -0.168, 0.56), 0.02, 0.016)]
-        out.append((loft(f"TasselTuft_{x:+d}", tuft, m, segments=8, flat=True), "Hips"))
+    out = []
+    for i in range(2):
+        path = []
+        for j in range(112):
+            a = 2 * math.pi * j / 112
+            path.append(
+                Vector(
+                    (
+                        0.173 * math.sin(a),
+                        -0.140 * math.cos(a),
+                        0.970 + 0.020 * i + 0.012 * math.sin(a - 0.6 + i * 0.9),
+                    )
+                )
+            )
+        out += braid(f"Obi winding {i + 1}", path, mat("linen"), 0.010, 18, True)
+    knot = [
+        (-0.021, -0.152, 0.977),
+        (-0.049, -0.171, 0.990),
+        (-0.072, -0.169, 0.963),
+        (-0.049, -0.183, 0.943),
+        (-0.026, -0.175, 0.970),
+        (-0.044, -0.183, 0.985),
+        (-0.069, -0.166, 0.965),
+        (-0.064, -0.165, 0.944),
+    ]
+    out += braid("Cinch knot", [spline(knot, i / 60) for i in range(61)], mat("linen"), 0.010, 6)
+    for i, (x, length, color) in enumerate(((-0.066, 0.164, "linen"), (-0.019, 0.248, "rope"))):
+        path = [(-0.048, -0.161, 0.951), (x - 0.008, -0.200, 0.913), (x + 0.012, -0.252, 0.954 - length)]
+        out += braid(f"Tassel {i + 1}", [spline(path, j / 32) for j in range(33)], mat(color), 0.006, 5)
+
+        def tuft(v, u):
+            a = u * 2 * math.pi
+            r = (0.007 + 0.013 * v) * (0.94 + 0.12 * math.cos(9 * a))
+            return (
+                x + 0.012 + r * math.sin(a) - 0.010 * v,
+                -0.252 - r * math.cos(a) - 0.021 * v,
+                0.955 - length - 0.077 * v + 0.005 * v * math.cos(5 * a),
+            )
+
+        out.append((grid(f"Brush fringe {i + 1}", tuft, 7, 30, mat(color)), "Hips"))
     return out

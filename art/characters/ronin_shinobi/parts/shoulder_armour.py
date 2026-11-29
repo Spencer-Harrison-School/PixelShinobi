@@ -1,24 +1,61 @@
-"""2.1 Lamellar shoulder armour on both shoulders (decision 1): four thin, faceted slats stacked
-like shingles over the shoulder, each a little wider than the one above. At D0 the top two ride
-the clavicle and the lower two the upper arm; at D5 each slat gets its own short chain so they
-fan apart when the arm rises."""
+"""Four overlapping lacquered lames with a turned brass edge and paired cord bindings."""
+
+import math
 from parts import SIDES, along_arm, arm_axes, mat, up_out
-from shapes import loft, ring
+from fabric import grid
+from shapes import tube
 
 NAME, LAYER, PASS = "shoulder armour", 6, "D0"
-SLATS = 4
 
 
 def build(ctx):
     out = []
     for s, x in SIDES:
-        along, _palm = arm_axes(x)
+        axis, _ = arm_axes(x)
         up = up_out(x)
-        for k in range(SLATS):
-            start = along_arm(ctx.j, s, -0.03 + 0.048 * k)
-            size = 0.092 + 0.011 * k
-            rings = [ring(start, size, size, axis=along, front=-up, gap=190),
-                     ring(start + along * 0.058, size + 0.012, size + 0.014, axis=along, front=-up, gap=190)]
-            bone = ("Clavicle_" if k < 2 else "UpperArm_") + s
-            out.append((loft(f"Lamellar{k}_{s}", rings, mat("armour"), segments=7, thickness=0.005, flat=True), bone))
+        front = axis.cross(up).normalized()
+        for k in range(4):
+            start = along_arm(ctx.j, s, -0.062 + 0.041 * k)
+            bone = "UpperArm_" + s
+
+            def plate(v, u):
+                a = (u - 0.5) * (3.48 + 0.10 * k)
+                radius = 0.085 + 0.003 * k + 0.027 * v + 0.004 * math.sin(math.pi * v)
+                p = start + up * (radius * math.cos(a)) + front * (radius * 1.21 * math.sin(a))
+                return p + axis * (0.064 * v + 0.016 * (1 - math.cos(a)) + 0.004 * math.sin(a))
+
+            name = f"Lame {s}{k + 1}"
+            obj = grid(name, plate, 3, 16, mat("armour"), 0.003)
+            out.append((obj, bone))
+            out.append(
+                (
+                    tube(
+                        name + " piping",
+                        [
+                            plate(1, i / 24)
+                            + 0.003
+                            * (
+                                up * math.cos((i / 24 - 0.5) * (3.48 + 0.10 * k))
+                                + front * math.sin((i / 24 - 0.5) * (3.48 + 0.10 * k))
+                            )
+                            for i in range(25)
+                        ],
+                        0.0018,
+                        mat("gold"),
+                        6,
+                    ),
+                    bone,
+                )
+            )
+            for j, u in enumerate((0.16, 0.22, 0.78, 0.84)):
+                path = [
+                    plate(v, u + 0.008 * t)
+                    + 0.004
+                    * (
+                        up * math.cos((u - 0.5) * (3.48 + 0.10 * k))
+                        + front * math.sin((u - 0.5) * (3.48 + 0.10 * k))
+                    )
+                    for t, v in enumerate((0.22, 0.38, 0.56))
+                ]
+                out.append((tube(f"{name} silk {j}", path, 0.0023, mat("rope"), 6), bone))
     return out

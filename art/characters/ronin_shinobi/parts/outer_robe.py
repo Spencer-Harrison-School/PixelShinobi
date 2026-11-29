@@ -1,45 +1,103 @@
-"""1.5 Outer robe: a fitted travel coat over the shoulders and chest, opening below the obi into
-separate layered skirt panels with long torn points (the trousers show between them, as on the
-sheet). Loose outer sleeves are open panels over the upper arm. The two patterned flaps hang at
-the front."""
-from parts import SIDES, along_arm, arm_axes, mat, up_out
-from shapes import loft, ribbon, ring, sector, teeth
+"""Travel coat fitted above the sash with overlapping wind-pulled skirt leaves."""
+
+import math
+from parts import SIDES, along_arm, arm_axes, mat
+from shapes import loft, ring
+from parts.mid_robe import gore
+from fabric import grid
 
 NAME, LAYER, PASS = "outer robe", 5, "D0"
 
-# Skirt panels: (facing degrees, width degrees, radius offset for layering, hem height, tooth depth)
-PANELS = [
-    (180, 96, 0.0, 0.42, 0.2),  # back
-    (130, 46, 0.014, 0.47, 0.18), (-130, 46, 0.014, 0.47, 0.18),  # back corners, a layer over the back
-    (86, 40, 0.006, 0.45, 0.2), (-86, 40, 0.006, 0.45, 0.2),  # sides: gaps either side show the trousers
-    (46, 34, 0.02, 0.55, 0.16), (-46, 34, 0.02, 0.55, 0.16),  # front corners, shorter, outermost
-]
-
 
 def build(ctx):
-    m = mat("outer_robe")
-    coat = [ring((0, -0.005, 1.45), 0.095, 0.08), ring((0, 0, 1.41), 0.2, 0.128), ring((0, 0, 1.3), 0.18, 0.13),
-            ring((0, 0, 1.15), 0.162, 0.122), ring((0, 0, 1.0), 0.17, 0.128)]
-    out = [(loft("OuterCoat", coat, m, segments=28, thickness=0.004), "body")]
-    for i, (facing, width, layer, hem, depth) in enumerate(PANELS):
-        r = 1.0 + layer * 6
-        profile = [(0.98, 0.172 * r, 0.13 * r), (0.8, 0.215 * r, 0.17 * r), (0.62, 0.255 * r, 0.205 * r)]
-        rings = [sector((0, 0, z), rx, ry, facing, width) for z, rx, ry in profile]
-        count = max(3, round(width / 16))
-        rings.append(sector((0, 0, hem), 0.29 * r, 0.235 * r, facing, width,
-                            drop=teeth(i * 1.7 + 0.3, depth, count, span=6.2832 * width / 360)))
-        out.append((loft(f"SkirtPanel{i}", rings, m, segments=count * 4, thickness=0.003), "body"))
+    profile = [
+        (1.45, 0.094, 0.079),
+        (1.402, 0.184, 0.119),
+        (1.32, 0.183, 0.135),
+        (1.22, 0.163, 0.126),
+        (1.10, 0.149, 0.115),
+        (1.076, 0.153, 0.121),
+        (1.055, 0.155, 0.122),
+        (1.038, 0.149, 0.117),
+        (1.018, 0.159, 0.12),
+        (0.988, 0.151, 0.115),
+    ]
+
+    def folds(a):
+        return 1 + 0.035 * math.sin(7 * a + 0.4) + 0.014 * math.cos(13 * a)
+
+    out = [
+        (
+            loft(
+                "Open coat",
+                [
+                    ring(
+                        (0, 0, z),
+                        rx,
+                        ry,
+                        gap=37,
+                        shape=folds,
+                        drop=lambda a, z=z: 0.021 * math.sin(2 * a + z * 13),
+                    )
+                    for z, rx, ry in reversed(profile)
+                ],
+                mat("outer_robe"),
+                32,
+                0.002,
+            ),
+            "body",
+        )
+    ]
+    # Gathered fabric buckles on a diagonal as it disappears under the obi.
+    for k in range(3):
+
+        def crease(v, u):
+            a = (u - 0.5) * 2.74 + 0.12 * k
+            r = 0.153 + 0.004 * math.sin(math.pi * v) + 0.003 * k
+            z = 1.036 + k * 0.024 + 0.047 * math.sin(a + 0.75 * k) + v * 0.028
+            return (r * math.sin(a), -(0.122 + 0.006 * math.sin(math.pi * v)) * math.cos(a), z)
+
+        out.append((grid(f"Coat gather {k}", crease, 4, 24, mat("outer_robe")), "body"))
+    for i, (angle, drift, length, flare, width, color) in enumerate(
+        [
+            (-8, -44, 0.472, 0.066, 0.142, "pattern"),
+            (23, 28, 0.426, 0.064, 0.137, "pattern"),
+            (-58, -29, 0.63, 0.116, 0.191, "outer_robe"),
+            (67, 36, 0.66, 0.163, 0.205, "outer_robe"),
+            (-118, -17, 0.70, 0.082, 0.210, "mid_robe"),
+            (115, 15, 0.65, 0.16, 0.215, "mid_robe"),
+            (160, 12, 0.73, 0.07, 0.22, "outer_robe"),
+            (-176, -16, 0.66, 0.07, 0.21, "scarf"),
+        ]
+    ):
+        out.append(gore(f"Over robe {i + 1:02}", angle, drift, length, flare, width, color, 11 + i, True))
     for s, x in SIDES:
-        along, _palm = arm_axes(x)
-        up = up_out(x)
-        rings = [ring(along_arm(ctx.j, s, d), r, r * 0.95, axis=along, front=-up, gap=110) for d, r in
-                 [(-0.02, 0.078), (0.12, 0.09)]]
-        rings.append(ring(along_arm(ctx.j, s, 0.25), 0.105, 0.1, axis=along, front=-up, gap=110,
-                          drop=teeth(4 + x, 0.07, 5, span=6.2832 * 250 / 360)))
-        out.append((loft("OuterSleeve_" + s, rings, m, segments=20, thickness=0.003), "body"))
-    for x in (-1, 1):
-        path = [(x * 0.055, -0.16, 0.93), (x * 0.06, -0.19, 0.75), (x * 0.066, -0.225, 0.6), (x * 0.07, -0.24, 0.5)]
-        out.append((ribbon(f"FrontFlap_{x:+d}", path, [0.1, 0.105, 0.11, 0.11], mat("pattern"), ragged=0.06), "body"))
-        band = [(x * 0.064, -0.228, 0.63), (x * 0.068, -0.236, 0.55)]
-        out.append((ribbon(f"FrontFlapBand_{x:+d}", band, 0.112, mat("gold"), normal=(0, -1, 0)), "body"))
+        along, _ = arm_axes(x)
+        profile = [
+            (-0.015, 0.064),
+            (0.08, 0.081),
+            (0.17, 0.080),
+            (0.21, 0.086),
+            (0.23, 0.078),
+            (0.272, 0.089),
+            (0.292, 0.061),
+            (0.32, 0.057),
+        ]
+        rings = []
+        for d, r in profile:
+
+            def sleeve_fold(a, d=d):
+                return 1 + 0.09 * math.cos(5 * a + 7 * d) + 0.042 * math.sin(3 * a - 15 * d)
+
+            rings.append(
+                ring(
+                    along_arm(ctx.j, s, d),
+                    r,
+                    r * 0.96,
+                    axis=along,
+                    shape=sleeve_fold,
+                    drop=lambda a, d=d: 0.015 * math.sin(2 * a + 9 * d),
+                )
+            )
+        out.append((loft("Gathered sleeve " + s, rings, mat("outer_robe"), 28, 0.002), "body"))
     return out

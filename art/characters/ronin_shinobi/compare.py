@@ -71,7 +71,7 @@ def _setup(scene):
     scene.display.shading.show_cavity = True
     scene.display.shading.show_object_outline = False
     scene.render.film_transparent = True
-    scene.render.resolution_x, scene.render.resolution_y = 700, 1400
+    scene.render.resolution_x, scene.render.resolution_y = 1100, 1400
     cam = bpy.data.objects.get("CompareCam")
     if cam is None:
         cam = bpy.data.objects.new("CompareCam", bpy.data.cameras.new("CompareCam"))
@@ -176,6 +176,10 @@ def run(ctx, pass_name=None):
     for view, direction in VIEWS.items():
         ref = _load(CROPS / f"turn_{view}.png")
         ref_mask = _load(CROPS / f"mask_{view}.png")[..., 0] > 0.5
+        # The new wind-blown tails extend beyond the sheet's narrow crops. Count that area.
+        pad = ref.shape[1] // 2
+        ref = np.pad(ref, ((0,0),(pad,pad),(0,0)), mode="edge")
+        ref_mask = np.pad(ref_mask, ((0,0),(pad,pad)))
         silhouette = _ortho_shot(scene, cam, direction, tmp, shaded=False)[..., 3] > 0.5
         shaded = _ortho_shot(scene, cam, direction, tmp, shaded=True)
         mask, px = align(shaded, silhouette, ref_mask)

@@ -1,6 +1,6 @@
 """T-048: build the Ronin Shinobi from its parts, in layer order.
 
-    blender --background --factory-startup --python art/characters/ronin_shinobi/build.py [-- --no-compare]
+    blender --background --factory-startup --python art/characters/ronin_shinobi/build.py [-- --studio --proofs --motion | --no-compare]
 
 The body and skeleton come from rig.py and body.py. Each module in parts/ builds one part of the
 outfit (see docs/tech/ronin-shinobi-build-plan.md) and says how it is skinned. Once everything is
@@ -12,7 +12,7 @@ A part module defines:
     LAYER  its place in the layer stack (0 body ... 8 hood)
     PASS   the detail pass it has reached (D0 ... D5)
     build(ctx) -> list of (object, skin), where skin is "body" (weights copied from the nearest
-                  body surface) or a bone name (rigid on that bone)
+                  body surface), a side-specific body transfer, a rigid bone name, or a (seam parent, panel definition) pair
 """
 import importlib
 import sys
@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 
+from fabric import bind_panel
 import body as body_module  # noqa: E402
 import rig as rig_module  # noqa: E402
 
@@ -40,11 +41,12 @@ class Context:
         self.parts = {}
 
 
-def transfer_weights(obj, body, k=4):
+def transfer_weights(obj, body, k=4, limb_side=None):
     """Copy skin weights to `obj` from the nearest body vertices (inverse-distance blend of `k`)."""
     tree = kdtree.KDTree(len(body.data.vertices))
     for v in body.data.vertices:
-        tree.insert(v.co, v.index)
+        if limb_side is None or (v.co.x < 0) == (limb_side == "L"):
+            tree.insert(v.co, v.index)
     tree.balance()
     names = {g.index: g.name for g in body.vertex_groups}
     body_weights = [{names[g.group]: g.weight for g in v.groups} for v in body.data.vertices]
@@ -54,15 +56,21 @@ def transfer_weights(obj, body, k=4):
         total = sum(1.0 / max(d, 1e-4) for _co, _i, d in found)
         for _co, i, d in found:
             for name, w in body_weights[i].items():
-                blend[name] = blend.get(name, 0.0) + w / max(d, 1e-4) / total
-        for name, w in sorted(blend.items(), key=lambda x: -x[1])[:4]:
+                if limb_side is None or not name.endswith(("_L", "_R")) or name.endswith("_" + limb_side):
+                    blend[name] = blend.get(name, 0.0) + w / max(d, 1e-4) / total
+        best = sorted(blend.items(), key=lambda x: -x[1])[:4]
+        kept = sum(w for _, w in best)
+        for name, w in best:
             group = obj.vertex_groups.get(name) or obj.vertex_groups.new(name=name)
-            group.add([v.index], w, "REPLACE")
+            group.add([v.index], w / kept, "REPLACE")
 
 
 def attach(obj, rig, body, skin):
-    if skin == "body":
-        transfer_weights(obj, body)
+    if isinstance(skin, tuple):
+        parent, spec = skin
+        bind_panel(obj, rig, spec, parent)
+    elif skin in ("body", "body_L", "body_R"):
+        transfer_weights(obj, body, limb_side=None if skin == "body" else skin[-1])
     else:
         group = obj.vertex_groups.new(name=skin)
         group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
@@ -91,12 +99,20 @@ def build(parts=PARTS):
           f"{len(rig.data.bones)} bones")
     for layer, name, pass_, count in sorted(report):
         print(f"T-048:   layer {layer} {name} {pass_}: {count} objects")
+    if {"trousers","mid_robe","outer_robe"}.issubset(ctx.parts):
+        from fit_check import fit_panels
+        fit_panels(ctx)
+    body_module.expose_hands(body, j)
     return ctx
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ctx = build()
+    if "--studio" in args:
+        import studio
+        studio.make(ctx, args)
+        return
     if "--no-compare" not in args:
         import compare
         compare.run(ctx)
