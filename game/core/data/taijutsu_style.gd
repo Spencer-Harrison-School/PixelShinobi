@@ -12,6 +12,14 @@ enum ComboInput { LIGHT, HEAVY }
 @export var context_cone_degrees: float = 50.0
 @export var history_length: int = 3
 
+@export_group("Aim assist (T-065)")
+## Half-angle (degrees) around the requested strike direction that melee assist searches.
+@export var assist_cone_degrees: float = 35.0
+## Farthest target (meters, center to center) melee assist will turn toward.
+@export var assist_range: float = 3.0
+## Player strikes lean generous: every hitbox box of this style is scaled by this.
+@export var hitbox_scale: float = 1.2
+
 func validation_errors() -> PackedStringArray:
 	var errors := PackedStringArray()
 	var ids: Dictionary[StringName, bool] = {}

@@ -175,7 +175,7 @@ func _try_attack() -> void:
 		return
 	var offset: Vector3 = target.global_position - global_position
 	offset.y = 0.0
-	if offset.length() > profile.hit_radius:
+	if not hit_connects(offset, _direction, profile.hit_radius, profile.hit_arc_degrees):
 		return
 	_attack_hit = true
 	if target.has_method("is_invulnerable") and target.call("is_invulnerable"):
@@ -185,6 +185,19 @@ func _try_attack() -> void:
 	attack_landed.emit(target, hit)
 	if target.has_method("take_hit"):
 		target.call("take_hit", hit)
+
+
+## T-065: pure enemy hit test. The target must be within `reach` (center to center) and inside
+## the arc in front of the locked lunge direction; a sidestep out of the lane is a clean miss.
+static func hit_connects(offset: Vector3, lunge_direction: Vector3, reach: float, arc_degrees: float) -> bool:
+	var flat: Vector3 = Vector3(offset.x, 0.0, offset.z)
+	var distance: float = flat.length()
+	if distance > reach:
+		return false
+	var dir: Vector3 = Vector3(lunge_direction.x, 0.0, lunge_direction.z)
+	if distance < 0.001 or dir.is_zero_approx():
+		return true
+	return dir.normalized().angle_to(flat / distance) <= deg_to_rad(arc_degrees)
 
 
 func _update_visual() -> void:
