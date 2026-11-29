@@ -37,8 +37,9 @@ PAIRS = [
     ("Trousers clear the legs", ("Hakama",), ("RoninBody",)),
     ("Mid robe clears the body", ("Mid robe bodice", "Left lapel", "Inner V"), ("RoninBody",)),
     ("Outer coat clears the mid robe", ("Open coat",), ("Mid robe bodice", "Left lapel", "Left collar")),
-    ("Outer sleeves clear the arms", ("Outer sleeve",), ("RoninBody",)),
-    ("Kimono sleeves clear the arms", ("Kimono sleeve",), ("RoninBody",)),
+    ("Outer sleeves clear their arms", ("Outer sleeve",), "BODY_ARMS"),
+    ("Kimono sleeves clear their arms", ("Kimono sleeve",), "BODY_ARMS"),
+    ("Sleeves against the torso (arm-to-ribs contact)", ("Outer sleeve", "Kimono sleeve"), "BODY_TORSO"),
     ("Skirt panels clear the trousers (no D5 chains yet)", ("Over robe", "Under robe"), ("Hakama",)),
 ]
 
@@ -54,6 +55,24 @@ def _surface(obj, deps):
     ev = obj.evaluated_get(deps)
     mesh = ev.to_mesh()
     tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in mesh.vertices], [p.vertices[:] for p in mesh.polygons])
+    ev.to_mesh_clear()
+    return tree
+
+
+ARM_BONES = ("UpperArm", "Forearm", "Hand", "Thumb", "Index", "Middle", "Ring", "Pinky")
+TORSO_BONES = ("Hips", "Spine", "Chest", "Neck", "Head", "Clavicle")
+
+
+def _body_subset(deps, bones):
+    """BVH of the body faces whose dominant bone starts with one of `bones` (arms or torso)."""
+    body = bpy.data.objects["RoninBody"]
+    names = {g.index: g.name for g in body.vertex_groups}
+    keep = [p.index for p in body.data.polygons
+            if (lambda v: bool(v.groups) and names[max(v.groups, key=lambda g: g.weight).group].startswith(bones))(
+                body.data.vertices[p.vertices[0]])]
+    ev = body.evaluated_get(deps)
+    mesh = ev.to_mesh()
+    tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in mesh.vertices], [mesh.polygons[i].vertices[:] for i in keep])
     ev.to_mesh_clear()
     return tree
 
@@ -84,7 +103,12 @@ def crossings():
 
     def trees(prefixes):
         if prefixes not in cache:
-            cache[prefixes] = [_surface(o, deps) for o in _objects(prefixes)]
+            if prefixes == "BODY_ARMS":
+                cache[prefixes] = [_body_subset(deps, ARM_BONES)]
+            elif prefixes == "BODY_TORSO":
+                cache[prefixes] = [_body_subset(deps, TORSO_BONES)]
+            else:
+                cache[prefixes] = [_surface(o, deps) for o in _objects(prefixes)]
         return cache[prefixes]
 
     for label, outer, inner in PAIRS:

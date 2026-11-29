@@ -15,5 +15,5 @@ def build(ctx):
         path = [(side * 62, 1.43), (side * 40, 1.36), (side * 18, 1.27), (0, 1.18), (-side * 22, 1.1),
                 (-side * 50, 1.0)]
         strap = band(f"Chest strap {side:+d}", BODICE, path, 0.042, mat("linen"), lift, 0.003, wobble=0.0012)
-        out.append((strap, "body"))
+        out.append((strap, "torso"))
     return out

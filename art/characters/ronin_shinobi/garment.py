@@ -34,10 +34,13 @@ def radii(profile, z):
     return rings[-1][1:]
 
 
-def on_surface(profile, angle, z, lift=0.0):
-    """(point, outward normal) on the profile at `angle` degrees and height z, lifted off it."""
+def on_surface(profile, angle, z, lift=0.0, shape=None):
+    """(point, outward normal) on the profile at `angle` degrees and height z, lifted off it.
+    `shape(radians)` scales the radius, as a loft ring's fold function does."""
     rx, ry = radii(profile, z)
     a = math.radians(angle)
+    if shape:
+        rx, ry = rx * shape(a), ry * shape(a)
     p = Vector((rx * math.sin(a), -ry * math.cos(a), z))
     n = Vector((math.sin(a) / rx, -math.cos(a) / ry, 0)).normalized()
     return p + n * lift, n
@@ -87,3 +90,15 @@ def edge_angle(path):
         return pts[-1][1]
 
     return angle
+
+
+def seam(name, profile, path, material, lift, radius=0.0013, shape=None, samples=40):
+    """D3: a sewn seam, a thin raised ridge along `path` ((angle, height) controls) on the
+    surface. Seams are what make cloth read as cut and sewn rather than moulded in close-ups."""
+    from shapes import tube
+
+    points = []
+    for k in range(samples + 1):
+        a, z = spline(path, k / samples)
+        points.append(on_surface(profile, a, z, lift, shape)[0])
+    return tube(name, points, radius, material, 6)

@@ -144,6 +144,12 @@ def study(ctx):
     scene.frame_set(1)
 
 
+def lifted(p):
+    """A framing point given on the unstretched figure, moved with rig.LEG_STRETCH."""
+    from rig import stretch_z
+    return (p[0], p[1], stretch_z(p[2]))
+
+
 def aim(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
@@ -184,8 +190,8 @@ def stage():
     sc.collection.objects.link(cam)
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 2.04
-    cam.location = (1.18, -5.7, 1.60)
-    aim(cam, (0.027, 0, 0.91))
+    cam.location = lifted((1.18, -5.7, 1.60))
+    aim(cam, lifted((0.027, 0, 0.91)))
     sc.camera = cam
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
@@ -257,6 +263,7 @@ CLOSEUPS = [
     ("sleeve", (3.2, -4.6, 1.3), (0.33, 0, 1.12), 0.7),
     ("hem", (1.0, -5.7, 0.55), (0.0, 0, 0.5), 0.95),
     ("trousers", (2.0, -5.3, 0.42), (0.1, 0, 0.36), 0.75),
+    ("back", (1.2, 5.6, 1.35), (0.0, 0, 1.18), 0.75),
 ]
 
 
@@ -267,9 +274,9 @@ def render_closeups(sc, cam):
     sc.render.resolution_x, sc.render.resolution_y = 900, 900
     sc.cycles.samples = 10
     for name, pos, target, scale in CLOSEUPS:
-        cam.location = pos
+        cam.location = lifted(pos)
         cam.data.ortho_scale = scale
-        aim(cam, target)
+        aim(cam, lifted(target))
         render(REVIEW / f"closeup_{name}.png")
 
 
@@ -284,10 +291,10 @@ def render_proofs(sc, cam):
         ("game_angle", (2.5, -4, 4.22), 1),
     ]:
         sc.frame_set(frame)
-        cam.location = pos
+        cam.location = lifted(pos)
         moving = name in ("strike", "follow")
         cam.data.ortho_scale = 2.30 if moving else 2.04
-        aim(cam, (.06, 0, .97) if moving else (0, 0, .91))
+        aim(cam, lifted((.06, 0, .97) if moving else (0, 0, .91)))
         render(REVIEW / (name + ".png"))
 
 
@@ -296,8 +303,8 @@ def render_motion(scene, path):
     scene.frame_set(1)
     cam = scene.camera
     cam.data.ortho_scale = 2.30
-    cam.location = (1.18,-5.7,1.60)
-    aim(cam,(.06,0,.97))
+    cam.location = lifted((1.18, -5.7, 1.60))
+    aim(cam, lifted((.06, 0, .97)))
     scene.render.resolution_percentage = 50
     scene.cycles.samples = 5
     scene.render.image_settings.media_type = "VIDEO"

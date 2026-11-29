@@ -12,12 +12,12 @@ def build(ctx):
     for s, x in SIDES:
         along, _ = arm_axes(x)
         rings = []
+        # T-049: the bunched cuff starts just past the elbow (0.295 m down the arm). Covering the
+        # elbow's inner crook, a skinned sleeve collapses into the bent arm in every guard pose
+        # (fit check); the outer sleeve already covers the elbow.
         for d, r in [
-            (0.20, 0.049),
-            (0.26, 0.048),
-            (0.282, 0.049),
-            (0.298, 0.050),
-            (0.316, 0.052),
+            (0.312, 0.062),
+            (0.322, 0.061),
             (0.336, 0.065),
             (0.348, 0.069),
             (0.365, 0.073),
@@ -38,5 +38,5 @@ def build(ctx):
                     drop=lambda a, d=d: 0.013 * math.cos(2 * a + 19 * d),
                 )
             )
-        out.append((loft("Kimono sleeve " + s, rings, mat("mid_robe"), 30), "body"))
+        out.append((loft("Kimono sleeve " + s, rings, mat("mid_robe"), 30), "armskin_" + s))
     return out

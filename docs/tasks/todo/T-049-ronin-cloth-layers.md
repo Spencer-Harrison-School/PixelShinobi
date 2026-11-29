@@ -66,3 +66,41 @@ detail passes in section 1 and must pass the checks in section 2.
     - D1 weights for both sleeves at the elbow, then rerun the corpus.
     - D3 on the mid robe and coat edges (turned hems, seam lines).
     - The human's review of `review/portrait.png` and `review/closeup_*.png`.
+- 2026-11-28 (claude), second pass:
+  - **Sleeves (D1):**
+    - The outer sleeve is weighted along the arm chain (`build.arm_weights`), with smooth blends
+      at the shoulder, across the elbow and at the forearm twist.
+    - Its bag now hangs behind and below the arm rather than inward, where a lowered arm swung
+      it into the torso.
+    - The close-fitting kimono sleeve copies weights from the nearest vertices of its own arm
+      (`armskin_*`).
+    - Its bunched cuff now starts just past the elbow. Over the elbow's inner crook, a skinned
+      sleeve collapses into the bent arm in every guard pose, and the outer sleeve covers the
+      elbow anyway.
+  - **Torso garments (D1):** the inner top, bodice, kimono front, chest straps, coat and its
+    facings, seams and gathers take weights only from Hips, Spine, Chest, Neck and the
+    collarbones (`skin="torso"`). Copied freely, the coat's flanks picked up upper-arm weights
+    and swung into the robe.
+  - **Seams (D3, `garment.seam`):** coat centre back, sides and shoulders, following its folded
+    surface, and stitching along the kimono collar band.
+  - **Longer legs (the human's request, `rig.LEG_STRETCH` = 1.08):** applied by
+    `build.stretch_legs` to the finished rest pose.
+    - The ankle-to-hip span stretches 8%, with the knee still at mid-leg, and everything above
+      moves up 6.9 cm. He is now about 1.84 m.
+    - Hanging pieces (skirt panels, obi, rope) move up rigidly instead of stretching, so more
+      leg shows below the hems.
+    - The studio cameras follow (`studio.lifted`).
+  - **The fit check now separates** each sleeve against its own arm from the arm pressing into
+    the ribs.
+  - **Corpus results** on the final geometry (crossings beyond rest, as a share of the outer
+    layer):
+
+    | Pair | Typical pose | Before this pass | Status |
+    |---|---|---|---|
+    | Trousers / legs | 0 % | 0 % | Clips only in deep crouches |
+    | Mid robe / body | 0.7 % | 0.4 % | Minor |
+    | Coat / mid robe | **0.0 %** | 7.4 % | Clips in 2 % of takes |
+    | Outer sleeves / own arms | **1.4 %** | 5.7 % | |
+    | Kimono sleeves / own arms | **6.4 %** | 9.3 % | What's left is the cuff pressed in a tight elbow fold, which is contact |
+    | Sleeves / torso | 3.6 % | (not split before) | The arm against the ribs; the body itself does this (T-045) |
+    | Skirt panels / trousers | 3.9 % | 3.9 % | Waiting for D5 chains |

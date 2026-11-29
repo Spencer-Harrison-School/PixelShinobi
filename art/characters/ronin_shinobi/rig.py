@@ -13,7 +13,23 @@ import bpy
 from mathutils import Vector
 
 SIDES = (("L", -1.0), ("R", 1.0))
-HEIGHT = 1.78  # the design: about 175-180 cm, 7.5-8 heads
+HEIGHT = 1.78  # before LEG_STRETCH; the design: about 175-185 cm, 7.5-8 heads
+# T-049: the human asked for slightly longer legs for a sleeker, more angular figure. Heights
+# between the ankle and the hip joint stretch by this factor (the knee stays at mid-leg) and
+# everything above the hips moves up by the same amount. build.py applies it to the finished rest
+# pose (body, garments, every bone) so no part has to be retuned. 1.08 adds about 7 cm. Pieces that
+# hang from the hips (skirt panels, obi, rope and tassels) move up rigidly instead of stretching, so
+# more leg shows below the hems: that is what reads as longer legs.
+LEG_STRETCH = 1.08
+ANKLE_Z, HIP_Z = 0.09, 0.95
+
+
+def stretch_z(z):
+    if z <= ANKLE_Z:
+        return z
+    if z <= HIP_Z:
+        return ANKLE_Z + (z - ANKLE_Z) * LEG_STRETCH
+    return z + (HIP_Z - ANKLE_Z) * (LEG_STRETCH - 1)
 FINGERS = {  # name: (offset across the knuckles toward the back of the hand, palm length, segment lengths)
     "Index": (-0.028, 0.088, (0.04, 0.026, 0.021)),
     "Middle": (-0.009, 0.09, (0.044, 0.029, 0.022)),

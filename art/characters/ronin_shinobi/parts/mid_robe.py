@@ -4,7 +4,7 @@ import math
 from parts import mat
 from shapes import loft, ring
 from fabric import panel
-from garment import band, edge_angle, flap
+from garment import band, edge_angle, flap, seam
 
 NAME, LAYER, PASS = "mid robe", 2, "D2"
 
@@ -55,15 +55,17 @@ def kimono_front():
     collar = mat("collar")  # lighter than the robe, so the crossed collar reads (as on the sheet)
     return [
         # The inner layer filling the V above the crossing, with its lighter collar rim.
-        (flap("Inner V", BODICE, under, top, 1.44, 1.255, mat("scarf"), 0.0025, 0.0015, 10, 12), "body"),
+        (flap("Inner V", BODICE, under, top, 1.44, 1.255, mat("scarf"), 0.0025, 0.0015, 10, 12), "torso"),
         (band("Inner collar", BODICE, [(-52, 1.445), (-24, 1.385), (-7, 1.325), (0, 1.3), (7, 1.325),
-                                       (24, 1.385), (52, 1.445)], 0.02, mat("linen"), 0.0032, 0.0025), "body"),
+                                       (24, 1.385), (52, 1.445)], 0.02, mat("linen"), 0.0032, 0.0025), "torso"),
         # The right panel's collar, visible until it passes under the left panel.
-        (band("Under collar", BODICE, UNDER_EDGE[:6] + [(18, 1.2)], 0.034, collar, 0.0038, 0.004), "body"),
+        (band("Under collar", BODICE, UNDER_EDGE[:6] + [(18, 1.2)], 0.034, collar, 0.0038, 0.004), "torso"),
         # The left panel lapped over the right, and its collar band along the crossing edge.
         (flap("Left lapel", BODICE, top, lambda z: min(top(z) + 78, 125), 1.4, 0.98, mat("mid_robe"),
-              0.0052, 0.0025, 18, 12, folds=0.004), "body"),
-        (band("Left collar", BODICE, TOP_EDGE, 0.044, collar, 0.0085, 0.0045, wobble=0.0015), "body"),
+              0.0052, 0.0025, 18, 12, folds=0.004), "torso"),
+        (band("Left collar", BODICE, TOP_EDGE, 0.044, collar, 0.0085, 0.0045, wobble=0.0015), "torso"),
+        # D3: the collar band's stitching, along its inner edge.
+        (seam("Left collar stitch", BODICE, [(a + 7, z) for a, z in TOP_EDGE[2:]], mat("scarf"), 0.0135, 0.0009), "torso"),
     ]
 
 
@@ -75,7 +77,7 @@ def build(ctx):
                 [ring((0, 0, z), rx, ry) for z, rx, ry in reversed(BODICE)],
                 mat("mid_robe"),
             ),
-            "body",
+            "torso",
         )
     ]
     out += kimono_front()
