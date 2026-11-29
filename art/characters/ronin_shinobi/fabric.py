@@ -188,4 +188,59 @@ def fray_all(objects):
         if "seam_parent" in obj and "pattern_rows" in obj:
             count += fray(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.03",
                           sum(map(ord, obj.name)))
+            rags(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.03", sum(map(ord, obj.name)),
+                 3 if obj["seam_parent"] == "Hips" else 2)
+    return count
+
+
+def strip_geometry(bm, root, down, across, length, width, seed, segments=7):
+    """Add one dangling torn strip to a bmesh: it leaves `root` along `down`, falls under gravity,
+    sways and twists a little, and tapers to a torn point. Returns the new vertices."""
+    import random
+
+    rnd = random.Random(seed)
+    gravity = Vector((0, 0, -1))
+    sway = across * (rnd.random() - 0.5) * 0.5
+    twist = (rnd.random() - 0.5) * 1.6
+    verts, previous = [], None
+    position = Vector(root)
+    heading = Vector(down).normalized()
+    step = length / segments
+    for k in range(segments + 1):
+        t = k / segments
+        w = width * (1.0 - 0.8 * t ** 1.3) * (0.85 + 0.3 * rnd.random())
+        a = twist * t
+        side = (across * math.cos(a) + heading.cross(across).normalized() * math.sin(a)).normalized()
+        pair = (bm.verts.new(position - side * w / 2), bm.verts.new(position + side * w / 2 + heading * 0.002 * (k == segments)))
+        verts += pair
+        if previous:
+            bm.faces.new((previous[0], previous[1], pair[1], pair[0]))
+        previous = pair
+        heading = (heading * 0.55 + gravity * 0.45 + sway * 0.3).normalized()
+        position = position + heading * step
+    return verts
+
+
+def rags(obj, rows, cols, bone, seed, count=3):
+    """D3: long torn strips dangling from a panel's torn end, weighted to its last bone so they
+    swing with the tip (the human asked for more stray ragged bits that dangle)."""
+    import random
+
+    rnd = random.Random(seed * 31 + 7)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    co = [v.co.copy() for v in bm.verts]
+    added = []
+    for _ in range(count):
+        i = rnd.randint(2, cols - 2)
+        base, above = co[rows * (cols + 1) + i], co[(rows - 1) * (cols + 1) + i]
+        across = (co[rows * (cols + 1) + i + 1] - co[rows * (cols + 1) + i - 1]).normalized()
+        added += strip_geometry(bm, base, base - above, across, 0.06 + 0.11 * rnd.random(),
+                                0.008 + 0.012 * rnd.random(), rnd.random() * 1000)
+    bm.to_mesh(obj.data)
+    bm.free()
+    first = len(obj.data.vertices) - len(added)
+    group = obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)
+    group.add(list(range(first, len(obj.data.vertices))), 1.0, "REPLACE")
     return count

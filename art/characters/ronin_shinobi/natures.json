@@ -1,0 +1,47 @@
+{
+  "_comment": "T-053: the Ronin's colours per chakra nature, after reference/sheet_natures*.webp (palettes, variant renders and key details). 'baseline' is the approved neutral model. Slot names are the Ronin's material slots (parts/__init__.py). 'markings' is the shared emissive markings slot: its colour, plus 'markings_glow' (emission strength), make every marking light up in the nature's colour. 'game' is the Nature resource id in game/data/natures (Gale and Stone are post-v1, so they have none yet). 'effect' is the jutsu VFX colour; for the three game natures it matches the existing .tres.",
+  "natures": {
+    "baseline": {
+      "label": "Baseline (neutral ronin)", "game": null,
+      "slots": {"outer_robe": "322e37", "mid_robe": "49424a", "scarf": "302c34", "pattern": "403944", "gold": "a48a6d",
+                "linen": "85776f", "leather": "40363b", "rope": "6c2c35", "armour": "36323a", "mask": "26232b",
+                "inner": "615a66", "collar": "6b6470", "markings": "c9a56a"},
+      "markings_glow": 0.6, "eyes": "ffe397", "effect": "ffe397"
+    },
+    "fire": {
+      "label": "Fire (Katon)", "game": "ember",
+      "slots": {"outer_robe": "231c20", "mid_robe": "4a1a1f", "scarf": "2a1d21", "pattern": "7a1d22", "gold": "c08a52",
+                "linen": "b9946e", "leather": "3b2520", "rope": "b4232a", "armour": "2e2422", "mask": "1d1a20",
+                "inner": "6b2327", "collar": "8e2a2c", "markings": "f07a2a"},
+      "markings_glow": 2.4, "eyes": "ffba81", "effect": "ff7a3d"
+    },
+    "wind": {
+      "label": "Wind (Futon)", "game": null,
+      "slots": {"outer_robe": "1c2523", "mid_robe": "1a3a33", "scarf": "1e2e2a", "pattern": "b9bba6", "gold": "a9b8a0",
+                "linen": "e2dccb", "leather": "2f3330", "rope": "5fae94", "armour": "2a302e", "mask": "1a1f1e",
+                "inner": "a9cbb8", "collar": "6f9e8c", "markings": "8ff0cf"},
+      "markings_glow": 2.0, "eyes": "d6ffee", "effect": "7fe0c0"
+    },
+    "earth": {
+      "label": "Earth (Doton)", "game": null,
+      "slots": {"outer_robe": "2b2119", "mid_robe": "5a3a22", "scarf": "33261c", "pattern": "9a622e", "gold": "c79a58",
+                "linen": "e6c48c", "leather": "4a3322", "rope": "d39a52", "armour": "362a20", "mask": "1f1a16",
+                "inner": "a5682f", "collar": "c08d4c", "markings": "f3c46e"},
+      "markings_glow": 1.8, "eyes": "ffdc93", "effect": "e0a24f"
+    },
+    "lightning": {
+      "label": "Lightning (Raiton)", "game": "spark",
+      "slots": {"outer_robe": "1c1828", "mid_robe": "2a2148", "scarf": "221c33", "pattern": "5e478f", "gold": "bfb6d6",
+                "linen": "cfc3dd", "leather": "2c2738", "rope": "7a4fd0", "armour": "27222f", "mask": "18151f",
+                "inner": "5a35a6", "collar": "7d5cb8", "markings": "b98cff"},
+      "markings_glow": 2.8, "eyes": "e2c8ff", "effect": "b58cff"
+    },
+    "water": {
+      "label": "Water (Suiton)", "game": "tide",
+      "slots": {"outer_robe": "161e34", "mid_robe": "172b4f", "scarf": "182039", "pattern": "9fb1c2", "gold": "b8c5d0",
+                "linen": "dcdcd4", "leather": "222a36", "rope": "4b98d8", "armour": "1f2533", "mask": "151a24",
+                "inner": "285f9c", "collar": "5d8fbf", "markings": "7cc4ff"},
+      "markings_glow": 2.2, "eyes": "c2f5ff", "effect": "5fb8ff"
+    }
+  }
+}

@@ -26,7 +26,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-046 | [Base body with the new skeleton (rig only)](todo/T-046-base-body-rig.md) | claude | T-045 |
 | T-047 | [Ronin Shinobi build plan](todo/T-047-ronin-shinobi-plan.md) | claude | T-045, T-046 |
 | T-049 | [Ronin Shinobi phase 1: cloth layers](todo/T-049-ronin-cloth-layers.md) | claude | T-048 |
-| T-050 | [Ronin Shinobi phase 2: armour](todo/T-050-ronin-armour.md) | claude | T-049 |
 | T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](todo/T-051-ronin-cloth-pieces.md) | claude | T-049 |
 | T-052 | [Ronin Shinobi phase 4: threading and small details](todo/T-052-ronin-threading.md) | claude | T-050, T-051 |
 | T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
@@ -39,6 +38,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-050 | [Ronin Shinobi phase 2: armour](completed/T-050-ronin-armour.md) | claude |
 | T-056 | [Wire Ronin Shinobi model into shader lab and main game](completed/T-056-wire-ronin-model.md) | gemini |
 | T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](completed/T-055-stance-progression-trees.md) | gemini |
 | T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](completed/T-048-ronin-foundations.md) | codex / claude |

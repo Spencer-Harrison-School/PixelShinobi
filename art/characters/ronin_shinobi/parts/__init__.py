@@ -20,6 +20,9 @@ PALETTE = {
     "rope": "6c2c35",
     "inner": "615a66",
     "collar": "6b6470",
+    # T-053: the shared markings material (hood marks, coat hem scrollwork, armour engraving).
+    # Baseline is pale gold; each chakra nature recolours it and makes it glow.
+    "markings": "c9a56a",
     "armour": "36323a",
     "mask": "26232b",
     "hair": "cdc2b4",
@@ -48,3 +51,13 @@ def along_arm(j, s, distance):
 def up_out(x):
     """Unit vector across the A-pose arm pointing up and away from the body."""
     return Vector((x * 0.7071, 0, 0.7071))
+
+
+def set_nature(name):
+    """Recolour every slot from natures.json before a build (T-053); 'baseline' is the default."""
+    import json
+    from pathlib import Path
+
+    data = json.loads((Path(__file__).resolve().parents[1] / "natures.json").read_text())["natures"][name]
+    PALETTE.update(data["slots"])
+    return data
