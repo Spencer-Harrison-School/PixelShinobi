@@ -15,6 +15,8 @@ var live_controls: bool = true
 var input_blocked: bool = false
 var playing: bool = true
 var speed: float = 1.0
+## T-060: global game-speed multiplier (e.g. 1.0 to 1.35) for testing faster combat feel.
+var game_speed: float = 1.0
 var mixed_loop: bool = false
 var target_attacks: bool = false
 var contact_count: int = 0
@@ -227,45 +229,52 @@ func _physics_process(delta: float) -> void:
 		return
 	var host_scale: float = Engine.time_scale
 	var twin_scale: float = player.twin_weave_time_scale if player.state == PlayerController.State.TWIN_WEAVE else 1.0
-	var clock_scale: float = clampf(speed * twin_scale, 0.01, 1.0)
+	var clock_scale: float = clampf(speed * game_speed * twin_scale, 0.01, 2.0)
 	var dt: float = delta * clock_scale
+	# Substep whenever clock_scale > 1.0 so move_and_slide interpolation stays in [0, 1]
+	# (never extrapolating through walls) and actions are only polled on substep 0.
+	var steps: int = maxi(1, ceili(clock_scale))
+	var sub_scale: float = clock_scale / float(steps)
+	var sub_dt: float = delta * sub_scale
 	player.enable_player_input = live_controls and not input_blocked and not Input.is_physical_key_pressed(KEY_ALT)
-	if not live_controls:
-		player.aim = global_basis * Vector3.RIGHT
-		player.facing = player.aim
-		if mixed_loop and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()) and not mixed_pattern.is_empty():
-			request_attack(mixed_pattern[_pattern_index % mixed_pattern.length()] == "H")
-			_pattern_index += 1
-		elif _repeat_move != null and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()):
-			if _repeat_move.input == TaijutsuStyle.ComboInput.HEAVY:
-				player.trigger_heavy_press()
-			else:
-				player.trigger_light_attack()
-	var before_player: Vector3 = player.global_position
-	player._physics_process(dt)
-	# move_and_slide uses the engine tick. Interpolate its collision-clipped displacement
-	# for slow inspection; live 1x controls use the unchanged native movement.
-	player.global_position = before_player.lerp(player.global_position, clock_scale)
-	player._slash_mesh.visible = false
+	for step_idx: int in steps:
+		if not live_controls:
+			player.aim = global_basis * Vector3.RIGHT
+			player.facing = player.aim
+			if mixed_loop and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()) and not mixed_pattern.is_empty():
+				request_attack(mixed_pattern[_pattern_index % mixed_pattern.length()] == "H")
+				_pattern_index += 1
+			elif _repeat_move != null and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()):
+				if _repeat_move.input == TaijutsuStyle.ComboInput.HEAVY:
+					player.trigger_heavy_press()
+				else:
+					player.trigger_light_attack()
+		var before_player: Vector3 = player.global_position
+		player.step_simulation(sub_dt, step_idx == 0)
+		# move_and_slide uses the engine tick. Interpolate its collision-clipped displacement
+		# for scaled clocks; live 1x controls use the unchanged native movement.
+		player.global_position = before_player.lerp(player.global_position, sub_scale)
+		player._slash_mesh.visible = false
+		target.health = target.definition.max_health
+		target.set_ai_enabled(target_attacks)
+		if not target_attacks:
+			target._update_statuses(sub_dt)
+			target._remaining = maxf(0.0, target._remaining - sub_dt)
+			if target.state == Grunt.State.HIT_STUN and target._remaining <= 0.0:
+				target.state = Grunt.State.APPROACH
+		var before_target: Vector3 = target.global_position
+		target._physics_process(sub_dt)
+		target.global_position = before_target.lerp(target.global_position, sub_scale)
+		for child: Node in get_children():
+			if child != player and child != target and child.has_method("_physics_process"):
+				child.set_physics_process(false)
+				child.call("_physics_process", sub_dt)
+		if player.state == PlayerController.State.DEAD:
+			reset()
+			break
 	if live_controls and ((not input_blocked and not Input.is_physical_key_pressed(KEY_ALT)) or player.weave_input.is_weaving()):
 		player.weave_input._physics_process(dt)
 	player._feedback._process(dt)
-	target.health = target.definition.max_health
-	target.set_ai_enabled(target_attacks)
-	if not target_attacks:
-		target._update_statuses(dt)
-		target._remaining = maxf(0.0, target._remaining - dt)
-		if target.state == Grunt.State.HIT_STUN and target._remaining <= 0.0:
-			target.state = Grunt.State.APPROACH
-	var before_target: Vector3 = target.global_position
-	target._physics_process(dt)
-	target.global_position = before_target.lerp(target.global_position, clock_scale)
-	for child: Node in get_children():
-		if child != player and child != target and child.has_method("_physics_process"):
-			child.set_physics_process(false)
-			child.call("_physics_process", dt)
-	if player.state == PlayerController.State.DEAD:
-		reset()
 	Engine.time_scale = host_scale
 
 func source_progress() -> float:

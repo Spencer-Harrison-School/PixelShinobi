@@ -30,7 +30,8 @@ extends Resource
 ## Normalized source-clip phase boundaries, used for phase-aligned playback.
 @export var animation_contact: float = 0.35
 @export var animation_recovery: float = 0.50
-@export var blend_time: float = 0.04
+## Crossfade into the move's anticipation pose (0.0 jumps straight in; positive values cap at 75% of startup).
+@export var blend_time: float = 0.0
 @export var lunge: float = 0.0
 ## Cumulative displacement over startup+active. Null means linear.
 @export var travel_curve: Curve

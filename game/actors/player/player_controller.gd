@@ -28,7 +28,8 @@ signal died
 @export_group("Movement & Dash")
 @export var move_speed: float = 6.0
 @export var weave_move_scale: float = 0.78
-@export var acceleration: float = 35.0
+## T-060: near-instant locomotion acceleration (~2.4 frames to full speed at 6 m/s); attack momentum stays separate.
+@export var acceleration: float = 150.0
 @export var gravity: float = 24.0
 @export var aim_deadzone: float = 0.2
 ## Optional camera-relative control frame; the fixed-camera arena uses zero yaw.
@@ -155,9 +156,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	step_simulation(delta, true)
+
+
+## Advances one physics step. Lab fast-forward substeps pass poll_actions = false after substep 0
+## so single button presses are never consumed or double-buffered across substeps.
+func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	if _hit_stop_remaining > 0.0:
-		_tick_hit_stop(delta)
-		return
+		if not _tick_hit_stop(delta, poll_actions):
+			return
+		poll_actions = false
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
 	if animator != null:
@@ -177,7 +185,8 @@ func _physics_process(delta: float) -> void:
 		# Aim locks while weaving (design 01-combat-and-magic.md §1).
 		if state != State.WEAVE and state != State.TWIN_WEAVE:
 			_update_aim()
-		_poll_combat_inputs()
+		if poll_actions:
+			_poll_combat_inputs()
 	else:
 		heading = Vector3.ZERO
 
@@ -275,7 +284,15 @@ func start_dash() -> bool:
 	if state == State.ATTACK and not taijutsu.can_dash_cancel():
 		return false
 
-	# Dash cancels attack recovery, charges, or active weaves for free.
+	# T-060: Dash cancels attack startup, active frames, recovery, hit-stop, or active weaves for free.
+	_hit_stop_remaining = 0.0
+	_hit_targets_this_swing.clear()
+	_slash_timer = 0.0
+	if _slash_mesh != null:
+		_slash_mesh.visible = false
+	_trail_timer = 0.0
+	if _limb_trail != null:
+		_limb_trail.visible = false
 	if state == State.WEAVE or state == State.TWIN_WEAVE:
 		_end_weave_state(true)
 	taijutsu.cancel_all()
@@ -435,20 +452,29 @@ func cast_prepared_jutsu() -> bool:
 func activate_infusion(cast_nature: Nature, definition: InfusionDef) -> bool:
 	return infusion.activate(cast_nature, definition)
 
+## Explicit input priority (T-060):
+## 1. Lockouts (DEAD, HIT_STUN) block all actions.
+## 2. Defensive cancel: DASH beats cast, weave, light, and heavy (cancels startup/active/recovery/hit-stop).
+## 3. Prepared jutsu: CLEAR_PREPARED and CAST_PREPARED (beats starting a melee strike).
+## 4. Active WEAVE / TWIN_WEAVE / DASH lock out melee presses.
+## 5. Offense: LIGHT > HEAVY (at most one melee action registers per tick).
 func _poll_combat_inputs() -> void:
+	if Input.is_action_just_pressed(GameInput.DASH):
+		if start_dash():
+			return
 	if Input.is_action_just_pressed(GameInput.CLEAR_PREPARED):
 		clear_preparation()
 	if Input.is_action_just_pressed(GameInput.CAST_PREPARED):
-		cast_prepared_jutsu()
-	if Input.is_action_just_pressed(GameInput.DASH):
-		start_dash()
-		return
+		if cast_prepared_jutsu():
+			return
 	if state == State.WEAVE or state == State.TWIN_WEAVE or state == State.DASH or state == State.HIT_STUN:
 		return
 	if Input.is_action_just_pressed(GameInput.LIGHT):
 		trigger_light_attack()
+		return
 	if Input.is_action_just_pressed(GameInput.HEAVY):
 		trigger_heavy_press()
+		return
 	if Input.is_action_just_released(GameInput.HEAVY):
 		trigger_heavy_release()
 
@@ -459,24 +485,34 @@ func _apply_gravity_and_slide(delta: float, desired: Vector3) -> void:
 		velocity.x = desired.x
 		velocity.z = desired.z
 	else:
-		velocity.x = move_toward(velocity.x, desired.x, acceleration * delta) + _impulse.x * delta * 6.0
-		velocity.z = move_toward(velocity.z, desired.z, acceleration * delta) + _impulse.z * delta * 6.0
+		var horizontal: Vector2 = Vector2(velocity.x, velocity.z).move_toward(Vector2(desired.x, desired.z), acceleration * delta)
+		velocity.x = horizontal.x + _impulse.x * delta * 6.0
+		velocity.z = horizontal.y + _impulse.z * delta * 6.0
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	move_and_slide()
 
 
-## Hit stop: the move timer, travel, trails and pose freeze; attack presses still buffer.
-func _tick_hit_stop(delta: float) -> void:
+## Hit stop: the move timer, travel, trails and pose freeze; dash cancels hit-stop immediately
+## and attack presses still buffer (respecting LIGHT > HEAVY priority). Returns true if hit-stop
+## was broken early by a defensive dash.
+func _tick_hit_stop(delta: float, poll_actions: bool = true) -> bool:
 	_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
 	if animator != null:
 		animator.tick(delta)
-	if enable_player_input and state == State.ATTACK:
-		if Input.is_action_just_pressed(GameInput.LIGHT):
-			trigger_light_attack()
-		if Input.is_action_just_pressed(GameInput.HEAVY):
-			trigger_heavy_press()
-		if Input.is_action_just_released(GameInput.HEAVY):
-			trigger_heavy_release()
+	if enable_player_input:
+		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, control_yaw)
+		if poll_actions and Input.is_action_just_pressed(GameInput.DASH):
+			if start_dash():
+				return true
+		if poll_actions and state == State.ATTACK:
+			if Input.is_action_just_pressed(GameInput.LIGHT):
+				trigger_light_attack()
+			elif Input.is_action_just_pressed(GameInput.HEAVY):
+				trigger_heavy_press()
+			elif Input.is_action_just_released(GameInput.HEAVY):
+				trigger_heavy_release()
+	return false
 
 
 func is_in_hit_stop() -> bool:

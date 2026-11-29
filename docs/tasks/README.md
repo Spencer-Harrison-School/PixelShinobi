@@ -20,7 +20,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) | claude | T-056, T-059 |
-| T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) | claude | T-038 |
+| T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
 | T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
 | T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |

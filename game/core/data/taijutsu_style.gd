@@ -29,6 +29,8 @@ func validation_errors() -> PackedStringArray:
 			errors.append("Invalid clip/timing: %s" % move.id)
 		if move.transition_time < 0.0 or move.transition_time > move.recovery:
 			errors.append("Invalid transition: %s" % move.id)
+		if move.blend_time < 0.0:
+			errors.append("Invalid blend_time: %s" % move.id)
 		if move.animation_contact <= 0.0 or move.animation_recovery <= move.animation_contact or move.animation_recovery >= 1.0:
 			errors.append("Invalid animation markers: %s" % move.id)
 		if move.preferred_distance.x < 0.0 or move.preferred_distance.y < move.preferred_distance.x:
