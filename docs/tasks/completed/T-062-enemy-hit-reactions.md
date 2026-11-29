@@ -1,7 +1,7 @@
 # T-062: Enemy hit reactions and hit states
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-062-enemy-hit-reactions`
 - **Depends on:** T-038; a rigged humanoid enemy for the animated part (see Notes)
 
@@ -55,7 +55,7 @@ shake and hold length.
 - [x] Chain spacing holds: each Wind Step and Gentle Palm chain lands every strike on the
       dummy, and the finisher's flyback clears the next strike's reach (tested).
 - [x] Resistance tiers and root shake work, shown with a "heavy" dummy variant in the lab.
-- [ ] Headless import and the full GUT suite pass. The human accepts it in the lab and arena.
+- [x] Headless import and the full GUT suite pass. The human accepted the reactions after playing the arena.
 
 ## Reaction state machine
 
@@ -100,8 +100,7 @@ model while keeping the grounded hurtbox available to follow-up strikes.
 - The existing rigged sparring partner uses its generic hit clip at the same authored
   start offset with zero blend, plus the procedural root poses. Dedicated clips still
   need the model/animation decision below.
-- Headless import, reaction lab startup, and all 194 GUT tests passed. Human
-  acceptance in the lab and arena remains open.
+- The implementation review passed headless import, reaction lab startup, and all 194 GUT tests.
 
 ## Notes
 
@@ -122,3 +121,4 @@ model while keeping the grounded hurtbox available to follow-up strikes.
 - `test_melee_contacts_allow_a_near_miss_but_keep_a_range_limit` now queries with the style's
   T-065 `hitbox_scale` (as the player does) and checks the near miss at 0.62 m instead of
   0.72 m. `main`'s T-065 reach is about 0.68-0.71 m; the 0.9 m range limit is unchanged.
+- 2026-11-29 (codex) The human confirmed the reactions look good in the arena and approved closeout. On the merged implementation, Godot import and all 241 GUT tests passed. The reaction lab and arena both started headless. The arena logged resource cleanup diagnostics at shutdown.

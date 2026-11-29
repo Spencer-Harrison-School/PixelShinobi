@@ -30,7 +30,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|---|
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
-| T-062 | [Enemy hit reactions and hit states](in-progress/T-062-enemy-hit-reactions.md) (merged to `main` with T-064 at the human's request; awaiting Codex close-out) | codex | T-038 | review |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
 
 ## Cancelled
@@ -46,6 +45,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | ID | Task | Owner |
 |---|---|---|
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](completed/T-064-layered-impact-feedback.md) | claude |
+| T-062 | [Enemy hit reactions and hit states](completed/T-062-enemy-hit-reactions.md) | codex |
 | T-061 | [Eased hit stop and one time-dilation system](completed/T-061-eased-hit-stop-and-time-dilation.md) | codex |
 | T-073 | [Stepped lighting, edge highlights, and fireflies](completed/T-073-pixel-lighting-fireflies.md) | codex |
 | T-076 | [Organize task board folders](completed/T-076-task-board-folders.md) | codex |
