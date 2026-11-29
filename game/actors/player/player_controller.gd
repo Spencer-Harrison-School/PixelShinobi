@@ -332,6 +332,8 @@ func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD or is_invulnerable():
 		return
 	clear_impact_slowdown()
+	if _feedback != null:
+		_feedback.received(hit)
 	var dmg: float = Hit.damage_of(hit)
 	if is_finite(dmg) and dmg > 0.0:
 		health = maxf(0.0, health - dmg)
@@ -541,7 +543,13 @@ func _check_melee_hits() -> void:
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
-		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null)
+		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null, {
+			ImpactFeedback.REACTION: move.reaction,
+			ImpactFeedback.FAMILY: move.contact_family,
+			ImpactFeedback.TARGET: target,
+			ImpactFeedback.INFUSION: infusion.nature if infusion.is_active() else null,
+			ImpactFeedback.DAMAGE: move.damage,
+		})
 		var strength: CombatFeedbackProfile.Impact = CombatFeedbackProfile.Impact.LIGHT
 		if heavy:
 			strength = CombatFeedbackProfile.Impact.HEAVY

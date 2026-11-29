@@ -3,6 +3,7 @@ extends Resource
 ## An enemy type: stats, element and telegraph timings. Timings are in seconds.
 
 enum Archetype { MELEE, RANGED, CASTER }
+enum ReactionResistance { WEAK, ELITE, BOSS }
 
 @export var id: StringName
 @export var display_name: String
@@ -18,6 +19,9 @@ enum Archetype { MELEE, RANGED, CASTER }
 @export var attack_range: float = 1.5
 ## 0 = full knockback, 1 = immune.
 @export_range(0.0, 1.0) var knockback_resistance: float = 0.0
+
+@export_range(0.1, 10.0, 0.1, "or_greater") var reaction_mass: float = 1.0
+@export var reaction_resistance: ReactionResistance = ReactionResistance.WEAK
 
 @export_group("Telegraph")
 ## The wind-up, shown in silhouette and color before the attack lands.

@@ -2,19 +2,24 @@ class_name Grunt
 extends CharacterBody3D
 ## Takes hits in the shared Hit format (core/combat/hit.gd) and tracks statuses with a
 ## StatusSet (burning, soaked, slowed, stunned), so jutsu, taijutsu and ground patches all
-## reach it through take_hit(). A stun holds the grunt in HIT_STUN for its duration.
+## reach it through take_hit(). Authored reactions suspend attacks until recovery.
 
 signal died(position: Vector3)
 signal health_changed(current: float, maximum: float)
 signal status_changed(status: StringName, active: bool)
 signal attack_landed(target: Node3D, hit: Dictionary)
 
-enum State { APPROACH, WINDUP, LUNGE, RECOVER, HIT_STUN, DEAD }
+enum State { APPROACH, WINDUP, LUNGE, RECOVER, HIT_STUN, DEAD, STAGGER, FLYBACK, POP_UP, KNOCKDOWN }
+
+const REACTION_STATES: Array[State] = [
+	State.HIT_STUN, State.STAGGER, State.FLYBACK, State.POP_UP, State.KNOCKDOWN,
+]
 
 @export var definition: EnemyDef
 @export var profile: GruntProfile = preload("res://data/enemies/grunt_profile.tres")
 @export var target: Node3D
 
+var ai_enabled: bool = true
 var health: float = 0.0
 var state: State = State.APPROACH
 var _remaining: float = 0.0
@@ -24,6 +29,13 @@ var _attack_hit: bool = false
 var statuses := StatusSet.new()
 var _material: StylizedMaterial
 var time_scale_channel := TimeScaleChannel.new()
+var _reaction: int = -1
+var _reaction_duration: float = 0.0
+var _reaction_elapsed: float = 0.0
+var _reaction_travel: Vector3 = Vector3.ZERO
+var _shake_remaining: float = 0.0
+## Hit flash whiteness (0-1), driven frame by frame by the attacker's ImpactFeedback (T-064).
+var hit_flash: float = 0.0
 
 @onready var visual: Node3D = $Visual
 
@@ -59,6 +71,14 @@ func _advance_actor_clock(delta: float) -> float:
 	return time_scale_channel.advance(delta, twin_rate)
 
 
+func set_ai_enabled(value: bool) -> void:
+	ai_enabled = value
+	if not value and state in [State.WINDUP, State.LUNGE]:
+		state = State.APPROACH
+		_remaining = 0.0
+		velocity = Vector3.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	_step_ai(delta, _advance_actor_clock(delta))
 
@@ -70,12 +90,13 @@ func _step_ai(delta: float, rate: float) -> void:
 	_update_statuses(delta)
 	if state == State.DEAD:
 		return
+	_shake_remaining = maxf(0.0, _shake_remaining - delta)
 	var previous_remaining: float = _remaining
 	_remaining = maxf(0.0, _remaining - delta)
 	var desired: Vector3 = Vector3.ZERO
 	match state:
 		State.APPROACH:
-			if is_instance_valid(target):
+			if ai_enabled and is_instance_valid(target):
 				var offset: Vector3 = target.global_position - global_position
 				offset.y = 0.0
 				if offset.length() <= definition.attack_range:
@@ -96,16 +117,18 @@ func _step_ai(delta: float, rate: float) -> void:
 				state = State.RECOVER
 				_remaining = maxf(0.0, definition.attack_recovery)
 		State.RECOVER, State.HIT_STUN:
-			if _remaining <= 0.0:
+			if _reaction < 0 and _remaining <= 0.0:
 				state = State.APPROACH
+	if _reaction >= 0:
+		_step_reaction(delta)
 	_impulse = _impulse.move_toward(Vector3.ZERO, profile.knockback_drag * delta)
 	velocity.x = desired.x + _impulse.x
 	velocity.z = desired.z + _impulse.z
-	velocity.y = 0.0 if is_on_floor() else velocity.y - profile.gravity * delta
+	velocity.y = 0.0 if not ai_enabled or is_on_floor() else velocity.y - profile.gravity * delta
 	velocity *= rate
 	move_and_slide()
 	velocity /= rate
-	if state == State.LUNGE:
+	if ai_enabled and state == State.LUNGE:
 		_try_attack()
 	_update_visual()
 
@@ -119,18 +142,99 @@ func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD:
 		return
 	var knockback: Vector3 = Hit.knockback_of(hit)
-	if knockback.is_finite():
-		_impulse += knockback * (1.0 - definition.knockback_resistance)
-		_impulse.y = 0.0
-	statuses.apply_hit(hit)
+	if not knockback.is_finite():
+		knockback = Vector3.ZERO
+	var resisted_stun: bool = false
+	if definition.reaction_resistance == EnemyDef.ReactionResistance.WEAK:
+		statuses.apply_hit(hit)
+	else:
+		for status: Dictionary in Hit.statuses_of(hit):
+			if status.get(StatusSet.ID) == StatusSet.STUNNED:
+				resisted_stun = true
+			else:
+				statuses.apply(status)
+	var incoming: int = int(hit.get(Hit.REACTION, -1))
+	if incoming >= 0 and incoming < REACTION_STATES.size():
+		_start_reaction(hit, incoming)
+		_update_visual()
+		return
+	if definition.reaction_resistance != EnemyDef.ReactionResistance.WEAK:
+		if damage > 0.0 or not knockback.is_zero_approx() or resisted_stun:
+			_shake_remaining = profile.resisted_shake_time
+		_update_visual()
+		return
+	_impulse += knockback * (1.0 - definition.knockback_resistance)
+	_impulse.y = 0.0
 	var hold: float = profile.hit_stun_time if damage > 0.0 or not knockback.is_zero_approx() else 0.0
 	if statuses.is_stunned():
 		hold = maxf(hold, statuses.remaining(StatusSet.STUNNED))
-	if hold > 0.0:
+	if hold > 0.0 and _reaction < 0:
 		var hit_remaining: float = _remaining if state == State.HIT_STUN else 0.0
 		state = State.HIT_STUN
 		_remaining = maxf(hit_remaining, hold)
 	_update_visual()
+
+
+func _start_reaction(hit: Dictionary, incoming: int) -> bool:
+	var resistance: EnemyDef.ReactionResistance = definition.reaction_resistance
+	var minimum_reaction: int = Hit.Reaction.STUN
+	match resistance:
+		EnemyDef.ReactionResistance.ELITE:
+			minimum_reaction = Hit.Reaction.STAGGER
+		EnemyDef.ReactionResistance.BOSS:
+			minimum_reaction = Hit.Reaction.KNOCKDOWN
+	if incoming < minimum_reaction or (
+			resistance != EnemyDef.ReactionResistance.WEAK and _reaction >= 0):
+		_shake_remaining = profile.resisted_shake_time
+		return false
+	if resistance == EnemyDef.ReactionResistance.ELITE:
+		incoming = Hit.Reaction.STAGGER
+	if incoming < _reaction:
+		_shake_remaining = profile.resisted_shake_time
+		return false
+
+	var source: Node3D = hit.get(Hit.SOURCE) as Node3D
+	var away: Vector3 = global_position - source.global_position if is_instance_valid(source) else Vector3.ZERO
+	away.y = 0.0
+	if away.is_zero_approx():
+		away = hit.get(Hit.DIRECTION, Vector3.ZERO)
+		away.y = 0.0
+	if away.is_zero_approx():
+		away = -global_transform.basis.z
+	away = away.normalized()
+	rotation.y = atan2(-away.x, -away.z)
+	_reaction = incoming
+	state = REACTION_STATES[incoming]
+	_reaction_elapsed = 0.0
+	var durations: Array[float] = [profile.hit_stun_time, profile.stagger_time,
+		profile.flyback_time, profile.pop_up_time, profile.knockdown_time]
+	_reaction_duration = maxf(durations[incoming], 0.001)
+	_remaining = _reaction_duration
+	_shake_remaining = 0.0
+	var distance: float = float(hit.get(Hit.TRANSLATION, 0.0))
+	_reaction_travel = away * distance / maxf(0.1, definition.reaction_mass) if is_finite(distance) else Vector3.ZERO
+	_impulse = Hit.knockback_of(hit) * (1.0 - definition.knockback_resistance)
+	if not _impulse.is_finite():
+		_impulse = Vector3.ZERO
+	_impulse.y = 0.0
+	return true
+
+
+func _step_reaction(delta: float) -> void:
+	var before: float = _reaction_elapsed / _reaction_duration
+	_reaction_elapsed = minf(_reaction_duration, _reaction_elapsed + delta)
+	var after: float = _reaction_elapsed / _reaction_duration
+	_remaining = _reaction_duration - _reaction_elapsed
+	# Ease the travel out after impact. Move in meters so the endpoint is tick-rate independent.
+	var travel_fraction: float = (1.0 - before) ** 2 - (1.0 - after) ** 2
+	if not _reaction_travel.is_zero_approx():
+		var collision: KinematicCollision3D = move_and_collide(_reaction_travel * travel_fraction)
+		if collision != null:
+			_reaction_travel = _reaction_travel.slide(collision.get_normal())
+	if after >= 1.0:
+		_reaction = -1
+		_remaining = statuses.remaining(StatusSet.STUNNED) if definition.reaction_resistance == EnemyDef.ReactionResistance.WEAK else 0.0
+		state = State.HIT_STUN if _remaining > 0.0 else State.RECOVER
 
 
 func has_status(status: StringName) -> bool:
@@ -199,6 +303,21 @@ static func hit_connects(offset: Vector3, lunge_direction: Vector3, reach: float
 		return true
 	return dir.normalized().angle_to(flat / distance) <= deg_to_rad(arc_degrees)
 
+## Hit-flash hook (T-064). The attacker's ImpactFeedback sets it on contact and clears it a
+## frame or two later; it runs in real time, so the flash shows during hit stop.
+func set_hit_flash(amount: float) -> void:
+	hit_flash = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
+	if _material != null:
+		_update_visual()
+
+
+func _apply_hit_flash(material: StylizedMaterial) -> void:
+	if hit_flash <= 0.0:
+		return
+	material.base_color = material.base_color.lerp(Color.WHITE, hit_flash)
+	material.emission_color = Color.WHITE
+	material.emission_intensity = maxf(material.emission_intensity, hit_flash * 1.5)
+
 
 func _update_visual() -> void:
 	if _material == null:
@@ -212,7 +331,9 @@ func _update_visual() -> void:
 		glow_str = 0.45
 	elif has_status(&"soaked"):
 		col = profile.soaked_color
-	visual.rotation.x = 0.0
+	visual.rotation = Vector3.ZERO
+	visual.position = Vector3.ZERO
+	visual.scale = Vector3.ONE
 	if state == State.WINDUP:
 		col = profile.telegraph_color
 		glow_col = profile.telegraph_color
@@ -222,11 +343,46 @@ func _update_visual() -> void:
 		col = profile.attack_color
 		glow_col = profile.attack_color
 		glow_str = 0.45
+	_apply_reaction_pose()
 	_material.base_color = col
 	_material.emission_color = glow_col
 	_material.emission_intensity = glow_str
+	_apply_hit_flash(_material)
 	if not _direction.is_zero_approx() and state in [State.WINDUP, State.LUNGE]:
 		rotation.y = atan2(_direction.x, _direction.z)
+
+
+func _reaction_offset() -> float:
+	if _reaction < 0 or _reaction >= profile.reaction_start_offsets.size():
+		return 0.0
+	return clampf(profile.reaction_start_offsets[_reaction], 0.0, 0.95)
+
+
+func _apply_reaction_pose() -> void:
+	if _reaction >= 0:
+		var progress: float = _reaction_elapsed / _reaction_duration
+		var phase: float = lerpf(_reaction_offset(), 1.0, progress)
+		var pose: float = sin(PI * phase)
+		match _reaction:
+			Hit.Reaction.STUN:
+				visual.rotation.x = -0.25 * pose
+				visual.scale = Vector3(1.0 + 0.12 * pose, 1.0 - 0.16 * pose, 1.0 + 0.12 * pose)
+			Hit.Reaction.STAGGER:
+				visual.rotation = Vector3(-0.52, 0.0, 0.2) * pose
+			Hit.Reaction.FLYBACK:
+				visual.rotation = Vector3(-0.78 * pose, TAU * progress, 0.0)
+			Hit.Reaction.POP_UP:
+				visual.position.y = profile.pop_up_height * pose
+				visual.rotation = Vector3(-0.4, 0.0, 0.36) * pose
+			Hit.Reaction.KNOCKDOWN:
+				visual.rotation.x = -PI * 0.5 * (1.0 - smoothstep(0.72, 1.0, phase))
+				visual.position.y = 0.18 * pose
+	if _shake_remaining > 0.0:
+		var strength: float = _shake_remaining / maxf(profile.resisted_shake_time, 0.001)
+		var oscillation: float = (1.0 - strength) * TAU * 2.0
+		visual.position.x += cos(oscillation) * strength * profile.resisted_shake_distance
+		visual.position.y += sin(oscillation + PI * 0.25) * strength * profile.resisted_shake_distance
+		visual.rotation.y += cos(oscillation) * strength * deg_to_rad(profile.resisted_shake_degrees)
 
 
 func _add_contact_shadow() -> void:

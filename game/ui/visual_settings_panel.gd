@@ -47,7 +47,27 @@ const TOGGLE_SECTIONS: Array[Dictionary] = [
 	},
 ]
 
+## Combat feel (T-064): strength sliders, not just on/off. Each writes a CombatFeedbackProfile
+## multiplier; 1 is the authored feel and 0 turns the layer off.
+const FEEL_SLIDERS: Array[Dictionary] = [
+	{"prop": "shake_scale", "label": "Screen Shake"},
+	{"prop": "rumble_scale", "label": "Controller Rumble"},
+	{"prop": "flash_scale", "label": "Hit Flash"},
+	{"prop": "hit_stop_scale", "label": "Hit Stop"},
+]
+const FEEL_TOGGLES: Array[Dictionary] = [
+	{"prop": "rumble_enabled", "label": "Rumble"},
+	{"prop": "style_vfx_enabled", "label": "Style & Nature Impact VFX"},
+	{"prop": "damage_numbers_enabled", "label": "Damage Numbers"},
+]
+const SLIDER_MAX := 2.0
+
 var _profile: VisualStyleProfile
+## Shared with the player and sparring partner through the preload cache, so changes apply live.
+var _feel: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+var _sliders: Dictionary = {} # prop_name -> HSlider
+var _slider_values: Dictionary = {} # prop_name -> Label
+var _feel_checkboxes: Dictionary = {} # prop_name -> CheckBox
 var _is_open: bool = false
 var _enemies_frozen: bool = false
 var _syncing_ui: bool = false
@@ -64,6 +84,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
 	_refresh_from_profile()
+	_refresh_feel()
 
 
 func _exit_tree() -> void:
@@ -226,6 +247,112 @@ func _build_ui() -> void:
 		var sep := HSeparator.new()
 		sep.modulate = Color(0.45, 0.56, 0.78, 0.35)
 		list_vbox.add_child(sep)
+
+	_build_feel_section(list_vbox)
+
+
+func _build_feel_section(list_vbox: VBoxContainer) -> void:
+	var hdr := Label.new()
+	hdr.text = "COMBAT FEEL"
+	hdr.add_theme_font_size_override("font_size", 11)
+	hdr.add_theme_color_override("font_color", Color(0.62, 0.78, 0.98, 0.95))
+	list_vbox.add_child(hdr)
+	_sliders.clear()
+	_slider_values.clear()
+	for item: Dictionary in FEEL_SLIDERS:
+		var prop_name: String = String(item["prop"])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		list_vbox.add_child(row)
+		var label := Label.new()
+		label.text = String(item["label"])
+		label.custom_minimum_size.x = 118.0
+		label.add_theme_font_size_override("font_size", 13)
+		label.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98, 1.0))
+		row.add_child(label)
+		var slider := HSlider.new()
+		slider.name = "Slider_%s" % prop_name
+		slider.min_value = 0.0
+		slider.max_value = SLIDER_MAX
+		slider.step = 0.05
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slider.value_changed.connect(func(value: float) -> void: _on_slider_changed(prop_name, value))
+		row.add_child(slider)
+		var value_label := Label.new()
+		value_label.custom_minimum_size.x = 40.0
+		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value_label.add_theme_font_size_override("font_size", 12)
+		value_label.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0, 1.0))
+		row.add_child(value_label)
+		_sliders[prop_name] = slider
+		_slider_values[prop_name] = value_label
+	_feel_checkboxes.clear()
+	for item: Dictionary in FEEL_TOGGLES:
+		var prop_name: String = String(item["prop"])
+		var cb := CheckBox.new()
+		cb.name = "Feel_%s" % prop_name
+		cb.text = String(item["label"])
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_font_size_override("font_size", 13)
+		cb.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98, 1.0))
+		cb.toggled.connect(func(pressed: bool) -> void: _on_feel_toggled(prop_name, pressed))
+		list_vbox.add_child(cb)
+		_feel_checkboxes[prop_name] = cb
+
+
+## Bind a different combat-feel profile (defaults to the shared default profile).
+func bind_feedback_profile(profile: CombatFeedbackProfile) -> void:
+	_feel = profile
+	_refresh_feel()
+
+
+func set_feel_strength(prop_name: String, value: float) -> void:
+	if _feel == null or not _sliders.has(prop_name):
+		return
+	_feel.set(prop_name, clampf(value, 0.0, SLIDER_MAX))
+	_refresh_feel()
+
+
+func get_feel_strength(prop_name: String) -> float:
+	return float(_feel.get(prop_name)) if _feel != null else 0.0
+
+
+func get_feel_slider_keys() -> PackedStringArray:
+	var keys := PackedStringArray()
+	for item: Dictionary in FEEL_SLIDERS:
+		keys.append(String(item["prop"]))
+	return keys
+
+
+func _on_slider_changed(prop_name: String, value: float) -> void:
+	if _slider_values.has(prop_name):
+		(_slider_values[prop_name] as Label).text = "%d%%" % roundi(value * 100.0)
+	if _syncing_ui or _feel == null:
+		return
+	_feel.set(prop_name, value)
+
+
+func _on_feel_toggled(prop_name: String, pressed: bool) -> void:
+	if _syncing_ui or _feel == null:
+		return
+	_feel.set(prop_name, pressed)
+
+
+func _refresh_feel() -> void:
+	var was_syncing: bool = _syncing_ui
+	_syncing_ui = true
+	if _feel != null:
+		for prop_name: Variant in _sliders.keys():
+			var key: String = String(prop_name)
+			var value: float = float(_feel.get(key))
+			(_sliders[key] as HSlider).value = value
+			(_slider_values[key] as Label).text = "%d%%" % roundi(value * 100.0)
+		for prop_name: Variant in _feel_checkboxes.keys():
+			var key: String = String(prop_name)
+			(_feel_checkboxes[key] as CheckBox).button_pressed = bool(_feel.get(key))
+	_syncing_ui = was_syncing
 
 
 func _on_checkbox_toggled(prop_name: String, pressed: bool) -> void:

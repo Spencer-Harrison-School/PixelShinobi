@@ -73,16 +73,23 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 	var dir: Vector3 = flat_dir.normalized() if not flat_dir.is_zero_approx() else Vector3.FORWARD
 
 	var statuses: Array[Dictionary] = []
-	var push: Vector3 = dir * move.knockback
+	var push: Vector3 = dir * move.knockback if move.reaction < 0 else Vector3.ZERO
 	var at: Vector3 = contact_position if contact_position.is_finite() else target.global_position + Vector3.UP * 0.9
 	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, at)
 	hit[Hit.DIRECTION] = dir
 	hit[Hit.STRENGTH] = 1.0 if move.input == TaijutsuStyle.ComboInput.HEAVY else 0.0
 	hit[Hit.CONTACT_FAMILY] = move.contact_family
+	if move.reaction >= 0:
+		hit[Hit.REACTION] = move.reaction
+		hit[Hit.TRANSLATION] = move.hit_translation
 	if infusion != null and infusion.is_active():
 		var verbs: VerbProfile = NatureVerbs.for_infusion(infusion.nature, infusion.definition.effect_strength)
 		var metadata: Dictionary = {Hit.DIRECTION: dir, Hit.STRENGTH: hit[Hit.STRENGTH], Hit.CONTACT_FAMILY: move.contact_family, Hit.POSITION: at}
-		NatureVerbs.deliver(verbs, move.damage, target, dir, source, move.knockback, [], infusion.definition.effect_strength, metadata)
+		if hit.has(Hit.REACTION):
+			metadata[Hit.REACTION] = move.reaction
+			metadata[Hit.TRANSLATION] = move.hit_translation
+		var extra_push: float = move.knockback if move.reaction < 0 else 0.0
+		NatureVerbs.deliver(verbs, move.damage, target, dir, source, extra_push, [], infusion.definition.effect_strength, metadata)
 		if _world_parent != null:
 			GroundPatch.spawn(_world_parent, verbs, Vector3(at.x, target.global_position.y, at.z), source)
 	else:

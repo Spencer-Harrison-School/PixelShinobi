@@ -7,14 +7,20 @@ These source recordings are preserved untouched (currently untracked). Runtime e
 Rebuild with Python and `numpy`, `scipy`, `imageio-ffmpeg` installed:
 
 ```powershell
-python art/audio/process_hits.py
+python art/audio/process_hits.py --sounds <folder with hits/ and kicks/>
 ```
 
 The script decodes at floating-point precision because several AAC transients exceed 0 dBFS.
 It removes sub-40 Hz rumble, applies light FFT denoising (10 dB), adds 3 dB at 160 Hz,
 reduces treble by 5 dB and rolls off above 3.5 kHz. Each isolated impact is trimmed close to
 its onset, gently expanded near the noise floor, faded over 1 ms in / 25 ms out, and peak
-normalized to -2 dBFS. `exports.json` records the source windows and output lengths.
+normalized.
+
+T-064 body-and-punch stage (before the fades): +5 dB bell at 220 Hz for low-mid body, a
++7 dB low shelf at 110 Hz on the thin `hit_2` only, then tanh saturation with the gentlest
+drive that reaches -13.5 dBFS RMS for lights and -11.5 dBFS for the charged heavies
+(`kick_2a`, `kick_2c`) at a -1 dBFS peak. Playback volume is 0.35 (was 0.2).
+`exports.json` records the source windows, output lengths, RMS and drive.
 No added bass oscillator, synthetic click, time stretch, or layered second sound.
 
 | Style | Move | Sample |
