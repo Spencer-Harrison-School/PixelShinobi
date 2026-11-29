@@ -12,8 +12,10 @@ signal animation_changed(clip_name: StringName)
 ## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
 @export var run_cycle_speed: float = 6.0
 @export var run_rate_range: Vector2 = Vector2(0.55, 1.3)
+@export var weave_sign_blend: float = 0.045
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
+var _upper_body_bones: PackedInt32Array = PackedInt32Array()
 var _current_clip: StringName = &""
 var _cast_release_timer: float = 0.0
 var _hold_remaining: float = 0.0
@@ -22,6 +24,15 @@ var _combat: bool = false
 var _blend_elapsed: float = 0.0
 var _blend_duration: float = 0.0
 var _blend_from: Array[Transform3D] = []
+var _weave_layered: bool = false
+var _weave_clip: StringName = &""
+var _weave_elapsed: float = 0.0
+var _loco_clip: StringName = &"idle"
+var _loco_elapsed: float = 0.0
+var _loco_speed: float = 0.0
+var _weave_blend_from: Array[Transform3D] = []
+var _weave_blend_elapsed: float = 0.0
+var _weave_blend_duration: float = 0.0
 
 func _ready() -> void:
 	if model_root != null:
@@ -31,11 +42,13 @@ func bind_model(root: Node3D) -> void:
 	model_root = root
 	_anim_player = _find_player(root)
 	_skeleton = _find_skeleton(root)
+	_upper_body_bones = _collect_upper_body_bones(_skeleton)
 	if _anim_player != null:
 		_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if nature_renderer != null:
 		nature_renderer.bind_model(root)
 	_current_clip = &""
+	_weave_layered = false
 
 func apply_nature(target_nature: Nature) -> void:
 	if nature_renderer != null:
@@ -52,6 +65,9 @@ func tick(delta: float) -> void:
 			_skeleton.set_bone_pose(i, _held_pose[i])
 		return
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
+	if _weave_layered:
+		_tick_weave_layer(delta)
+		return
 	if not _combat and _anim_player != null:
 		_anim_player.advance(delta)
 
@@ -83,6 +99,7 @@ func play_dash(duration: float) -> void:
 		_anim_player.speed_scale = _anim_player.get_animation(&"dash").length / maxf(duration, 0.001)
 
 func play_move(move: TaijutsuMove) -> void:
+	_weave_layered = false
 	_hold_remaining = 0.0
 	_cast_release_timer = 0.0
 	_blend_from.clear()
@@ -119,8 +136,42 @@ func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
 		for i: int in mini(_skeleton.get_bone_count(), _blend_from.size()):
 			_skeleton.set_bone_pose(i, _blend_from[i].interpolate_with(_skeleton.get_bone_pose(i), weight))
 
+static func weave_clip_for_sign(sign_dir: int) -> StringName:
+	match sign_dir:
+		Sign.UP:
+			return &"weave_up"
+		Sign.RIGHT:
+			return &"weave_right"
+		Sign.DOWN:
+			return &"weave_down"
+		Sign.LEFT:
+			return &"weave_left"
+		_:
+			return &"weave"
+
 func play_weave(twin: bool) -> void:
-	_play(&"twin_weave" if twin else &"weave", 0.06, false)
+	if twin:
+		_play(&"twin_weave", 0.06, false)
+		return
+	_start_weave_layer(&"weave", 0.05)
+
+func play_weave_sign(sign_dir: int) -> void:
+	var clip: StringName = weave_clip_for_sign(sign_dir)
+	if not has_clip(clip):
+		clip = &"weave"
+	_start_weave_layer(clip, weave_sign_blend)
+
+func update_weave_locomotion(moving: bool, speed: float) -> void:
+	var target_loco: StringName = &"run" if moving else &"idle"
+	if target_loco != _loco_clip:
+		_loco_clip = target_loco
+		_loco_elapsed = 0.0
+	_loco_speed = speed
+	if _weave_layered:
+		_apply_weave_layer_pose()
+
+func is_weave_layered() -> bool:
+	return _weave_layered
 
 func play_cast_release() -> void:
 	_play(&"cast_release", combat_blend, true)
@@ -136,6 +187,7 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 	return move.animation if move != null else &""
 
 func _play(clip: StringName, blend: float, restart: bool) -> void:
+	_weave_layered = false
 	_hold_remaining = 0.0
 	_combat = false
 	if not restart and clip == _current_clip:
@@ -146,6 +198,86 @@ func _play(clip: StringName, blend: float, restart: bool) -> void:
 		_anim_player.play(clip, blend)
 		_anim_player.advance(0.0)
 	animation_changed.emit(clip)
+
+func _start_weave_layer(clip: StringName, blend: float) -> void:
+	_hold_remaining = 0.0
+	_cast_release_timer = 0.0
+	_combat = false
+	# Preserve current locomotion phase when entering weave from idle/run.
+	if not _weave_layered:
+		if _current_clip == &"run" or _current_clip == &"idle":
+			_loco_clip = _current_clip
+			_loco_elapsed = _anim_player.current_animation_position if _anim_player != null else 0.0
+		else:
+			_loco_clip = &"idle"
+			_loco_elapsed = 0.0
+	_weave_blend_from.clear()
+	_weave_blend_elapsed = 0.0
+	_weave_blend_duration = maxf(0.0, blend)
+	if _weave_blend_duration > 0.0 and _skeleton != null:
+		for bone_idx: int in _upper_body_bones:
+			_weave_blend_from.append(_skeleton.get_bone_pose(bone_idx))
+	_weave_layered = true
+	_weave_clip = clip
+	_weave_elapsed = 0.0
+	_current_clip = clip
+	_apply_weave_layer_pose()
+	animation_changed.emit(clip)
+
+func _tick_weave_layer(delta: float) -> void:
+	if _anim_player == null:
+		return
+	if has_clip(_loco_clip):
+		var loco_len: float = _anim_player.get_animation(_loco_clip).length
+		if loco_len > 0.0:
+			var rate: float = run_rate_for(_loco_speed) if _loco_clip == &"run" else 1.0
+			_loco_elapsed = fposmod(_loco_elapsed + delta * rate, loco_len)
+	if has_clip(_weave_clip):
+		var weave_len: float = _anim_player.get_animation(_weave_clip).length
+		_weave_elapsed = minf(_weave_elapsed + delta, weave_len)
+	_weave_blend_elapsed += delta
+	_apply_weave_layer_pose()
+
+func _apply_weave_layer_pose() -> void:
+	if _anim_player == null or _skeleton == null:
+		return
+	var upper_poses: Array[Transform3D] = []
+	if has_clip(_weave_clip):
+		_anim_player.speed_scale = 1.0
+		_anim_player.play(_weave_clip, 0.0)
+		_anim_player.seek(_weave_elapsed, true)
+		for bone_idx: int in _upper_body_bones:
+			upper_poses.append(_skeleton.get_bone_pose(bone_idx))
+	if has_clip(_loco_clip):
+		_anim_player.speed_scale = 1.0
+		_anim_player.play(_loco_clip, 0.0)
+		_anim_player.seek(_loco_elapsed, true)
+	if upper_poses.is_empty():
+		return
+	var use_blend: bool = _weave_blend_duration > 0.0 and _weave_blend_elapsed < _weave_blend_duration and _weave_blend_from.size() == _upper_body_bones.size()
+	var weight: float = smoothstep(0.0, _weave_blend_duration, _weave_blend_elapsed) if use_blend else 1.0
+	for i: int in _upper_body_bones.size():
+		var bone_idx: int = _upper_body_bones[i]
+		var target_pose: Transform3D = upper_poses[i]
+		if use_blend:
+			target_pose = _weave_blend_from[i].interpolate_with(target_pose, weight)
+		_skeleton.set_bone_pose(bone_idx, target_pose)
+
+func _collect_upper_body_bones(skeleton: Skeleton3D) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	if skeleton == null:
+		return out
+	var spine_idx: int = skeleton.find_bone(&"Spine")
+	if spine_idx < 0:
+		return out
+	for i: int in skeleton.get_bone_count():
+		var cur: int = i
+		while cur >= 0:
+			if cur == spine_idx:
+				out.append(i)
+				break
+			cur = skeleton.get_bone_parent(cur)
+	return out
 
 func _find_player(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:

@@ -50,7 +50,6 @@ signal died
 @export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
 @export var nature: Nature = preload("res://data/natures/ember.tres")
 @export var carried_jutsu: Array[JutsuDef] = [
-	preload("res://data/jutsu/bullet.tres"),
 	preload("res://data/jutsu/wall.tres"),
 	preload("res://data/jutsu/infusion.tres"),
 ]
@@ -223,7 +222,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				facing = heading.normalized()
 			desired = heading * move_speed * weave_move_scale
 			if animator != null:
-				animator.play_weave(false)
+				animator.update_weave_locomotion(not heading.is_zero_approx(), Vector2(velocity.x, velocity.z).length())
 		State.TWIN_WEAVE:
 			desired = Vector3.ZERO
 			if animator != null:
@@ -607,6 +606,8 @@ func _on_weave_started(mode: int) -> void:
 func _on_weave_sign_added(hand: int, sign_dir: int) -> void:
 	if state != State.WEAVE and state != State.TWIN_WEAVE:
 		return
+	if state == State.WEAVE and animator != null:
+		animator.play_weave_sign(sign_dir)
 	if overhead_weave != null:
 		overhead_weave.add_sign(hand, sign_dir)
 

@@ -50,9 +50,9 @@ func test_refresh_pays_again_without_stacking_and_reentrant_cast_is_rejected() -
 func test_preparation_survives_combat_and_cannot_be_silently_overwritten() -> void:
 	prepare()
 	var original: JutsuDef = player.prepared_jutsu
-	var bullet_weave := WeaveResult.new()
-	bullet_weave.right = [Sign.UP, Sign.RIGHT]
-	player.resolve_weave_result(bullet_weave)
+	var wall_weave := WeaveResult.new()
+	wall_weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
+	player.resolve_weave_result(wall_weave)
 	assert_eq(player.prepared_jutsu, original)
 	player.trigger_light_attack()
 	assert_eq(player.prepared_jutsu, original)
