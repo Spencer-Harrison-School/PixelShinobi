@@ -339,3 +339,40 @@ func test_live_lab_weave_uses_gameplay_audio() -> void:
 
 	lab.set_model_mode(ShaderLabController.ModelMode.SHINOBI_MAGE)
 	assert_true(music.muted)
+
+
+func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	assert_eq(lab._natures.size(), 5, "Shader lab exposes all 5 chakra natures")
+	assert_false(lab._lab_sage_hud.visible)
+
+	lab.set_model_mode(ShaderLabController.ModelMode.CHAKRA_JUTSU)
+	assert_true(lab._lab_sage_hud.visible, "Jutsu & Chakra Words mode shows the horizontal sage scroll HUD")
+	assert_true(lab._jutsu_controls.visible)
+	assert_true(preview.chakra_showcase_mode)
+	assert_eq(preview.cluster_targets.size(), 2)
+	for extra: SparringPartner in preview.cluster_targets:
+		assert_true(extra.visible)
+		assert_true(extra.is_in_group(&"enemies"))
+
+	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Empowered Abyssal Cleave, and trigger demo strike.
+	lab._apply_nature_index(1)
+	assert_eq(preview.player.nature.id, &"tide")
+	preview.damage_player_for_test(30.0)
+	var hp_after_hit: float = preview.player.health
+	assert_lt(hp_after_hit, preview.player.max_health)
+	preview._physics_process(preview.player.hit_stun_duration + 0.05)
+	assert_eq(preview.player.state, PlayerController.State.MOVE)
+	assert_true(preview.weave_chakra_word(true))
+	assert_true(preview.player.chakra_word.empowered)
+	var summary: Dictionary = preview.trigger_active_word_demo()
+	assert_true(summary["triggered"])
+	assert_gt(preview.player.health, hp_after_hit, "Tide Abyssal Cleave heals player in Shader Lab mode")
+
+	# Leaving CHAKRA_JUTSU hides the sage scroll and cluster targets.
+	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
+	assert_false(lab._lab_sage_hud.visible)
+	assert_false(preview.chakra_showcase_mode)
+	for extra: SparringPartner in preview.cluster_targets:
+		assert_false(extra.visible)

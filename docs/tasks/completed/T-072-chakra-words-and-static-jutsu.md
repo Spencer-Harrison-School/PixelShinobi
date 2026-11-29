@@ -1,7 +1,7 @@
 # T-072: Static-button chakra jutsu and 4-sign chakra-word weaving buffs
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-072-chakra-words-and-static-jutsu`
 - **Depends on:** T-071
 
@@ -51,3 +51,4 @@ Implement the combat pivot proposed in decision #39: move active jutsu off hand-
     - Wind (Gale): rapid-hitting gust applying a stacking bleed.
   - **Twin Weave (`LT+RT`):** Empowered Chakra Word (stronger combined buff with slow-mo risk/reward).
   - **HUD:** Wide horizontal Naruto-style sage scroll at top-left rolled open downward with 4 Japanese sumi-e ink-black jutsu slots arranged horizontally, HP/Chakra bars directly underneath, and sumi-e ink chakra words adorning the scroll's edge around the jutsu ink.
+- 2026-11-29 (gemini): Human approved implementation and requested adding a dedicated Shader Lab mode (`ModelMode.CHAKRA_JUTSU` — "Jutsu & Chakra Words" with all 5 natures, 3-enemy sparring cluster, live horizontal sage scroll HUD, and buff/damage triggers), verifying the base combat scene (`arena_main.tscn`), and merging into `main`. Full GUT suite passed (222/222 tests, 9,650 assertions).
