@@ -44,6 +44,7 @@ sys.dont_write_bytecode = True
 
 import build as ronin_build  # noqa: E402
 import studio as ronin_studio  # noqa: E402
+import fabric as ronin_fabric  # noqa: E402
 import locomotion as ronin_locomotion  # noqa: E402
 import rig as ronin_rig  # noqa: E402
 
@@ -230,13 +231,18 @@ def finger_preset_for_clip(clip_name, t):
 def map_cloth_pose(pose, cloth_bones):
     """Translate old ScarfLong/ScarfSecond/ScarfWind & PonchoFront/Back signals onto Ronin's cloth chains."""
     out = {}
+    # T-069: the clips author three scarf segments; spread each over PANEL_BONES bones, so the
+    # total bend matches. The game's soft cloth adds the motion on top.
+    n = ronin_fabric.PANEL_BONES
     for prefix, (src_prefix, scale) in SCARF_MAPPING.items():
-        for seg in range(1, 4):
+        for seg in range(1, n + 1):
             bone_name = f"{prefix}.{seg:02d}"
             if bone_name not in cloth_bones:
                 continue
-            src = pose.get(f"{src_prefix}{seg}", (0.0, 0.0, 0.0))
-            out[bone_name] = (src[0] * scale, src[1] * scale, src[2] * scale)
+            src_seg = min(3, math.ceil(seg * 3 / n))
+            src = pose.get(f"{src_prefix}{src_seg}", (0.0, 0.0, 0.0))
+            k = scale * 3.0 / n
+            out[bone_name] = (src[0] * k, src[1] * k, src[2] * k)
 
     # Subtle outward skirt motion from PonchoFront / PonchoBack (clamped so panels never push inward).
     pf = pose.get("PonchoFront", (0.0, 0.0, 0.0))
@@ -248,7 +254,8 @@ def map_cloth_pose(pose, cloth_bones):
         if not bone_name.startswith(("Over robe ", "Under robe ")):
             continue
         seg = int(bone_name.rsplit(".", 1)[1])
-        factor = 0.45 if seg == 1 else (0.35 if seg == 2 else 0.25)
+        # 0.45, 0.35, 0.25 down three bones before T-069; the same taper over PANEL_BONES.
+        factor = (0.45 - 0.2 * (seg - 1) / max(1, n - 1)) * 3.0 / n
         if is_front:
             # Front panels pitch outward (-X) softly without collapsing into thighs.
             out[bone_name] = (-front_energy * factor, 0.0, twist_z * factor)

@@ -89,7 +89,7 @@ def panel(name, coords, width, material, seed, rip=0.22, twist=0.0, skirt=False)
 
     rows, cols = 14, 24
     obj = grid(name, point, rows, cols, material, CLOTH_THICKNESS)  # D2: real cloth thickness
-    return obj, (rows, cols, [point(t, 0.5) for t in (0, 0.34, 0.67, 1)])
+    return obj, (rows, cols, [point(i / PANEL_BONES, 0.5) for i in range(PANEL_BONES + 1)])
 
 
 def bind_panel(obj, rig, spec, parent):
@@ -108,11 +108,11 @@ def bind_panel(obj, rig, spec, parent):
     bpy.ops.object.mode_set(mode="OBJECT")
     groups = [obj.vertex_groups.new(name=n) for n in [parent, *names]]
     for j in range(rows + 1):
-        s = min(3, 3.2 * j / rows)
+        s = min(PANEL_BONES, PANEL_BONES * 1.0667 * j / rows)
         k = int(s)
         ids = list(range(j * (cols + 1), (j + 1) * (cols + 1)))
         groups[k].add(ids, 1 - (s - k), "REPLACE")
-        if k < 3 and s > k:
+        if k < PANEL_BONES and s > k:
             groups[k + 1].add(ids, s - k, "REPLACE")
     obj["seam_parent"] = parent
     obj["pattern_columns"] = cols + 1
@@ -125,15 +125,20 @@ def pose_cloth(rig, objects, drive, follow):
         if "seam_parent" not in obj:
             continue
         phase = sum(map(ord, obj.name)) % 9
-        for i in range(1, 4):
+        for i in range(1, PANEL_BONES + 1):
             p = rig.pose.bones[f"{obj.name}.{i:02}"]
             p.rotation_mode = "XYZ"
             sign = 1 if obj["seam_parent"] == "Chest" else -0.62
-            p.rotation_euler.x = sign * math.radians((6 + i * 2.6) * follow + 0.9 * drive)
-            p.rotation_euler.z = math.radians((3 + phase * 0.8) * follow)
+            # Same total bend as the old three bones, spread over PANEL_BONES.
+            u = 3.0 / PANEL_BONES
+            p.rotation_euler.x = sign * math.radians(((6 + i * u * 2.6) * follow + 0.9 * drive) * u)
+            p.rotation_euler.z = math.radians((3 + phase * 0.8) * follow * u)
 
 
 CLOTH_THICKNESS = 0.0022  # metres: a worn, medium-weight cotton
+# T-069: bones down every coat panel and scarf pennon, so the game's soft cloth (ClothChainModifier)
+# can curve them smoothly. Each bone is one fifth of the piece; the last one ends at the hem.
+PANEL_BONES = 5
 
 
 def fray(obj, rows, cols, bone, seed, chance=0.42):
@@ -186,9 +191,9 @@ def fray_all(objects):
     count = 0
     for obj in objects:
         if "seam_parent" in obj and "pattern_rows" in obj:
-            count += fray(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.03",
+            count += fray(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.{PANEL_BONES:02}",
                           sum(map(ord, obj.name)))
-            rags(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.03", sum(map(ord, obj.name)),
+            rags(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.{PANEL_BONES:02}", sum(map(ord, obj.name)),
                  3 if obj["seam_parent"] == "Hips" else 2)
     return count
 

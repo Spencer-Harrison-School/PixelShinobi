@@ -278,17 +278,18 @@ def make_ninja_run(rig_module):
             pose["Forearm_" + side] = (-12.0 + 9.0 * _wave(t, 0.1), 0.0, x_sign * 6.0)
             pose["Hand_" + side] = (18.0 + 9.0 * _wave(t, 0.14), 0.0, 0.0)
 
-        # Cloth drags behind and flutters (mapped onto the coat panels and scarf pennons by the
-        # exporter). Each segment adds to the last, later in phase: a travelling wave.
+        # Cloth: since T-069 the game's soft cloth (ClothChainModifier) does the trailing and
+        # flutter from the real motion, so the clip only leans the coat and scarf back a little
+        # and keeps a faint step rhythm. Each segment is a touch later: a travelling wave.
         phase = 2.0 * math.pi * 2.0 * (t - GATHER_T)
         for i in range(1, 4):
             lag = i * 0.9
-            pose[f"ScarfLong{i}"] = (26.0 - i * 3.0 + 9.0 * math.sin(phase - lag), 0.0, 4.0 * math.sin(phase * 0.5 - lag))
-            pose[f"ScarfSecond{i}"] = (22.0 - i * 3.0 + 8.0 * math.sin(phase - lag + 0.8), 0.0, 0.0)
-            pose[f"ScarfWind{i}"] = (20.0 - i * 3.0 + 7.0 * math.sin(phase - lag + 0.4),
-                                     4.0 * math.sin(phase * 0.5 - lag), 0.0)
-        pose["PonchoFront"] = (-10.0 + 4.0 * math.sin(phase - 1.2), 0.0, 0.0)
-        pose["PonchoBack"] = (34.0 + 8.0 * math.sin(phase - 1.5), 0.0, 0.0)
+            pose[f"ScarfLong{i}"] = (8.0 - i * 1.5 + 3.0 * math.sin(phase - lag), 0.0, 1.5 * math.sin(phase * 0.5 - lag))
+            pose[f"ScarfSecond{i}"] = (7.0 - i * 1.5 + 2.5 * math.sin(phase - lag + 0.8), 0.0, 0.0)
+            pose[f"ScarfWind{i}"] = (6.0 - i * 1.5 + 2.5 * math.sin(phase - lag + 0.4),
+                                     1.5 * math.sin(phase * 0.5 - lag), 0.0)
+        pose["PonchoFront"] = (-4.0 + 1.5 * math.sin(phase - 1.2), 0.0, 0.0)
+        pose["PonchoBack"] = (10.0 + 2.5 * math.sin(phase - 1.5), 0.0, 0.0)
         return pose, root
 
     ninja_run.native_root = True
