@@ -1,11 +1,50 @@
-"""Four overlapping lacquered lames with a turned brass edge and paired cord bindings."""
+"""2.1 Lamellar shoulder armour on both shoulders (decision 1), D1-D3, after the sheet's "shoulder
+plate" close-up.
 
+Four broad lames cascade from the shoulder cap to mid upper arm, each overlapping the one above.
+Each lame is a row of small lacquered plates: every plate's trailing edge stands a little proud
+of the next, with a groove at the joint, so the row reads as separate plates. On each lame:
+
+- a turned brass lip along the lower edge;
+- a horizontal lace woven through the plates, and vertical lacing at each joint;
+- a rivet on each plate.
+
+A quilted pad sits beneath.
+
+Bones (D5 preparation): each lame has its own bone. The top lame hangs from the collarbone and
+the rest from the upper arm, so the tiers can later be given springs to fan apart when the arm
+rises (T-054).
+"""
 import math
-from parts import SIDES, along_arm, arm_axes, mat, up_out
+
 from fabric import grid
+from limb import add_bone, studs, tubes
+from parts import SIDES, along_arm, arm_axes, mat, up_out
 from shapes import tube
 
-NAME, LAYER, PASS = "shoulder armour", 6, "D0"
+NAME, LAYER, PASS = "shoulder armour", 6, "D3"
+LAMES = 4
+
+
+def lame_frame(ctx, s, x, k):
+    """Point on lame k at (v down the lame, u across its arc), lifted `lift` off it."""
+    axis, _ = arm_axes(x)
+    up = up_out(x)
+    front = axis.cross(up).normalized()
+    start = along_arm(ctx.j, s, -0.085 + 0.05 * k)
+    arc = 3.55 + 0.12 * k
+
+    def point(v, u, lift=0.0):
+        a = (u - 0.5) * arc
+        radius = 0.1 + 0.007 * k + 0.03 * v + 0.004 * math.sin(math.pi * v) + lift
+        return start + up * (radius * math.cos(a)) + front * (radius * 1.18 * math.sin(a)) + axis * (
+            0.076 * v + 0.016 * (1 - math.cos(a)))
+
+    def normal(u):
+        a = (u - 0.5) * arc
+        return (up * math.cos(a) + front * math.sin(a) / 1.18).normalized()
+
+    return point, normal
 
 
 def build(ctx):
@@ -14,48 +53,42 @@ def build(ctx):
         axis, _ = arm_axes(x)
         up = up_out(x)
         front = axis.cross(up).normalized()
-        for k in range(4):
-            start = along_arm(ctx.j, s, -0.062 + 0.041 * k)
-            bone = "UpperArm_" + s
 
-            def plate(v, u):
-                a = (u - 0.5) * (3.48 + 0.10 * k)
-                radius = 0.085 + 0.003 * k + 0.027 * v + 0.004 * math.sin(math.pi * v)
-                p = start + up * (radius * math.cos(a)) + front * (radius * 1.21 * math.sin(a))
-                return p + axis * (0.064 * v + 0.016 * (1 - math.cos(a)) + 0.004 * math.sin(a))
+        # The quilted pad beneath the lames: padded cloth, with stitched channels.
+        pad_start = along_arm(ctx.j, s, -0.1)
 
+        def pad(v, u, pad_start=pad_start, up=up, front=front, axis=axis):
+            a = (u - 0.5) * 3.9
+            quilt = 0.0022 * abs(math.sin(math.pi * v * 8))
+            radius = 0.092 + 0.024 * v + quilt
+            return pad_start + up * (radius * math.cos(a)) + front * (radius * 1.15 * math.sin(a)) + axis * (0.23 * v)
+
+        out.append((grid(f"Shoulder pad {s}", pad, 24, 28, mat("scarf"), 0.003), "arm_" + s))
+
+        for k in range(LAMES):
+            point, normal = lame_frame(ctx, s, x, k)
+            plates = 7 + k
+
+            def plate(v, u, point=point, plates=plates):
+                f = (u * plates) % 1.0
+                shingle = 0.0055 * f  # each plate's trailing edge stands proud of the next
+                groove = -0.0022 * max(0.0, 1.0 - f / 0.08)
+                return point(v, u, shingle + groove)
+
+            parent = "Clavicle_" + s if k == 0 else "UpperArm_" + s
+            bone = add_bone(ctx.rig, f"Lame {s}{k + 1}", point(0, 0.5, 0.01), point(1, 0.5, 0.01), parent)
             name = f"Lame {s}{k + 1}"
-            obj = grid(name, plate, 3, 16, mat("armour"), 0.003)
-            out.append((obj, bone))
-            out.append(
-                (
-                    tube(
-                        name + " piping",
-                        [
-                            plate(1, i / 24)
-                            + 0.003
-                            * (
-                                up * math.cos((i / 24 - 0.5) * (3.48 + 0.10 * k))
-                                + front * math.sin((i / 24 - 0.5) * (3.48 + 0.10 * k))
-                            )
-                            for i in range(25)
-                        ],
-                        0.0018,
-                        mat("gold"),
-                        6,
-                    ),
-                    bone,
-                )
-            )
-            for j, u in enumerate((0.16, 0.22, 0.78, 0.84)):
-                path = [
-                    plate(v, u + 0.008 * t)
-                    + 0.004
-                    * (
-                        up * math.cos((u - 0.5) * (3.48 + 0.10 * k))
-                        + front * math.sin((u - 0.5) * (3.48 + 0.10 * k))
-                    )
-                    for t, v in enumerate((0.22, 0.38, 0.56))
-                ]
-                out.append((tube(f"{name} silk {j}", path, 0.0023, mat("rope"), 6), bone))
+            out.append((grid(name, plate, 5, plates * 6, mat("armour"), 0.003), bone))
+            # Turned brass lip on the lower edge.
+            lip = [point(1, i / 48, 0.0042) for i in range(49)]
+            out.append((tube(name + " lip", lip, 0.0021, mat("gold"), 6), bone))
+            # Horizontal lace woven through the plates, and vertical lacing at each joint.
+            weave = [point(0.46, i / 96, 0.0046 + 0.0014 * math.sin(2 * math.pi * plates * i / 96)) for i in range(97)]
+            stitches = [[point(v, j / plates, 0.0044) for v in (0.12, 0.3, 0.46, 0.62, 0.8)] for j in range(1, plates)]
+            out.append((tube(name + " lace", weave, 0.0015, mat("rope"), 5), bone))
+            out.append((tubes(name + " joint lacing", stitches, 0.0012, mat("rope")), bone))
+            # A rivet on each plate.
+            rivets = [point(0.22, (j + 0.55) / plates, 0.0045) for j in range(plates)]
+            out.append((studs(name + " rivets", rivets, [normal((j + 0.55) / plates) for j in range(plates)],
+                              0.0024, mat("gold")), bone))
     return out
