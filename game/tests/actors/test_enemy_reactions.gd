@@ -142,3 +142,16 @@ func test_wind_step_chain_keeps_contacts_until_flyback() -> void:
 
 func test_gentle_palm_chain_keeps_contacts_until_flyback() -> void:
 	await _run_chain(PALM)
+
+func test_melee_contacts_allow_a_near_miss_but_keep_a_range_limit() -> void:
+	var enemy: Grunt = _dummy()
+	var contact: Vector3 = Vector3.UP * 0.75
+	for style: TaijutsuStyle in [WIND, PALM]:
+		var move: TaijutsuMove = style.moves[0]
+		enemy.position.x = 0.72
+		await wait_physics_frames(2)
+		var space: PhysicsDirectSpaceState3D = enemy.get_world_3d().direct_space_state
+		assert_has(MeleeHitbox.query_enemies(space, Vector3.ZERO, Vector3.FORWARD, move, [], contact), enemy)
+		enemy.position.x = 0.9
+		await wait_physics_frames(2)
+		assert_does_not_have(MeleeHitbox.query_enemies(space, Vector3.ZERO, Vector3.FORWARD, move, [], contact), enemy)

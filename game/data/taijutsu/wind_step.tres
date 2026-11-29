@@ -38,7 +38,7 @@ transition_time = 0.136
 animation_contact = 0.34
 animation_recovery = 0.43
 blend_time = 0.1
-hitbox_size = Vector3(0.6, 0.6, 0.6)
+hitbox_size = Vector3(0.85, 0.8, 0.85)
 lunge = 0.35
 
 [sub_resource type="Resource" id="light_2"]
@@ -65,7 +65,7 @@ transition_time = 0.136
 animation_contact = 0.34
 animation_recovery = 0.43
 blend_time = 0.1
-hitbox_size = Vector3(0.6, 0.6, 0.6)
+hitbox_size = Vector3(0.85, 0.8, 0.85)
 lunge = 0.35
 
 [sub_resource type="Resource" id="light_3"]
@@ -92,7 +92,7 @@ transition_time = 0.187
 animation_contact = 0.51
 animation_recovery = 0.59
 blend_time = 0.1
-hitbox_size = Vector3(0.6, 0.6, 0.6)
+hitbox_size = Vector3(0.85, 0.8, 0.85)
 lunge = 0.55
 
 [sub_resource type="Resource" id="charged_heavy"]
@@ -119,7 +119,7 @@ transition_time = 0.212
 animation_contact = 0.47
 animation_recovery = 0.6
 blend_time = 0.1
-hitbox_size = Vector3(0.6, 0.6, 0.6)
+hitbox_size = Vector3(0.85, 0.8, 0.85)
 lunge = 0.7
 
 [resource]

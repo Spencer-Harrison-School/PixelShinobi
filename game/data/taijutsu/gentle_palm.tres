@@ -40,7 +40,7 @@ transition_time = 0.117
 animation_contact = 0.43
 animation_recovery = 0.56
 blend_time = 0.08
-hitbox_size = Vector3(0.55, 0.55, 0.55)
+hitbox_size = Vector3(0.8, 0.75, 0.8)
 lunge = 0.2
 
 [sub_resource type="Resource" id="gp_piercing_palm"]
@@ -67,7 +67,7 @@ transition_time = 0.107
 animation_contact = 0.34
 animation_recovery = 0.55
 blend_time = 0.08
-hitbox_size = Vector3(0.55, 0.55, 0.55)
+hitbox_size = Vector3(0.8, 0.75, 0.8)
 lunge = 0.35
 
 [sub_resource type="Resource" id="gp_double_palm"]
@@ -94,7 +94,7 @@ transition_time = 0.159
 animation_contact = 0.46
 animation_recovery = 0.62
 blend_time = 0.08
-hitbox_size = Vector3(0.65, 0.6, 0.6)
+hitbox_size = Vector3(0.9, 0.8, 0.85)
 lunge = 0.35
 
 [sub_resource type="Resource" id="gp_double_palm_heavy"]
@@ -121,7 +121,7 @@ transition_time = 0.2
 animation_contact = 0.46
 animation_recovery = 0.62
 blend_time = 0.08
-hitbox_size = Vector3(0.7, 0.6, 0.6)
+hitbox_size = Vector3(0.95, 0.8, 0.85)
 lunge = 0.45
 
 [resource]

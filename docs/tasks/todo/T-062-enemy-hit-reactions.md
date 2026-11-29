@@ -95,10 +95,12 @@ model while keeping the grounded hurtbox available to follow-up strikes.
   target queryable. During development, the regular player mask could cause the
   player to ride up over the capsule and miss the chain. Check spacing with the
   arena's normal collision settings during human review.
+- Enlarged the bone-centered boxes for Wind Step and Gentle Palm by 0.20 to 0.25 m
+  per axis. The reach test covers a close lateral contact and an out-of-range miss.
 - The existing rigged sparring partner uses its generic hit clip at the same authored
   start offset with zero blend, plus the procedural root poses. Dedicated clips still
   need the model/animation decision below.
-- Headless import, reaction lab startup, and all 193 GUT tests passed. Human
+- Headless import, reaction lab startup, and all 194 GUT tests passed. Human
   acceptance in the lab and arena remains open.
 
 ## Notes
