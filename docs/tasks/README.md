@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-070**). Agents update the status in
+to make a new one, using the next unused number (next: **T-071**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -20,6 +20,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
+| T-070 | [Recorded weave sound effects](todo/T-070-weave-audio.md) (review) | codex | T-004, T-043 |
 | T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
 | T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
 | T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |

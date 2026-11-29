@@ -1,7 +1,7 @@
 class_name MusicTrackDef
 extends Resource
 ## Data-driven definition for an adaptive multi-stem music track and optional
-## scale-matched hand-sign weaving audio.
+## hand-sign weaving audio.
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -22,12 +22,14 @@ extends Resource
 ## Minimum volume in dB applied when a stem is faded out (effectively silent).
 @export var silent_db: float = -60.0
 
-@export_group("Twin Weave Ma Filter")
+@export_group("Weave Music Mix")
 @export var normal_cutoff_hz: float = 20000.0
+@export_range(20.0, 20000.0) var weave_cutoff_hz: float = 850.0
+@export_range(-24.0, 0.0) var weave_music_trim_db: float = -8.0
 @export var twin_weave_cutoff_hz: float = 650.0
 @export var filter_lerp_speed: float = 8.0
 
-@export_group("Scale-Matched Weave Notes")
+@export_group("Weave Cues")
 @export var sign_up_sound: AudioStream
 @export var sign_right_sound: AudioStream
 @export var sign_down_sound: AudioStream

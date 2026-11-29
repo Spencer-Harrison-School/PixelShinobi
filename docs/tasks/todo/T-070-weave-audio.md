@@ -1,0 +1,30 @@
+# T-070: Recorded weave sound effects
+
+- **Owner:** codex
+- **Status:** review
+- **Branch:** `codex/T-070-weave-audio`
+- **Depends on:** T-004, T-043
+
+## Goal
+
+Clean and integrate the recorded clap, hand signs, and success cue. Muffle and lower the score during normal and twin weaving, then restore it on exit.
+
+## May touch
+
+- Read source recordings from the original checkout's `sounds/weave/`.
+- `game/audio/weave/`, `game/core/audio/adaptive_music_player.gd`, `game/core/data/music_track_def.gd`
+- `game/tests/core/test_adaptive_music.gd`
+- This ticket and `docs/tasks/README.md`
+
+## Done when
+
+- [x] Weave entry plays the clap and muffles the music. Release and cancellation restore the mix.
+- [x] Individual signs trigger cleaned and level-matched clips. A successful weave plays the recorded success cue.
+- [x] Godot imports the clips and relevant tests pass.
+
+## Notes
+
+- Exported the entry clap, four individual hand-sign clips, and the success cue as mono 48 kHz WAVs. Applied high-pass filtering, mild denoising, short fades, and short-window RMS matching. The source files are untouched.
+- Regular weaving settles at an 850 Hz low-pass cutoff with 8 dB of music attenuation. Twin weaving retains its deeper track-specific cutoff and stem behavior. The mix recovers on release or cancellation.
+- Success plays on recipe preparation. Cues can overlap on the separate Weave bus.
+- Godot imported the clips successfully. All 201 GUT tests passed, including the cue sequence and mix restoration regression test. In-game listening and independent review are pending.
