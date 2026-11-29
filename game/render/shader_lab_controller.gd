@@ -20,6 +20,7 @@ enum ModelMode {
 	GRUNT_DUMMY = 1,
 	ARC_ONLY = 2,
 	FLUID_COMBAT = 3,
+	CHAKRA_JUTSU = 4,
 }
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
@@ -35,6 +36,8 @@ const NATURE_PATHS: Array[String] = [
 	"res://data/natures/ember.tres",
 	"res://data/natures/tide.tres",
 	"res://data/natures/spark.tres",
+	"res://data/natures/stone.tres",
+	"res://data/natures/gale.tres",
 ]
 
 const RESOLUTION_PRESETS: Array[Vector2i] = [
@@ -73,6 +76,10 @@ var _live_check: CheckBox
 var _mixed_check: CheckBox
 var _combat_status: Label
 var _combat_controls: VBoxContainer
+var _jutsu_controls: VBoxContainer
+var _lab_sage_hud: Control
+var _lab_sage_scroll: SageScrollWidget
+var _lab_vitals_label: Label
 var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
@@ -242,6 +249,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_left_panel.visible = _ui_visible
 				if _right_panel != null:
 					_right_panel.visible = _ui_visible
+				_update_lab_sage_hud_layout()
 
 
 func set_target_mode(mode: int) -> void:
@@ -252,12 +260,18 @@ func set_target_mode(mode: int) -> void:
 	_rebuild_uniform_inspector()
 
 
+func _is_combat_mode() -> bool:
+	return _model_mode == ModelMode.FLUID_COMBAT or _model_mode == ModelMode.CHAKRA_JUTSU
+
+
 func set_model_mode(mode: int) -> void:
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.FLUID_COMBAT)
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.CHAKRA_JUTSU)
+	var combat: bool = _is_combat_mode()
+	var jutsu_mode: bool = (_model_mode == ModelMode.CHAKRA_JUTSU)
 	if _review != null and _review.active and _model_mode != ModelMode.SHINOBI_MAGE:
 		set_review_active(false)
 	if camera_controller is ShaderLabCamera:
-		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw if _model_mode == ModelMode.FLUID_COMBAT else 0.0
+		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw if combat else 0.0
 	if _model_option != null and _model_option.selected != _model_mode:
 		_model_option.select(_model_mode)
 	if _shinobi_instance != null:
@@ -265,13 +279,22 @@ func set_model_mode(mode: int) -> void:
 	if _grunt_dummy != null:
 		_grunt_dummy.visible = (_model_mode == ModelMode.GRUNT_DUMMY)
 	if _combat_preview != null:
-		_combat_preview.set_enabled(_model_mode == ModelMode.FLUID_COMBAT)
+		_combat_preview.set_chakra_showcase_mode(jutsu_mode)
+		_combat_preview.set_enabled(combat)
+		if jutsu_mode:
+			_combat_preview.set_live_controls(true)
+			_combat_preview.reset()
 	if _combat_controls != null:
-		_combat_controls.visible = _model_mode == ModelMode.FLUID_COMBAT
+		_combat_controls.visible = combat
+	if _jutsu_controls != null:
+		_jutsu_controls.visible = jutsu_mode
+	if _lab_sage_hud != null:
+		_lab_sage_hud.visible = jutsu_mode
+		_update_lab_sage_hud_layout()
 	if _anim_player != null:
-		_anim_player.speed_scale = 0.0 if _model_mode == ModelMode.FLUID_COMBAT else _playback_speed
+		_anim_player.speed_scale = 0.0 if combat else _playback_speed
 	if _speed_slider != null:
-		_speed_slider.max_value = 1.0 if _model_mode == ModelMode.FLUID_COMBAT else 1.5
+		_speed_slider.max_value = 1.0 if combat else 1.5
 		_playback_speed = minf(_playback_speed, _speed_slider.max_value)
 	_apply_target_mode()
 
@@ -291,7 +314,7 @@ func select_shader_path(res_path: String) -> void:
 
 ## Play one clip on the model (leaves live combat). It loops until another clip is chosen.
 func play_animation_clip(clip: StringName) -> void:
-	if _model_mode == ModelMode.FLUID_COMBAT:
+	if _is_combat_mode():
 		set_model_mode(ModelMode.SHINOBI_MAGE)
 	_play_clip(clip, true)
 
@@ -639,7 +662,7 @@ func reload_animations_from_glb() -> bool:
 		_last_reload_text = "RELOADED %d GLB ANIMS at %s" % [updated_count, ts]
 		_reload_flash_timer = 1.8
 		_update_status_banner_style()
-		if _model_mode == ModelMode.FLUID_COMBAT:
+		if _is_combat_mode():
 			_combat_preview.resample_current()
 		else:
 			_play_clip(_current_clip, true)
@@ -752,7 +775,7 @@ func _spawn_circular_dust_ring(radius: float, count: int, speed_scale: float) ->
 
 
 func _update_camera_jolt() -> void:
-	if _model_mode == ModelMode.FLUID_COMBAT and _combat_preview != null:
+	if _is_combat_mode() and _combat_preview != null:
 		if camera_rig != null:
 			camera_rig.global_position = _combat_preview.player.global_position + Vector3.UP * 0.98
 		return
@@ -810,7 +833,7 @@ func _apply_target_mode() -> void:
 	hot_reloader.unbind_material(_replace_shader_mat)
 
 	var active_model: Node3D = _shinobi_instance if _model_mode == ModelMode.SHINOBI_MAGE else _grunt_dummy
-	if _model_mode == ModelMode.FLUID_COMBAT:
+	if _is_combat_mode():
 		active_model = _combat_preview.player.shinobi_model
 		_restore_model_materials(active_model)
 	_restore_model_materials(_shinobi_instance)
@@ -825,7 +848,7 @@ func _apply_target_mode() -> void:
 			hot_reloader.bind_material(body_path, _body_overlay_mat)
 			hot_reloader.bind_material(arc_path, _arc_shader_mat)
 			if _model_mode != ModelMode.ARC_ONLY:
-				_set_model_next_pass(active_model, _body_overlay_mat, _model_mode != ModelMode.FLUID_COMBAT)
+				_set_model_next_pass(active_model, _body_overlay_mat, not _is_combat_mode())
 			if _slash_arc_mesh != null:
 				_slash_arc_mesh.visible = (not use_linear_smear and not use_spin_ring)
 				_slash_arc_mesh.material_override = _arc_shader_mat
@@ -1058,7 +1081,7 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 func _update_animation_and_attack_progress(delta: float) -> void:
 	if _review != null and _review.active:
 		return
-	if _model_mode == ModelMode.FLUID_COMBAT:
+	if _is_combat_mode():
 		_update_fluid_attack_progress()
 		return
 	if _anim_player != null and _anim_player.has_animation(_current_clip):
@@ -1242,29 +1265,36 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Grunt Enemy Dummy", ModelMode.GRUNT_DUMMY)
 	_model_option.add_item("Attack Slash Arc Only", ModelMode.ARC_ONLY)
 	_model_option.add_item("Fluid Combat / Live Controls", ModelMode.FLUID_COMBAT)
+	_model_option.add_item("Jutsu & Chakra Words", ModelMode.CHAKRA_JUTSU)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
 
-	# Nature buttons
-	var nat_row := HBoxContainer.new()
-	nat_row.add_theme_constant_override("separation", 6)
-	l_vbox.add_child(nat_row)
+	# Nature buttons (all 5 natures: Ember, Tide, Spark, Stone, Gale)
+	var nat_grid := GridContainer.new()
+	nat_grid.columns = 5
+	nat_grid.add_theme_constant_override("h_separation", 4)
+	l_vbox.add_child(nat_grid)
 	_nature_buttons.clear()
-	var nat_names: Array[String] = ["Ember", "Tide", "Spark"]
+	var nat_names: Array[String] = ["Ember", "Tide", "Spark", "Stone", "Gale"]
 	var nat_colors: Array[Color] = [
 		Color(0.55, 0.22, 0.10, 0.95),
 		Color(0.12, 0.34, 0.55, 0.95),
-		Color(0.48, 0.42, 0.12, 0.95),
+		Color(0.42, 0.24, 0.58, 0.95),
+		Color(0.46, 0.34, 0.16, 0.95),
+		Color(0.14, 0.42, 0.34, 0.95),
 	]
 	for i: int in range(nat_names.size()):
 		var nb := _make_button(nat_names[i], nat_colors[i])
+		nb.add_theme_font_size_override("font_size", 11)
 		var captured_i: int = i
 		nb.pressed.connect(func() -> void: _apply_nature_index(captured_i))
-		nat_row.add_child(nb)
+		nat_grid.add_child(nb)
 		_nature_buttons.append(nb)
 
+	_build_jutsu_mode_controls(l_vbox)
 	_build_combat_controls(l_vbox)
 	_build_animation_list(l_vbox)
+	_build_lab_sage_hud()
 
 	l_vbox.add_child(HSeparator.new())
 	l_vbox.add_child(_make_section_title("PLAYBACK & CAMERA"))
@@ -1302,7 +1332,7 @@ func _build_lab_ui() -> void:
 			_play_button.text = "Play [Space]"
 		_attack_progress = v
 		_scrub_value_lbl.text = "%d%%" % roundi(v * 100.0)
-		if _model_mode == ModelMode.FLUID_COMBAT:
+		if _is_combat_mode():
 			_combat_preview.scrub(v)
 			_combat_preview.process_mode = Node.PROCESS_MODE_DISABLED
 		elif _anim_player != null and _anim_player.has_animation(_current_clip):
@@ -1696,7 +1726,7 @@ func _wait_frames(count: int) -> void:
 
 
 func _is_live_combat() -> bool:
-	return _model_mode == ModelMode.FLUID_COMBAT and _combat_preview != null and _combat_preview.live_controls
+	return _is_combat_mode() and _combat_preview != null and _combat_preview.live_controls
 
 ## T-068: the ANIMATIONS list, always visible. One button row per AnimationCatalog section
 ## (base clips, then each style's moves), plus a GLB reload. Clicking plays the clip on the model.
@@ -1855,17 +1885,22 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 		if _combat_preview != null and _combat_preview.player != null:
 			_combat_preview.player.acceleration = value
 		_accel_value_lbl.text = "%.0f" % value)
-	var infusion_row := HBoxContainer.new()
-	_combat_controls.add_child(infusion_row)
-	var prepare: Button = _make_button("Prepare ← ↑ →", Color(0.13, 0.25, 0.28))
-	prepare.pressed.connect(func() -> void: _combat_preview.prepare_infusion())
-	infusion_row.add_child(prepare)
-	var cast: Button = _make_button("Cast [RB / E]", Color(0.26, 0.19, 0.32))
-	cast.pressed.connect(func() -> void: _combat_preview.player.cast_prepared_jutsu())
-	infusion_row.add_child(cast)
-	var clear: Button = _make_button("Clear preparation [Back / Backspace]", Color(0.18, 0.20, 0.25))
-	clear.pressed.connect(func() -> void: _combat_preview.player.clear_preparation())
-	_combat_controls.add_child(clear)
+	var jutsu_row := HBoxContainer.new()
+	_combat_controls.add_child(jutsu_row)
+	var cast_wall: Button = _make_button("Wall [LB / Q]", Color(0.16, 0.24, 0.30))
+	cast_wall.pressed.connect(func() -> void: _combat_preview.player.cast_jutsu_slot(0))
+	jutsu_row.add_child(cast_wall)
+	var cast_inf: Button = _make_button("Infuse [RB / E]", Color(0.26, 0.19, 0.32))
+	cast_inf.pressed.connect(func() -> void: _combat_preview.cast_infusion())
+	jutsu_row.add_child(cast_inf)
+	var word_row := HBoxContainer.new()
+	_combat_controls.add_child(word_row)
+	var weave_btn: Button = _make_button("Weave Word", Color(0.13, 0.25, 0.28))
+	weave_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(false))
+	word_row.add_child(weave_btn)
+	var twin_btn: Button = _make_button("Twin Empower", Color(0.32, 0.16, 0.22))
+	twin_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(true))
+	word_row.add_child(twin_btn)
 	var reset: Button = _make_button("Reset combat stage", Color(0.16, 0.24, 0.20))
 	reset.pressed.connect(func() -> void: _combat_preview.reset())
 	_combat_controls.add_child(reset)
@@ -1874,7 +1909,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_combat_controls.add_child(_combat_status)
 	_live_hint = _make_small_label("WASD / L-stick move · Mouse / R-stick aim
 LMB/X light · RMB/Y heavy · Space/A dodge
-Shift/RT + arrows/stick weave · RB/E cast
+LB/Q Wall · RB/E Infuse · Shift/RT (+Ctrl/LT) Weave Word
 Alt+left drag orbit · P pauses · scroll zooms")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_combat_controls.add_child(_live_hint)
@@ -1884,12 +1919,15 @@ func _update_combat_ui() -> void:
 		return
 	var player: PlayerController = _combat_preview.player
 	var move: TaijutsuMove = player.taijutsu.current_move
+	var word_text: String = "none"
+	if player.chakra_word.is_active():
+		word_text = "%s%s %.1fs" % [player.chakra_word.active_word.display_name, " [EMP]" if player.chakra_word.empowered else "", player.chakra_word.remaining]
 	_combat_status.text = "Move: %s · %s
 Chakra %.0f · contacts %d
-Prepared: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, player.prepared_jutsu.display_name if player.prepared_jutsu != null else "none", player.infusion.remaining]
+Word: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, word_text, player.infusion.remaining]
 
 func _physics_process(_delta: float) -> void:
-	if _combat_preview == null or _model_mode != ModelMode.FLUID_COMBAT:
+	if _combat_preview == null or not _is_combat_mode():
 		return
 	var mouse: Vector2 = ui_root.get_global_mouse_position()
 	var over_ui: bool = (_left_panel.visible and _left_panel.get_global_rect().has_point(mouse)) or (_right_panel.visible and _right_panel.get_global_rect().has_point(mouse))
@@ -1898,7 +1936,7 @@ func _physics_process(_delta: float) -> void:
 	_combat_preview.input_blocked = (over_ui and clicking and not _using_controller) or focus is LineEdit or focus is TextEdit
 
 func _on_combat_move(move: TaijutsuMove) -> void:
-	if _model_mode != ModelMode.FLUID_COMBAT:
+	if not _is_combat_mode():
 		return
 	_current_clip = move.animation
 	if _arc_shader_mat != null:
@@ -1937,12 +1975,119 @@ func _update_fluid_attack_progress() -> void:
 	_accent_light.light_energy = 0.5 if player.infusion.is_active() else 0.0
 
 func _orbit_preview(amount: float) -> void:
-	if _model_mode == ModelMode.FLUID_COMBAT:
+	if _is_combat_mode():
 		_combat_yaw += amount
 		_combat_preview.player.control_yaw = _combat_yaw
 		(camera_controller as ShaderLabCamera).preview_yaw = _combat_yaw
 	else:
 		model_turntable.rotation.y += amount
+
+
+func _build_jutsu_mode_controls(parent: VBoxContainer) -> void:
+	_jutsu_controls = VBoxContainer.new()
+	_jutsu_controls.add_theme_constant_override("separation", 6)
+	_jutsu_controls.visible = false
+	parent.add_child(_jutsu_controls)
+	_jutsu_controls.add_child(_make_section_title("JUTSU & CHAKRA WORDS (T-072)"))
+	var demo_row := HBoxContainer.new()
+	demo_row.add_theme_constant_override("separation", 5)
+	_jutsu_controls.add_child(demo_row)
+	var trigger_btn: Button = _make_button("Trigger Buff Strike", Color(0.14, 0.34, 0.42))
+	trigger_btn.pressed.connect(func() -> void:
+		if _combat_preview != null:
+			_combat_preview.trigger_active_word_demo())
+	demo_row.add_child(trigger_btn)
+	var hit_btn: Button = _make_button("Take Hit (25)", Color(0.42, 0.16, 0.16))
+	hit_btn.pressed.connect(func() -> void:
+		if _combat_preview != null:
+			_combat_preview.damage_player_for_test(25.0))
+	demo_row.add_child(hit_btn)
+	var note := _make_small_label("3-enemy cluster active for testing Fire AoE, Tide morphing cleave + heal, Spark chain arcs, Stone poise/KB, and Gale bleed gusts.")
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_jutsu_controls.add_child(note)
+
+
+func _build_lab_sage_hud() -> void:
+	if ui_root == null or _combat_preview == null or _combat_preview.player == null:
+		return
+	_lab_sage_hud = Control.new()
+	_lab_sage_hud.name = "LabSageScrollHUD"
+	_lab_sage_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lab_sage_hud.visible = false
+	ui_root.add_child(_lab_sage_hud)
+
+	_lab_sage_scroll = SageScrollWidget.new()
+	_lab_sage_scroll.name = "LabSageScrollWidget"
+	_lab_sage_scroll.position = Vector2.ZERO
+	_lab_sage_hud.add_child(_lab_sage_scroll)
+
+	var vitals := PanelContainer.new()
+	vitals.name = "LabSageVitals"
+	vitals.position = Vector2(18.0, 174.0)
+	vitals.custom_minimum_size = Vector2(412.0, 0.0)
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vitals.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.07, 0.08, 0.86), Color(0.72, 0.56, 0.28, 0.62)))
+	_lab_sage_hud.add_child(vitals)
+
+	var vm := _make_margin(8)
+	vitals.add_child(vm)
+	_lab_vitals_label = Label.new()
+	_lab_vitals_label.add_theme_font_size_override("font_size", 13)
+	_lab_vitals_label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85, 1.0))
+	vm.add_child(_lab_vitals_label)
+
+	var player: PlayerController = _combat_preview.player
+	player.carried_jutsu_changed.connect(func(list: Array[JutsuDef]) -> void:
+		_lab_sage_scroll.set_jutsu_slots(list, player.jutsu_rank))
+	player.chakra_changed.connect(func(cur: float, _maximum: float) -> void:
+		_lab_sage_scroll.set_chakra(cur)
+		_refresh_lab_vitals())
+	player.health_changed.connect(func(_cur: float, _maximum: float) -> void:
+		_refresh_lab_vitals())
+	player.nature_changed.connect(func(nat: Nature) -> void:
+		if nat != null:
+			_lab_sage_scroll.set_nature_color(nat.effect_color)
+		_refresh_lab_vitals())
+	player.available_chakra_words_changed.connect(func(words: Array[ChakraWordDef]) -> void:
+		_lab_sage_scroll.set_available_words(words))
+	player.chakra_word_changed.connect(func(word: ChakraWordDef, empowered: bool, remaining: float, duration: float) -> void:
+		_lab_sage_scroll.set_active_word(word, empowered, remaining, duration)
+		_refresh_lab_vitals())
+	player.jutsu_slot_cast.connect(func(slot_index: int, _jutsu: JutsuDef) -> void:
+		_lab_sage_scroll.flash_slot(slot_index))
+	player.infusion_changed.connect(func(_remaining: float) -> void:
+		_refresh_lab_vitals())
+
+	# Seed initial state.
+	_lab_sage_scroll.set_jutsu_slots(player.carried_jutsu, player.jutsu_rank)
+	_lab_sage_scroll.set_chakra(player.chakra_bar.current)
+	if player.nature != null:
+		_lab_sage_scroll.set_nature_color(player.nature.effect_color)
+	_lab_sage_scroll.set_available_words(player.available_chakra_words())
+	_refresh_lab_vitals()
+	_update_lab_sage_hud_layout()
+
+
+func _refresh_lab_vitals() -> void:
+	if _lab_vitals_label == null or _combat_preview == null or _combat_preview.player == null:
+		return
+	var p: PlayerController = _combat_preview.player
+	var nat_name: String = p.nature.display_name.to_upper() if p.nature != null else "NONE"
+	var inf_txt: String = "  ·  INFUSED %.1fs" % p.infusion.remaining if p.infusion.is_active() else ""
+	_lab_vitals_label.text = "%s   |   HP %d/%d   |   CHAKRA %d/%d%s" % [
+		nat_name,
+		roundi(p.health),
+		roundi(p.max_health),
+		roundi(p.chakra_bar.current),
+		roundi(p.chakra_bar.maximum),
+		inf_txt,
+	]
+
+
+func _update_lab_sage_hud_layout() -> void:
+	if _lab_sage_hud == null:
+		return
+	_lab_sage_hud.position = Vector2(366.0, 58.0) if _ui_visible else Vector2(18.0, 14.0)
 
 func _run_fluid_capture_sequence(directory: String) -> void:
 	await _wait_frames(12)
@@ -1951,8 +2096,7 @@ func _run_fluid_capture_sequence(directory: String) -> void:
 	_combat_preview.set_live_controls(false)
 	_live_check.set_pressed_no_signal(false)
 	_combat_preview.reset()
-	_combat_preview.prepare_infusion()
-	_combat_preview.player.cast_prepared_jutsu()
+	_combat_preview.cast_infusion()
 	_combat_preview.inspect_move(_combat_preview.style.moves[0])
 	_move_option.select(1)
 	_combat_preview.scrub(0.42)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ChakraWordDef" format=3]
+
+[ext_resource type="Script" path="res://core/data/chakra_word_def.gd" id="1_word"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"stone_iron_bastion"
+display_name = "Iron Bastion"
+ink_title = "土遁・磐"
+description = "Hardens your stance with damage reduction and poise while adding crushing knockback to every hit."
+nature_element = 4
+buff_kind = 3
+recipe = Array[int]([2, 3, 2])
+twin_recipe = Array[int]([0, 1])
+duration = 9.0
+empowered_duration = 13.0
+empowered_multiplier = 1.6
+damage_reduction = 0.35
+poise_armor = true
+knockback_bonus = 7.0

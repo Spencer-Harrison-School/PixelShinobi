@@ -57,8 +57,7 @@ func _ready() -> void:
 		if argument == "--wing-chun":
 			set_style(1)
 		if argument == "--infused":
-			_prepare_infusion()
-			player.cast_prepared_jutsu()
+			player.cast_jutsu_slot(1)
 		if argument == "--auto":
 			_loop = true
 			_loop_toggle.set_pressed_no_signal(true)
@@ -189,22 +188,22 @@ func _build_ui() -> void:
 	overlays.toggled.connect(func(value: bool) -> void: _overlay = value)
 	panel.add_child(overlays)
 	var natures := OptionButton.new()
-	for name: String in ["Ember", "Tide", "Spark"]:
+	for name: String in ["Ember", "Tide", "Spark", "Stone", "Gale"]:
 		natures.add_item(name)
-	natures.item_selected.connect(func(index: int) -> void: player.set_nature(load("res://data/natures/%s.tres" % ["ember", "tide", "spark"][index]) as Nature))
+	natures.item_selected.connect(func(index: int) -> void: player.set_nature(load("res://data/natures/%s.tres" % ["ember", "tide", "spark", "stone", "gale"][index]) as Nature))
 	panel.add_child(natures)
-	var prepare := Button.new()
-	prepare.text = "Weave infusion recipe ← ↑ →"
-	prepare.pressed.connect(_prepare_infusion)
-	panel.add_child(prepare)
-	var cast := Button.new()
-	cast.text = "Cast prepared (RB / E)"
-	cast.pressed.connect(player.cast_prepared_jutsu)
-	panel.add_child(cast)
-	var clear := Button.new()
-	clear.text = "Clear preparation"
-	clear.pressed.connect(player.clear_preparation)
-	panel.add_child(clear)
+	var wall_btn := Button.new()
+	wall_btn.text = "Cast Wall (LB / Q)"
+	wall_btn.pressed.connect(func() -> void: player.cast_jutsu_slot(0))
+	panel.add_child(wall_btn)
+	var infuse_btn := Button.new()
+	infuse_btn.text = "Cast Infusion (RB / E)"
+	infuse_btn.pressed.connect(func() -> void: player.cast_jutsu_slot(1))
+	panel.add_child(infuse_btn)
+	var word_btn := Button.new()
+	word_btn.text = "Weave Nature Chakra Word"
+	word_btn.pressed.connect(_weave_active_word)
+	panel.add_child(word_btn)
 	_infusion_label = Label.new()
 	panel.add_child(_infusion_label)
 	var reset := Button.new()
@@ -243,7 +242,7 @@ func _reset() -> void:
 	player.aim = Vector3.RIGHT
 	player.facing = Vector3.RIGHT
 	_pattern_index = 0
-	player.clear_preparation()
+	player.chakra_word.clear()
 	player.infusion.clear()
 	if is_instance_valid(target):
 		target.queue_free()
@@ -270,7 +269,7 @@ func _process(delta: float) -> void:
 		(hitbox.mesh as BoxMesh).size = move.hitbox_size
 		hitbox.global_transform = MeleeHitbox.hitbox_transform(player.global_position, player._strike_aim, move)
 		hitbox.global_position = player.animator.strike_position(move.striking_bone)
-	_infusion_label.text = "Prepared: %s | infusion %.1fs" % [player.prepared_jutsu.display_name if player.prepared_jutsu != null else "none", player.infusion.remaining]
+	_infusion_label.text = "Word: %s | infusion %.1fs" % [player.chakra_word.active_word.display_name if player.chakra_word.is_active() else "none", player.infusion.remaining]
 	var sorted: Array[float] = _samples.duplicate()
 	sorted.sort()
 	var median: float = sorted[sorted.size() / 2] if not sorted.is_empty() else 0.0
@@ -302,9 +301,12 @@ func _set_target_ai(enabled: bool) -> void:
 		target.set_physics_process(enabled)
 
 
-func _prepare_infusion() -> void:
+func _weave_active_word() -> void:
 	if player.state != PlayerController.State.MOVE:
 		return
+	var words: Array[ChakraWordDef] = player.available_chakra_words()
+	if words.is_empty():
+		return
 	var weave := WeaveResult.new()
-	weave.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	weave.right = words[0].recipe.duplicate()
 	player.resolve_weave_result(weave)

@@ -117,30 +117,28 @@ func test_regular_weave_plays_recorded_cues_and_restores_mix_on_release_and_canc
 	add_child_autofree(player)
 	music.bind_player(player)
 
+	var word_recipe: Array[int] = player.available_chakra_words()[0].recipe.duplicate()
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
-	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.LEFT)
-	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.UP)
-	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.RIGHT)
+	for s: int in word_recipe:
+		player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, s)
 	music._process(0.5)
 	assert_lt(music.current_cutoff_hz(), 1000.0)
 	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db - 8.0, 0.2)
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	result.right = word_recipe
 	player._on_weave_released(result)
-	assert_eq(music.cues, [
-		AdaptiveMusicPlayer.WEAVE_CLAP,
-		SHIBUKI_TRACK.sound_for_sign(Sign.LEFT),
-		SHIBUKI_TRACK.sound_for_sign(Sign.UP),
-		SHIBUKI_TRACK.sound_for_sign(Sign.RIGHT),
-		SHIBUKI_TRACK.weave_match_sound,
-	])
+	var expected: Array[AudioStream] = [AdaptiveMusicPlayer.WEAVE_CLAP]
+	for s: int in word_recipe:
+		expected.append(SHIBUKI_TRACK.sound_for_sign(s))
+	expected.append(SHIBUKI_TRACK.weave_match_sound)
+	assert_eq(music.cues, expected)
 	music._process(0.8)
 	assert_gt(music.current_cutoff_hz(), 19000.0)
 	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db, 0.1)
 
-	player.clear_preparation()
+	player.chakra_word.clear()
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
 	music._process(0.5)
 	player._on_weave_cancelled()

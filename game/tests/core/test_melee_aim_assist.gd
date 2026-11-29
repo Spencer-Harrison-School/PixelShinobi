@@ -177,24 +177,3 @@ func test_enemy_hit_test_is_tight() -> void:
 	assert_true(Grunt.hit_connects(Vector3(0.0, 0.0, -0.74), Vector3.FORWARD, 0.75, 40.0))
 	assert_false(Grunt.hit_connects(Vector3(0.0, 0.0, -0.76), Vector3.FORWARD, 0.75, 40.0))
 	assert_false(Grunt.hit_connects(Vector3(0.5, 0.0, -0.5), Vector3.FORWARD, 0.75, 40.0))
-
-
-# --- Projectiles ---------------------------------------------------------------------------
-
-func test_bullet_has_separate_enemy_world_and_breakable_volumes() -> void:
-	var world: Node3D = add_child_autofree(Node3D.new())
-	var spawner := JutsuSpawner.new()
-	spawner.world = world
-	world.add_child(spawner)
-	var bullet: JutsuDef = load("res://data/jutsu/bullet.tres")
-	var cast := JutsuCast.create(bullet, load("res://data/natures/ember.tres"))
-	cast.aim = Vector3.FORWARD
-	var shape := spawner.spawn(cast) as BulletShape
-	var size: float = cast.stats().size
-	assert_eq(shape._area.collision_mask, JutsuShape.LAYER_ENEMIES)
-	assert_eq(shape._world_area.collision_mask, JutsuShape.LAYER_WORLD)
-	assert_eq(shape._breakable_area.collision_mask, JutsuShape.LAYER_BREAKABLES)
-	assert_almost_eq(shape.volume_radius(shape._area), size * bullet.enemy_hit_scale, 0.0001)
-	assert_almost_eq(shape.volume_radius(shape._world_area), size * bullet.world_hit_scale, 0.0001)
-	assert_gt(shape.volume_radius(shape._area), shape.volume_radius(shape._breakable_area))
-	assert_gt(shape.volume_radius(shape._breakable_area), shape.volume_radius(shape._world_area))

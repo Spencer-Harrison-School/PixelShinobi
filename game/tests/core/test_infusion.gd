@@ -46,5 +46,5 @@ func test_infusion_recipe_is_unique_and_uses_normal_jutsu_data() -> void:
 	assert_eq(jutsu.chakra_cost, 20.0)
 	assert_eq(jutsu.infusion.duration, 8.0)
 	assert_eq(jutsu.infusion.effect_strength, 0.25)
-	assert_ne(JutsuMatcher.recipe_key(jutsu), JutsuMatcher.recipe_key(preload("res://data/jutsu/bullet.tres")))
+	assert_not_null(jutsu.icon)
 	assert_ne(JutsuMatcher.recipe_key(jutsu), JutsuMatcher.recipe_key(preload("res://data/jutsu/wall.tres")))

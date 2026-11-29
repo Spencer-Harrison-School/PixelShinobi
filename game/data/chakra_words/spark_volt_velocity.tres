@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChakraWordDef" format=3]
+
+[ext_resource type="Script" path="res://core/data/chakra_word_def.gd" id="1_word"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"spark_volt_velocity"
+display_name = "Volt Velocity"
+ink_title = "雷遁・迅"
+description = "Accelerates movement and strike speed while hits unleash chaining lightning arcs."
+nature_element = 3
+buff_kind = 2
+recipe = Array[int]([1, 0, 1])
+twin_recipe = Array[int]([3, 2])
+duration = 8.0
+empowered_duration = 12.0
+empowered_multiplier = 1.55
+move_speed_multiplier = 1.28
+attack_speed_multiplier = 1.25
+arc_radius = 4.4
+arc_max_targets = 2
+arc_damage_ratio = 0.65

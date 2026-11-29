@@ -3,9 +3,9 @@ extends RefCounted
 ## Chakra elements. A player's Nature has one, and so does an enemy (for reactions).
 ## NONE means the enemy has no element and never reacts.
 
-enum Kind { NONE, EMBER, TIDE, SPARK }
+enum Kind { NONE, EMBER, TIDE, SPARK, STONE, GALE }
 
-const NAMES: PackedStringArray = ["None", "Ember", "Tide", "Spark"]
+const NAMES: PackedStringArray = ["None", "Ember", "Tide", "Spark", "Stone", "Gale"]
 
 
 static func name_of(e: int) -> String:

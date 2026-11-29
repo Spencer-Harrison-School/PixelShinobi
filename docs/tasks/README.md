@@ -20,7 +20,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
 
@@ -44,6 +43,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](completed/T-072-chakra-words-and-static-jutsu.md) | gemini |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](completed/T-064-layered-impact-feedback.md) | claude |
 | T-062 | [Enemy hit reactions and hit states](completed/T-062-enemy-hit-reactions.md) | codex |
 | T-061 | [Eased hit stop and one time-dilation system](completed/T-061-eased-hit-stop-and-time-dilation.md) | codex |

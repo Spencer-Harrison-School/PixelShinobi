@@ -15,11 +15,14 @@ const BURNING := &"burning"
 const SOAKED := &"soaked"
 const SLOWED := &"slowed"
 const STUNNED := &"stunned"
+const BLEEDING := &"bleeding"
 
 const ID := "id"
 const DURATION := "duration"
 const DPS := "dps"
 const AMOUNT := "amount"
+const STACKS := "stacks"
+const MAX_STACKS := "max_stacks"
 
 ## id -> { "remaining": float, "dps": float, "amount": float }
 var _active: Dictionary[StringName, Dictionary] = {}
@@ -45,6 +48,17 @@ static func stunned(duration: float) -> Dictionary:
 	return make(STUNNED, duration)
 
 
+static func bleeding(duration: float, dps_per_stack: float, max_stacks: int = 6, add_stacks: int = 1) -> Dictionary:
+	return {
+		ID: BLEEDING,
+		DURATION: duration,
+		DPS: dps_per_stack,
+		AMOUNT: 0.0,
+		STACKS: maxi(1, add_stacks),
+		MAX_STACKS: maxi(1, max_stacks),
+	}
+
+
 func apply(status: Dictionary) -> void:
 	var id: StringName = status.get(ID, &"")
 	var duration: float = status.get(DURATION, 0.0)
@@ -52,6 +66,29 @@ func apply(status: Dictionary) -> void:
 		return
 	var dps: float = status.get(DPS, 0.0)
 	var amount: float = status.get(AMOUNT, 0.0)
+	if id == BLEEDING:
+		var add_stacks: int = maxi(1, int(status.get(STACKS, 1)))
+		var cap: int = maxi(1, int(status.get(MAX_STACKS, 6)))
+		if _active.has(id):
+			var s: Dictionary = _active[id]
+			var new_stacks: int = mini(cap, int(s.get(STACKS, 1)) + add_stacks)
+			var base_dps: float = maxf(float(s.get("base_dps", dps)), dps)
+			s.remaining = maxf(s.remaining, duration)
+			s[STACKS] = new_stacks
+			s["base_dps"] = base_dps
+			s.dps = base_dps * float(new_stacks)
+			return
+		var clamped: int = mini(cap, add_stacks)
+		_active[id] = {
+			"remaining": duration,
+			"dps": dps * float(clamped),
+			"base_dps": dps,
+			"amount": 0.0,
+			STACKS: clamped,
+			MAX_STACKS: cap,
+		}
+		status_added.emit(id)
+		return
 	if _active.has(id):
 		var s: Dictionary = _active[id]
 		s.remaining = maxf(s.remaining, duration)
@@ -95,6 +132,12 @@ func remaining(id: StringName) -> float:
 
 func dps(id: StringName) -> float:
 	return _active[id].dps if _active.has(id) else 0.0
+
+
+func stacks(id: StringName) -> int:
+	if not _active.has(id):
+		return 0
+	return int(_active[id].get(STACKS, 1))
 
 
 func ids() -> Array[StringName]:

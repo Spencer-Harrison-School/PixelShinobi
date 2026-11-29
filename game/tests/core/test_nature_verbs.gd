@@ -103,7 +103,7 @@ func test_jutsu_overrides_apply_only_for_that_nature() -> void:
 
 
 func test_for_cast_uses_cast_nature_and_jutsu() -> void:
-	var cast := JutsuCast.create(load("res://data/jutsu/bullet.tres"), tide)
+	var cast := JutsuCast.create(load("res://data/jutsu/wall.tres"), tide)
 	assert_eq(NatureVerbs.for_cast(cast).nature_id, &"tide")
 
 

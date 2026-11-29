@@ -128,16 +128,15 @@ func test_normal_movement_attacks_and_space_dodge_do_not_pause_lab() -> void:
 func test_live_cast_key_does_not_orbit_and_uses_real_chakra() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
-	assert_true(preview.prepare_infusion())
 	var rotation_before: float = lab.model_turntable.rotation.y
 	var key := InputEventKey.new()
 	key.keycode = KEY_E
 	key.pressed = true
 	lab._unhandled_input(key)
 	assert_eq(lab.model_turntable.rotation.y, rotation_before)
-	Input.action_press(GameInput.CAST_PREPARED)
+	Input.action_press(GameInput.JUTSU_2)
 	preview._physics_process(1.0 / 60.0)
-	Input.action_release(GameInput.CAST_PREPARED)
+	Input.action_release(GameInput.JUTSU_2)
 	assert_true(preview.player.infusion.is_active())
 	assert_almost_eq(preview.player.chakra_bar.current, 80.0, 0.01)
 
@@ -260,10 +259,7 @@ func test_twin_weave_does_not_change_host_time_scale() -> void:
 func test_wall_casts_are_removed_from_physics_on_reset_and_disable() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
-	var weave := WeaveResult.new()
-	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
-	preview.player.resolve_weave_result(weave)
-	assert_true(preview.player.cast_prepared_jutsu())
+	assert_true(preview.player.cast_jutsu_slot(0))
 	var shape: JutsuShape
 	for child: Node in preview.get_children():
 		if child is JutsuShape:
@@ -271,8 +267,7 @@ func test_wall_casts_are_removed_from_physics_on_reset_and_disable() -> void:
 	assert_not_null(shape)
 	preview.reset()
 	assert_false(shape.is_inside_tree())
-	preview.player.resolve_weave_result(weave)
-	preview.player.cast_prepared_jutsu()
+	assert_true(preview.player.cast_jutsu_slot(0))
 	preview.set_enabled(false)
 	for child: Node in preview.get_children():
 		assert_false(child is JutsuShape)
@@ -336,11 +331,48 @@ func test_live_lab_weave_uses_gameplay_audio() -> void:
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	result.right = preview.player.available_chakra_words()[0].recipe.duplicate()
 	preview.player._on_weave_released(result)
-	assert_not_null(preview.player.prepared_jutsu)
+	assert_true(preview.player.chakra_word.is_active())
 	music._process(0.8)
 	assert_gt(music.current_cutoff_hz(), 19000.0)
 
 	lab.set_model_mode(ShaderLabController.ModelMode.SHINOBI_MAGE)
 	assert_true(music.muted)
+
+
+func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	assert_eq(lab._natures.size(), 5, "Shader lab exposes all 5 chakra natures")
+	assert_false(lab._lab_sage_hud.visible)
+
+	lab.set_model_mode(ShaderLabController.ModelMode.CHAKRA_JUTSU)
+	assert_true(lab._lab_sage_hud.visible, "Jutsu & Chakra Words mode shows the horizontal sage scroll HUD")
+	assert_true(lab._jutsu_controls.visible)
+	assert_true(preview.chakra_showcase_mode)
+	assert_eq(preview.cluster_targets.size(), 2)
+	for extra: SparringPartner in preview.cluster_targets:
+		assert_true(extra.visible)
+		assert_true(extra.is_in_group(&"enemies"))
+
+	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Empowered Abyssal Cleave, and trigger demo strike.
+	lab._apply_nature_index(1)
+	assert_eq(preview.player.nature.id, &"tide")
+	preview.damage_player_for_test(30.0)
+	var hp_after_hit: float = preview.player.health
+	assert_lt(hp_after_hit, preview.player.max_health)
+	preview._physics_process(preview.player.hit_stun_duration + 0.05)
+	assert_eq(preview.player.state, PlayerController.State.MOVE)
+	assert_true(preview.weave_chakra_word(true))
+	assert_true(preview.player.chakra_word.empowered)
+	var summary: Dictionary = preview.trigger_active_word_demo()
+	assert_true(summary["triggered"])
+	assert_gt(preview.player.health, hp_after_hit, "Tide Abyssal Cleave heals player in Shader Lab mode")
+
+	# Leaving CHAKRA_JUTSU hides the sage scroll and cluster targets.
+	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
+	assert_false(lab._lab_sage_hud.visible)
+	assert_false(preview.chakra_showcase_mode)
+	for extra: SparringPartner in preview.cluster_targets:
+		assert_false(extra.visible)

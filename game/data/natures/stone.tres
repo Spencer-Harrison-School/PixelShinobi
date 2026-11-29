@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Nature" format=3]
+
+[ext_resource type="Script" path="res://core/data/nature.gd" id="1_stone"]
+
+[resource]
+script = ExtResource("1_stone")
+id = &"stone"
+display_name = "Stone"
+element = 4
+damage_multiplier = 1.05
+knockback = 7.5
+slow_amount = 0.25
+slow_duration = 1.5
+slot_colors = Dictionary[String, Color]({
+"Cloak": Color(0.3764706, 0.3019608, 0.21960784, 1),
+"Eyes": Color(0.9607843, 0.8235294, 0.4509804, 1),
+"Hood": Color(0.24313726, 0.19607843, 0.15686275, 1),
+"Ink": Color(0.11764706, 0.09803922, 0.08235294, 1),
+"Leather": Color(0.32156864, 0.23529412, 0.15686275, 1),
+"Scarf": Color(0.5686275, 0.43137255, 0.23529412, 1),
+"Trim": Color(0.84705883, 0.6901961, 0.39215687, 1),
+"Trousers": Color(0.21568628, 0.1882353, 0.16078432, 1),
+"Wraps": Color(0.64705884, 0.5686275, 0.4509804, 1),
+"armour": Color(0.23529412, 0.20392157, 0.16862746, 1),
+"collar": Color(0.49019608, 0.38431373, 0.23529412, 1),
+"gold": Color(0.83137256, 0.6745098, 0.3647059, 1),
+"inner": Color(0.3529412, 0.27450982, 0.18039216, 1),
+"leather": Color(0.27450982, 0.19607843, 0.13333334, 1),
+"linen": Color(0.7647059, 0.6862745, 0.54901963, 1),
+"markings": Color(0.8901961, 0.7137255, 0.34509805, 1),
+"mask": Color(0.1254902, 0.105882354, 0.09019608, 1),
+"mid_robe": Color(0.27450982, 0.22352941, 0.16470589, 1),
+"outer_robe": Color(0.16862746, 0.14117648, 0.11372549, 1),
+"pattern": Color(0.54901963, 0.43137255, 0.26666668, 1),
+"rope": Color(0.7254902, 0.54901963, 0.27450982, 1),
+"scarf": Color(0.21568628, 0.17254902, 0.12941177, 1)
+})
+effect_color = Color(0.87058824, 0.6901961, 0.34509805, 1)
