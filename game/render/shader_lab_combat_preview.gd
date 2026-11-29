@@ -172,10 +172,7 @@ func prepare_infusion() -> bool:
 		return false
 	var weave := WeaveResult.new()
 	weave.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
-	var host_scale: float = Engine.time_scale
-	var prepared: bool = player.resolve_weave_result(weave).is_match()
-	Engine.time_scale = host_scale
-	return prepared
+	return player.resolve_weave_result(weave).is_match()
 
 func set_nature(nature: Nature) -> void:
 	player.set_nature(nature)
@@ -203,15 +200,14 @@ func reset() -> void:
 	player.visual.rotation.y = atan2(player.facing.x, player.facing.z)
 	player.health = player.max_health
 	player._feedback.reset()
-	player._hit_stop_remaining = 0.0
-	target._hit_stop_remaining = 0.0
+	player.clear_impact_slowdown()
+	CombatFeedbackProfile.clear_impacts(target.time_scale_channel)
 	player._cooldown_remaining = 0.0
 	player.chakra_bar.flow(10000.0, -1)
 	target.state = Grunt.State.APPROACH
 	target._last_state = -1
 	target._recoil_remaining = 0.0
 	target._glance_remaining = 0.0
-	target._pending_hit = false
 	target._remaining = 0.0
 	target._impulse = Vector3.ZERO
 	target.statuses.tick(10000.0)
@@ -235,9 +231,7 @@ func _clear_patches() -> void:
 func _physics_process(delta: float) -> void:
 	if not enabled or not playing:
 		return
-	var host_scale: float = Engine.time_scale
-	var twin_scale: float = player.twin_weave_time_scale if player.state == PlayerController.State.TWIN_WEAVE else 1.0
-	var clock_scale: float = clampf(speed * game_speed * twin_scale, 0.01, 2.0)
+	var clock_scale: float = clampf(speed * game_speed, 0.01, 2.0)
 	var dt: float = delta * clock_scale
 	# Substep whenever clock_scale > 1.0 so move_and_slide interpolation stays in [0, 1]
 	# (never extrapolating through walls) and actions are only polled on substep 0.
@@ -265,11 +259,6 @@ func _physics_process(delta: float) -> void:
 		player._slash_mesh.visible = false
 		target.health = target.definition.max_health
 		target.set_ai_enabled(target_attacks)
-		if not target_attacks:
-			target._update_statuses(sub_dt)
-			target._remaining = maxf(0.0, target._remaining - sub_dt)
-			if target.state == Grunt.State.HIT_STUN and target._remaining <= 0.0:
-				target.state = Grunt.State.APPROACH
 		var before_target: Vector3 = target.global_position
 		target._physics_process(sub_dt)
 		target.global_position = before_target.lerp(target.global_position, sub_scale)
@@ -283,7 +272,6 @@ func _physics_process(delta: float) -> void:
 	if live_controls and ((not input_blocked and not Input.is_physical_key_pressed(KEY_ALT)) or player.weave_input.is_weaving()):
 		player.weave_input._physics_process(dt)
 	player._feedback._process(dt)
-	Engine.time_scale = host_scale
 
 func source_progress() -> float:
 	var move: TaijutsuMove = player.taijutsu.current_move
@@ -308,9 +296,7 @@ func resample_current() -> void:
 		target._animator.sync_move(target._strike, target._attack_elapsed, 0.0)
 
 func _end_weave_locally() -> void:
-	var host_scale: float = Engine.time_scale
 	player._end_weave_state(true)
-	Engine.time_scale = host_scale
 
 static func time_for_source_progress(move: TaijutsuMove, fraction: float) -> float:
 	var t: float = clampf(fraction, 0.0, 1.0)

@@ -9,6 +9,7 @@ var element: Element.Kind = Element.Kind.NONE
 var effect_color: Color = Color.WHITE
 
 # Damage
+var is_jutsu: bool = false
 var damage_multiplier: float = 1.0
 var burn_dps: float = 0.0
 var burn_duration: float = 0.0
