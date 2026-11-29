@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-055**). Agents update the status in
+to make a new one, using the next unused number (next: **T-056**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -12,7 +12,7 @@ both their task file and this board.
 When a task becomes `done`, move its file to `completed/` and move its row on this board.
 
 Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
-(#34–36) are marked proposed.
+(#34–38) are marked proposed.
 
 ## To Do
 
@@ -39,6 +39,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](completed/T-055-stance-progression-trees.md) | gemini |
 | T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](completed/T-048-ronin-foundations.md) | codex / claude |
 | T-042 | [Recorded melee hit sounds](completed/T-042-recorded-hit-sounds.md) | codex |
 | T-043 | [Code-as-DAW 5-stem music pipeline and adaptive Godot audio engine](completed/T-043-adaptive-music-pipeline.md) | gemini |
