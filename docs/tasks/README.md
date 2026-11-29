@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-059**). Agents update the status in
+to make a new one, using the next unused number (next: **T-068**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -18,6 +18,15 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
+| T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; waiting on key-frame sheets) | claude | T-056, T-040 |
+| T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) | claude | T-038 |
+| T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
+| T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |
+| T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
+| T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](todo/T-064-layered-impact-feedback.md) | gemini | T-062 |
+| T-065 | [Melee aim assist and forgiving player hitboxes](todo/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 |
+| T-066 | [Dynamic camera framing](todo/T-066-dynamic-camera-framing.md) | codex | none |
+| T-067 | [Combat animation principles and review checklist](todo/T-067-combat-animation-checklist.md) | claude | none |
 | T-038 | [Animation and combat feel in the shader lab](todo/T-038-animation-combat-feel.md) | claude | T-036 |
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
 | T-040 | [Animation review mode in the shader lab](todo/T-040-lab-review-mode.md) | claude | T-038 |
