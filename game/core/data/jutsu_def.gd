@@ -20,6 +20,13 @@ extends Resource
 ## Stats per rank; index 0 is rank 1.
 @export var ranks: Array[JutsuRank] = []
 
+@export_group("Collision (T-065)")
+## Each multiplies the rank's size (radius). Hitting enemies is generous, the environment is
+## small so projectiles don't snag on corners, and breakables sit in between.
+@export var enemy_hit_scale: float = 1.4
+@export var world_hit_scale: float = 0.5
+@export var breakable_hit_scale: float = 1.0
+
 @export_group("Overrides")
 ## Hand-tuned exceptions per nature: Nature.id -> { Nature field name: value }. NatureVerbs
 ## applies them on top of the nature's own verbs, for this jutsu only.

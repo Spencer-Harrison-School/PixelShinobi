@@ -56,6 +56,13 @@ signal died
 @export var jutsu_rank: int = 1
 @export var enable_player_input: bool = true
 
+@export_group("Melee aim assist (T-065)")
+## Player setting (accessibility): turns melee assist and its startup pull off entirely.
+@export var aim_assist_enabled: bool = true
+## Player setting (accessibility): 0 keeps the requested direction, 1 snaps fully onto the
+## target. Also scales each move's magnetism pull. Cone and range live on the TaijutsuStyle.
+@export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.75
+
 var state: State = State.MOVE
 var health: float = 100.0
 var heading: Vector3 = Vector3.ZERO
@@ -73,6 +80,9 @@ var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
 
 var _feedback: ImpactFeedback
 var _strike_aim: Vector3 = Vector3.FORWARD
+## T-065: this strike's magnetism pull (meters) and how much of it has been travelled.
+var _strike_pull: float = 0.0
+var _pull_applied: float = 0.0
 var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
@@ -212,7 +222,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			# Left stick during a chain steers the next strike (clamped by its pivot_degrees).
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = _strike_aim * taijutsu.travel_delta / maxf(delta, 0.000001)
+			desired = _strike_aim * (taijutsu.travel_delta + _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta)
 			if taijutsu.is_active():
@@ -524,7 +534,8 @@ func _check_melee_hits() -> void:
 		return
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var strike_position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else Vector3.INF
-	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()], strike_position)
+	var box_scale: float = taijutsu_style.hitbox_scale if taijutsu_style != null else 1.0
+	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()], strike_position, box_scale)
 	for target: Node3D in targets:
 		var tid: int = target.get_instance_id()
 		if _hit_targets_this_swing.has(tid):
@@ -552,11 +563,24 @@ func _check_melee_hits() -> void:
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	var requested: Vector3 = melee_direction()
+	var target_index: int = -1
+	var positions: Array[Vector3] = _enemy_positions()
+	if _assist_strength() > 0.0 and taijutsu_style != null:
+		target_index = TaijutsuSelector.assist_target(global_position, requested, positions,
+			taijutsu_style.assist_cone_degrees, taijutsu_style.assist_range)
+		if target_index >= 0:
+			requested = TaijutsuSelector.assist_direction(global_position, requested, positions[target_index], _assist_strength())
 	if state == State.ATTACK:
 		var angle: float = _strike_aim.signed_angle_to(requested, Vector3.UP)
 		_strike_aim = _strike_aim.rotated(Vector3.UP, clampf(angle, -deg_to_rad(move.pivot_degrees), deg_to_rad(move.pivot_degrees)))
 	else:
 		_strike_aim = requested
+	_strike_pull = 0.0
+	_pull_applied = 0.0
+	if target_index >= 0:
+		var offset: Vector3 = positions[target_index] - global_position
+		offset.y = 0.0
+		_strike_pull = TaijutsuSelector.magnetism_pull(move, maxf(0.0, offset.dot(_strike_aim)), _assist_strength())
 	# The character keeps facing where it last struck once the move ends.
 	facing = _strike_aim
 	if visual != null:
@@ -679,6 +703,36 @@ func melee_direction() -> Vector3:
 	if not facing.is_zero_approx():
 		return facing.normalized()
 	return aim.normalized()
+
+
+func _assist_strength() -> float:
+	return clampf(aim_assist_strength, 0.0, 1.0) if aim_assist_enabled else 0.0
+
+
+func _enemy_positions() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if not is_inside_tree():
+		return out
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if node is Node3D and not node.is_queued_for_deletion():
+			out.append((node as Node3D).global_position)
+	return out
+
+
+## This tick's share of the magnetism pull. It is spread over startup in step with the move's
+## own travel_curve, so the pull only moves the character while the move itself steps.
+func _pull_delta() -> float:
+	var move: TaijutsuMove = taijutsu.current_move
+	if move == null or is_zero_approx(_strike_pull):
+		return 0.0
+	var step: float = move.startup_travel()
+	if step <= 0.001:
+		return 0.0
+	var progress: float = clampf(move.travel_at(minf(taijutsu.move_elapsed, move.startup)) / step, 0.0, 1.0)
+	var target: float = _strike_pull * progress
+	var delta_pull: float = target - _pull_applied
+	_pull_applied = target
+	return delta_pull
 
 
 func _get_viewport_mouse_pos(vp: Viewport) -> Vector2:

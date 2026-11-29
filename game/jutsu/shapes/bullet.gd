@@ -17,7 +17,10 @@ signal burst(at: Vector3)
 var direction: Vector3 = Vector3.FORWARD
 var age: float = 0.0
 var _done: bool = false
+## Enemy volume (generous). The world volume is small so it doesn't snag; breakables sit between.
 var _area: Area3D
+var _world_area: Area3D
+var _breakable_area: Area3D
 
 
 ## Pure: the aim nudged toward the nearest target inside the cone and range, else the aim.
@@ -52,17 +55,11 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	_area = Area3D.new()
-	_area.collision_layer = LAYER_PLAYER_ATTACKS
-	_area.collision_mask = LAYER_WORLD | LAYER_ENEMIES
-	_area.monitorable = false
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = stats.size
-	shape.shape = sphere
-	_area.add_child(shape)
-	add_child(_area)
-	_area.body_entered.connect(_on_body_entered)
+	# T-065: one volume per thing it can hit, each sized from the JutsuDef's collision fields.
+	var jutsu: JutsuDef = cast.jutsu
+	_area = _add_volume(&"EnemyHitVolume", LAYER_ENEMIES, stats.size * jutsu.enemy_hit_scale)
+	_world_area = _add_volume(&"WorldHitVolume", LAYER_WORLD, stats.size * jutsu.world_hit_scale)
+	_breakable_area = _add_volume(&"BreakableHitVolume", LAYER_BREAKABLES, stats.size * jutsu.breakable_hit_scale)
 	var mesh := MeshInstance3D.new()
 	var ball := SphereMesh.new()
 	ball.radius = stats.size
@@ -71,6 +68,26 @@ func _build() -> void:
 	mesh.mesh = ball
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mesh)
+
+
+func _add_volume(volume_name: StringName, mask: int, radius: float) -> Area3D:
+	var area := Area3D.new()
+	area.name = volume_name
+	area.collision_layer = LAYER_PLAYER_ATTACKS
+	area.collision_mask = mask
+	area.monitorable = false
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = maxf(radius, 0.01)
+	shape.shape = sphere
+	area.add_child(shape)
+	add_child(area)
+	area.body_entered.connect(_on_body_entered)
+	return area
+
+
+func volume_radius(area: Area3D) -> float:
+	return ((area.get_child(0) as CollisionShape3D).shape as SphereShape3D).radius
 
 
 func _physics_process(delta: float) -> void:
@@ -86,7 +103,7 @@ func _on_body_entered(body: Node3D) -> void:
 	if _done:
 		return
 	_done = true
-	if body.is_in_group(&"enemies"):
+	if body.is_in_group(&"enemies") or body.is_in_group(&"breakables"):
 		NatureVerbs.deliver(verbs, stats.damage, body, direction, cast.caster)
 	# Physics callbacks can't add areas; spawn the ground effect after them.
 	_burst.call_deferred()

@@ -19,6 +19,10 @@ extends Resource
 @export var knockback: float = 0.0
 @export var hitbox_size: Vector3 = Vector3(0.45, 0.45, 0.45)
 @export var hitbox_offset: Vector3 = Vector3(0.0, 0.8, -0.9)
+## T-065: more boxes for wide or sweeping strikes, in the same local frame as hitbox_offset
+## (-Z forward, from the character's feet). Each AABB is position (min corner) + size.
+## The primary box follows the striking bone; these stay fixed to the strike direction.
+@export var extra_hitboxes: Array[AABB] = []
 @export var chakra_flow: float = 2.0
 
 @export_group("Timing")
@@ -36,6 +40,9 @@ extends Resource
 ## Cumulative displacement over startup+active. Null means linear.
 @export var travel_curve: Curve
 @export var pivot_degrees: float = 35.0
+## T-065: the most (meters) aim assist may stretch or shorten this move's startup step to land
+## on its target. It rides the move's own travel_curve, so a move with no lunge never pulls.
+@export var magnetism: float = 0.25
 
 func total_time() -> float:
 	return startup + active + recovery
@@ -43,3 +50,11 @@ func total_time() -> float:
 func travel_at(t: float) -> float:
 	var fraction: float = clampf(t / maxf(startup + active, 0.001), 0.0, 1.0)
 	return lunge * (travel_curve.sample_baked(fraction) if travel_curve != null else fraction)
+
+## Forward step (meters) covered during startup; the magnetism pull is spread over it.
+func startup_travel() -> float:
+	return travel_at(startup)
+
+## Ground distance from the feet to the primary hitbox's center once startup's step is done.
+func strike_reach() -> float:
+	return maxf(0.0, -hitbox_offset.z) + startup_travel()

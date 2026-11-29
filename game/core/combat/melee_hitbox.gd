@@ -18,29 +18,47 @@ static func hitbox_transform(origin: Vector3, aim: Vector3, move: TaijutsuMove) 
 	return Transform3D(basis, world_pos)
 
 
+## T-065: every box a move strikes with, as {transform, size}. The primary box comes first and
+## follows `contact_position` (the striking bone) when it's finite; extra boxes stay fixed to
+## the strike direction. `size_scale` grows every box about its center (player generosity).
+static func move_boxes(origin: Vector3, aim: Vector3, move: TaijutsuMove,
+		contact_position: Vector3 = Vector3.INF, size_scale: float = 1.0) -> Array[Dictionary]:
+	var boxes: Array[Dictionary] = []
+	if move == null:
+		return boxes
+	var scale: float = maxf(size_scale, 0.0)
+	var primary: Transform3D = hitbox_transform(origin, aim, move)
+	if contact_position.is_finite():
+		primary.origin = contact_position
+	boxes.append({"transform": primary, "size": move.hitbox_size * scale})
+	for local: AABB in move.extra_hitboxes:
+		var xform: Transform3D = Transform3D(primary.basis, origin + primary.basis * local.get_center())
+		boxes.append({"transform": xform, "size": local.size.abs() * scale})
+	return boxes
+
+
 static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector3, aim: Vector3,
-		move: TaijutsuMove, exclude: Array[RID] = [], contact_position: Vector3 = Vector3.INF) -> Array[Node3D]:
+		move: TaijutsuMove, exclude: Array[RID] = [], contact_position: Vector3 = Vector3.INF,
+		size_scale: float = 1.0) -> Array[Node3D]:
 	var hits: Array[Node3D] = []
 	if space_state == null or move == null:
 		return hits
-	var shape := BoxShape3D.new()
-	shape.size = move.hitbox_size
-	var params := PhysicsShapeQueryParameters3D.new()
-	params.shape = shape
-	params.transform = hitbox_transform(origin, aim, move)
-	if contact_position.is_finite():
-		params.transform.origin = contact_position
-	params.collision_mask = ENEMIES_LAYER_MASK
-	params.collide_with_bodies = true
-	params.collide_with_areas = false
-	params.exclude = exclude
-
-	for entry: Dictionary in space_state.intersect_shape(params, 32):
-		var collider: Object = entry.get("collider")
-		if collider is Node3D and collider.has_method("take_hit"):
-			var target: Node3D = collider as Node3D
-			if not hits.has(target):
-				hits.append(target)
+	for box: Dictionary in move_boxes(origin, aim, move, contact_position, size_scale):
+		var shape := BoxShape3D.new()
+		shape.size = box["size"]
+		var params := PhysicsShapeQueryParameters3D.new()
+		params.shape = shape
+		params.transform = box["transform"]
+		params.collision_mask = ENEMIES_LAYER_MASK
+		params.collide_with_bodies = true
+		params.collide_with_areas = false
+		params.exclude = exclude
+		for entry: Dictionary in space_state.intersect_shape(params, 32):
+			var collider: Object = entry.get("collider")
+			if collider is Node3D and collider.has_method("take_hit"):
+				var target: Node3D = collider as Node3D
+				if not hits.has(target):
+					hits.append(target)
 	return hits
 
 

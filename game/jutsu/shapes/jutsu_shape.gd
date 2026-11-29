@@ -9,6 +9,8 @@ const LAYER_PLAYER := 1 << 1
 const LAYER_ENEMIES := 1 << 2
 const LAYER_PLAYER_ATTACKS := 1 << 3
 const LAYER_ENEMY_ATTACKS := 1 << 4
+## T-065: breakable props (crates, pots). They take hits through take_hit(hit) like enemies.
+const LAYER_BREAKABLES := 1 << 5
 
 var cast: JutsuCast
 var verbs: VerbProfile

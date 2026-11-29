@@ -25,3 +25,56 @@ static func choose(style: TaijutsuStyle, input: TaijutsuStyle.ComboInput,
 			best_gap = gap
 			best_recent = recent
 	return best
+
+
+## T-065: index of the best assist target, or -1. Only targets inside the cone and range count;
+## the closest to the requested direction wins, with distance breaking near-ties, so a
+## deliberate aim at a farther enemy is kept over a nearer one off to the side.
+static func assist_target(origin: Vector3, requested: Vector3, targets: Array[Vector3],
+		cone_degrees: float, max_range: float) -> int:
+	var aim: Vector3 = Vector3(requested.x, 0.0, requested.z)
+	if aim.is_zero_approx() or cone_degrees <= 0.0 or max_range <= 0.0:
+		return -1
+	aim = aim.normalized()
+	var cone: float = deg_to_rad(cone_degrees)
+	var best: int = -1
+	var best_score: float = INF
+	for i: int in targets.size():
+		var offset: Vector3 = Vector3(targets[i].x - origin.x, 0.0, targets[i].z - origin.z)
+		var distance: float = offset.length()
+		if distance < 0.001 or distance > max_range:
+			continue
+		var angle: float = aim.angle_to(offset / distance)
+		if angle > cone:
+			continue
+		var score: float = angle / cone + 0.25 * distance / max_range
+		if score < best_score:
+			best_score = score
+			best = i
+	return best
+
+
+## T-065: the requested strike direction turned toward the target by `strength` (0 = off,
+## 1 = full snap). Pure: no nodes.
+static func assist_direction(origin: Vector3, requested: Vector3, target: Vector3, strength: float) -> Vector3:
+	var aim: Vector3 = Vector3(requested.x, 0.0, requested.z)
+	aim = aim.normalized() if not aim.is_zero_approx() else Vector3.FORWARD
+	var to_target: Vector3 = Vector3(target.x - origin.x, 0.0, target.z - origin.z)
+	if to_target.is_zero_approx() or strength <= 0.0:
+		return aim
+	var angle: float = aim.signed_angle_to(to_target.normalized(), Vector3.UP)
+	return aim.rotated(Vector3.UP, angle * clampf(strength, 0.0, 1.0)).normalized()
+
+
+## T-065: extra startup travel (meters, may be negative) so the move's primary hitbox lands
+## on a target `distance` away. Clamped to the move's magnetism (scaled by strength) and to
+## its own startup step, so it never adds a dash and never runs backwards. Zero for moves
+## that don't step forward.
+static func magnetism_pull(move: TaijutsuMove, distance: float, strength: float = 1.0) -> float:
+	if move == null or not is_finite(distance) or strength <= 0.0:
+		return 0.0
+	var step: float = move.startup_travel()
+	if step <= 0.001:
+		return 0.0
+	var limit: float = minf(maxf(0.0, move.magnetism) * clampf(strength, 0.0, 1.0), step)
+	return clampf(distance - move.strike_reach(), -limit, limit)
