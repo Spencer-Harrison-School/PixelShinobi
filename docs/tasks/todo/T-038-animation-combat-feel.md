@@ -100,3 +100,4 @@ To be refined with the human. Carried over from closed tickets, none verified ye
     with both arms forward (double palm) the sides lift and show the undershirt. Arm slits or a
     garment rebuild (T-037) are the next step if that reads badly. Human approved and asked to
     merge.
+- 2026-11-29 (claude, T-067): new and reworked clips are checked against [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md) (section 9 checklist, section 10 lab review).

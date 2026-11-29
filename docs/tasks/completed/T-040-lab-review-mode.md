@@ -1,7 +1,7 @@
 # T-040: Animation review mode in the shader lab
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-040-lab-review-mode`
 - **Depends on:** T-038
 
@@ -47,3 +47,4 @@ instructions. Agreed with the human on 2026-11-28.
   - Tests: `tests/render/test_shader_lab_review.gd` (note round-trip; stepping, held playback,
     ghosts, onion toggle, pinned note, leaving review). Full suite 169/169.
   - Open: human check at game zoom (F1 resolution) and close-up.
+- 2026-11-29: Human approved closeout. Gameplay zoom and close-up verification were not separately recorded.

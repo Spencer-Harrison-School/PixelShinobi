@@ -1,7 +1,7 @@
 # T-054: Ronin Shinobi phase 6: motion, integration and replacing the Shinobi
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** done
 - **Branch:** `claude/T-054-ronin-integration`
 - **Depends on:** T-053
 
@@ -23,3 +23,4 @@ detail passes in section 1 and must pass the checks in section 2.
       in `art/characters/ronin_shinobi/review/` and the human's sign-off.
 
 ## Notes
+- 2026-11-29: The human closed the remaining Ronin phases. T-056 already landed the in-game model swap. Separate LOD and legacy-source retirement verification was not recorded. The GPU cloth follow-up T-037 was canceled.

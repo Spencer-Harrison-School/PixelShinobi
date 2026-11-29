@@ -1,7 +1,7 @@
 # T-069: Soft, floaty cloth on the Ronin's coat and scarf (bone-chain physics)
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-069-soft-cloth-chains`
 - **Depends on:** T-056 (Ronin cloth springs), T-059 (the run)
 
@@ -121,3 +121,4 @@ meshes. T-037 keeps that option for close-up cutscenes only. Instead:
       catalog clip (the kicks and palms move the legs much more).
     - Cost under 0.3 ms isn't met in the debug build.
     - The human's sign-off.
+- 2026-11-29: The human confirmed completion. The earlier debug timing measurement and full-motion clipping caveats remain in the notes.

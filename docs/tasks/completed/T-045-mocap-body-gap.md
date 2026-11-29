@@ -1,7 +1,7 @@
 # T-045: Use the motion capture to find what the model is missing
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-045-mocap-body-gap`
 - **Depends on:** T-040, T-041
 
@@ -64,3 +64,4 @@ the findings into a concrete spec for the model rebuild. Agreed with the human o
   - Tests: `test_mocap_overlay_lines_the_captured_skeleton_up_with_the_model`,
     `test_mocap_cross_is_a_review_clip_that_punches_forward`. Suite 175/175.
   - **Next:** the model rebuild to the spec, together with T-037's garments.
+- 2026-11-29: Human approved closeout. The analysis report, overlay and review clip are in main.

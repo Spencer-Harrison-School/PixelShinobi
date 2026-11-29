@@ -1,7 +1,7 @@
 # T-047: Ronin Shinobi build plan
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-047-ronin-shinobi-plan`
 - **Depends on:** T-045, T-046
 
@@ -36,3 +36,4 @@ the concept sheets to the game. Asked for by the human on 2026-11-28.
     - no weapons by default.
   - Recorded in section 6 of the plan. Still open: whether the obi sits over or under the outer
     robe (settled at the Phase 0 blockout).
+- 2026-11-29: Human approved closeout. Phase 0 used a provisional visible obi and rope. A separate final placement decision was not recorded.

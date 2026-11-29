@@ -1,7 +1,7 @@
 # T-051: Ronin Shinobi phase 3: other cloth and leather pieces
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** done
 - **Branch:** `claude/T-051-ronin-cloth-pieces`
 - **Depends on:** T-049
 
@@ -23,3 +23,4 @@ detail passes in section 1 and must pass the checks in section 2.
       in `art/characters/ronin_shinobi/review/` and the human's sign-off.
 
 ## Notes
+- 2026-11-29: The human closed the remaining Ronin phases. Separate phase-level verification was not recorded.

@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-075**). Agents update the status in
+to make a new one, using the next unused number (next: **T-076**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -20,29 +20,14 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|
 | T-073 | [Stepped lighting, edge highlights, and fireflies](todo/T-073-pixel-lighting-fireflies.md) | gemini | T-009, T-010, T-012, T-025 |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
-| T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
-| T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
-| T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
 | T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
 | T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](todo/T-064-layered-impact-feedback.md) | gemini | T-062 |
 | T-065 | [Melee aim assist and forgiving player hitboxes](todo/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 |
-| T-068 | [Lab and animation list cleanup: base clips and the two styles only](todo/T-068-lab-animation-cleanup.md) (review) | claude | none |
-| T-067 | [Combat animation principles and review checklist](todo/T-067-combat-animation-checklist.md) | claude | none |
 | T-038 | [Animation and combat feel in the shader lab](todo/T-038-animation-combat-feel.md) | claude | T-036 |
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
-| T-040 | [Animation review mode in the shader lab](todo/T-040-lab-review-mode.md) | claude | T-038 |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](todo/T-041-mocap-kick-pilot.md) | claude | T-038 |
-| T-045 | [Use the motion capture to find what the model is missing](todo/T-045-mocap-body-gap.md) | claude | T-040, T-041 |
-| T-046 | [Base body with the new skeleton (rig only)](todo/T-046-base-body-rig.md) | claude | T-045 |
-| T-047 | [Ronin Shinobi build plan](todo/T-047-ronin-shinobi-plan.md) | claude | T-045, T-046 |
-| T-049 | [Ronin Shinobi phase 1: cloth layers](todo/T-049-ronin-cloth-layers.md) | claude | T-048 |
-| T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](todo/T-051-ronin-cloth-pieces.md) | claude | T-049 |
-| T-052 | [Ronin Shinobi phase 4: threading and small details](todo/T-052-ronin-threading.md) | claude | T-050, T-051 |
-| T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
-| T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](todo/T-054-ronin-integration.md) | claude | T-053 |
-| T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
 
 ## Completed
 
@@ -50,9 +35,25 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-075 | [Close out approved tickets](completed/T-075-ticket-closeout.md) | codex |
 | T-074 | [Systems design philosophy](completed/T-074-systems-design-philosophy.md) | codex |
 | T-071 | [Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer](completed/T-071-weave-sign-animations.md) | gemini |
+| T-068 | [Lab and animation list cleanup: base clips and the two styles only](completed/T-068-lab-animation-cleanup.md) | claude |
+| T-067 | [Combat animation principles and review checklist](completed/T-067-combat-animation-checklist.md) | claude |
+| T-060 | [Snappy attack startup, defensive cancels and input priority](completed/T-060-snappy-startup-and-cancels.md) | gemini |
+| T-047 | [Ronin Shinobi build plan](completed/T-047-ronin-shinobi-plan.md) | claude |
+| T-046 | [Base body with the new skeleton (rig only)](completed/T-046-base-body-rig.md) | claude |
+| T-045 | [Use the motion capture to find what the model is missing](completed/T-045-mocap-body-gap.md) | claude |
+| T-040 | [Animation review mode in the shader lab](completed/T-040-lab-review-mode.md) | claude |
 | T-070 | [Recorded weave sound effects](completed/T-070-weave-audio.md) | codex |
+| T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](completed/T-069-soft-cloth-chains.md) | claude |
+| T-059 | [Ninja-run locomotion for the Ronin Shinobi](completed/T-059-ninja-run-locomotion.md) | claude |
+| T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](completed/T-054-ronin-integration.md) | claude |
+| T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](completed/T-053-ronin-surface-natures.md) | claude |
+| T-052 | [Ronin Shinobi phase 4: threading and small details](completed/T-052-ronin-threading.md) | claude |
+| T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](completed/T-051-ronin-cloth-pieces.md) | claude |
+| T-049 | [Ronin Shinobi phase 1: cloth layers](completed/T-049-ronin-cloth-layers.md) | claude |
+| T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](completed/T-037-cloth-ready-garments.md) (canceled) | claude |
 | T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |
 | T-050 | [Ronin Shinobi phase 2: armour](completed/T-050-ronin-armour.md) | claude |

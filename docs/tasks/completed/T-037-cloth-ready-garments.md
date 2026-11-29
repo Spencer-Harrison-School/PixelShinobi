@@ -1,7 +1,8 @@
 # T-037: Cloth-ready poncho and scarf (real cloth simulation)
 
 - **Owner:** claude (the model build needs coordinating with gemini; see below)
-- **Status:** todo
+- **Status:** done
+- **Disposition:** canceled
 - **Branch:** `claude/T-037-cloth-ready-garments`
 - **Depends on:** T-030 (trial and addon, at tag `archive/T-030-cloth-trial`), T-031 (spring bones)
 
@@ -91,3 +92,4 @@ shader; the cloth variant of the shader needs Gemini's review.
 
 Agent appends here.
 - 2026-11-28: Renumbered from T-032 during board cleanup (T-032 was used twice).
+- 2026-11-29: Canceled by the human. The GPU cloth approach will not be used.

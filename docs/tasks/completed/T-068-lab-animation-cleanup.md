@@ -1,7 +1,7 @@
 # T-068: Lab and animation list cleanup: base clips and the two styles only
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-059-ninja-run-locomotion` (done alongside T-059 at the human's request)
 - **Depends on:** none
 
@@ -60,3 +60,4 @@ drift from the GLB again.
   - Tests: `test_glb_holds_exactly_the_catalog_clips_plus_review_mocap` fails if the GLB and
     the catalog disagree. The lab test checks that the ANIMATIONS list is exactly the catalog,
     with `run` included. GUT 188/188.
+- 2026-11-29: Human approved closeout. The catalog and lab cleanup are in main.

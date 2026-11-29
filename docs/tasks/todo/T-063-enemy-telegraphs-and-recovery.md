@@ -40,3 +40,7 @@ sound. Recovery is a still state followed by a silent `attack_recovery` timer.
 - [ ] Hooks for higher ranks (feints, delayed or varied timing, shorter recovery) as `EnemyDef`
       data, unused for now.
 - [ ] Headless import and the full GUT suite pass.
+
+## Notes
+
+- Enemy clips aim to be easy to read, not satisfying. Timing rules in [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md), section 8.

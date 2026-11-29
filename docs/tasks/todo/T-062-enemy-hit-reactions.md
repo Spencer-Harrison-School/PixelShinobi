@@ -63,3 +63,4 @@ shake and hold length.
   Build it on the T-046 base body, or wait for its own model ticket? The human decides; the
   data and state machine don't wait on it.
 - Enemy telegraphs and recovery poses are T-063. Hit flash and VFX are T-064.
+- Enemy reactions are a very-high-priority item in [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md), section 7.

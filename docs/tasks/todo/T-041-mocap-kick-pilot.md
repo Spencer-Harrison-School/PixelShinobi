@@ -63,3 +63,4 @@ Agreed with the human on 2026-11-28.
 - 2026-11-29 (claude), board tidy: the clip box stays unticked on purpose. `mocap_light_1` is in
   the GLB and playable in review mode, but there's no measured contact frame against the dummy
   yet, and it doesn't blend into light_2.
+- 2026-11-29 (claude, T-067): judge the mocap clip by section 9 of [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md) at game zoom (pose strength, overlap, readability), not by how closely it matches the performer. See section 11.

@@ -1,7 +1,7 @@
 # T-049: Ronin Shinobi phase 1: cloth layers
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** done
 - **Branch:** `claude/T-049-ronin-cloth-layers`
 - **Depends on:** T-048
 
@@ -104,3 +104,4 @@ detail passes in section 1 and must pass the checks in section 2.
     | Kimono sleeves / own arms | **6.4 %** | 9.3 % | What's left is the cuff pressed in a tight elbow fold, which is contact |
     | Sleeves / torso | 3.6 % | (not split before) | The arm against the ribs; the body itself does this (T-045) |
     | Skirt panels / trousers | 3.9 % | 3.9 % | Waiting for D5 chains |
+- 2026-11-29: The human closed the remaining Ronin phases. The cloth-layer passes are recorded above.

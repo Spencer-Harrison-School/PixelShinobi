@@ -1,7 +1,7 @@
 # T-060: Snappy attack startup, defensive cancels and input priority
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-060-snappy-startup-and-cancels`
 - **Depends on:** T-038
 
@@ -72,3 +72,4 @@ Resolved top-to-bottom in `PlayerController._poll_combat_inputs()` and `_tick_hi
   - Raised `PlayerController.acceleration` from `35.0` (~10 frames) to `150.0` (~2.4 frames to full speed) with isotropic 2D `move_toward` while keeping attack lunge momentum strictly driven by `TaijutsuMove.travel_at()`.
   - Added a `Game Speed` slider (`1.00x`–`1.35x`, step `0.05`) and a live `Move Accel` tuning slider (`35`–`300`) to `ShaderLabController`, backed by collision-safe substepping in `ShaderLabCombatPreview` (`steps = ceili(clock_scale)`, polling button actions only on substep 0 so `>1.0x` never tunnels through walls or double-buffers presses, and leaving host `Engine.time_scale` untouched).
   - Ran Godot `--headless --import` (clean) and full GUT suite (**197/197 passed**, 7734 asserts). Ready for review and controller feel-test.
+- 2026-11-29: Human approved closeout. Controller playtest and final movement-acceleration acceptance were not separately recorded.

@@ -1,7 +1,7 @@
 # T-046: Base body with the new skeleton (rig only)
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-046-base-body-rig`
 - **Depends on:** T-045
 
@@ -21,7 +21,7 @@ integration. Agreed with the human on 2026-11-28.
 
 ## Done when
 
-- [x] A script builds the body mesh and the 41-bone skeleton reproducibly in Blender.
+- [x] A script builds the body mesh and the 30-bone skeleton reproducibly in Blender.
 - [x] The body is skinned and bends cleanly in test poses: a punch with the collarbone, a fist,
       a deep knee bend, and rolling onto the ball of the foot.
 - [x] Preview renders are shown to the human.
@@ -40,3 +40,4 @@ integration. Agreed with the human on 2026-11-28.
   - Known and left alone: the Skin modifier leaves small creases where branches meet, at the
     collar and the crotch. Smoothing them made holes, so it was reverted. The redesign replaces
     this mesh anyway.
+- 2026-11-29: Human approved closeout. The checklist count was corrected to match the delivered 30-bone rig.

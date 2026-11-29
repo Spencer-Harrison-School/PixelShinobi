@@ -1,7 +1,7 @@
 # T-059: Ninja-run locomotion for the Ronin Shinobi
 
 - **Owner:** claude
-- **Status:** review (first pass in; needs the human's look in the lab)
+- **Status:** done
 - **Branch:** `claude/T-059-ninja-run-locomotion`
 - **Depends on:** T-056 (Ronin in the game), T-040 (review mode)
 
@@ -60,6 +60,7 @@ collarbones, forearm twist and toes. Don't tune it on the old Shinobi and hope i
 - Should the cycle speed up slightly during a dash recovery or a chain, or stay fixed?
 
 ## Notes
+- Review against the [combat animation principles](../../tech/combat-animation-principles.md), especially the locomotion section and checklist.
 
 - Design direction from the Dreamscaper talk (see T-060): keep movement acceleration near
   instant, with no turn-in-place animation. Weight comes from the pose and the overlap, not
@@ -110,3 +111,4 @@ collarbones, forearm twist and toes. Don't tune it on the old Shinobi and hope i
   - `run_v5_mannequin.png` and fresh `run_gamezoom.png` / `run_closeup.png` captures.
   - Arms are still swept back (the ninja direction). The sprinter reference pumps bent arms:
     that's the human's call.
+- 2026-11-29: The human confirmed completion of the ninja-run ticket.
