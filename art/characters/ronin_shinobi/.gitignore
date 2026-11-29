@@ -1,3 +1,5 @@
 # Regenerated from the sheets by crop_references.py (T-048)
 reference/crops/
 review/_tmp.png
+__pycache__/
+review/draft.png

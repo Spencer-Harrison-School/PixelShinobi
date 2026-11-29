@@ -1,10 +1,26 @@
-"""3.5 Obi: the wide dark sash the rope sits on."""
+"""Overlapping waist wraps covering the join between bodice and skirts."""
+
+import math
 from parts import mat
-from shapes import loft, ring
+from fabric import grid
 
 NAME, LAYER, PASS = "obi", 4, "D0"
 
 
 def build(ctx):
-    rings = [ring((0, 0, 0.91), 0.166, 0.127), ring((0, 0, 0.96), 0.17, 0.13), ring((0, 0, 1.02), 0.162, 0.123)]
-    return [(loft("Obi", rings, mat("obi"), thickness=0.01), "Hips")]
+    out = []
+    for i, (z, r, h, color) in enumerate(
+        ((0.974, 0.169, 0.115, "obi"), (0.99, 0.172, 0.048, "scarf"), (1.014, 0.167, 0.035, "mid_robe"))
+    ):
+
+        def wrap(v, u):
+            a = 2 * math.pi * u
+            ripple = 0.003 * math.sin(8 * a + v * 2) + 0.004 * math.cos(6 * v)
+            return (
+                (r + ripple) * math.sin(a),
+                -(r * 0.79 + ripple) * math.cos(a),
+                z + (v - 0.5) * h + 0.012 * math.sin(a + 0.55 * i),
+            )
+
+        out.append((grid(f"Wrapped obi {i + 1}", wrap, 5, 36, mat(color)), "Hips"))
+    return out

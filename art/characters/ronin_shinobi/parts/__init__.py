@@ -3,20 +3,31 @@
 Shared here: the working palette (the master sheet's colours, picked by eye at D0; Phase 5
 replaces them with nature-ready material slots) and small geometry helpers.
 """
+
 from mathutils import Vector
 
 from rig import SIDES, arm_axes  # noqa: F401  (re-exported for the part modules)
 from shapes import material
 
 PALETTE = {
-    "outer_robe": "2c2834", "mid_robe": "3a3542", "inner": "6a6170", "trousers": "25222c",
-    "pattern": "352f3c", "gold": "b08a4a", "linen": "8f7c62", "obi": "2a2630", "rope": "c8452e",
-    "armour": "3b322b", "leather": "5a4035", "tabi": "24222b", "scarf": "342d3f", "hood": "2e2936",
-    "mask": "1c1b22", "hair": "c9c1b4", "skin": "d9bea0",
+    "outer_robe": "322e37",
+    "mid_robe": "49424a",
+    "scarf": "302c34",
+    "pattern": "403944",
+    "gold": "a48a6d",
+    "linen": "85776f",
+    "leather": "40363b",
+    "rope": "6c2c35",
+    "armour": "36323a",
+    "mask": "26232b",
+    "hair": "cdc2b4",
+    "skin": "bb9280",
 }
+SHARED = {"trousers": "scarf", "obi": "mask", "inner": "mid_robe", "tabi": "mask", "hood": "outer_robe"}
 
 
 def mat(key):
+    key = SHARED.get(key, key)
     return material(key, PALETTE[key])
 
 

@@ -11,7 +11,7 @@ import bpy
 BANDS = ((0.0, 0.42), (0.47, 0.8), (0.8, 1.35))  # (half-Lambert level where a band starts, brightness)
 KEY = (-0.613, -0.494, 0.593)  # toward the key light: upper left and in front, as on the sheet
 INK = (0.035, 0.03, 0.045, 1.0)
-OUTLINE = 0.007  # metres
+OUTLINE = 0.0015  # metres
 
 
 def _toon_material(mat):

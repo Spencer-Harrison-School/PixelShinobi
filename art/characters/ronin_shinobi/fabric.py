@@ -1,0 +1,132 @@
+"""Woven surfaces with regular UVs. A movable panel keeps its seam and its own bend chain."""
+
+import math
+from mathutils import Vector
+import bpy
+import bmesh
+from shapes import _object
+
+
+def grid(name, point, rows, cols, material, thick=0.0, reverse=False):
+    verts = [point(j / rows, i / cols) for j in range(rows + 1) for i in range(cols + 1)]
+    faces = []
+    for j in range(rows):
+        for i in range(cols):
+            a = j * (cols + 1) + i
+            face = (a, a + 1, a + cols + 2, a + cols + 1)
+            faces.append(face[::-1] if reverse else face)
+    obj = _object(name, verts, faces, material, thick)
+    uv = obj.data.uv_layers.new(name="Cut pattern")
+    for loop in obj.data.loops:
+        j, i = divmod(loop.vertex_index, cols + 1)
+        uv.data[loop.index].uv = (i / cols, 1 - j / rows)
+    # Wraps close around a limb. Weld that UV seam so the normal remains continuous.
+    pairs = [
+        (j * (cols + 1) + cols, j * (cols + 1))
+        for j in range(rows + 1)
+        if (Vector(verts[j * (cols + 1)]) - Vector(verts[j * (cols + 1) + cols])).length < 0.000001
+    ]
+    if pairs:
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.weld_verts(bm, targetmap={bm.verts[a]: bm.verts[b] for a, b in pairs})
+        bm.to_mesh(obj.data)
+        bm.free()
+    return obj
+
+
+def spline(points, t):
+    """Interpolating cubic through the artist's seam or flight-line controls."""
+    points = [Vector(p) for p in points]
+    x = max(0, min(1, t)) * (len(points) - 1)
+    i = min(len(points) - 2, int(x))
+    a, b = points[i], points[i + 1]
+    c = (b - points[max(0, i - 1)]) / 6
+    d = (points[min(i + 2, len(points) - 1)] - a) / 6
+    u = x - i
+    return (1 - u) ** 3 * a + 3 * u * (1 - u) ** 2 * (a + c) + 3 * u * u * (1 - u) * (b - d) + u**3 * b
+
+
+def tears(u, seed):
+    # A few deep, asymmetric splits amid many shallow nicks. Continuous across the width.
+    cuts = ((0.14, 0.045, 0.62), (0.38, 0.085, 0.96), (0.67, 0.035, 0.54), (0.83, 0.055, 0.85))
+    value = 0
+    for x, width, depth in cuts:
+        x += 0.035 * math.sin(seed * 3 + x * 16)
+        value += depth * max(0, 1 - abs(u - x) / width)
+    return value + 0.09 * abs(math.sin(u * 32 + seed))
+
+
+def panel(name, coords, width, material, seed, rip=0.22, twist=0.0, skirt=False):
+    """A folded strip following a compound curve. Its two edges travel different distances."""
+
+    def point(v, u):
+        end = 1 - rip * tears(u, seed) - 0.085 * (u if seed % 2 else 1 - u)
+        t = v * end
+        center = spline(coords, t)
+        tangent = (spline(coords, t + 0.001) - spline(coords, t - 0.001)).normalized()
+        if skirt:
+            outward = Vector((center.x, center.y * 1.7, 0)).normalized()
+            across = tangent.cross(outward).normalized()
+        else:
+            across = tangent.cross(Vector((0, -1, 0.08))).normalized()
+        normal = across.cross(tangent).normalized()
+        roll = twist * math.sin(5.7 * t + 0.84 * seed) * (0.14 + 0.86 * t)
+        if not skirt:
+            roll += 1.20 * math.sin(7.4 * t + seed) * t
+        across = across * math.cos(roll) + normal * math.sin(roll)
+        normal = across.cross(tangent).normalized()
+        pleat = 0.062 * math.sin(
+            2 * math.pi * (1.49 * u + 0.41 * math.sin(4 * t + seed)) + seed
+        ) + 0.048 * math.sin(2 * math.pi * (3.6 * u - 0.18 * t) + seed)
+        w = width * (0.73 + 0.41 * math.sin(t * 2.7) - 0.50 * t**3)
+        # Wind splits the selvedge as well as the transverse hem.
+        left = 0.19 * max(0, 1 - abs(t - 0.76 - 0.032 * math.sin(seed)) / 0.075)
+        right = 0.22 * max(0, 1 - abs(t - 0.87 - 0.027 * math.cos(seed)) / 0.06)
+        offset = (u - 0.5) + left * (1 - u) ** 3 - right * u**3
+        return center + across * (offset * w) + normal * (w * pleat)
+
+    rows, cols = 14, 24
+    obj = grid(name, point, rows, cols, material)
+    return obj, (rows, cols, [point(t, 0.5) for t in (0, 0.34, 0.67, 1)])
+
+
+def bind_panel(obj, rig, spec, parent):
+    """Roots follow the body. Downstream bones interpolate smoothly along the cut pattern."""
+    rows, cols, path = spec
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    prev = rig.data.edit_bones[parent]
+    names = []
+    for i, (a, b) in enumerate(zip(path, path[1:])):
+        bone = rig.data.edit_bones.new(f"{obj.name}.{i + 1:02}")
+        bone.head, bone.tail, bone.parent = a, b, prev
+        bone.use_connect = i > 0
+        prev = bone
+        names.append(bone.name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    groups = [obj.vertex_groups.new(name=n) for n in [parent, *names]]
+    for j in range(rows + 1):
+        s = min(3, 3.2 * j / rows)
+        k = int(s)
+        ids = list(range(j * (cols + 1), (j + 1) * (cols + 1)))
+        groups[k].add(ids, 1 - (s - k), "REPLACE")
+        if k < 3 and s > k:
+            groups[k + 1].add(ids, s - k, "REPLACE")
+    obj["seam_parent"] = parent
+    obj["pattern_columns"] = cols + 1
+
+
+def pose_cloth(rig, objects, drive, follow):
+    """Bend each independent tail through the anticipation, strike and recovery."""
+    for obj in objects:
+        if "seam_parent" not in obj:
+            continue
+        phase = sum(map(ord, obj.name)) % 9
+        for i in range(1, 4):
+            p = rig.pose.bones[f"{obj.name}.{i:02}"]
+            p.rotation_mode = "XYZ"
+            sign = 1 if obj["seam_parent"] == "Chest" else -0.62
+            p.rotation_euler.x = sign * math.radians((6 + i * 2.6) * follow + 0.9 * drive)
+            p.rotation_euler.z = math.radians((3 + phase * 0.8) * follow)

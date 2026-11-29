@@ -1,8 +1,8 @@
 # T-048: Ronin Shinobi phase 0: foundations and whole-outfit blockout
 
-- **Owner:** claude
-- **Status:** in progress (D0 blockout awaiting sign-off)
-- **Branch:** `claude/T-048-ronin-foundations`
+- **Owner:** codex (portrait revision), claude (original blockout)
+- **Status:** review (portrait revision awaiting visual sign-off)
+- **Branch:** `codex/T-048-ronin-foundations`
 - **Depends on:** T-047
 
 ## Goal
@@ -71,3 +71,38 @@ detail passes in section 1 and must pass the checks in section 2.
     - The palette is darker, closer to the sheet's charcoal and purple.
   - The overlap scores dropped slightly (0.77, 0.69, 0.78), because the panels now leave gaps.
     That is expected; style is judged by eye from the toon renders, not by the score.
+
+- 2026-11-28 (codex), portrait revision requested by the human.
+  - The supplied portrait drives the wind silhouette, exposed eyes, ash fringe, charcoal layers
+    and madder accents. Both shoulders have four lames. The obi and rope are visible above the
+    skirt seams as a provisional choice for review.
+  - The original blockout had rigid scarf tails, leg-weighted skirt ends and a blank eye band.
+    Pass one established a defined face, folded cloth panels, brocade, ties and separate controls.
+    The first portrait exposed open boots and the cowl intersecting itself.
+    Pass two closed the tabi and separated the streaming scarf silhouettes. The shoulder plates
+    still merged and the sleeve showed through the coat. Subsequent renders led to overlapping
+    plate lips, tapered inner sleeves, a more pronounced swept fringe and asymmetric robe hems.
+    The final fit pass eased the robe patterns around both moving trouser legs.
+  - Open `art/characters/ronin_shinobi/ronin_phase0.blend` and play frames 1–49. The Outliner
+    groups the garments by layer. The rig has separate bone collections for the four scarf ends,
+    seven under-robe gores and eight over-robe panels. Each mesh pins its first row to Chest or
+    Hips and blends down three independently poseable bones. The palm strike has keyed follow-through.
+  - The exported preview has 111 bones, 12 materials and a named palm strike. The Blender review
+    model has 58,264 visible triangles. Reopening the Blender file and running `fit_check.py`
+    verified 475 pinned seam vertices and normalized cloth weights. All 49 study frames were
+    clear of robe-to-trouser and scarf-to-hand/bracer intersections. This check covers those pairs
+    and this animation. Production outfit collisions and the 59-take corpus remain open.
+  - `review/portrait_comparison.webp` compares the portrait to the actual mesh render.
+    `review/iterations.webp` retains the visual critiques. `review/palm_strike.mp4` shows the
+    motion study. The front, side and back turnaround IoUs are 0.630, 0.688 and 0.631.
+    The neck folds and cuff wear still look cleaner and more regular than the portrait.
+    The 0.85 gate remains open. The older turnaround uses a narrower, hanging silhouette. The
+    comparison canvas now counts the full span of the flared panels and scarf tails.
+  - Rebuild the Blender model and proofs with `blender -b -P art/characters/ronin_shinobi/build.py
+    -- --studio --proofs --motion`. Running the same build script without flags regenerates
+    the toon turnaround comparisons. Run `export_preview.py` against the saved blend for the
+    portable GLB. Godot 4.7.2 loaded the GLB, built the skeleton and played the study. Both the forearm and a scarf-tip local rotation changed on playback.
+  - Ticket review: T-049 and T-051 own final garment construction. T-054 owns reactive motion and the
+    gameplay swap, and its allowed paths currently omit the game assets required for that swap.
+    The source model uses shaped panel grids and a measured fit allowance. The planned cloth-solver
+    sewing tool, gameplay integration, LODs and human approval remain outstanding.
