@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-055**). Agents update the status in
+to make a new one, using the next unused number (next: **T-056**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -12,7 +12,7 @@ both their task file and this board.
 When a task becomes `done`, move its file to `completed/` and move its row on this board.
 
 Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
-(#34–36) are marked proposed.
+(#34–38) are marked proposed.
 
 ## To Do
 
@@ -33,6 +33,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
 | T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](todo/T-054-ronin-integration.md) | claude | T-053 |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
+| T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](todo/T-055-stance-progression-trees.md) (review) | gemini | none |
 
 ## Completed
 
