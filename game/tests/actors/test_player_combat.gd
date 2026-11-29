@@ -19,14 +19,16 @@ func after_each() -> void:
 		Input.action_release(action)
 
 
-func test_all_15_t018_animation_clips_exist_on_player_model() -> void:
-	var expected: Array[StringName] = [
-		&"idle", &"run", &"dash",
-		&"light_1", &"light_2", &"light_3", &"launcher", &"guard_break", &"charged_heavy", &"dash_strike",
-		&"weave", &"twin_weave", &"cast_release", &"hit", &"death",
-	]
-	for clip: StringName in expected:
+func test_glb_holds_exactly_the_catalog_clips_plus_review_mocap() -> void:
+	# T-068: AnimationCatalog is the list we work on. The GLB must hold every catalog clip and
+	# nothing else apart from the review-only mocap clips, so the list stays current.
+	for clip: StringName in AnimationCatalog.all_clips():
 		assert_true(player.animator.has_clip(clip), "Missing animation clip: %s" % clip)
+	var catalog: Array[StringName] = AnimationCatalog.all_clips()
+	for clip: StringName in player.animator._anim_player.get_animation_list():
+		if clip == &"RESET" or AnimationCatalog.is_review_clip(clip):
+			continue
+		assert_true(catalog.has(clip), "%s is in the GLB but not in AnimationCatalog" % clip)
 
 
 func test_basic_attack_transitions_state_and_plays_animation() -> void:

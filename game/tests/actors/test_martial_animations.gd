@@ -5,10 +5,10 @@ func test_both_libraries_have_complete_valid_authored_clips() -> void:
 	var player: PlayerController = PLAYER.instantiate() as PlayerController
 	player.enable_player_input = false
 	add_child_autofree(player)
-	# Wind Step is the hand-authored sakuga kick set (T-038); Wing Chun keeps the twelve-move library.
-	var expected_moves: Dictionary = {"wind_step": 4, "wing_chun": 12, "gentle_palm": 4}
-	var expected_lights: Dictionary = {"wind_step": 3, "wing_chun": 8, "gentle_palm": 3}
-	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
+	# Wind Step is the hand-authored sakuga kick set (T-038); Gentle Palm the palm set. Wing Chun is gone (T-068).
+	var expected_moves: Dictionary = {"wind_step": 4, "gentle_palm": 4}
+	var expected_lights: Dictionary = {"wind_step": 3, "gentle_palm": 3}
+	for path: String in ["wind_step", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		assert_eq(style.validation_errors().size(), 0, str(style.validation_errors()))
 		assert_eq(style.moves.size(), expected_moves[path])
@@ -37,7 +37,7 @@ func test_wind_step_lights_chain_one_two_three_then_restart() -> void:
 	assert_eq(seen, [&"light_1", &"light_2", &"light_3", &"light_1"] as Array[StringName])
 
 func test_every_compatible_transition_can_chain_without_a_missing_clip() -> void:
-	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
+	for path: String in ["wind_step", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		for previous: TaijutsuMove in style.moves:
 			for kind: int in [0, 1]:
@@ -160,7 +160,7 @@ func test_mocap_cross_is_a_review_clip_that_punches_forward() -> void:
 	var ap: AnimationPlayer = player.animator._anim_player
 	var skeleton: Skeleton3D = player.animator._skeleton
 	assert_true(ap.has_animation(&"mocap_cross_r"), "Cross capture is in the GLB")
-	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
+	for path: String in ["wind_step", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		for move: TaijutsuMove in style.moves:
 			assert_ne(move.animation, &"mocap_cross_r", "Review-only clip stays out of %s" % path)

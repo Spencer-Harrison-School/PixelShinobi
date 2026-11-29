@@ -2,7 +2,8 @@ class_name ShaderLabController
 extends Node3D
 ## Live hot-reloading 3D pixel-art Shader Lab:
 ## - Watches .gdshader files on disk (ShaderHotReloader) and updates materials within ~0.2s
-## - Live player combat, two martial styles and all exported clips; legacy presets, slow-mo and scrub
+## - Live player combat with the two martial styles, and the ANIMATIONS list (AnimationCatalog:
+##   base clips plus each style's moves), with slow-mo and scrub
 ## - Supports Paired (Body Overlay + Attack Slash Arc), Model Overlay (next_pass),
 ##   Model Surface Replace, and Attack Arc Only modes
 ## - Auto-generates live uniform sliders & color pickers from the active shader on every reload
@@ -22,7 +23,7 @@ enum ModelMode {
 }
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
-const STYLE_PATHS: Array[String] = ["res://data/taijutsu/wind_step.tres", "res://data/taijutsu/gentle_palm.tres"]
+const STYLE_PATHS: Array[String] = AnimationCatalog.STYLE_PATHS
 
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
@@ -30,44 +31,10 @@ const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshad
 const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri.gdshader"
 const SAKUGA_ROUNDHOUSE_SHADER := "res://render/shaders/lab/attack_sakuga_roundhouse.gdshader"
 
-const LIGHT_COMBO_CLIPS: Array[StringName] = [
-	&"light_1",
-	&"light_2",
-	&"light_3",
-]
-
 const NATURE_PATHS: Array[String] = [
 	"res://data/natures/ember.tres",
 	"res://data/natures/tide.tres",
 	"res://data/natures/spark.tres",
-]
-
-const ALL_CLIPS: Array[StringName] = [
-	&"light_1",
-	&"light_2",
-	&"light_3",
-	&"launcher",
-	&"guard_break",
-	&"charged_heavy",
-	&"dash_strike",
-	&"weave",
-	&"twin_weave",
-	&"cast_release",
-	&"idle",
-	&"run",
-	&"dash",
-	&"hit",
-	&"death",
-]
-
-const COMBO_CLIPS: Array[StringName] = [
-	&"light_1",
-	&"light_2",
-	&"light_3",
-	&"launcher",
-	&"guard_break",
-	&"charged_heavy",
-	&"dash_strike",
 ]
 
 const RESOLUTION_PRESETS: Array[Vector2i] = [
@@ -106,7 +73,6 @@ var _live_check: CheckBox
 var _mixed_check: CheckBox
 var _combat_status: Label
 var _combat_controls: VBoxContainer
-var _legacy_controls: VBoxContainer
 var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
@@ -127,7 +93,6 @@ var _camera_jolt_enabled: bool = true
 var _foot_dust_enabled: bool = true
 ## Slash arc / smear shaders are off until a better design lands (T-038). Toggle in the FX row.
 var _attack_slash_enabled: bool = false
-var _light_combo_mode: bool = false
 var _prev_attack_progress: float = 0.0
 
 var _body_overlay_mat: ShaderMaterial
@@ -135,8 +100,6 @@ var _arc_shader_mat: ShaderMaterial
 var _replace_shader_mat: ShaderMaterial
 var _saved_surface_mats: Dictionary = {} # instance_id -> Array[Material]
 
-var _combo_loop_enabled: bool = true
-var _combo_index: int = 0
 var _current_clip: StringName = &"light_1"
 var _is_playing: bool = true
 var _playback_speed: float = 0.75
@@ -157,7 +120,6 @@ var _status_style: StyleBoxFlat
 var _shader_option: OptionButton
 var _target_option: OptionButton
 var _model_option: OptionButton
-var _combo_check: CheckBox
 var _play_button: Button
 var _speed_slider: HSlider
 var _speed_value_lbl: Label
@@ -301,8 +263,6 @@ func set_model_mode(mode: int) -> void:
 		_combat_preview.set_enabled(_model_mode == ModelMode.FLUID_COMBAT)
 	if _combat_controls != null:
 		_combat_controls.visible = _model_mode == ModelMode.FLUID_COMBAT
-	if _legacy_controls != null:
-		_legacy_controls.visible = _model_mode != ModelMode.FLUID_COMBAT
 	if _anim_player != null:
 		_anim_player.speed_scale = 0.0 if _model_mode == ModelMode.FLUID_COMBAT else _playback_speed
 	if _speed_slider != null:
@@ -324,14 +284,10 @@ func select_shader_path(res_path: String) -> void:
 				break
 
 
-func play_animation_clip(clip: StringName, disable_combo: bool = true) -> void:
+## Play one clip on the model (leaves live combat). It loops until another clip is chosen.
+func play_animation_clip(clip: StringName) -> void:
 	if _model_mode == ModelMode.FLUID_COMBAT:
 		set_model_mode(ModelMode.SHINOBI_MAGE)
-	if disable_combo:
-		_combo_loop_enabled = false
-		_light_combo_mode = false
-		if _combo_check != null:
-			_combo_check.button_pressed = false
 	_play_clip(clip, true)
 
 
@@ -602,13 +558,9 @@ func _build_linear_thrust_smear_mesh(z_start: float, z_end: float, half_w_start:
 	return st.commit()
 
 
-func activate_wind_step_light_combo_preset() -> void:
+## Set-up for the --capture-dir kick stills (model view, three-quarter angle, roundhouse shader).
+func _prepare_kick_capture() -> void:
 	set_model_mode(ModelMode.SHINOBI_MAGE)
-	_light_combo_mode = true
-	_combo_loop_enabled = true
-	_combo_index = 0
-	if _combo_check != null:
-		_combo_check.button_pressed = true
 	_model_mode = ModelMode.SHINOBI_MAGE
 	if _model_option != null:
 		_model_option.select(_model_mode)
@@ -632,39 +584,6 @@ func activate_wind_step_light_combo_preset() -> void:
 	_apply_target_mode()
 	_populate_shader_dropdown()
 	_rebuild_uniform_inspector()
-	_play_clip(LIGHT_COMBO_CLIPS[0], true, 0.06, 0.0)
-
-
-func activate_sakuga_mae_geri_preset() -> void:
-	set_model_mode(ModelMode.SHINOBI_MAGE)
-	_light_combo_mode = false
-	_combo_loop_enabled = false
-	if _combo_check != null:
-		_combo_check.button_pressed = false
-	_model_mode = ModelMode.SHINOBI_MAGE
-	if _model_option != null:
-		_model_option.select(_model_mode)
-	if _shinobi_instance != null:
-		_shinobi_instance.visible = true
-	if _grunt_dummy != null:
-		_grunt_dummy.visible = false
-	# Three-quarter side angle so crouch, knee chamber, linear kick thrust & cloth whip read cleanly.
-	if model_turntable != null:
-		model_turntable.rotation.y = deg_to_rad(-62.0)
-	_playback_speed = 0.85
-	if _speed_slider != null:
-		_speed_slider.set_value_no_signal(_playback_speed)
-	if _speed_value_lbl != null:
-		_speed_value_lbl.text = "%.2fx" % _playback_speed
-	_target_mode = TargetMode.ATTACK_ARC_ONLY
-	if _target_option != null:
-		_target_option.select(_target_mode)
-	if FileAccess.file_exists(ProjectSettings.globalize_path(SAKUGA_MAE_GERI_SHADER)):
-		_active_shader_path = SAKUGA_MAE_GERI_SHADER
-	_apply_target_mode()
-	_populate_shader_dropdown()
-	_rebuild_uniform_inspector()
-	_play_clip(&"charged_heavy", true)
 
 
 func reload_animations_from_glb() -> bool:
@@ -1115,19 +1034,9 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 			_slash_arc_pivot.position = Vector3(0.0, 1.10, 0.04)
 			_slash_arc_pivot.scale = Vector3(1.06, 1.06, 1.06)
 			sweep_dir = 1.0
-		&"launcher":
-			_slash_arc_pivot.rotation_degrees = Vector3(-18.0, 10.0, -64.0)
-			_slash_arc_pivot.position.y = 1.05
-		&"guard_break":
-			_slash_arc_pivot.rotation_degrees = Vector3(14.0, 0.0, -24.0)
-			_slash_arc_pivot.scale = Vector3(1.18, 1.18, 1.18)
 		&"charged_heavy":
 			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 4.0)
 			_slash_arc_pivot.scale = Vector3(1.22, 1.22, 1.22)
-		&"dash_strike":
-			_slash_arc_pivot.rotation_degrees = Vector3(24.0, 0.0, 8.0)
-			_slash_arc_pivot.position = Vector3(0.0, 0.90, 0.30)
-			_slash_arc_pivot.scale = Vector3(1.15, 1.15, 1.25)
 		_:
 			_slash_arc_pivot.rotation_degrees = Vector3(0.0, 0.0, 0.0)
 			_slash_arc_pivot.position.y = 1.12
@@ -1153,24 +1062,9 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		if _is_playing:
 			_anim_player.speed_scale = _playback_speed
 			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
-			# Smooth SLERP combo chaining without seek() pops:
-			# transition cleanly as the kicking foot plants (0.85) into the next kick's rotational coil.
-			if _light_combo_mode and _combo_loop_enabled:
-				if _current_clip == &"light_1" and _attack_progress >= 0.85:
-					_combo_index = 1
-					_play_clip(&"light_2", false, 0.13)
-				elif _current_clip == &"light_2" and _attack_progress >= 0.85:
-					_combo_index = 2
-					_play_clip(&"light_3", false, 0.13)
-				elif not _anim_player.is_playing():
-					_combo_index = 0
-					_play_clip(&"light_1", false, 0.12)
-			elif not _anim_player.is_playing():
-				if _combo_loop_enabled:
-					_combo_index = (_combo_index + 1) % COMBO_CLIPS.size()
-					_play_clip(COMBO_CLIPS[_combo_index], true)
-				else:
-					_play_clip(_current_clip, true)
+			# The chosen clip repeats so it can be watched (live combat chains moves for real).
+			if not _anim_player.is_playing():
+				_play_clip(_current_clip, true)
 		else:
 			_anim_player.speed_scale = 0.0
 	else:
@@ -1365,55 +1259,7 @@ func _build_lab_ui() -> void:
 		_nature_buttons.append(nb)
 
 	_build_combat_controls(l_vbox)
-	_legacy_controls = VBoxContainer.new()
-	l_vbox.add_child(_legacy_controls)
-	_legacy_controls.add_child(HSeparator.new())
-	_legacy_controls.add_child(_make_section_title("LEGACY PRESETS & ALL EXPORTED CLIPS"))
-
-	var preset_row := HBoxContainer.new()
-	preset_row.add_theme_constant_override("separation", 5)
-	_legacy_controls.add_child(preset_row)
-	var combo_btn := _make_button("Wind Step X-X-X", Color(0.28, 0.20, 0.14, 0.96))
-	combo_btn.pressed.connect(activate_wind_step_light_combo_preset)
-	preset_row.add_child(combo_btn)
-	var maegeri_btn := _make_button("Mae Geri", Color(0.24, 0.18, 0.14, 0.96))
-	maegeri_btn.pressed.connect(activate_sakuga_mae_geri_preset)
-	preset_row.add_child(maegeri_btn)
-	var reload_anim_btn := _make_button("GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
-	reload_anim_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	reload_anim_btn.pressed.connect(reload_animations_from_glb)
-	preset_row.add_child(reload_anim_btn)
-
-	_combo_check = CheckBox.new()
-	_combo_check.text = "Auto-Cycle Attack Combo Loop"
-	_combo_check.button_pressed = _combo_loop_enabled
-	_combo_check.focus_mode = Control.FOCUS_NONE
-	_combo_check.add_theme_font_size_override("font_size", 13)
-	_combo_check.toggled.connect(func(on: bool) -> void:
-		_combo_loop_enabled = on
-		if on:
-			_play_clip(COMBO_CLIPS[_combo_index], true)
-	)
-	_legacy_controls.add_child(_combo_check)
-
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	_legacy_controls.add_child(grid)
-
-	_anim_buttons.clear()
-	for clip: StringName in _anim_player.get_animation_list():
-		if clip == &"RESET":
-			continue
-		var is_attack: bool = COMBO_CLIPS.has(clip)
-		var bg: Color = Color(0.24, 0.16, 0.14, 0.95) if is_attack else Color(0.12, 0.15, 0.24, 0.95)
-		var ab := _make_button(String(clip), bg)
-		ab.add_theme_font_size_override("font_size", 11)
-		var captured_clip: StringName = clip
-		ab.pressed.connect(func() -> void: play_animation_clip(captured_clip, true))
-		grid.add_child(ab)
-		_anim_buttons[clip] = ab
+	_build_animation_list(l_vbox)
 
 	l_vbox.add_child(HSeparator.new())
 	l_vbox.add_child(_make_section_title("PLAYBACK & CAMERA"))
@@ -1807,7 +1653,7 @@ func _run_capture_sequence() -> void:
 		get_tree().quit(0)
 		return
 
-	activate_wind_step_light_combo_preset()
+	_prepare_kick_capture()
 	_is_playing = false
 
 	var beats: Array[Dictionary] = [
@@ -1847,10 +1693,46 @@ func _wait_frames(count: int) -> void:
 func _is_live_combat() -> bool:
 	return _model_mode == ModelMode.FLUID_COMBAT and _combat_preview != null and _combat_preview.live_controls
 
+## T-068: the ANIMATIONS list, always visible. One button row per AnimationCatalog section
+## (base clips, then each style's moves), plus a GLB reload. Clicking plays the clip on the model.
+func _build_animation_list(parent: VBoxContainer) -> void:
+	parent.add_child(HSeparator.new())
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 5)
+	parent.add_child(header)
+	var title: Label = _make_section_title("ANIMATIONS")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var reload_anim_btn := _make_button("GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
+	reload_anim_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	reload_anim_btn.pressed.connect(reload_animations_from_glb)
+	header.add_child(reload_anim_btn)
+	_anim_buttons.clear()
+	for section: Dictionary in AnimationCatalog.sections():
+		var label := Label.new()
+		label.text = String(section["title"])
+		label.add_theme_font_size_override("font_size", 11)
+		label.modulate = Color(0.72, 0.78, 0.9, 0.9)
+		parent.add_child(label)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 4)
+		parent.add_child(grid)
+		var is_base: bool = section["title"] == "Base"
+		for clip: StringName in section["clips"]:
+			var bg: Color = Color(0.12, 0.15, 0.24, 0.95) if is_base else Color(0.24, 0.16, 0.14, 0.95)
+			var ab := _make_button(String(clip), bg)
+			ab.add_theme_font_size_override("font_size", 11)
+			ab.disabled = _anim_player == null or not _anim_player.has_animation(clip)
+			ab.tooltip_text = "" if not ab.disabled else "Not in the GLB yet: re-export the Ronin"
+			var captured_clip: StringName = clip
+			ab.pressed.connect(func() -> void: play_animation_clip(captured_clip))
+			grid.add_child(ab)
+			_anim_buttons[clip] = ab
+
+
 func activate_fluid_combat_preset() -> void:
-	_light_combo_mode = false
-	_combo_loop_enabled = false
-	_combo_check.set_pressed_no_signal(false)
 	model_turntable.rotation.y = 0.0
 	_combat_yaw = 0.0
 	_combat_preview.player.control_yaw = 0.0

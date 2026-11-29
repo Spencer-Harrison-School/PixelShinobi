@@ -192,6 +192,8 @@ func _physics_process(delta: float) -> void:
 			desired = heading * move_speed
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
+				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
+				animator.set_locomotion_speed(Vector2(velocity.x, velocity.z).length())
 		State.DASH:
 			var step_time: float = minf(delta, _dash_remaining)
 			var speed: float = dash_distance / maxf(dash_duration, 0.001)

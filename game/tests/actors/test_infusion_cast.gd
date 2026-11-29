@@ -124,7 +124,7 @@ func test_infused_ground_patch_is_grounded_despite_elevated_hand_contact() -> vo
 	enemy.definition = preload("res://data/enemies/grunt.tres")
 	world.add_child(enemy)
 	enemy.set_physics_process(false)
-	var move: TaijutsuMove = preload("res://data/taijutsu/wing_chun.tres").moves[0]
+	var move: TaijutsuMove = preload("res://data/taijutsu/gentle_palm.tres").moves[0]
 	player.infusion.activate(player.nature, InfusionDef.new())
 	MeleeHitbox.deliver_move_hit(move, player.nature, enemy, Vector3.RIGHT, player, world, Vector3(0.2, 1.3, 0.4), player.infusion)
 	var patches: Array[Node] = get_tree().get_nodes_in_group(&"ground_effects")

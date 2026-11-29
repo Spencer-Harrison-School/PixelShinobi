@@ -3,3 +3,6 @@ reference/crops/
 review/_tmp.png
 __pycache__/
 review/draft.png
+# T-059: the human's locomotion key-frame sheets. Kept local until the human confirms they can be committed.
+reference/locomotion/*.webp
+reference/locomotion/*.png

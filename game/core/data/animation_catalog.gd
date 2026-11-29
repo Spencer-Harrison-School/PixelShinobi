@@ -1,0 +1,48 @@
+class_name AnimationCatalog
+extends RefCounted
+## The player clips we work on (T-068): the base clips plus every move of the combat styles in
+## use. The shader lab lists exactly these, and a test checks the GLB holds exactly these plus the
+## review-only mocap clips, so the list can't drift from what the exporter bakes.
+## Add a style by adding its path here; its moves' clips join the list automatically.
+
+const BASE_CLIPS: Array[StringName] = [
+	&"idle", &"run", &"dash", &"weave", &"twin_weave", &"cast_release", &"hit", &"death",
+]
+const STYLE_PATHS: Array[String] = [
+	"res://data/taijutsu/wind_step.tres",
+	"res://data/taijutsu/gentle_palm.tres",
+]
+## Review-only clips (motion-capture references for the review overlay); not gameplay clips.
+const REVIEW_PREFIX: String = "mocap_"
+
+
+static func styles() -> Array[TaijutsuStyle]:
+	var out: Array[TaijutsuStyle] = []
+	for path: String in STYLE_PATHS:
+		out.append(load(path) as TaijutsuStyle)
+	return out
+
+
+## [{"title": String, "clips": Array[StringName]}], base first, then one section per style.
+static func sections() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"title": "Base", "clips": BASE_CLIPS.duplicate()}]
+	for style: TaijutsuStyle in styles():
+		var clips: Array[StringName] = []
+		for move: TaijutsuMove in style.moves:
+			if not clips.has(move.animation):
+				clips.append(move.animation)
+		out.append({"title": style.display_name, "clips": clips})
+	return out
+
+
+static func all_clips() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for section: Dictionary in sections():
+		for clip: StringName in section["clips"]:
+			if not out.has(clip):
+				out.append(clip)
+	return out
+
+
+static func is_review_clip(clip: StringName) -> bool:
+	return String(clip).begins_with(REVIEW_PREFIX)

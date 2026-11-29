@@ -128,7 +128,7 @@ func _build_ui() -> void:
 	var styles := OptionButton.new()
 	_style_picker = styles
 	styles.add_item("Wind Step — kicks")
-	styles.add_item("Flowing Hands — Wing Chun inspired")
+	styles.add_item("Gentle Palm — palms")
 	styles.item_selected.connect(set_style)
 	panel.add_child(styles)
 	move_picker = OptionButton.new()
@@ -205,7 +205,7 @@ func _build_ui() -> void:
 
 func set_style(index: int) -> void:
 	_style_picker.select(index)
-	_style = load("res://data/taijutsu/wing_chun.tres" if index == 1 else "res://data/taijutsu/wind_step.tres") as TaijutsuStyle
+	_style = load("res://data/taijutsu/gentle_palm.tres" if index == 1 else "res://data/taijutsu/wind_step.tres") as TaijutsuStyle
 	player.set_taijutsu_style(_style)
 	move_picker.clear()
 	move_picker.add_item("Live combat")
