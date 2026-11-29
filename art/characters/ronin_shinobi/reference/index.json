@@ -1,0 +1,30 @@
+{
+  "_comment": "Named crops of the concept sheets (T-048). Rects are [x0, y0, x1, y1] in source pixels, top-left origin. crop_references.py writes crops/<name>.png and the silhouette masks.",
+  "sheets": {"master": "sheet_master.webp", "natures": "sheet_natures.webp"},
+  "crops": {
+    "full_three_quarter": {"sheet": "master", "rect": [745, 10, 1175, 1070], "parts": ["all"]},
+    "turn_front": {"sheet": "master", "rect": [1262, 12, 1424, 318], "parts": ["all"], "view": "front"},
+    "turn_side": {"sheet": "master", "rect": [1282, 344, 1404, 630], "parts": ["all"], "view": "side"},
+    "turn_back": {"sheet": "master", "rect": [1252, 652, 1428, 1010], "parts": ["all"], "view": "back"},
+    "portrait": {"sheet": "master", "rect": [0, 0, 292, 292], "parts": ["hood", "mask", "hair", "scarf", "shoulder_armour"]},
+    "detail_hood_lacing": {"sheet": "master", "rect": [28, 630, 142, 714], "parts": ["hood_lacing"]},
+    "detail_shoulder_plate": {"sheet": "master", "rect": [144, 630, 257, 714], "parts": ["shoulder_armour"]},
+    "detail_chest_wrap": {"sheet": "master", "rect": [259, 630, 372, 714], "parts": ["mid_robe", "chest_wraps"]},
+    "detail_rope_belt": {"sheet": "master", "rect": [376, 630, 495, 714], "parts": ["obi", "rope", "knot"]},
+    "detail_fabric_pattern": {"sheet": "master", "rect": [498, 630, 614, 714], "parts": ["outer_robe", "pattern"]},
+    "detail_cloth_edge": {"sheet": "master", "rect": [616, 630, 732, 714], "parts": ["outer_robe", "fray"]},
+    "detail_forearm_guard": {"sheet": "master", "rect": [24, 748, 139, 848], "parts": ["forearm_guard", "arm_bindings"]},
+    "detail_shin_wrap": {"sheet": "master", "rect": [142, 748, 254, 848], "parts": ["shin_guard", "leg_bindings"]},
+    "detail_tabi_side": {"sheet": "master", "rect": [256, 748, 368, 848], "parts": ["tabi"]},
+    "detail_tabi_sole": {"sheet": "master", "rect": [370, 748, 450, 848], "parts": ["tabi"]},
+    "layers_exploded": {"sheet": "master", "rect": [452, 760, 664, 878], "parts": ["all"]},
+    "hands": {"sheet": "master", "rect": [14, 905, 336, 1000], "parts": ["gloves", "hands"]},
+    "feet": {"sheet": "master", "rect": [338, 905, 492, 1000], "parts": ["tabi"]},
+    "cloth_studies": {"sheet": "master", "rect": [496, 900, 748, 1022], "parts": ["motion"]},
+    "palette": {"sheet": "master", "rect": [14, 1040, 474, 1076], "parts": ["materials"]},
+    "natures_variants": {"sheet": "natures", "rect": [644, 60, 1536, 612], "parts": ["natures"]},
+    "natures_details": {"sheet": "natures", "rect": [660, 640, 1536, 940], "parts": ["natures"]},
+    "natures_palettes": {"sheet": "natures", "rect": [660, 944, 1536, 1024], "parts": ["natures"]},
+    "natures_layers": {"sheet": "natures", "rect": [250, 286, 640, 432], "parts": ["all"]}
+  }
+}
