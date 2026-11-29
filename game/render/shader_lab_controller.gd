@@ -1855,17 +1855,22 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 		if _combat_preview != null and _combat_preview.player != null:
 			_combat_preview.player.acceleration = value
 		_accel_value_lbl.text = "%.0f" % value)
-	var infusion_row := HBoxContainer.new()
-	_combat_controls.add_child(infusion_row)
-	var prepare: Button = _make_button("Prepare ← ↑ →", Color(0.13, 0.25, 0.28))
-	prepare.pressed.connect(func() -> void: _combat_preview.prepare_infusion())
-	infusion_row.add_child(prepare)
-	var cast: Button = _make_button("Cast [RB / E]", Color(0.26, 0.19, 0.32))
-	cast.pressed.connect(func() -> void: _combat_preview.player.cast_prepared_jutsu())
-	infusion_row.add_child(cast)
-	var clear: Button = _make_button("Clear preparation [Back / Backspace]", Color(0.18, 0.20, 0.25))
-	clear.pressed.connect(func() -> void: _combat_preview.player.clear_preparation())
-	_combat_controls.add_child(clear)
+	var jutsu_row := HBoxContainer.new()
+	_combat_controls.add_child(jutsu_row)
+	var cast_wall: Button = _make_button("Wall [LB / Q]", Color(0.16, 0.24, 0.30))
+	cast_wall.pressed.connect(func() -> void: _combat_preview.player.cast_jutsu_slot(0))
+	jutsu_row.add_child(cast_wall)
+	var cast_inf: Button = _make_button("Infuse [RB / E]", Color(0.26, 0.19, 0.32))
+	cast_inf.pressed.connect(func() -> void: _combat_preview.cast_infusion())
+	jutsu_row.add_child(cast_inf)
+	var word_row := HBoxContainer.new()
+	_combat_controls.add_child(word_row)
+	var weave_btn: Button = _make_button("Weave Word", Color(0.13, 0.25, 0.28))
+	weave_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(false))
+	word_row.add_child(weave_btn)
+	var twin_btn: Button = _make_button("Twin Empower", Color(0.32, 0.16, 0.22))
+	twin_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(true))
+	word_row.add_child(twin_btn)
 	var reset: Button = _make_button("Reset combat stage", Color(0.16, 0.24, 0.20))
 	reset.pressed.connect(func() -> void: _combat_preview.reset())
 	_combat_controls.add_child(reset)
@@ -1874,7 +1879,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_combat_controls.add_child(_combat_status)
 	_live_hint = _make_small_label("WASD / L-stick move · Mouse / R-stick aim
 LMB/X light · RMB/Y heavy · Space/A dodge
-Shift/RT + arrows/stick weave · RB/E cast
+LB/Q Wall · RB/E Infuse · Shift/RT (+Ctrl/LT) Weave Word
 Alt+left drag orbit · P pauses · scroll zooms")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_combat_controls.add_child(_live_hint)
@@ -1884,9 +1889,12 @@ func _update_combat_ui() -> void:
 		return
 	var player: PlayerController = _combat_preview.player
 	var move: TaijutsuMove = player.taijutsu.current_move
+	var word_text: String = "none"
+	if player.chakra_word.is_active():
+		word_text = "%s%s %.1fs" % [player.chakra_word.active_word.display_name, " [EMP]" if player.chakra_word.empowered else "", player.chakra_word.remaining]
 	_combat_status.text = "Move: %s · %s
 Chakra %.0f · contacts %d
-Prepared: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, player.prepared_jutsu.display_name if player.prepared_jutsu != null else "none", player.infusion.remaining]
+Word: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, word_text, player.infusion.remaining]
 
 func _physics_process(_delta: float) -> void:
 	if _combat_preview == null or _model_mode != ModelMode.FLUID_COMBAT:
@@ -1951,8 +1959,7 @@ func _run_fluid_capture_sequence(directory: String) -> void:
 	_combat_preview.set_live_controls(false)
 	_live_check.set_pressed_no_signal(false)
 	_combat_preview.reset()
-	_combat_preview.prepare_infusion()
-	_combat_preview.player.cast_prepared_jutsu()
+	_combat_preview.cast_infusion()
 	_combat_preview.inspect_move(_combat_preview.style.moves[0])
 	_move_option.select(1)
 	_combat_preview.scrub(0.42)

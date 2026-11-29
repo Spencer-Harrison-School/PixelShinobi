@@ -79,20 +79,18 @@ func test_grunt_attack_uses_hit_format() -> void:
 	assert_true(Hit.statuses_of(hits[0]) is Array)
 
 
-func test_ember_bullet_hits_grunt_and_leaves_fire_patch() -> void:
-	var g := _grunt(Vector3(0, 0, -4))
+func test_ember_wall_hits_grunt_and_burns() -> void:
 	var spawner := JutsuSpawner.new()
 	spawner.world = world
 	world.add_child(spawner)
-	var cast := JutsuCast.create(load("res://data/jutsu/bullet.tres"), ember)
+	var cast := JutsuCast.create(load("res://data/jutsu/wall.tres"), ember)
 	cast.aim = Vector3.FORWARD
-	var shape := spawner.spawn(cast) as BulletShape
-	await wait_until(func() -> bool: return not is_instance_valid(shape) or shape.is_done(), 2.0)
-	await wait_physics_frames(2)
+	var shape := spawner.spawn(cast) as WallShape
+	var g := _grunt(shape.global_position + Vector3(0, 0, -0.5))
+	await wait_physics_frames(4)
 	assert_true(is_instance_valid(g))
 	assert_lt(g.health, def.max_health)
 	assert_true(g.has_status(StatusSet.BURNING))
-	assert_eq(world.get_children().filter(func(n: Node) -> bool: return n is GroundPatch).size(), 1)
 
 
 func test_lethal_burn_kills_once() -> void:

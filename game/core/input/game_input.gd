@@ -8,8 +8,9 @@ extends RefCounted
 const DASH := &"dash"
 const LIGHT := &"light"
 const HEAVY := &"heavy"
-const CAST_PREPARED := &"cast_prepared"
-const CLEAR_PREPARED := &"clear_prepared"
+## Static-button equipped jutsu slots (T-072: 2 active slots on LB/RB and Q/1, E/2).
+const JUTSU_1 := &"jutsu_1"
+const JUTSU_2 := &"jutsu_2"
 ## Keyboard stand-ins for the triggers: Shift = RT (weave), Ctrl = LT (twin weave, together with Shift).
 const WEAVE_KEY := &"weave_key"
 const TWIN_KEY := &"twin_key"
@@ -29,8 +30,8 @@ static func ensure_actions() -> void:
 	_add(DASH, [_joy(JOY_BUTTON_A), _key(KEY_SPACE)])
 	_add(LIGHT, [_joy(JOY_BUTTON_X), _mouse(MOUSE_BUTTON_LEFT)])
 	_add(HEAVY, [_joy(JOY_BUTTON_Y), _mouse(MOUSE_BUTTON_RIGHT)])
-	_add(CAST_PREPARED, [_joy(JOY_BUTTON_RIGHT_SHOULDER), _key(KEY_E)])
-	_add(CLEAR_PREPARED, [_joy(JOY_BUTTON_BACK), _key(KEY_BACKSPACE)])
+	_add(JUTSU_1, [_joy(JOY_BUTTON_LEFT_SHOULDER), _key(KEY_Q), _key(KEY_1)])
+	_add(JUTSU_2, [_joy(JOY_BUTTON_RIGHT_SHOULDER), _key(KEY_E), _key(KEY_2)])
 	_add(WEAVE_KEY, [_key(KEY_SHIFT)])
 	_add(TWIN_KEY, [_key(KEY_CTRL)])
 	_add(SIGN_UP, [_key(KEY_UP)])

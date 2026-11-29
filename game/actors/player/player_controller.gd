@@ -2,10 +2,13 @@ class_name PlayerController
 extends CharacterBody3D
 ## Unsnapped simulation body with explicit combat state machine:
 ## MOVE, DASH, ATTACK, WEAVE, TWIN_WEAVE, HIT_STUN, DEAD.
-## Integrates Wind Step taijutsu, ChakraBar, WeaveInput -> JutsuMatcher -> JutsuSpawner,
-## all 15 T-018 Shinobi animations, nature recoloring, and overhead weave sign display.
+## Integrates taijutsu, ChakraBar, static-button jutsu casting (LB/RB, Q/E, 1/2),
+## WeaveInput -> ChakraWordMatcher -> ChakraWordState nature buffs,
+## Shinobi animations, nature recoloring, and overhead weave sign display.
 
 enum State { MOVE, DASH, ATTACK, WEAVE, TWIN_WEAVE, HIT_STUN, DEAD }
+
+const MAX_ACTIVE_JUTSU_SLOTS := 2
 
 signal state_changed(new_state: State, previous_state: State)
 signal dash_started
@@ -20,8 +23,11 @@ signal move_started(move: TaijutsuMove)
 signal move_hit(move: TaijutsuMove, target: Node3D, chakra_gain: float)
 signal confirmed_contact(event: Dictionary)
 signal jutsu_cast_succeeded(jutsu: JutsuDef, cast: JutsuCast)
+signal jutsu_slot_cast(slot_index: int, jutsu: JutsuDef)
 signal jutsu_fizzled(weave: WeaveResult, reason: StringName)
-signal prepared_changed(jutsu: JutsuDef)
+signal chakra_word_changed(word: ChakraWordDef, empowered: bool, remaining: float, duration: float)
+signal chakra_word_activated(word: ChakraWordDef, empowered: bool)
+signal available_chakra_words_changed(words: Array[ChakraWordDef])
 signal infusion_changed(remaining: float)
 signal died
 
@@ -52,6 +58,13 @@ signal died
 	preload("res://data/jutsu/wall.tres"),
 	preload("res://data/jutsu/infusion.tres"),
 ]
+@export var chakra_word_library: Array[ChakraWordDef] = [
+	preload("res://data/chakra_words/ember_detonation.tres"),
+	preload("res://data/chakra_words/tide_abyssal_cleave.tres"),
+	preload("res://data/chakra_words/spark_volt_velocity.tres"),
+	preload("res://data/chakra_words/stone_iron_bastion.tres"),
+	preload("res://data/chakra_words/gale_rending_squall.tres"),
+]
 @export var jutsu_rank: int = 1
 @export var enable_player_input: bool = true
 
@@ -70,10 +83,12 @@ var aim: Vector3 = Vector3.FORWARD
 var is_dashing: bool = false
 
 var infusion: InfusionState = InfusionState.new()
-var prepared_jutsu: JutsuDef
+var chakra_word: ChakraWordState = ChakraWordState.new()
 var _casting: bool = false
 var _limb_trail: MeshInstance3D
 var _trail_timer: float = 0.0
+var _buff_aura_mesh: MeshInstance3D
+var _buff_aura_mat: StandardMaterial3D
 var chakra_bar: ChakraBar = ChakraBar.new()
 var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
 
@@ -109,6 +124,10 @@ var _slash_duration: float = 0.12
 func _ready() -> void:
 	GameInput.ensure_actions()
 	infusion.changed.connect(func(remaining: float) -> void: infusion_changed.emit(remaining))
+	chakra_word.changed.connect(func(word: ChakraWordDef, empowered: bool, remaining: float, duration: float) -> void:
+		chakra_word_changed.emit(word, empowered, remaining, duration))
+	chakra_word.activated.connect(func(word: ChakraWordDef, empowered: bool) -> void:
+		chakra_word_activated.emit(word, empowered))
 	health = maxf(1.0, max_health)
 
 	chakra_bar.changed.connect(func(cur: float, maximum: float) -> void: chakra_changed.emit(cur, maximum))
@@ -138,10 +157,12 @@ func _ready() -> void:
 	_feedback.profile = feedback_profile
 	add_child(_feedback)
 	_build_slash_vfx()
+	_build_buff_aura_vfx()
 	set_nature(nature)
 	health_changed.emit(health, max_health)
 	chakra_changed.emit(chakra_bar.current, chakra_bar.maximum)
 	carried_jutsu_changed.emit(carried_jutsu)
+	available_chakra_words_changed.emit(available_chakra_words())
 	if animator != null:
 		animator.play_locomotion(false)
 
@@ -167,6 +188,7 @@ func _physics_process(delta: float) -> void:
 func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
+	_update_buff_aura_vfx(delta)
 	if state == State.DEAD:
 		if animator != null:
 			animator.tick(delta)
@@ -181,6 +203,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
 	chakra_bar.advance(delta)
 	infusion.advance(delta)
+	chakra_word.advance(delta)
 
 	if enable_player_input:
 		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -201,14 +224,15 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		return
 
 	_update_attack_context()
-	taijutsu.advance(delta)
+	taijutsu.advance(delta * chakra_word.attack_speed_multiplier())
 
 	var desired: Vector3 = Vector3.ZERO
+	var speed_mult: float = chakra_word.move_speed_multiplier()
 	match state:
 		State.MOVE:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = heading * move_speed
+			desired = heading * move_speed * speed_mult
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
@@ -231,7 +255,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		State.WEAVE:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = heading * move_speed * weave_move_scale
+			desired = heading * move_speed * weave_move_scale * speed_mult
 			if animator != null:
 				animator.update_weave_locomotion(not heading.is_zero_approx(), Vector2(velocity.x, velocity.z).length())
 		State.TWIN_WEAVE:
@@ -261,10 +285,11 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 func set_nature(new_nature: Nature) -> void:
 	if nature != new_nature:
 		infusion.clear()
+		chakra_word.clear()
 	nature = new_nature
 	if animator != null and nature != null:
 		animator.apply_nature(nature)
-	var eff_col: Color = Color(0.7, 0.75, 0.8)
+	var eff_col: Color = nature.effect_color if nature != null else Color(0.7, 0.75, 0.8)
 	if overhead_weave != null:
 		overhead_weave.set_effect_color(eff_col)
 	if _slash_mat != null:
@@ -272,13 +297,27 @@ func set_nature(new_nature: Nature) -> void:
 		_slash_mat.emission_color = eff_col
 	if nature != null:
 		nature_changed.emit(nature)
+	available_chakra_words_changed.emit(available_chakra_words())
+
+
+func available_chakra_words() -> Array[ChakraWordDef]:
+	return ChakraWordMatcher.words_for_nature(nature, chakra_word_library)
 
 
 func set_carried_jutsu(list: Array[JutsuDef]) -> void:
-	carried_jutsu = list.slice(0, 4)
-	if prepared_jutsu != null and not carried_jutsu.has(prepared_jutsu):
-		clear_preparation()
+	carried_jutsu = list.slice(0, MAX_ACTIVE_JUTSU_SLOTS)
 	carried_jutsu_changed.emit(carried_jutsu)
+
+
+func heal(amount: float) -> float:
+	if state == State.DEAD or not is_finite(amount) or amount <= 0.0:
+		return 0.0
+	var before: float = health
+	health = minf(max_health, health + amount)
+	var gained: float = health - before
+	if gained > 0.0:
+		health_changed.emit(health, max_health)
+	return gained
 
 
 func apply_style_profile(profile: VisualStyleProfile) -> void:
@@ -332,19 +371,20 @@ func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD or is_invulnerable():
 		return
 	clear_impact_slowdown()
-	var dmg: float = Hit.damage_of(hit)
+	var dmg: float = Hit.damage_of(hit) * chakra_word.damage_taken_multiplier()
 	if is_finite(dmg) and dmg > 0.0:
 		health = maxf(0.0, health - dmg)
 		health_changed.emit(health, max_health)
 
 	var kb: Vector3 = Hit.knockback_of(hit)
 	if kb.is_finite():
-		_impulse += Vector3(kb.x, 0.0, kb.z)
+		var kb_scale: float = 0.45 if chakra_word.has_poise_armor() else 1.0
+		_impulse += Vector3(kb.x, 0.0, kb.z) * kb_scale
 
 	if health <= 0.0:
 		_end_weave_state(true)
-		clear_preparation()
 		infusion.clear()
+		chakra_word.clear()
 		taijutsu.cancel_all()
 		is_dashing = false
 		_set_state(State.DEAD)
@@ -355,9 +395,11 @@ func take_hit(hit: Dictionary) -> void:
 		died.emit()
 		return
 
-	# Damage breaks twin weave; armored taijutsu swings resist hit-stun.
+	# Earth's Iron Bastion poise armor resists hit-stun (twin weave still breaks on hit).
 	if state == State.WEAVE or state == State.TWIN_WEAVE:
 		_end_weave_state(true)
+	if chakra_word.has_poise_armor():
+		return
 	taijutsu.cancel_all()
 	is_dashing = false
 	_hit_stun_remaining = hit_stun_duration
@@ -389,44 +431,45 @@ func trigger_heavy_release() -> bool:
 	return false
 
 
-## Fixed recipes prepare now; T-028 can feed recognized hand signs into this API.
-func resolve_weave_result(result: WeaveResult) -> JutsuMatcher.Result:
+## Resolves a finished hand-sign weave against the active nature's Chakra Words (T-072).
+## Single weave activates the standard buff; Twin weave activates the Empowered tier.
+func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 	_end_weave_state(false)
-	var matched: JutsuMatcher.Result = JutsuMatcher.match_weave(result, carried_jutsu)
+	var matched: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(result, available_chakra_words())
 	if state == State.DEAD or state == State.HIT_STUN or _casting:
-		return JutsuMatcher.Result.new()
-	if prepared_jutsu != null:
-		# Existing preparation is explicit and cannot be overwritten by another weave.
-		return JutsuMatcher.Result.new()
+		return ChakraWordMatcher.Result.new()
 	match matched.outcome:
-		JutsuMatcher.Outcome.MATCH:
-			prepared_jutsu = matched.jutsu
-			if weave_input != null:
-				_sync_weave_lock()
-			prepared_changed.emit(prepared_jutsu)
-		JutsuMatcher.Outcome.FIZZLE:
+		ChakraWordMatcher.Outcome.MATCH:
+			chakra_word.activate(matched.word, nature, matched.empowered)
+			if animator != null:
+				animator.play_cast_release()
+			if overhead_weave != null:
+				overhead_weave.flash_cast()
+		ChakraWordMatcher.Outcome.FIZZLE:
 			chakra_bar.fizzle()
 			if overhead_weave != null:
 				overhead_weave.flash_fizzle()
 			jutsu_fizzled.emit(result, &"wrong_recipe")
-		JutsuMatcher.Outcome.NONE:
+		ChakraWordMatcher.Outcome.NONE:
 			if overhead_weave != null:
 				overhead_weave.cancel_weave()
 	return matched
 
-func clear_preparation() -> void:
-	if _casting:
-		return
-	prepared_jutsu = null
-	if weave_input != null:
-		_sync_weave_lock()
-	prepared_changed.emit(null)
 
-func cast_prepared_jutsu() -> bool:
-	if _casting or prepared_jutsu == null or state != State.MOVE or taijutsu.is_attacking():
+## Static-button jutsu casting (T-072): spends chakra and casts carried_jutsu[slot_index] immediately.
+## Can cancel taijutsu recovery for snappy weaving between melee and jutsu.
+func cast_jutsu_slot(slot_index: int) -> bool:
+	if _casting or slot_index < 0 or slot_index >= mini(carried_jutsu.size(), MAX_ACTIVE_JUTSU_SLOTS):
 		return false
-	var jutsu: JutsuDef = prepared_jutsu
-	if not carried_jutsu.has(jutsu) or jutsu_spawner == null or jutsu.shape_scene == null:
+	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH or state == State.WEAVE or state == State.TWIN_WEAVE:
+		return false
+	if state == State.ATTACK:
+		if not taijutsu.can_cancel():
+			return false
+		taijutsu.cancel_all()
+		_set_state(State.MOVE)
+	var jutsu: JutsuDef = carried_jutsu[slot_index]
+	if jutsu == null or jutsu_spawner == null or jutsu.shape_scene == null:
 		return false
 	if jutsu.infusion != null and not jutsu.infusion.is_valid():
 		return false
@@ -437,6 +480,9 @@ func cast_prepared_jutsu() -> bool:
 	cast.aim = aim
 	cast.origin = global_position + Vector3.UP * 0.9
 	cast.caster = self
+	if chakra_word.is_active():
+		cast.chakra_word = chakra_word.active_word
+		cast.chakra_word_empowered = chakra_word.empowered
 	var shape: Node3D = jutsu_spawner.build(cast)
 	if shape == null:
 		return false
@@ -445,40 +491,37 @@ func cast_prepared_jutsu() -> bool:
 		shape.free()
 		_casting = false
 		return false
-	# Consume before scene activation/signals, preventing a reentrant double cast.
-	prepared_jutsu = null
-	if weave_input != null:
-		_sync_weave_lock()
-	prepared_changed.emit(null)
 	jutsu_spawner.spawn_built(shape, cast)
 	if animator != null:
 		animator.play_cast_release()
-	if overhead_weave != null:
-		overhead_weave.flash_cast()
+	jutsu_slot_cast.emit(slot_index, jutsu)
 	jutsu_cast_succeeded.emit(jutsu, cast)
 	_casting = false
 	return true
 
+
 func activate_infusion(cast_nature: Nature, definition: InfusionDef) -> bool:
 	return infusion.activate(cast_nature, definition)
 
-## Explicit input priority (T-060):
+
+## Explicit input priority (T-060 / T-072):
 ## 1. Lockouts (DEAD, HIT_STUN) block all actions.
 ## 2. Defensive cancel: DASH beats cast, weave, light, and heavy (cancels startup/active/recovery/hit-stop).
-## 3. Prepared jutsu: CLEAR_PREPARED and CAST_PREPARED (beats starting a melee strike).
-## 4. Active WEAVE / TWIN_WEAVE / DASH lock out melee presses.
+## 3. Active WEAVE / TWIN_WEAVE / DASH lock out jutsu & melee presses.
+## 4. Static-button jutsu slots: JUTSU_1 (LB/Q/1) > JUTSU_2 (RB/E/2) beat melee strikes.
 ## 5. Offense: LIGHT > HEAVY (at most one melee action registers per tick).
 func _poll_combat_inputs() -> void:
 	if Input.is_action_just_pressed(GameInput.DASH):
 		if start_dash():
 			return
-	if Input.is_action_just_pressed(GameInput.CLEAR_PREPARED):
-		clear_preparation()
-	if Input.is_action_just_pressed(GameInput.CAST_PREPARED):
-		if cast_prepared_jutsu():
-			return
 	if state == State.WEAVE or state == State.TWIN_WEAVE or state == State.DASH or state == State.HIT_STUN:
 		return
+	if Input.is_action_just_pressed(GameInput.JUTSU_1):
+		if cast_jutsu_slot(0):
+			return
+	if Input.is_action_just_pressed(GameInput.JUTSU_2):
+		if cast_jutsu_slot(1):
+			return
 	if Input.is_action_just_pressed(GameInput.LIGHT):
 		trigger_light_attack()
 		return
@@ -538,6 +581,8 @@ func _check_melee_hits() -> void:
 		_hit_targets_this_swing[tid] = true
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
 		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion)
+		if chakra_word.is_active():
+			ChakraWordEffects.on_attack_hit(chakra_word, move.damage, target, position, _strike_aim, self, get_parent())
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
@@ -617,8 +662,6 @@ func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 
 
 func _on_weave_started(mode: int) -> void:
-	if prepared_jutsu != null:
-		return
 	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH:
 		return
 	taijutsu.cancel_all()
@@ -862,6 +905,44 @@ func _update_limb_trail(delta: float) -> void:
 	if _limb_trail.visible and animator != null:
 		_limb_trail.global_position = animator.strike_position(taijutsu.current_move.striking_bone)
 
+func _build_buff_aura_vfx() -> void:
+	_buff_aura_mesh = MeshInstance3D.new()
+	_buff_aura_mesh.name = "ChakraWordAuraVFX"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.62
+	torus.outer_radius = 0.74
+	torus.rings = 24
+	torus.ring_segments = 6
+	_buff_aura_mesh.mesh = torus
+	_buff_aura_mat = StandardMaterial3D.new()
+	_buff_aura_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_buff_aura_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_buff_aura_mat.emission_enabled = true
+	_buff_aura_mat.emission_energy_multiplier = 2.0
+	_buff_aura_mesh.material_override = _buff_aura_mat
+	_buff_aura_mesh.position = Vector3(0.0, 0.08, 0.0)
+	_buff_aura_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_buff_aura_mesh.visible = false
+	add_child(_buff_aura_mesh)
+
+
+func _update_buff_aura_vfx(delta: float) -> void:
+	if _buff_aura_mesh == null or _buff_aura_mat == null:
+		return
+	var active: bool = chakra_word.is_active() and state != State.DEAD
+	_buff_aura_mesh.visible = active
+	if not active:
+		return
+	var col: Color = chakra_word.nature.effect_color if chakra_word.nature != null else Color(0.8, 0.85, 1.0)
+	var pulse: float = 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.008)
+	var scale_mult: float = (1.18 if chakra_word.empowered else 1.0) * pulse
+	_buff_aura_mesh.scale = Vector3(scale_mult, 0.35, scale_mult)
+	_buff_aura_mesh.rotate_y(delta * (3.6 if chakra_word.empowered else 2.2))
+	_buff_aura_mat.albedo_color = Color(col.r, col.g, col.b, 0.72 if chakra_word.empowered else 0.50)
+	_buff_aura_mat.emission = col
+	_buff_aura_mat.emission_energy_multiplier = 3.2 if chakra_word.empowered else 1.8
+
+
 func _sync_weave_lock() -> void:
 	if weave_input != null:
-		weave_input.set_input_locked(prepared_jutsu != null or state in [State.DASH, State.HIT_STUN, State.DEAD])
+		weave_input.set_input_locked(state in [State.DASH, State.HIT_STUN, State.DEAD])

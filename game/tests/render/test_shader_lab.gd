@@ -128,16 +128,15 @@ func test_normal_movement_attacks_and_space_dodge_do_not_pause_lab() -> void:
 func test_live_cast_key_does_not_orbit_and_uses_real_chakra() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
-	assert_true(preview.prepare_infusion())
 	var rotation_before: float = lab.model_turntable.rotation.y
 	var key := InputEventKey.new()
 	key.keycode = KEY_E
 	key.pressed = true
 	lab._unhandled_input(key)
 	assert_eq(lab.model_turntable.rotation.y, rotation_before)
-	Input.action_press(GameInput.CAST_PREPARED)
+	Input.action_press(GameInput.JUTSU_2)
 	preview._physics_process(1.0 / 60.0)
-	Input.action_release(GameInput.CAST_PREPARED)
+	Input.action_release(GameInput.JUTSU_2)
 	assert_true(preview.player.infusion.is_active())
 	assert_almost_eq(preview.player.chakra_bar.current, 80.0, 0.01)
 
@@ -260,10 +259,7 @@ func test_twin_weave_does_not_change_host_time_scale() -> void:
 func test_wall_casts_are_removed_from_physics_on_reset_and_disable() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
-	var weave := WeaveResult.new()
-	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
-	preview.player.resolve_weave_result(weave)
-	assert_true(preview.player.cast_prepared_jutsu())
+	assert_true(preview.player.cast_jutsu_slot(0))
 	var shape: JutsuShape
 	for child: Node in preview.get_children():
 		if child is JutsuShape:
@@ -271,8 +267,7 @@ func test_wall_casts_are_removed_from_physics_on_reset_and_disable() -> void:
 	assert_not_null(shape)
 	preview.reset()
 	assert_false(shape.is_inside_tree())
-	preview.player.resolve_weave_result(weave)
-	preview.player.cast_prepared_jutsu()
+	assert_true(preview.player.cast_jutsu_slot(0))
 	preview.set_enabled(false)
 	for child: Node in preview.get_children():
 		assert_false(child is JutsuShape)
@@ -336,9 +331,9 @@ func test_live_lab_weave_uses_gameplay_audio() -> void:
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	result.right = preview.player.available_chakra_words()[0].recipe.duplicate()
 	preview.player._on_weave_released(result)
-	assert_not_null(preview.player.prepared_jutsu)
+	assert_true(preview.player.chakra_word.is_active())
 	music._process(0.8)
 	assert_gt(music.current_cutoff_hz(), 19000.0)
 

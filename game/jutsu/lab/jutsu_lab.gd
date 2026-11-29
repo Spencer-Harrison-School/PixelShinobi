@@ -1,14 +1,15 @@
 extends Node3D
-## Jutsu Lab: the test room with weaving, matching and casting wired up (T-006).
+## Jutsu Lab: the test room with static-button jutsu casting and Chakra Word weaving (T-072).
 ##   godot --path game res://jutsu/lab/jutsu_lab.tscn
-## Weave with RT + right stick (or Shift + arrow keys), release to cast. Bullet = UP RIGHT,
-## Wall = DOWN DOWN LEFT. Chakra isn't charged here (ChakraBar is T-016).
+## Press LB/Q/1 (Wall) or RB/E/2 (Infusion) to cast directly; weave with RT (+ LT for Empowered)
+## to activate the active nature's Chakra Word buff.
 ## Keys: N / D-pad right = next nature, R / D-pad up = next rank (C, B, A),
 ## T / D-pad down = reset the training dummies.
 
 const ROOM := preload("res://rooms/test_room.tscn")
 const NATURE_DIR := "res://data/natures/"
 const JUTSU_DIR := "res://data/jutsu/"
+const WORD_DIR := "res://data/chakra_words/"
 const RANK_NAMES: PackedStringArray = ["C", "B", "A"]
 ## Dummy positions relative to the player's start.
 const DUMMY_OFFSETS: Array[Vector3] = [
@@ -18,6 +19,7 @@ const DUMMY_OFFSETS: Array[Vector3] = [
 
 var natures: Array[Nature] = []
 var carried: Array[JutsuDef] = []
+var chakra_words: Array[ChakraWordDef] = []
 var nature_index: int = 0
 var rank: int = 1
 
@@ -27,12 +29,14 @@ var _weave: WeaveInput
 var _spawner: JutsuSpawner
 var _dummies: Array[TrainingDummy] = []
 var _hud: Label
-var _last: String = "Weave a jutsu."
+var _last: String = "Press LB/Q (Wall) or RB/E (Infusion), or weave a Chakra Word."
 
 
 func _ready() -> void:
+	GameInput.ensure_actions()
 	natures.assign(_load_all(NATURE_DIR))
 	carried.assign(_load_all(JUTSU_DIR))
+	chakra_words.assign(_load_all(WORD_DIR))
 	_room = ROOM.instantiate()
 	add_child(_room)
 	_player = get_tree().get_first_node_in_group(&"player") as Node3D
@@ -76,6 +80,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		rank = rank % RANK_NAMES.size() + 1
 	elif _matches(event, KEY_T, JOY_BUTTON_DPAD_DOWN):
 		_reset_dummies()
+	elif event.is_action_pressed(GameInput.JUTSU_1):
+		_cast_slot(0)
+	elif event.is_action_pressed(GameInput.JUTSU_2):
+		_cast_slot(1)
+
+
+func _cast_slot(slot_index: int) -> void:
+	if slot_index < 0 or slot_index >= carried.size():
+		return
+	var jutsu: JutsuDef = carried[slot_index]
+	var cast := JutsuCast.create(jutsu, nature(), rank)
+	cast.caster = _player
+	cast.origin = _player.global_position
+	cast.aim = _player.get("aim") if _player.get("aim") is Vector3 else Vector3.FORWARD
+	var shape := _spawner.spawn(cast)
+	_last = "%s %s (%s)" % [nature().display_name, jutsu.display_name, RANK_NAMES[rank - 1]] \
+			if shape else "%s has no shape scene" % jutsu.display_name
 
 
 func _matches(event: InputEvent, key: Key, button: JoyButton) -> bool:
@@ -87,20 +108,19 @@ func _matches(event: InputEvent, key: Key, button: JoyButton) -> bool:
 
 
 func _on_weave_released(result: WeaveResult) -> void:
-	var r := JutsuMatcher.match_weave(result, carried)
+	var available: Array[ChakraWordDef] = ChakraWordMatcher.words_for_nature(nature(), chakra_words)
+	var r := ChakraWordMatcher.match_weave(result, available)
 	match r.outcome:
-		JutsuMatcher.Outcome.NONE:
+		ChakraWordMatcher.Outcome.NONE:
 			return
-		JutsuMatcher.Outcome.FIZZLE:
+		ChakraWordMatcher.Outcome.FIZZLE:
 			_last = "FIZZLE  %s" % result.describe()
 			return
-	var cast := JutsuCast.create(r.jutsu, nature(), rank)
-	cast.caster = _player
-	cast.origin = _player.global_position
-	cast.aim = _player.get("aim") if _player.get("aim") is Vector3 else Vector3.FORWARD
-	var shape := _spawner.spawn(cast)
-	_last = "%s %s (%s)" % [nature().display_name, r.jutsu.display_name, RANK_NAMES[rank - 1]] \
-			if shape else "%s has no shape scene" % r.jutsu.display_name
+	_last = "%s %s (%s)" % [
+		nature().display_name,
+		r.word.display_name,
+		"EMPOWERED" if r.empowered else "ACTIVE",
+	]
 
 
 func _reset_dummies() -> void:

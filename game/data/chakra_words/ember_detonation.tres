@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChakraWordDef" format=3]
+
+[ext_resource type="Script" path="res://core/data/chakra_word_def.gd" id="1_word"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"ember_detonation"
+display_name = "Blaze Detonation"
+ink_title = "火遁・爆"
+description = "Strikes detonate on impact in a wide fiery blast that burns nearby foes."
+nature_element = 1
+buff_kind = 0
+recipe = Array[int]([0, 1, 0])
+twin_recipe = Array[int]([2, 3])
+duration = 8.0
+empowered_duration = 12.0
+empowered_multiplier = 1.6
+aoe_radius = 2.9
+aoe_damage = 14.0
+aoe_burn_dps = 5.0
+aoe_burn_duration = 3.0

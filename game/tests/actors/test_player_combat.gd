@@ -18,7 +18,7 @@ func after_each() -> void:
 	for action: StringName in [
 		&"move_left", &"move_right", &"move_up", &"move_down",
 		&"aim_left", &"aim_right", &"aim_up", &"aim_down",
-		GameInput.DASH, GameInput.LIGHT, GameInput.HEAVY, GameInput.CAST_PREPARED, GameInput.CLEAR_PREPARED,
+		GameInput.DASH, GameInput.LIGHT, GameInput.HEAVY, GameInput.JUTSU_1, GameInput.JUTSU_2,
 	]:
 		Input.action_release(action)
 	# Advance one process frame so synthetic just_pressed states from this test cannot bleed into the next.
@@ -57,8 +57,9 @@ func test_basic_attack_transitions_state_and_plays_animation() -> void:
 	assert_eq(player.animator.current_animation_name(), &"dash")
 
 
-func test_weave_pauses_chakra_updates_overhead_display_and_casts_wall() -> void:
-	# T-071: Bullet is removed from the default player loadout (Wall and Infusion remain until T-072).
+func test_weave_pauses_chakra_activates_chakra_word_and_static_button_casts_wall() -> void:
+	# T-072: Bullet is retired; default loadout has 2 active slots (Wall on LB/Q, Infusion on RB/E).
+	assert_eq(player.carried_jutsu.size(), 2)
 	for j: JutsuDef in player.carried_jutsu:
 		assert_ne(j.id, &"bullet", "Bullet is dropped from default carried_jutsu")
 
@@ -74,31 +75,33 @@ func test_weave_pauses_chakra_updates_overhead_display_and_casts_wall() -> void:
 	player.chakra_bar.advance(1.0)
 	assert_almost_eq(player.chakra_bar.current, 70.0, 0.001)
 
-	# Flick DOWN -> DOWN -> LEFT (Wall recipe) and confirm directional animations & overhead glyphs.
-	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.DOWN)
-	assert_eq(player.animator.current_animation_name(), &"weave_down")
-	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.DOWN)
-	assert_eq(player.animator.current_animation_name(), &"weave_down")
-	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.LEFT)
-	assert_eq(player.animator.current_animation_name(), &"weave_left")
+	# Flick UP -> RIGHT -> UP (Ember Blaze Detonation Chakra Word) and confirm directional animations.
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
+	assert_eq(player.animator.current_animation_name(), &"weave_up")
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.RIGHT)
+	assert_eq(player.animator.current_animation_name(), &"weave_right")
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
+	assert_eq(player.animator.current_animation_name(), &"weave_up")
 	assert_eq(player.overhead_weave.glyph_count(), 3)
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
-	var cast_count: Array[int] = [0]
-	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, _c: JutsuCast) -> void: cast_count[0] += 1)
-
-	var outcome: JutsuMatcher.Result = player.resolve_weave_result(result)
+	result.right = [Sign.UP, Sign.RIGHT, Sign.UP]
+	var outcome: ChakraWordMatcher.Result = player.resolve_weave_result(result)
 	assert_true(outcome.is_match())
-	assert_eq(cast_count[0], 0)
-	assert_not_null(player.prepared_jutsu)
-	assert_true(player.cast_prepared_jutsu())
-	assert_eq(cast_count[0], 1)
+	assert_false(outcome.empowered)
+	assert_true(player.chakra_word.is_active())
+	assert_eq(player.chakra_word.active_word.id, &"ember_detonation")
 	assert_false(player.chakra_bar.weaving)
 	assert_eq(player.state, PlayerController.State.MOVE)
-	assert_eq(player.animator.current_animation_name(), &"cast_release")
 	assert_false(player.animator.is_weave_layered())
+
+	# Static-button slot 0 casts Wall immediately, spending chakra and carrying active Chakra Word.
+	var cast_count: Array[int] = [0]
+	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, _c: JutsuCast) -> void: cast_count[0] += 1)
+	assert_true(player.cast_jutsu_slot(0))
+	assert_eq(cast_count[0], 1)
+	assert_eq(player.animator.current_animation_name(), &"cast_release")
 	assert_lt(player.chakra_bar.current, 70.0)
 
 
@@ -219,7 +222,7 @@ func test_wrong_weave_fizzles_and_charges_fizzle_cost() -> void:
 	var fizzled: Array[StringName] = []
 	player.jutsu_fizzled.connect(func(_w: WeaveResult, reason: StringName) -> void: fizzled.append(reason))
 
-	var outcome: JutsuMatcher.Result = player.resolve_weave_result(result)
+	var outcome: ChakraWordMatcher.Result = player.resolve_weave_result(result)
 	assert_true(outcome.is_fizzle())
 	assert_eq(fizzled, [&"wrong_recipe"])
 	assert_almost_eq(player.chakra_bar.current, before - player.chakra_bar.fizzle_cost, 0.001)
@@ -276,17 +279,12 @@ func test_held_right_stick_overrides_facing_and_character_keeps_that_facing() ->
 	assert_true(player.facing.is_equal_approx(Vector3.BACK))
 
 
-func test_prepared_jutsu_casts_along_aim_independent_of_movement_facing() -> void:
+func test_static_jutsu_casts_along_aim_independent_of_movement_facing() -> void:
 	player.facing = Vector3.RIGHT
 	player.aim = Vector3.LEFT
-	var weave := WeaveResult.new()
-	weave.mode = WeaveResult.Mode.SINGLE
-	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
-	assert_true(player.resolve_weave_result(weave).is_match())
-
 	var cast_aims: Array[Vector3] = []
 	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, cast: JutsuCast) -> void: cast_aims.append(cast.aim))
-	assert_true(player.cast_prepared_jutsu())
+	assert_true(player.cast_jutsu_slot(0))
 	assert_eq(cast_aims.size(), 1)
 	assert_true(cast_aims[0].is_equal_approx(Vector3.LEFT))
 	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
@@ -464,31 +462,30 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 	player._cooldown_remaining = 0.0
 	player.enable_player_input = true
 
-	# 2. DASH beats CAST_PREPARED and LIGHT on the same frame.
-	var weave := WeaveResult.new()
-	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
-	assert_true(player.resolve_weave_result(weave).is_match())
+	# 2. DASH beats JUTSU_1 and LIGHT on the same frame.
+	var cast_count: Array[int] = [0]
+	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, _c: JutsuCast) -> void: cast_count[0] += 1)
 	Input.action_press(GameInput.DASH)
-	Input.action_press(GameInput.CAST_PREPARED)
+	Input.action_press(GameInput.JUTSU_1)
 	Input.action_press(GameInput.LIGHT)
 	player._physics_process(1.0 / 60.0)
 	Input.action_release(GameInput.DASH)
-	Input.action_release(GameInput.CAST_PREPARED)
+	Input.action_release(GameInput.JUTSU_1)
 	Input.action_release(GameInput.LIGHT)
-	assert_eq(player.state, PlayerController.State.DASH, "DASH beats CAST and LIGHT")
-	assert_not_null(player.prepared_jutsu, "Prepared jutsu was not cast when DASH won")
+	assert_eq(player.state, PlayerController.State.DASH, "DASH beats JUTSU and LIGHT")
+	assert_eq(cast_count[0], 0, "Jutsu was not cast when DASH won")
 	assert_false(player.taijutsu.is_attacking())
 
-	# Finish dash; now test CAST_PREPARED > LIGHT on the same frame.
+	# Finish dash; now test JUTSU_1 > LIGHT on the same frame.
 	player._physics_process(player.dash_duration + 0.02)
 	await get_tree().process_frame
 	assert_eq(player.state, PlayerController.State.MOVE)
-	Input.action_press(GameInput.CAST_PREPARED)
+	Input.action_press(GameInput.JUTSU_1)
 	Input.action_press(GameInput.LIGHT)
 	player._physics_process(1.0 / 60.0)
-	Input.action_release(GameInput.CAST_PREPARED)
+	Input.action_release(GameInput.JUTSU_1)
 	Input.action_release(GameInput.LIGHT)
-	assert_null(player.prepared_jutsu, "CAST_PREPARED succeeded over LIGHT")
+	assert_eq(cast_count[0], 1, "JUTSU_1 succeeded over LIGHT")
 	assert_false(player.taijutsu.is_attacking(), "LIGHT did not also fire on cast frame")
 
 	# 3. LIGHT > HEAVY on the same frame without simultaneously buffering HEAVY.

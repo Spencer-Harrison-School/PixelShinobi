@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Nature" format=3]
+
+[ext_resource type="Script" path="res://core/data/nature.gd" id="1_gale"]
+
+[resource]
+script = ExtResource("1_gale")
+id = &"gale"
+display_name = "Gale"
+element = 5
+damage_multiplier = 0.95
+knockback = 3.0
+slot_colors = Dictionary[String, Color]({
+"Cloak": Color(0.21960784, 0.4117647, 0.3529412, 1),
+"Eyes": Color(0.74509805, 1, 0.88235295, 1),
+"Hood": Color(0.15686275, 0.27450982, 0.24313726, 1),
+"Ink": Color(0.08627451, 0.14117648, 0.13333334, 1),
+"Leather": Color(0.19607843, 0.23529412, 0.21568628, 1),
+"Scarf": Color(0.64705884, 0.8627451, 0.78431374, 1),
+"Trim": Color(0.7647059, 0.9411765, 0.84313726, 1),
+"Trousers": Color(0.17254902, 0.25490198, 0.23529412, 1),
+"Wraps": Color(0.7058824, 0.78431374, 0.74509805, 1),
+"armour": Color(0.13725491, 0.21568628, 0.19607843, 1),
+"collar": Color(0.33333334, 0.627451, 0.5294118, 1),
+"gold": Color(0.74509805, 0.88235295, 0.8039216, 1),
+"inner": Color(0.21568628, 0.4509804, 0.37254903, 1),
+"leather": Color(0.14901961, 0.19607843, 0.18039216, 1),
+"linen": Color(0.84313726, 0.92156863, 0.88235295, 1),
+"markings": Color(0.47058824, 0.9411765, 0.7254902, 1),
+"mask": Color(0.09019608, 0.13725491, 0.12941177, 1),
+"mid_robe": Color(0.15686275, 0.3137255, 0.27450982, 1),
+"outer_robe": Color(0.10980392, 0.19607843, 0.18039216, 1),
+"pattern": Color(0.43137255, 0.7058824, 0.5882353, 1),
+"rope": Color(0.47058824, 0.8235294, 0.6666667, 1),
+"scarf": Color(0.1254902, 0.23529412, 0.20392157, 1)
+})
+effect_color = Color(0.47058824, 0.9411765, 0.7254902, 1)

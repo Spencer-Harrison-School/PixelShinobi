@@ -111,7 +111,7 @@ func bind_player(player: PlayerController) -> void:
 	player.move_hit.connect(_on_player_move_hit)
 	player.jutsu_cast_succeeded.connect(_on_player_jutsu_cast)
 	player.jutsu_fizzled.connect(_on_player_jutsu_fizzled)
-	player.prepared_changed.connect(_on_player_prepared_changed)
+	player.chakra_word_activated.connect(_on_player_chakra_word_activated)
 	player.infusion_changed.connect(_on_player_infusion_changed)
 	player.health_changed.connect(_on_player_health_changed)
 	player.state_changed.connect(_on_player_state_changed)
@@ -234,8 +234,8 @@ func _unbind_player() -> void:
 		_bound_player.jutsu_cast_succeeded.disconnect(_on_player_jutsu_cast)
 	if _bound_player.jutsu_fizzled.is_connected(_on_player_jutsu_fizzled):
 		_bound_player.jutsu_fizzled.disconnect(_on_player_jutsu_fizzled)
-	if _bound_player.prepared_changed.is_connected(_on_player_prepared_changed):
-		_bound_player.prepared_changed.disconnect(_on_player_prepared_changed)
+	if _bound_player.chakra_word_activated.is_connected(_on_player_chakra_word_activated):
+		_bound_player.chakra_word_activated.disconnect(_on_player_chakra_word_activated)
 	if _bound_player.infusion_changed.is_connected(_on_player_infusion_changed):
 		_bound_player.infusion_changed.disconnect(_on_player_infusion_changed)
 	if _bound_player.health_changed.is_connected(_on_player_health_changed):
@@ -281,8 +281,8 @@ func _on_player_jutsu_fizzled(_weave: WeaveResult, _reason: StringName) -> void:
 	play_weave_fizzle()
 
 
-func _on_player_prepared_changed(jutsu: JutsuDef) -> void:
-	if jutsu != null:
+func _on_player_chakra_word_activated(word: ChakraWordDef, _empowered: bool) -> void:
+	if word != null:
 		play_weave_match()
 
 

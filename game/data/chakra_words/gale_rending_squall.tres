@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ChakraWordDef" format=3]
+
+[ext_resource type="Script" path="res://core/data/chakra_word_def.gd" id="1_word"]
+
+[resource]
+script = ExtResource("1_word")
+id = &"gale_rending_squall"
+display_name = "Rending Squall"
+ink_title = "風遁・裂"
+description = "Strikes unleash a rapid-hitting wind gust that inflicts stacking bleed."
+nature_element = 5
+buff_kind = 4
+recipe = Array[int]([0, 3, 2])
+twin_recipe = Array[int]([2, 1])
+duration = 8.0
+empowered_duration = 12.0
+empowered_multiplier = 1.55
+gust_hits = 4
+gust_tick_interval = 0.14
+gust_radius = 2.3
+gust_damage = 3.5
+bleed_dps_per_stack = 2.5
+bleed_duration = 4.5
+bleed_max_stacks = 6

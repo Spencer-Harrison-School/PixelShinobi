@@ -5,11 +5,13 @@ extends Control
 ## a flick log, and CAST/FIZZLE against a small test recipe list. Sliders tune the WeaveInput
 ## live; "Copy values" puts the tuned numbers on the clipboard; "Record" writes a CSV to user://.
 
-## Test recipes. These match the milestone-1 design until JutsuMatcher (T-003) replaces this.
-const RECIPES: Array[Dictionary] = [
-	{"name": "Bullet", "twin": false, "right": [Sign.UP, Sign.RIGHT], "left": []},
-	{"name": "Wall", "twin": false, "right": [Sign.DOWN, Sign.DOWN, Sign.LEFT], "left": []},
-	{"name": "Eruption (forbidden)", "twin": true, "right": [Sign.UP, Sign.UP], "left": [Sign.DOWN, Sign.DOWN]},
+## Nature Chakra Word recipes (T-072): Bullet jutsu is retired; weaving now activates Chakra Word buffs.
+const CHAKRA_WORDS: Array[ChakraWordDef] = [
+	preload("res://data/chakra_words/ember_detonation.tres"),
+	preload("res://data/chakra_words/tide_abyssal_cleave.tres"),
+	preload("res://data/chakra_words/spark_volt_velocity.tres"),
+	preload("res://data/chakra_words/stone_iron_bastion.tres"),
+	preload("res://data/chakra_words/gale_rending_squall.tres"),
 ]
 
 const OK_HEX := "9fe870"
@@ -106,15 +108,15 @@ func _on_weave_released(result: WeaveResult) -> void:
 		outcome = "EMPTY (nothing woven)"
 		_result.modulate = Color(0.6, 0.62, 0.7)
 	else:
-		var jutsu: String = _match(result)
-		if jutsu != "":
-			outcome = "CAST  %s" % jutsu
+		var matched: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(result, CHAKRA_WORDS)
+		if matched.is_match():
+			outcome = "%s  %s" % ["EMPOWERED WORD" if matched.empowered else "CHAKRA WORD", matched.word.display_name]
 			_result.modulate = Color(OK_HEX)
 		else:
 			outcome = "FIZZLE"
 			_result.modulate = Color(BAD_HEX)
 	_result.text = "%s\n%s" % [outcome, result.describe()]
-	_log_line("— released: %s   %s" % [outcome, result.describe()], OK_HEX if outcome.begins_with("CAST") else BAD_HEX)
+	_log_line("— released: %s   %s" % [outcome, result.describe()], OK_HEX if outcome.contains("WORD") else BAD_HEX)
 	_csv_event("release %s %s" % [outcome, result.describe()])
 
 
@@ -132,25 +134,6 @@ func _on_device_changed(device_name: String, connected: bool) -> void:
 		_log_line("controller connected: %s (#%d)" % [device_name, _weave.device], INFO_HEX)
 	else:
 		_log_line("no controller: using keyboard (Shift + arrows; Ctrl + Shift twin with IJKL; Space cancels)", DIM_HEX)
-
-
-func _match(result: WeaveResult) -> String:
-	var twin: bool = result.mode == WeaveResult.Mode.TWIN
-	for recipe: Dictionary in RECIPES:
-		if recipe["twin"] != twin:
-			continue
-		if _same(result.right, recipe["right"]) and (not twin or _same(result.left, recipe["left"])):
-			return recipe["name"]
-	return ""
-
-
-func _same(a: Array[int], b: Array) -> bool:
-	if a.size() != b.size():
-		return false
-	for i in a.size():
-		if a[i] != int(b[i]):
-			return false
-	return true
 
 
 func _status_text() -> String:
@@ -236,7 +219,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size", 20)
 	root.add_child(title)
 	var recipes := Label.new()
-	recipes.text = "Test recipes:  Bullet = UP RIGHT    Wall = DOWN DOWN LEFT    Eruption (twin) = L: DOWN DOWN + R: UP UP"
+	recipes.text = "Chakra Words:  Ember ↑→↑ (L:↓←)   Tide ←↓→ (L:→↑)   Spark →↑→ (L:←↓)   Stone ↓←↓ (L:↑→)   Gale ↑←↓ (L:↓→)"
 	recipes.modulate = Color(INFO_HEX)
 	root.add_child(recipes)
 

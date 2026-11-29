@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="JutsuDef" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="JutsuDef" load_steps=5 format=3]
 [ext_resource type="Script" path="res://core/data/jutsu_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://jutsu/shapes/infusion.tscn" id="2"]
 [ext_resource type="Resource" path="res://data/combat/martial_infusion.tres" id="3"]
+[ext_resource type="Texture2D" path="res://ui/icons/jutsu_infusion.png" id="4"]
 [resource]
 script = ExtResource("1")
 id = &"martial_infusion"
 display_name = "Martial Infusion"
-description = "Weave to prepare, then cast to infuse strikes for eight seconds."
+description = "Infuse your strikes with your chakra nature for eight seconds."
+icon = ExtResource("4")
 shape_scene = ExtResource("2")
 recipe = Array[int]([3, 0, 1])
 chakra_cost = 20.0

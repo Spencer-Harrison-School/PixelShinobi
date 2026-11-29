@@ -93,7 +93,7 @@ func set_enabled(value: bool) -> void:
 	target.collision_layer = 4 if value else 0
 	player.enable_player_input = value and live_controls
 	if value:
-		player.weave_input.set_input_locked(not live_controls or player.prepared_jutsu != null or player.state in [PlayerController.State.DASH, PlayerController.State.HIT_STUN, PlayerController.State.DEAD])
+		player.weave_input.set_input_locked(not live_controls or player.state in [PlayerController.State.DASH, PlayerController.State.HIT_STUN, PlayerController.State.DEAD])
 	if not value:
 		_end_weave_locally()
 		player.weave_input.set_input_locked(true)
@@ -114,7 +114,7 @@ func set_live_controls(value: bool) -> void:
 	player.set_taijutsu_style(style)
 	player.enable_player_input = enabled and value
 	_end_weave_locally()
-	player.weave_input.set_input_locked(not value or player.prepared_jutsu != null)
+	player.weave_input.set_input_locked(not value)
 	_scrubbed = false
 
 func request_attack(heavy: bool) -> bool:
@@ -167,11 +167,22 @@ func resume() -> void:
 		if not live_controls and move != null:
 			inspect_move(move)
 
-func prepare_infusion() -> bool:
+func cast_infusion() -> bool:
+	return player.cast_jutsu_slot(1)
+
+
+func weave_chakra_word(empowered: bool = false) -> bool:
 	if player.state != PlayerController.State.MOVE:
 		return false
+	var words: Array[ChakraWordDef] = player.available_chakra_words()
+	if words.is_empty():
+		return false
+	var w: ChakraWordDef = words[0]
 	var weave := WeaveResult.new()
-	weave.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
+	weave.mode = WeaveResult.Mode.TWIN if empowered else WeaveResult.Mode.SINGLE
+	weave.right = w.recipe.duplicate()
+	if empowered:
+		weave.left = w.twin_recipe.duplicate()
 	return player.resolve_weave_result(weave).is_match()
 
 func set_nature(nature: Nature) -> void:
@@ -186,8 +197,8 @@ func set_distance(distance: float) -> void:
 
 func reset() -> void:
 	_end_weave_locally()
-	player.clear_preparation()
 	player.infusion.clear()
+	player.chakra_word.clear()
 	player.taijutsu.cancel_all()
 	player._set_state(PlayerController.State.MOVE)
 	player.is_dashing = false
@@ -218,7 +229,7 @@ func reset() -> void:
 	_pattern_index = 0
 	contact_count = 0
 	_scrubbed = false
-	player.weave_input.set_input_locked(not live_controls or player.prepared_jutsu != null)
+	player.weave_input.set_input_locked(not live_controls)
 	_clear_patches()
 
 func _clear_patches() -> void:

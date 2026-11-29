@@ -6,6 +6,8 @@ extends Resource
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String
+## Sumi-e ink icon displayed on the horizontal sage scroll HUD.
+@export var icon: Texture2D
 ## The shape scene JutsuSpawner instantiates with the JutsuCast. Set in T-006.
 @export var shape_scene: PackedScene
 
