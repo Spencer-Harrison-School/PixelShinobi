@@ -101,3 +101,6 @@ To be refined with the human. Carried over from closed tickets, none verified ye
     garment rebuild (T-037) are the next step if that reads badly. Human approved and asked to
     merge.
 - 2026-11-29 (claude, T-067): new and reworked clips are checked against [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md) (section 9 checklist, section 10 lab review).
+- 2026-11-29 (claude, T-077): the standalone labs are gone. Review everything in the Shader Lab
+  (Fluid Combat mode for the actual model against the sparring partner, F2 for review mode) and
+  confirm in the arena (`rooms/arena_main.tscn`). New tooling extends the Shader Lab.

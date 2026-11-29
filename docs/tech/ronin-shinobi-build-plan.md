@@ -1,5 +1,9 @@
 # Ronin Shinobi: build plan
 
+Status: **done** (phases 0–6, T-048 to T-054, plus T-056 wiring, T-059 run, T-069 cloth chains
+and T-071 weave signs). The Ronin is the game model. Kept as the reference for how the model was
+built and for future parts.
+
 The Ronin Shinobi ("Exiled Blade / Drifter") replaces the Shinobi Mage as the player
 character. This plan builds the design in parts. It starts with the real cloth layers, then the
 armour, then the other cloth pieces, then threading and small details, then surfaces and the

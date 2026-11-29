@@ -1,6 +1,6 @@
 class_name TrainingDummy
 extends CharacterBody3D
-## A stand-in enemy for the Jutsu Lab until T-007's grunt lands. It takes hits the way enemies
+## A minimal stand-in enemy for tests. It takes hits the way enemies
 ## should (Hit + StatusSet), slides from knockback, and shows its health and statuses.
 
 signal hit_taken(hit: Dictionary)

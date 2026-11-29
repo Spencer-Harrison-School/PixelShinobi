@@ -18,6 +18,11 @@ notes.
 - Engine: **Godot 4.7** with **GDScript**. The project root is `game/` (`game/project.godot`).
 - Tests: **GUT**, in `game/tests/`.
 - Main branch: `main`. Never commit to it directly.
+- **Two scenes (decision 41):** the Shader Lab (`game/render/shader_lab.tscn`,
+  `tools/launch_shader_lab.ps1`) is where you develop and check any system; the arena
+  (`game/rooms/arena_main.tscn`, the main scene) simulates real play with enemies. Verify in
+  both. **Don't add standalone lab or test scenes:** extend the Shader Lab with a new mode,
+  panel or capture helper instead.
 
 ## Workflow
 

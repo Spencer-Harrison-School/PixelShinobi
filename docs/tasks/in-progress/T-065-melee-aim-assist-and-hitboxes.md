@@ -22,7 +22,7 @@ action" pillar). Player attacks get generous hitboxes; enemy attacks get precise
   `taijutsu_style.gd`, `game/core/data/jutsu_def.gd` (collision fields only)
 - `game/actors/player/player_controller.gd`, `game/actors/enemies/` (enemy hitboxes)
 - `game/tests/`
-- `docs/tasks/todo/T-065-melee-aim-assist-and-hitboxes.md`, `docs/tasks/README.md`
+- `docs/tasks/in-progress/T-065-melee-aim-assist-and-hitboxes.md`, `docs/tasks/README.md`
 
 ## Done when
 
@@ -73,3 +73,5 @@ action" pillar). Player attacks get generous hitboxes; enemy attacks get precise
 - **For the controller check:** light strikes with an enemy ~20–30° off your facing should
   turn onto it. Set `aim_assist_enabled` off on the Player to compare. Grunt lunges should miss
   when you sidestep at the last moment.
+- 2026-11-29 (claude, T-077): merged into `main` (66a79de). Kept in review only for the human's
+  controller check in the arena. Move it to `completed/` when that's done.
