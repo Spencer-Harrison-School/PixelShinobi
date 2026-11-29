@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-077**). Agents update the status in
+to make a new one, using the next unused number (next: **T-078**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -13,15 +13,16 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
-(#34–39) are marked proposed.
+Design: `docs/design/` **v0.4** (through decision #41 in `docs/decisions.md`).
+
+Verify every ticket in the Shader Lab and the arena; new tooling extends the Shader Lab
+(decision 41).
 
 ## To Do
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
-| T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
 
 ## In Progress
 
@@ -35,7 +36,9 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 
 | ID | Task | Owner |
 |---|---|---|
+| T-028 | [Learnable hand-sign gestures and prepared ninjutsu](cancelled/T-028-gesture-weaving.md) (superseded by decision 39) | codex |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](cancelled/T-037-cloth-ready-garments.md) | claude |
+| T-066 | Dynamic camera framing (dropped; the human keeps the static camera) | — |
 
 ## Completed
 
@@ -43,6 +46,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-077 | [Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation](completed/T-077-docs-v04-and-lab-cleanup.md) | claude |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](completed/T-072-chakra-words-and-static-jutsu.md) | gemini |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](completed/T-064-layered-impact-feedback.md) | claude |
 | T-062 | [Enemy hit reactions and hit states](completed/T-062-enemy-hit-reactions.md) | codex |
@@ -114,6 +118,12 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 ## Ideas without tickets
 
-- Spark nature; Flash jutsu; 1 forbidden jutsu (twin weave).
-- Room rewards (pick 1 of 3): jutsu scrolls, seal scrolls, rank-ups, techniques; carry limit 4.
-- Floors (shuffled rooms + boss), shop room, gold.
+- Flash jutsu (third shape); how forbidden jutsu are cast now that twin weave empowers chakra
+  words.
+- Nature reactions (Steam, Conduct, Burst); ground effects and on-hit verbs for Stone and Gale.
+- Stone Fist stance; a dedicated Gentle Palm heavy.
+- Run structure: floors of shuffled rooms + boss, shop room, gold, room rewards (seal scrolls,
+  rank-ups, techniques, chakra).
+- Stance trees and stance orbs; run-start loadout of up to 4 jutsu (decision 38).
+- Give breakables their own collision layer (they share layer 6 with ground effects).
+- Remove the legacy `JutsuMatcher` and `JutsuDef.recipe`.

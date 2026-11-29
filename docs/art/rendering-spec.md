@@ -1,8 +1,14 @@
 # Rendering Spec: 3D Pixel Art
 
-Status: **LOCKED direction** (v0.1, 2026-11-27). This is a condensed, actionable version of
-the human's "3D Pixel Art: Advanced Lighting and Rendering Guide". Numbers are starting
-points; the human tunes them.
+Status: **LOCKED direction** (v0.1, 2026-11-27; status notes refreshed 2026-11-29 in T-077).
+This is a condensed, actionable version of the human's "3D Pixel Art: Advanced Lighting and
+Rendering Guide". Numbers are starting points; the human tunes them.
+
+**Where to check render work:** the Shader Lab (`tools/launch_shader_lab.ps1`) for shaders,
+materials, natures and the model up close, and the arena (`rooms/arena_main.tscn`, F2 visual
+settings) for a full room at gameplay zoom. The old isolated test scenes (render, lighting,
+environment, edges, shinobi render) were removed in T-077 (decision 41). Comparison toggles
+belong in the Shader Lab or the arena's visual settings panel.
 
 **Guiding principle:** *Lighting should be sophisticated, but its visual representation should be
 simplified.* Use Godot's real lighting (shadows, GI, SSAO, fog), and restyle how it's
@@ -29,8 +35,9 @@ simplified.* Use Godot's real lighting (shadows, GI, SSAO, fog), and restyle how
   - Project the position onto the camera's right and up axes, round to the pixel size, and
     apply the difference.
   - Simulation positions are never quantized.
-- **Sub-pixel compensation** (later): keep the snap residual and shift the upscaled image at
-  display precision. This needs overscan.
+- **Sub-pixel compensation** (done, T-073): keep the snap residual and shift the upscaled image
+  at display precision, with overscan (`pixel_presentation.gdshader`).
+- Current pitch: the profile default is 35°; the arena uses 45° (T-027).
 
 ## Lighting
 
@@ -140,26 +147,32 @@ recompiling shaders.
 
 | Module | Responsibility |
 |---|---|
-| `PixelRenderController` | SubViewport, internal resolution, integer upscale |
-| `PixelCameraController` | Ortho camera, snapping, zoom steps |
-| `StylizedMaterial` + `lighting_ramp.gdshader` | Ramp lighting, rim, specular |
-| `EnvironmentLightingController` | Key, sky and ground colors, Environment settings |
-| `EdgePass` | Edge detection + classification + shading |
-| `AtmosphereController` | Fog, volumetrics |
-| `ColorGradingPass` + `DitheringPass` | Combine where possible |
+| `PixelRenderController` + `pixel_presentation.gdshader` | SubViewport, internal resolution, integer upscale, sub-pixel shift |
+| `PixelCameraController` | Ortho camera, snapping, zoom steps (`ShaderLabCamera` extends it) |
+| `StylizedMaterial` + `lighting_ramp*.gdshader` + `ramps/` | Stepped ramp lighting, rim, specular |
+| `EnvironmentLightingController` | Key, sky and ground colors, Environment settings, feature toggles |
+| `EdgePass` | Edge detection + classification + shading, lit-edge highlights |
+| `magical_mist`, `stylized_water`, `screen_space_distortion` shaders | Atmosphere (T-026) |
+| `PixelFireflies` (`fireflies/`) | Pixel fireflies with stepped halos and a budget of real point lights (T-073) |
+| `ShinobiNatureRenderer` | Colors every material slot of the model from the `Nature` |
+| `ImpactFeedback` + `impact_burst`/`impact_style` shaders + `CombatFeedbackProfile` | Hit flash, ink hit-splat, shake and rumble per reaction class (T-064) |
+| `ShaderLabController` (+ review, combat preview, hot reloader) | The Shader Lab |
 | `VisualStyleProfile` | The config resource above |
 
-## Phases (each one is a task)
+## Phases
 
 | Phase | Content | Task |
 |---|---|---|
-| 1. Foundation | Ortho, low-res viewport, nearest upscale, snapping | T-009 |
-| 2. Artistic lighting | Ramps, warm and cool, hemispherical ambient, quantized shadows | T-010 |
-| 3. Environment | AO, contact shadows, indirect light | T-011 |
-| 4. Illustrative | Edge classification, rim, material specular | T-012 |
-| 5. Atmosphere | Fog, HDR emission, bloom | later |
-| 6. Finishing | LUT grading, dithering, texture clusters, transparent/VFX path | later |
+| 1. Foundation | Ortho, low-res viewport, nearest upscale, snapping | T-009 (done) |
+| 2. Artistic lighting | Ramps, warm and cool, hemispherical ambient, quantized shadows | T-010 (done) |
+| 3. Environment | AO, contact shadows, indirect light | T-011 (done) |
+| 4. Illustrative | Edge classification, rim, material specular | T-012, T-025 (done) |
+| 5. Atmosphere | Fog, mist, water, distortion, HDR emission, bloom, toggles | T-026 (done) |
+| 5b. Pixel lighting | Stepped direct bands, lit-edge highlight, fireflies, sub-pixel camera | T-073 (done) |
+| 6. Finishing | LUT grading, dithering, texture clusters, transparent/VFX path | not started |
 | 7. Advanced | Temporal stability, texel splatting | experimental |
+
+Nature colors: Spark (lightning) is **violet** everywhere, VFX included (T-058).
 
 ## Quality checklist (every render task's review)
 

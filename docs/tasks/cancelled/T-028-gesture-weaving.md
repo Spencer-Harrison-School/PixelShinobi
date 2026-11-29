@@ -1,7 +1,7 @@
 # T-028: Learnable hand-sign gestures and prepared ninjutsu
 
 - **Owner:** codex
-- **Status:** todo
+- **Status:** cancelled
 - **Branch:** `codex/T-028-gesture-weaving`
 - **Depends on:** T-004, T-003, T-006, T-017, T-023, T-027
 
@@ -139,3 +139,7 @@ Preserve nature verbs, chakra flow, controller hot-plug/device selection and inp
 
 - 2026-11-27: Ticket requested by human after controller playtest and control-system design
   discussion. Implementation has not started. T-029 owns final animation/cloth/impact quality.
+- 2026-11-29 (claude, T-077): **Cancelled.** Superseded by decision 39 (T-071 and T-072).
+  Active jutsu now cast from static buttons (LB/RB), so weaving no longer prepares a cast.
+  Weaving builds a chakra word buff instead. Gesture-pattern signs were never started.
+  Decision 34 is marked superseded in decision 40.

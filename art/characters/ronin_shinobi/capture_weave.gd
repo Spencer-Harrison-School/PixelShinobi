@@ -10,7 +10,7 @@ extends SceneTree
 ## 3. `weave_up_strip.png`, `weave_right_strip.png`, `weave_down_strip.png`, `weave_left_strip.png`:
 ##    key beats of each directional sign (start -> pull apart -> snap -> hold).
 
-const SCENE: String = "res://render/shinobi_render_test.tscn"
+const SCENE: String = "res://render/shader_lab.tscn"
 const CROP: Vector2i = Vector2i(64, 64)
 const ENLARGE: int = 4
 const CLOSE_CROP: Vector2i = Vector2i(280, 320)
@@ -45,15 +45,11 @@ func _run() -> void:
 	for _i: int in 10:
 		await process_frame
 
-	var world: ShinobiRenderTestController = scene.find_child("TestWorld", true, false) as ShinobiRenderTestController
+	var world: ShaderLabController = scene.find_child("LabWorld", true, false) as ShaderLabController
 	var viewport: SubViewport = scene.find_child("WorldViewport", true, false) as SubViewport
 	var camera: Camera3D = scene.find_child("PixelCameraController", true, false) as Camera3D
 	(scene.find_child("UILayer", true, false) as CanvasLayer).visible = false
-	world.turntable_enabled = false
-	var orb: Node3D = scene.find_child("EffectOrb", true, false) as Node3D
-	if orb != null:
-		orb.visible = false
-	var model: Node3D = world._shinobi_model
+	var model: Node3D = world.prepare_model_capture()
 	var player: AnimationPlayer = _find_player(model)
 	if player == null:
 		push_error("capture_weave: no AnimationPlayer found")

@@ -3,12 +3,12 @@ extends SceneTree
 ##
 ##   godot --path game -s <repo>/art/characters/ronin_shinobi/capture_run.gd -- --out=<dir> [--clip=run]
 ##
-## Loads the render test scene (the game's 640x360 pixel pipeline, edges and lighting), turns the
+## Loads the Shader Lab (the game's 640x360 pixel pipeline, edges and lighting), turns the
 ## model side-on, and saves the clip's eight sheet beats twice: at game zoom (the real pixels,
 ## cropped round the character and enlarged 4x with nearest filtering, so you see what the
 ## player sees), and in close-up. Writes <clip>_gamezoom.png and <clip>_closeup.png.
 
-const SCENE: String = "res://render/shinobi_render_test.tscn"
+const SCENE: String = "res://render/shader_lab.tscn"
 const BEATS: Array[float] = [0.10, 0.21, 0.33, 0.45, 0.60, 0.71, 0.83, 0.95]  # mid-stance, toe-off, flight, reach, x2
 const CROP: Vector2i = Vector2i(64, 64)
 const ENLARGE: int = 4
@@ -36,15 +36,11 @@ func _run() -> void:
 	root.add_child(scene)
 	for _i: int in 10:
 		await process_frame
-	var world: ShinobiRenderTestController = scene.find_child("TestWorld", true, false) as ShinobiRenderTestController
+	var world: ShaderLabController = scene.find_child("LabWorld", true, false) as ShaderLabController
 	var viewport: SubViewport = scene.find_child("WorldViewport", true, false) as SubViewport
 	var camera: Camera3D = scene.find_child("PixelCameraController", true, false) as Camera3D
 	(scene.find_child("UILayer", true, false) as CanvasLayer).visible = false
-	world.turntable_enabled = false
-	var orb: Node3D = scene.find_child("EffectOrb", true, false) as Node3D
-	if orb != null:
-		orb.visible = false
-	var model: Node3D = world._shinobi_model
+	var model: Node3D = world.prepare_model_capture()
 	var player: AnimationPlayer = _find_player(model)
 	if player == null or not player.has_animation(clip):
 		push_error("capture_run: no clip %s" % clip)

@@ -1,14 +1,12 @@
 # Grunt encounters
 
-Run the inherited training-room demo:
+See grunts in play in the main arena (`res://rooms/arena_main.tscn`, the project's main scene),
+where the encounter locks the door and runs waves of grunts. Single-enemy work (hit
+reactions, sparring partner, dummies) belongs in the Shader Lab's Fluid Combat and Jutsu &
+Chakra Words modes (`tools/launch_shader_lab.ps1`). `TrainingDummy` (`training_dummy.gd`) is a
+minimal `take_hit` target for tests.
 
-```powershell
-& $env:GODOT --path game res://actors/enemies/grunt_test_room.tscn
-```
-
-The encounter locks the door and runs waves of 10, 15 and 20 grunts. Player damage and
-combat attacks are supplied by T-017; the demo currently demonstrates approach and
-telegraphed lunges. Grunts emit `attack_landed(target, hit)` and call a target's
+Grunts emit `attack_landed(target, hit)` and call a target's
 `take_hit(hit)` when present, respecting `is_invulnerable()` when present.
 
 `EnemyDef` supplies health, movement, damage, range, knockback resistance, element,

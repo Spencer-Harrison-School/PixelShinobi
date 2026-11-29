@@ -614,6 +614,23 @@ func _prepare_kick_capture() -> void:
 	_rebuild_uniform_inspector()
 
 
+## Clean model stage for offline capture scripts (`art/characters/*/capture_*.gd`): the Shinobi
+## alone, with no body overlay, slash meshes or turntable spin. The lab stops driving the
+## AnimationPlayer, so the caller can play and seek clips itself. Returns the model.
+func prepare_model_capture() -> Node3D:
+	set_model_mode(ModelMode.SHINOBI_MAGE)
+	set_target_mode(TargetMode.ATTACK_ARC_ONLY)
+	for mesh: MeshInstance3D in [_slash_arc_mesh, _spin_arc_mesh, _linear_smear_mesh]:
+		if mesh != null:
+			mesh.visible = false
+	_auto_spin = false
+	if model_turntable != null:
+		model_turntable.rotation = Vector3.ZERO
+	set_process(false)
+	set_physics_process(false)
+	return _shinobi_instance
+
+
 func reload_animations_from_glb() -> bool:
 	var abs_glb: String = ProjectSettings.globalize_path(SHINOBI_GLB_PATH)
 	if not FileAccess.file_exists(abs_glb) or _anim_player == null:

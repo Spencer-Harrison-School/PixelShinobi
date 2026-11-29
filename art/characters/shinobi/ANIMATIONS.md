@@ -1,5 +1,11 @@
 # Shinobi Mage rig and placeholder animations
 
+> **Legacy (2026-11-29).** The Ronin Shinobi (`art/characters/ronin_shinobi/`, T-054) replaced
+> this model in the game. Gameplay clips are now reviewed in the Shader Lab
+> (`tools/launch_shader_lab.ps1`, **F2** for review mode). The old preview scene, its
+> `preview_animations.gd` driver and the standalone combat animation lab were removed in T-077.
+> The notes below are kept as history for the `rig_and_animate.py` sources.
+
 T-018 adds a 29-bone humanoid rig with front/back poncho controls and three
 three-bone scarf chains. Source part names drive deterministic skinning; all
 vertices have normalized weights with at most four influences. The twelve named
@@ -38,21 +44,9 @@ damage windows, charging time, invulnerability and hitboxes. Root translation is
 limited to vertical posing. Scarf and poncho follow-through is authored bone motion.
 There is no cloth simulation or separate sign pose for each glyph yet.
 
-Run the existing preview scene through the animation chooser:
-
-```powershell
-& $env:GODOT --path game --script ../art/characters/shinobi/preview_animations.gd
-```
-
-The dropdown plays each clip on the model instantiated by `shinobi_preview.tscn`.
-For a still capture, append `-- --animation=launcher --time=0.22 --output=C:/out/launcher.png`.
-The output directory must exist. Death uses wider framing to keep the prone pose visible.
-
-Validate the imported skeleton, materials, tracks, loop flags and finite bone poses:
-
-```powershell
-& $env:GODOT --headless --path game --script ../art/characters/shinobi/preview_animations.gd -- --validate
-```
+Preview clips in the Shader Lab's ANIMATIONS list or its review mode (F2). For stills, use the
+Shader Lab capture scripts in `art/characters/ronin_shinobi/` (`capture_run.gd`,
+`capture_weave.gd`).
 
 `animation_contact_sheet.png` shows all fifteen clips at representative poses.
 
@@ -62,4 +56,4 @@ Validate the imported skeleton, materials, tracks, loop flags and finite bone po
 
 Phase contract: normalized clip contact 0.35, recovery 0.50. PlayerAnimator maps gameplay startup/active/recovery onto those segments; gameplay owns displacement, facing and collision. The cumulative move travel curve is sampled by the router. Entry/exit stance tags refer to the last striking side; selection is deterministic by distance, recent history, then id. Root translation stays vertical.
 
-Launch the actual-model lab with `$env:GODOT --path game res://debug/combat_animation_lab.tscn`. Select a style/clip, adjust distance, slow playback, toggle target AI or repeat a mixed-input exchange. `-- --auto --wing-chun --low-res --capture=ABSOLUTE.png` captures a repeatable scene. Lab timings are observed frame times, not a claim of GPU profiling or final art acceptance.
+The standalone combat animation lab from this ticket was folded into the Shader Lab's Fluid Combat mode (T-036) and removed in T-077.

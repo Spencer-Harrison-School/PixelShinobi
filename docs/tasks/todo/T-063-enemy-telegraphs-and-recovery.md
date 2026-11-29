@@ -44,3 +44,6 @@ sound. Recovery is a still state followed by a silent `attack_recovery` timer.
 ## Notes
 
 - Enemy clips aim to be easy to read, not satisfying. Timing rules in [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md), section 8.
+- 2026-11-29 (claude, T-077): `grunt_test_room.tscn` and the enemy reaction lab were removed.
+  Tune single telegraphs in the Shader Lab (Fluid Combat mode, sparring partner AI on). Check
+  the threat hierarchy with a full wave in the arena. Add any new lab controls to the Shader Lab.

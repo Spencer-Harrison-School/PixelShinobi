@@ -1,5 +1,7 @@
 # What the Shinobi model is missing, measured against real fighters (T-045)
 
+Status: **historical** (T-045). The Ronin Shinobi rebuild (T-046 to T-054) acted on this spec.
+
 The human could see that the Shinobi lacks parts of a real body, and that this makes combat
 look less lifelike. This page puts numbers on it. It uses 59 ACCAD martial arts captures (kicks,
 punches, stances and long forms, about 5 minutes of motion) as the yardstick, then turns the
