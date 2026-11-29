@@ -34,6 +34,8 @@ var _reaction_duration: float = 0.0
 var _reaction_elapsed: float = 0.0
 var _reaction_travel: Vector3 = Vector3.ZERO
 var _shake_remaining: float = 0.0
+## Hit flash whiteness (0-1), driven frame by frame by the attacker's ImpactFeedback (T-064).
+var hit_flash: float = 0.0
 
 @onready var visual: Node3D = $Visual
 
@@ -282,6 +284,22 @@ func _try_attack() -> void:
 		target.call("take_hit", hit)
 
 
+## Hit-flash hook (T-064). The attacker's ImpactFeedback sets it on contact and clears it a
+## frame or two later; it runs in real time, so the flash shows during hit stop.
+func set_hit_flash(amount: float) -> void:
+	hit_flash = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
+	if _material != null:
+		_update_visual()
+
+
+func _apply_hit_flash(material: StylizedMaterial) -> void:
+	if hit_flash <= 0.0:
+		return
+	material.base_color = material.base_color.lerp(Color.WHITE, hit_flash)
+	material.emission_color = Color.WHITE
+	material.emission_intensity = maxf(material.emission_intensity, hit_flash * 1.5)
+
+
 func _update_visual() -> void:
 	if _material == null:
 		return
@@ -310,6 +328,7 @@ func _update_visual() -> void:
 	_material.base_color = col
 	_material.emission_color = glow_col
 	_material.emission_intensity = glow_str
+	_apply_hit_flash(_material)
 	if not _direction.is_zero_approx() and state in [State.WINDUP, State.LUNGE]:
 		rotation.y = atan2(_direction.x, _direction.z)
 

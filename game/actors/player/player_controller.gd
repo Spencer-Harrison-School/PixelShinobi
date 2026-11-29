@@ -305,6 +305,8 @@ func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD or is_invulnerable():
 		return
 	_hit_stop_remaining = 0.0
+	if _feedback != null:
+		_feedback.received(hit)
 	var dmg: float = Hit.damage_of(hit)
 	if is_finite(dmg) and dmg > 0.0:
 		health = maxf(0.0, health - dmg)
@@ -501,10 +503,16 @@ func _check_melee_hits() -> void:
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
-		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null)
-		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled:
-			# Light finishers keep the short hold so spin momentum carries through the hit.
-			var hold: float = feedback_profile.heavy_hold if heavy else feedback_profile.light_hold
+		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null, {
+			ImpactFeedback.REACTION: move.reaction,
+			ImpactFeedback.FAMILY: move.contact_family,
+			ImpactFeedback.TARGET: target,
+			ImpactFeedback.INFUSION: infusion.nature if infusion.is_active() else null,
+			ImpactFeedback.DAMAGE: move.damage,
+		})
+		# Light finishers keep the short hold so spin momentum carries through the hit.
+		var hold: float = feedback_profile.hold_for(heavy)
+		if hold > 0.0:
 			_hit_stop_remaining = maxf(_hit_stop_remaining, hold)
 			if animator != null:
 				animator.hold_contact(hold)

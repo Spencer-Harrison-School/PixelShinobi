@@ -104,8 +104,9 @@ func take_hit(hit: Dictionary) -> void:
 		return
 	_recoil_direction = direction.normalized() if not direction.is_zero_approx() else Vector3.BACK
 	_recoil_remaining = feedback_profile.recoil_duration
-	if feedback_profile.presentation_hold_enabled and _animator != null:
-		_animator.hold_contact(feedback_profile.heavy_hold if float(hit.get(Hit.STRENGTH, 0.0)) > 0.5 else feedback_profile.light_hold)
+	var hold: float = feedback_profile.hold_for(float(hit.get(Hit.STRENGTH, 0.0)) > 0.5)
+	if hold > 0.0 and _animator != null:
+		_animator.hold_contact(hold)
 	if glance:
 		_glance_remaining = feedback_profile.deflection_duration
 		_glance_side = ContactChoreography.side_for(direction, _direction)
@@ -130,3 +131,10 @@ func _apply_material_response() -> void:
 		elif _recoil_remaining > 0.0 and feedback_profile.enabled:
 			material.emission_color = material.base_color
 			material.emission_intensity += _recoil_remaining / maxf(feedback_profile.recoil_duration, 0.001) * 0.65
+		_apply_hit_flash(material)
+
+
+## The rig keeps its own slot materials; flash them without re-running the Grunt pose.
+func set_hit_flash(amount: float) -> void:
+	hit_flash = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
+	_apply_material_response()

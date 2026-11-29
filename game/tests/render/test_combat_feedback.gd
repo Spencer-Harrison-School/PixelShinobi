@@ -2,7 +2,7 @@ extends GutTest
 
 class ContactRecorder extends ImpactFeedback:
 	var sounds: Array[AudioStream] = []
-	func contact(_at: Vector3, _direction: Vector3, _heavy: bool, _color: Color, sample: AudioStream = null) -> void:
+	func contact(_at: Vector3, _direction: Vector3, _heavy: bool, _color: Color, sample: AudioStream = null, _detail: Dictionary = {}) -> void:
 		if sample != null:
 			sounds.append(sample)
 
