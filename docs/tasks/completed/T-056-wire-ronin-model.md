@@ -1,7 +1,7 @@
 # T-056: Wire Ronin Shinobi model into shader lab and main game
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-056-wire-ronin-model`
 - **Depends on:** T-049
 
