@@ -1,7 +1,7 @@
 # T-077: Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-077-docs-v04-and-lab-cleanup`
 - **Depends on:** T-060 to T-073 (all on `main`)
 
@@ -30,7 +30,7 @@ next to the base combat scene with enemies (the arena). Anything new extends the
       outside completed tickets).
 - [x] Tickets are tidied: superseded ones cancelled, open ones annotated, board updated.
 - [x] Headless import and the full GUT suite pass.
-- [ ] Human review and merge.
+- [x] Human review and merge.
 
 ## Outcome (claude, 2026-11-29)
 
@@ -54,3 +54,4 @@ next to the base combat scene with enemies (the arena). Anything new extends the
   Recorded in `architecture.md`; give breakables their own layer before breakable props land.
   `JutsuDef.recipe` and `JutsuMatcher` are legacy and unused by the live cast path.
 - Godot 4.7.2 headless import is clean; GUT 243/243.
+- 2026-11-29: Human approved and asked to merge into `main`. Moved to `completed/`.

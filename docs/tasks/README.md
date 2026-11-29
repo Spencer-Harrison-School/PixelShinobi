@@ -28,7 +28,6 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-077 | [Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation](in-progress/T-077-docs-v04-and-lab-cleanup.md) | claude | T-060–T-073 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
@@ -47,6 +46,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-077 | [Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation](completed/T-077-docs-v04-and-lab-cleanup.md) | claude |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](completed/T-072-chakra-words-and-static-jutsu.md) | gemini |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](completed/T-064-layered-impact-feedback.md) | claude |
 | T-062 | [Enemy hit reactions and hit states](completed/T-062-enemy-hit-reactions.md) | codex |
