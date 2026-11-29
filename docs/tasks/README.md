@@ -18,7 +18,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-071 | [Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer](todo/T-071-weave-sign-animations.md) (review) | gemini | T-056, T-068, T-070 |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
@@ -50,6 +49,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-071 | [Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer](completed/T-071-weave-sign-animations.md) | gemini |
 | T-070 | [Recorded weave sound effects](completed/T-070-weave-audio.md) | codex |
 | T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |

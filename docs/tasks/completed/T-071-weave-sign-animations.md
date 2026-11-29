@@ -1,7 +1,7 @@
 # T-071: Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-071-weave-sign-animations`
 - **Depends on:** T-056, T-068, T-070
 
@@ -56,3 +56,4 @@ Author Ronin-native hand-sign weaving animations: holding RT snaps the hands fla
   - **Upper-body layering & loadout (`player_animator.gd`, `player_controller.gd`, `animation_catalog.gd`)**: added `weave_up/right/down/left` to `AnimationCatalog.BASE_CLIPS`, layered single-weave clips onto `Spine` and descendants while lower-body `idle`/`run` continues at true ground speed, triggered directional sign animations on every `sign_added`, and removed `bullet.tres` from `PlayerController.carried_jutsu`.
   - **Verification**: `godot --headless --path game --import` clean; full GUT suite **204/204 passed** (9,504 asserts). Ready for human playtest in Shader Lab / Arena and independent review before merge.
 - 2026-11-29 (gemini), human feedback pass: dialed back arm travel so directional inputs no longer throw the arms/torso out to the sides. Each sign now gives a tight pull-apart with a subtle directional nudge (~5.5 cm) and snaps cleanly back to **chest center** into 4 distinct hand/finger seals (Ram/Tiger upright sword fingers, Right half-ram horizontal brace, Boar/Serpent downward clenched clasp, Left cross-brace sword fingers) with a calm, centered torso. Re-baked `shinobi_mage.glb`, refreshed review strips in `art/characters/ronin_shinobi/review/weave/`, updated `test_player_combat.gd` to assert centered chest rejoining + distinct pairwise finger/hand seals, and re-verified **204/204** GUT tests (9,518 asserts).
+- 2026-11-29: Human approved and requested merge into `main`. Moved to `completed/`.
