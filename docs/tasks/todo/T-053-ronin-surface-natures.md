@@ -1,7 +1,7 @@
 # T-053: Ronin Shinobi phase 5: surface, patterns and chakra natures
 
 - **Owner:** claude
-- **Status:** in progress
+- **Status:** todo
 - **Branch:** `claude/T-053-ronin-surface-natures`
 - **Depends on:** T-052
 
@@ -65,3 +65,5 @@ detail passes in section 1 and must pass the checks in section 2.
       human's call.
     - Wind and Earth have no game nature yet (post-v1).
     - The markings motif is the same for every nature; the sheet uses per-nature motifs.
+- 2026-11-29 (claude): the Spark question is settled. The human chose violet everywhere, which
+  T-058 did (`effect_color` b58cff, now written from `natures.json`).

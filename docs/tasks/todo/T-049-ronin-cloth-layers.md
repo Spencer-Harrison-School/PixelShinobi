@@ -1,7 +1,7 @@
 # T-049: Ronin Shinobi phase 1: cloth layers
 
 - **Owner:** claude
-- **Status:** in progress
+- **Status:** todo
 - **Branch:** `claude/T-049-ronin-cloth-layers`
 - **Depends on:** T-048
 
