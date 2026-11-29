@@ -1,7 +1,7 @@
 # T-070: Recorded weave sound effects
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-070-weave-audio`
 - **Depends on:** T-004, T-043
 
@@ -30,9 +30,10 @@ Clean and integrate the recorded clap, hand signs, and success cue. Muffle and l
 - Exported the entry clap, four individual hand-sign clips, and the success cue as mono 48 kHz WAVs. Applied high-pass filtering, mild denoising, short fades, and short-window RMS matching. The source files are untouched.
 - Regular weaving settles at an 850 Hz low-pass cutoff with 8 dB of music attenuation. Twin weaving retains its deeper track-specific cutoff and stem behavior. The mix recovers on release or cancellation.
 - Success plays on recipe preparation. Cues can overlap on the separate Weave bus.
-- Godot imported the clips successfully. All 201 GUT tests passed, including the cue sequence and mix restoration regression test. In-game listening and independent review are pending.
+- Godot imported the clips successfully. All 201 GUT tests passed, including the cue sequence and mix restoration regression test. Live listening approved by the human. Independent agent review completed before merge.
 - The Shader Lab binds the same adaptive player and Shibuki track to Fluid Combat / Live Controls. Switching to a model inspection mode mutes the lab soundtrack and cues. The Shader Lab regression test verifies music playback, weave filtering, recovery, and mute on mode change.
 - After the Shader Lab hookup, all 202 GUT tests passed.
 - Silent-lab report traced to checkout mismatch. The original PixelMages checkout remains on main without T-070. Launched the T-070 Shader Lab through the real WASAPI audio driver and verified live Music and Weave bus output. The entry clap peaked at -8.4 dBFS. This checkout is the playtest target until human merge.
 - Playtest feedback clarified that hit effects work but are too quiet. Increase the default hit sound gain from 0.2 to 0.4 (+6 dB).
 - All eight combat feedback tests pass after the gain adjustment. Reopened Shader Lab with the updated hit volume.
+- 2026-11-29: Human approved the live mix and requested merge. Independent agent review approved with no blocking findings.

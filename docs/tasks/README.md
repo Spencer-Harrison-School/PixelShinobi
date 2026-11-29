@@ -20,7 +20,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
-| T-070 | [Recorded weave sound effects](todo/T-070-weave-audio.md) (review) | codex | T-004, T-043 |
 | T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
 | T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
 | T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |
@@ -49,6 +48,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-070 | [Recorded weave sound effects](completed/T-070-weave-audio.md) | codex |
 | T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |
 | T-050 | [Ronin Shinobi phase 2: armour](completed/T-050-ronin-armour.md) | claude |
