@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render_ctrl"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam_ctrl"]
@@ -18,6 +18,8 @@
 [ext_resource type="Texture2D" path="res://render/ramps/ramp_warm_metal.tres" id="16_ramp_metal"]
 [ext_resource type="Texture2D" path="res://render/ramps/ramp_default_warm_cool.tres" id="17_ramp_default"]
 [ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="18_cs_shader"]
+
+[ext_resource type="PackedScene" path="res://render/fireflies/firefly_field.tscn" id="t073_fireflies"]
 
 [sub_resource type="Environment" id="Environment_phase4"]
 background_mode = 1
@@ -176,6 +178,7 @@ grow_vertical = 2
 script = ExtResource("1_render_ctrl")
 style_profile = ExtResource("6_profile")
 world_viewport = NodePath("WorldViewport")
+forward_world_input = true
 display_rect = NodePath("DisplayRect")
 backdrop_rect = NodePath("Backdrop")
 ui_layer = NodePath("UILayer")
@@ -236,11 +239,12 @@ shadow_blur = 1.35
 directional_shadow_mode = 0
 directional_shadow_max_distance = 45.0
 
-[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root", "firefly_field")]
 script = ExtResource("3_light_ctrl")
 style_profile = ExtResource("6_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
+firefly_field = NodePath("../Fireflies")
 material_root = NodePath("..")
 contact_shadows_root = NodePath("../ContactShadows")
 
@@ -331,6 +335,8 @@ cast_shadow = 0
 gi_mode = 0
 material_override = SubResource("Mat_cs_round")
 mesh = SubResource("Mesh_cs_shinobi")
+
+[node name="Fireflies" parent="WorldViewport/TestWorld" instance=ExtResource("t073_fireflies")]
 
 [node name="CameraRig" type="Node3D" parent="WorldViewport/TestWorld"]
 

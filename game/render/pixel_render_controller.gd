@@ -29,6 +29,7 @@ signal display_scale_changed(scale_factor: int, display_size: Vector2)
 		if backdrop_rect != null:
 			backdrop_rect.color = backdrop_color
 
+@export var forward_world_input: bool = false
 @export var fallback_internal_resolution: Vector2i = Vector2i(640, 360)
 
 @export_group("Scene References")
@@ -78,6 +79,26 @@ func _process(_delta: float) -> void:
 	_update_world_presentation()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if forward_world_input:
+		push_world_input(event)
+
+
+func push_world_input(event: InputEvent) -> void:
+	if world_viewport == null:
+		return
+	var forwarded: InputEvent = event.duplicate() as InputEvent
+	if forwarded is InputEventMouse:
+		var mouse: InputEventMouse = forwarded as InputEventMouse
+		mouse.position = screen_to_world_viewport_pos(mouse.position)
+		mouse.global_position = mouse.position
+		if mouse is InputEventMouseMotion and display_rect != null:
+			var motion: InputEventMouseMotion = mouse as InputEventMouseMotion
+			var factor: Vector2 = Vector2(get_internal_resolution()) / display_rect.get_global_rect().size.max(Vector2.ONE)
+			motion.relative *= factor
+	world_viewport.push_input(forwarded, true)
+
+
 func get_internal_resolution() -> Vector2i:
 	if style_profile != null:
 		return style_profile.internal_resolution
@@ -100,6 +121,16 @@ func set_internal_resolution(resolution: Vector2i) -> void:
 
 func get_world_viewport() -> SubViewport:
 	return world_viewport
+
+
+## Read the centered logical frame for pixel comparisons and screenshot exports.
+func capture_world_frame() -> Image:
+	var image: Image = world_viewport.get_texture().get_image()
+	var frame: Vector2i = get_internal_resolution()
+	var size_with_padding: Vector2i = image.get_size()
+	if size_with_padding == frame:
+		return image
+	return image.get_region(Rect2i((size_with_padding - frame) / 2, frame))
 
 
 func get_ui_layer() -> CanvasLayer:

@@ -21,7 +21,7 @@ var carried: Array[JutsuDef] = []
 var nature_index: int = 0
 var rank: int = 1
 
-var _room: Node3D
+var _room: TestRoom
 var _player: Node3D
 var _weave: WeaveInput
 var _spawner: JutsuSpawner
@@ -33,7 +33,7 @@ var _last: String = "Weave a jutsu."
 func _ready() -> void:
 	natures.assign(_load_all(NATURE_DIR))
 	carried.assign(_load_all(JUTSU_DIR))
-	_room = ROOM.instantiate()
+	_room = ROOM.instantiate() as TestRoom
 	add_child(_room)
 	_player = get_tree().get_first_node_in_group(&"player") as Node3D
 	_weave = WeaveInput.new()
@@ -42,7 +42,7 @@ func _ready() -> void:
 	_weave.weave_released.connect(_on_weave_released)
 	_weave.weave_cancelled.connect(func() -> void: _last = "Weave cancelled.")
 	_spawner = JutsuSpawner.new()
-	_spawner.world = _room
+	_spawner.world = _room.room_world
 	add_child(_spawner)
 	_reset_dummies()
 	var layer := CanvasLayer.new()
@@ -111,7 +111,8 @@ func _reset_dummies() -> void:
 	var base := _player.global_position if _player else Vector3.ZERO
 	for off in DUMMY_OFFSETS:
 		var d := TrainingDummy.new()
-		_room.add_child(d)
+		d.style_profile = _room.style_profile
+		_room.room_world.add_child(d)
 		d.global_position = Vector3(base.x + off.x, 0.1, base.z + off.z)
 		_dummies.append(d)
 

@@ -7,7 +7,8 @@
 
 [node name="GruntTestRoom" instance=ExtResource("1")]
 
-[node name="EncounterDirector" type="Node3D" parent="."]
+[node name="EncounterDirector" type="Node3D" parent="WorldViewport/RoomWorld" node_paths=PackedStringArray("room")]
 script = ExtResource("2")
+room = NodePath("../../..")
 enemy_definitions = Array[ExtResource("4")]([ExtResource("3")])
 wave_counts = Array[int]([10, 15, 20])

@@ -329,7 +329,7 @@ func _run_capture_sequence() -> void:
 			await RenderingServer.frame_post_draw
 
 			var tag: String = "after" if stylized else "before"
-			var vp_img: Image = render_controller.get_world_viewport().get_texture().get_image()
+			var vp_img: Image = render_controller.capture_world_frame()
 			vp_img.save_png(abs_dir.path_join("light_%d_%s_viewport.png" % [i + 1, tag]))
 			var win_img: Image = get_tree().root.get_texture().get_image()
 			win_img.save_png(abs_dir.path_join("light_%d_%s_window.png" % [i + 1, tag]))
@@ -341,7 +341,7 @@ func _run_capture_sequence() -> void:
 	_update_hud()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	render_controller.get_world_viewport().get_texture().get_image().save_png(
+	render_controller.capture_world_frame().save_png(
 		abs_dir.path_join("penumbra_smooth_viewport.png")
 	)
 
@@ -350,7 +350,7 @@ func _run_capture_sequence() -> void:
 	_update_hud()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	render_controller.get_world_viewport().get_texture().get_image().save_png(
+	render_controller.capture_world_frame().save_png(
 		abs_dir.path_join("penumbra_2band_viewport.png")
 	)
 

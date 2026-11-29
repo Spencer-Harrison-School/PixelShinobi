@@ -173,6 +173,8 @@ func _on_nature_applied(_new_nature: Nature, effect_color: Color) -> void:
 
 func _apply_pipeline_mode(stylized: bool) -> void:
 	_stylized_mode = stylized
+	if lighting_controller != null and lighting_controller.firefly_field != null:
+		lighting_controller.firefly_field.visible = stylized
 	if nature_renderer != null:
 		nature_renderer.set_stylized_enabled(stylized)
 	if effect_orb_mesh != null:
@@ -270,7 +272,6 @@ func _run_capture_sequence() -> void:
 			n.display_name, n.effect_color.to_html(false), "none" if missing.is_empty() else ", ".join(missing)
 		])
 
-	var vp: SubViewport = render_controller.get_world_viewport()
 	for low_res: bool in [true, false]:
 		_apply_resolution(low_res)
 		var res_tag: String = "320x180" if low_res else "640x360"
@@ -280,7 +281,7 @@ func _run_capture_sequence() -> void:
 		_apply_pipeline_mode(false)
 		_update_hud()
 		await _settle_frames(4)
-		vp.get_texture().get_image().save_png(abs_dir.path_join("%s_before_viewport.png" % res_tag))
+		render_controller.capture_world_frame().save_png(abs_dir.path_join("%s_before_viewport.png" % res_tag))
 
 		# Capture AFTER for Tide, Ember, Spark swapped at runtime on the SAME model!
 		_apply_pipeline_mode(true)
@@ -289,7 +290,7 @@ func _run_capture_sequence() -> void:
 			_update_hud()
 			await _settle_frames(4)
 			var n_id: String = String(_natures[i].id)
-			vp.get_texture().get_image().save_png(abs_dir.path_join("%s_after_%s_viewport.png" % [res_tag, n_id]))
+			render_controller.capture_world_frame().save_png(abs_dir.path_join("%s_after_%s_viewport.png" % [res_tag, n_id]))
 			if i == 0:
 				get_tree().root.get_texture().get_image().save_png(
 					abs_dir.path_join("%s_after_%s_window.png" % [res_tag, n_id])

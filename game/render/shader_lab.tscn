@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
 [ext_resource type="Script" path="res://render/shader_lab_camera.gd" id="2_cam"]
@@ -13,6 +13,8 @@
 [ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="11_cs"]
 
 [ext_resource type="Script" path="res://render/shader_lab_input.gd" id="12_input"]
+
+[ext_resource type="PackedScene" path="res://render/fireflies/firefly_field.tscn" id="t073_fireflies"]
 
 [sub_resource type="Environment" id="Environment_lab"]
 background_mode = 1
@@ -112,11 +114,12 @@ shadow_blur = 1.25
 directional_shadow_mode = 0
 directional_shadow_max_distance = 35.0
 
-[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/LabWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/LabWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root", "firefly_field")]
 script = ExtResource("3_light")
 style_profile = ExtResource("8_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
+firefly_field = NodePath("../Fireflies")
 material_root = NodePath("..")
 contact_shadows_root = NodePath("../ContactShadows")
 
@@ -162,6 +165,9 @@ cast_shadow = 0
 gi_mode = 0
 material_override = SubResource("CSMat")
 mesh = SubResource("CSQuad")
+
+[node name="Fireflies" parent="WorldViewport/LabWorld" instance=ExtResource("t073_fireflies")]
+field_size = Vector3(12, 1.65, 8)
 
 [node name="CameraRig" type="Node3D" parent="WorldViewport/LabWorld"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)

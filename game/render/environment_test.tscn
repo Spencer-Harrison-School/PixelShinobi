@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render_ctrl"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam_ctrl"]
@@ -18,6 +18,9 @@
 [ext_resource type="Script" path="res://render/stylized_material.gd" id="16_mat_script"]
 [ext_resource type="Texture2D" path="res://render/ramps/ramp_cloth_soft.tres" id="17_ramp_cloth"]
 [ext_resource type="Texture2D" path="res://render/ramps/ramp_default_warm_cool.tres" id="18_ramp_default"]
+
+[ext_resource type="PackedScene" path="res://render/fireflies/firefly_field.tscn" id="t073_fireflies"]
+[ext_resource type="Script" path="res://render/edge_pass.gd" id="t073_edges"]
 
 [sub_resource type="Environment" id="Environment_phase3"]
 background_mode = 1
@@ -187,6 +190,7 @@ grow_vertical = 2
 script = ExtResource("1_render_ctrl")
 style_profile = ExtResource("5_profile")
 world_viewport = NodePath("WorldViewport")
+forward_world_input = true
 display_rect = NodePath("DisplayRect")
 backdrop_rect = NodePath("Backdrop")
 ui_layer = NodePath("UILayer")
@@ -219,9 +223,10 @@ audio_listener_enable_3d = true
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="TestWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "camera_rig", "static_arena", "dynamic_ground_effects", "contact_shadows_root", "enemies_multimesh", "enemy_contact_shadows", "voxel_gi", "hud_label")]
+[node name="TestWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "camera_rig", "static_arena", "dynamic_ground_effects", "contact_shadows_root", "enemies_multimesh", "enemy_contact_shadows", "voxel_gi", "hud_label", "edge_pass")]
 script = ExtResource("4_test_ctrl")
 render_controller = NodePath("../..")
+edge_pass = NodePath("EdgePass")
 camera_controller = NodePath("PixelCameraController")
 lighting_controller = NodePath("EnvironmentLightingController")
 camera_rig = NodePath("CameraRig")
@@ -253,11 +258,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 subdiv = 1
 size = Vector3(36, 12, 36)
 
-[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "voxel_gi", "contact_shadows_root")]
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "voxel_gi", "contact_shadows_root", "firefly_field")]
 script = ExtResource("3_light_ctrl")
 style_profile = ExtResource("5_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
+firefly_field = NodePath("../Fireflies")
 material_root = NodePath("..")
 voxel_gi = NodePath("../VoxelGI")
 contact_shadows_root = NodePath("../ContactShadows")
@@ -418,6 +424,13 @@ mesh = SubResource("Mesh_spell_orb")
 [node name="ContactShadows" type="Node3D" parent="WorldViewport/TestWorld"]
 
 [node name="EnemyContactShadows" type="MultiMeshInstance3D" parent="WorldViewport/TestWorld/ContactShadows"]
+
+[node name="Fireflies" parent="WorldViewport/TestWorld" instance=ExtResource("t073_fireflies")]
+
+[node name="EdgePass" type="MeshInstance3D" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("key_light")]
+script = ExtResource("t073_edges")
+style_profile = ExtResource("5_profile")
+key_light = NodePath("../KeyLight")
 
 [node name="CameraRig" type="Node3D" parent="WorldViewport/TestWorld"]
 

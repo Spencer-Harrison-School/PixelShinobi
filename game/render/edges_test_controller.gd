@@ -304,6 +304,9 @@ func _run_capture_sequence() -> void:
 	var vp_rid: RID = vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
 
+	if lighting_controller != null and lighting_controller.firefly_field != null:
+		lighting_controller.firefly_field.set_process(false)
+
 	# 1. Phase 3 baseline (Edges OFF, Rim OFF, Specular OFF)
 	profile.edges_enabled = false
 	profile.rim_enabled = false
@@ -314,7 +317,7 @@ func _run_capture_sequence() -> void:
 	edge_pass.apply_profile()
 	_update_hud()
 	var gpu_off: float = await _measure_gpu_ms(vp_rid, 12, 30)
-	vp.get_texture().get_image().save_png(abs_dir.path_join("edges_off_viewport.png"))
+	render_controller.capture_world_frame().save_png(abs_dir.path_join("edges_off_viewport.png"))
 
 	# 2. Phase 4 full (Edges ON, Rim ON, Specular ON)
 	profile.edges_enabled = true
@@ -326,7 +329,7 @@ func _run_capture_sequence() -> void:
 	edge_pass.apply_profile()
 	_update_hud()
 	var gpu_on: float = await _measure_gpu_ms(vp_rid, 12, 30)
-	vp.get_texture().get_image().save_png(abs_dir.path_join("edges_on_viewport.png"))
+	render_controller.capture_world_frame().save_png(abs_dir.path_join("edges_on_viewport.png"))
 	get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("edges_on_window.png"))
 
 	# 3. Debug edge classification view (verifies 1px thickness, 0 bg edges, material opt-out)
@@ -335,7 +338,7 @@ func _run_capture_sequence() -> void:
 	_update_hud()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	vp.get_texture().get_image().save_png(abs_dir.path_join("edges_debug_classes_viewport.png"))
+	render_controller.capture_world_frame().save_png(abs_dir.path_join("edges_debug_classes_viewport.png"))
 
 	edge_pass.debug_visualize_classes = false
 	print("=== T-012 GPU TIMING (36 enemies + Shinobi Mage, 640x360 Forward+) ===")

@@ -33,7 +33,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-062 | [Enemy hit reactions and hit states](in-progress/T-062-enemy-hit-reactions.md) | codex | T-038 | in-progress |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
-| T-073 | [Stepped lighting, edge highlights, and fireflies](in-progress/T-073-pixel-lighting-fireflies.md) | codex | T-009, T-010, T-012, T-025 | review |
 
 ## Cancelled
 
@@ -48,6 +47,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | ID | Task | Owner |
 |---|---|---|
 | T-061 | [Eased hit stop and one time-dilation system](completed/T-061-eased-hit-stop-and-time-dilation.md) | codex |
+| T-073 | [Stepped lighting, edge highlights, and fireflies](completed/T-073-pixel-lighting-fireflies.md) | codex |
 | T-076 | [Organize task board folders](completed/T-076-task-board-folders.md) | codex |
 | T-075 | [Close out approved tickets](completed/T-075-ticket-closeout.md) | codex |
 | T-074 | [Systems design philosophy](completed/T-074-systems-design-philosophy.md) | codex |

@@ -10,6 +10,8 @@ extends Node3D
 ## Keys: C toggles springs, F freezes the pose, Space restarts the routine.
 
 const MODEL := preload("res://actors/player/model/shinobi_mage.glb")
+const STYLE: VisualStyleProfile = preload("res://render/default_visual_style_profile.tres")
+const FIREFLIES: PackedScene = preload("res://render/fireflies/firefly_field.tscn")
 const PIXEL_SIZE := Vector2i(640, 360)
 const ORTHO_SIZE := 18.0
 
@@ -40,9 +42,11 @@ var _model: Node3D
 var _anim: AnimationPlayer
 var _springs: ClothSprings
 var _close_vp: SubViewport
-var _pixel_vp: SubViewport
+var _pixel_view: PixelRenderController
 var _close_cam: Camera3D
-var _pixel_cam: Camera3D
+var _pixel_cam: PixelCameraController
+var _style: VisualStyleProfile
+var _fireflies: PixelFireflies
 var _label: Label
 var _step: int = 0
 var _step_time: float = 0.0
@@ -68,9 +72,21 @@ func _ready() -> void:
 			_side_view = true
 		elif a == "--no-springs":
 			springs_enabled = false
+	_style = STYLE.duplicate() as VisualStyleProfile
+	_style.internal_resolution = PIXEL_SIZE
+	_style.camera_pitch_degrees = 45.0
+	_style.ortho_size = ORTHO_SIZE
+	_style.indirect_light_enabled = false
+	_style.volumetric_fog_enabled = false
 	_build_views()
 	_model = MODEL.instantiate() as Node3D
 	add_child(_model)
+	_pixel_cam.camera_rig = _model
+	var materials := ShinobiNatureRenderer.new()
+	materials.model_root = _model
+	materials.style_profile = _style
+	add_child(materials)
+	materials.set_stylized_enabled(true)
 	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	_anim.play(&"idle")
 	_springs = ClothSprings.new()
@@ -104,25 +120,17 @@ func _build_views() -> void:
 	_close_cam.fov = 35.0
 	_close_vp.add_child(_close_cam)
 
-	_pixel_vp = SubViewport.new()
-	_pixel_vp.size = PIXEL_SIZE
-	_pixel_vp.world_3d = get_viewport().find_world_3d()
-	_pixel_vp.msaa_3d = Viewport.MSAA_DISABLED
-	_pixel_vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	_pixel_vp.scaling_3d_scale = 1.0
-	_pixel_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(_pixel_vp)
-	_pixel_cam = Camera3D.new()
-	_pixel_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_pixel_cam.size = ORTHO_SIZE
-	_pixel_vp.add_child(_pixel_cam)
-	var pixel_view := TextureRect.new()
-	pixel_view.texture = _pixel_vp.get_texture()
-	pixel_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pixel_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pixel_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pixel_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.add_child(pixel_view)
+	_pixel_view = PixelRenderController.new()
+	_pixel_view.style_profile = _style
+	_pixel_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(_pixel_view)
+	var pixel_viewport: SubViewport = _pixel_view.get_world_viewport()
+	pixel_viewport.world_3d = get_viewport().find_world_3d()
+	_pixel_cam = PixelCameraController.new()
+	_pixel_cam.style_profile = _style
+	_pixel_cam.follow_offset_distance = 30.0
+	pixel_viewport.add_child(_pixel_cam)
+	_pixel_cam.make_current()
 
 	_label = Label.new()
 	_label.position = Vector2(12, 8)
@@ -146,11 +154,13 @@ func _build_views() -> void:
 	var floor_mesh := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(60, 60)
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.2, 0.24, 0.3)
+	var fm := StylizedMaterial.new()
+	fm.base_color = Color(0.2, 0.24, 0.3)
 	plane.material = fm
 	floor_mesh.mesh = plane
 	add_child(floor_mesh)
+	var post_material := StylizedMaterial.new()
+	post_material.base_color = Color(0.55, 0.57, 0.62)
 	# A grid of posts, so motion reads against the floor.
 	for x in range(-24, 25, 6):
 		for z in range(-24, 25, 6):
@@ -158,8 +168,13 @@ func _build_views() -> void:
 			var box := BoxMesh.new()
 			box.size = Vector3(0.3, 0.6, 0.3)
 			post.mesh = box
+			post.material_override = post_material
 			post.position = Vector3(x, 0.3, z)
 			add_child(post)
+	_fireflies = FIREFLIES.instantiate() as PixelFireflies
+	_fireflies.field_size = Vector3(28.0, 1.65, 28.0)
+	add_child(_fireflies)
+	EnvironmentLightingController.attach_to_stage(self, env, sun, _style, _fireflies)
 
 
 # --- Routine ------------------------------------------------------------------------------
@@ -180,6 +195,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_frozen(v: bool) -> void:
 	frozen = v
+	_fireflies.set_process(not frozen)
 	if frozen:
 		_anim.pause()
 	else:
@@ -197,10 +213,6 @@ func _process(delta: float) -> void:
 	else:
 		_close_cam.global_position = focus + Vector3(0.0, 0.6, 4.2).rotated(Vector3.UP, 0.6)
 	_close_cam.look_at(focus)
-	# Game camera: the arena's 45 degree tilt, following the character.
-	var back := Vector3(0, sin(deg_to_rad(45.0)), cos(deg_to_rad(45.0))) * 30.0
-	_pixel_cam.global_position = _model.global_position + back
-	_pixel_cam.look_at(_model.global_position)
 	var phase: Array = ROUTINE[_step]
 	_label.text = "springs %s   %s   %.0f fps   [C] springs  [F] freeze  [Space] restart" % [
 		"ON" if springs_enabled else "OFF", phase[1], Engine.get_frames_per_second()]
@@ -296,21 +308,22 @@ func _run_capture() -> void:
 	var changed: Array[float] = []
 	for i in 90:
 		await RenderingServer.frame_post_draw
-		var img := _pixel_vp.get_texture().get_image()
+		var img: Image = _pixel_view.capture_world_frame()
 		if prev != null:
 			changed.append(_diff(prev, img))
 		prev = img
 	_metrics["frozen_changed_pixels_avg"] = _avg(changed)
 	_metrics["frozen_changed_pixels_max"] = changed.max() if not changed.is_empty() else 0.0
-	_save("%s_frozen" % tag)
+	await _save("%s_frozen" % tag)
 	print("[springs-metrics] %s %s" % [tag, JSON.stringify(_metrics)])
 	get_tree().quit()
 
 
 func _save(shot: String) -> void:
 	await RenderingServer.frame_post_draw
-	_pixel_vp.get_texture().get_image().save_png("%s/%s_pixel.png" % [_capture_dir, shot])
+	_pixel_view.capture_world_frame().save_png("%s/%s_pixel.png" % [_capture_dir, shot])
 	_close_vp.get_texture().get_image().save_png("%s/%s_close.png" % [_capture_dir, shot])
+
 
 
 static func _diff(a: Image, b: Image) -> float:

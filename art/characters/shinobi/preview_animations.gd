@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var preview: Node3D = load("res://actors/player/model/shinobi_preview.tscn").instantiate()
+	var preview: ShinobiModelPreview = load("res://actors/player/model/shinobi_preview.tscn").instantiate() as ShinobiModelPreview
 	root.add_child(preview)
 	await process_frame
 	player = preview.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -45,9 +45,7 @@ func run() -> void:
 	layer.add_child(chooser)
 	player.play(selected)
 	if selected == "death":
-		var camera: Camera3D = root.get_camera_3d()
-		camera.position += Vector3(0.0, -0.5, 0.6)
-		camera.size = 2.8
+		preview.frame_death_pose()
 	var capture: String = _arg("--output=", "")
 	if capture != "":
 		player.pause()
@@ -70,7 +68,7 @@ func _validate(preview: Node3D) -> void:
 		if instance.skin == null:
 			continue
 		for surface: int in instance.mesh.get_surface_count():
-			materials.append(instance.get_active_material(surface).resource_name)
+			materials.append(instance.mesh.surface_get_material(surface).resource_name)
 	materials.sort()
 	var expected: Array[String] = ["Cloak", "Eyes", "Hood", "Ink", "Leather", "Scarf", "ScarfShadeA", "ScarfShadeB", "ScarfShadeC", "Trim", "Trousers", "Wraps"]
 	if materials != expected:

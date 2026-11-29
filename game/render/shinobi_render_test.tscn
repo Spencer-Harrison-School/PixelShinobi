@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render_ctrl"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam_ctrl"]
@@ -10,6 +10,8 @@
 [ext_resource type="Material" path="res://render/materials/arena_floor.tres" id="8_mat_floor"]
 [ext_resource type="Material" path="res://render/materials/stone_architecture.tres" id="9_mat_stone"]
 [ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="10_cs_shader"]
+
+[ext_resource type="PackedScene" path="res://render/fireflies/firefly_field.tscn" id="t073_fireflies"]
 
 [sub_resource type="Environment" id="Environment_shinobi"]
 background_mode = 1
@@ -73,6 +75,7 @@ grow_vertical = 2
 script = ExtResource("1_render_ctrl")
 style_profile = ExtResource("7_profile")
 world_viewport = NodePath("WorldViewport")
+forward_world_input = true
 display_rect = NodePath("DisplayRect")
 backdrop_rect = NodePath("Backdrop")
 ui_layer = NodePath("UILayer")
@@ -132,11 +135,12 @@ shadow_blur = 1.35
 directional_shadow_mode = 0
 directional_shadow_max_distance = 35.0
 
-[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root", "firefly_field")]
 script = ExtResource("3_light_ctrl")
 style_profile = ExtResource("7_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
+firefly_field = NodePath("../Fireflies")
 material_root = NodePath("..")
 contact_shadows_root = NodePath("../ContactShadows")
 
@@ -195,6 +199,9 @@ cast_shadow = 0
 gi_mode = 0
 material_override = SubResource("Mat_cs_shinobi")
 mesh = SubResource("Mesh_cs_quad")
+
+[node name="Fireflies" parent="WorldViewport/TestWorld" instance=ExtResource("t073_fireflies")]
+field_size = Vector3(9, 1.65, 6)
 
 [node name="CameraRig" type="Node3D" parent="WorldViewport/TestWorld"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

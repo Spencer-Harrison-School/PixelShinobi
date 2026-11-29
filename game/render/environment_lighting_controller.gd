@@ -32,6 +32,7 @@ signal lighting_updated
 @export var voxel_gi: VoxelGI
 @export var contact_shadows_root: Node
 @export var local_lights_root: Node
+@export var firefly_field: PixelFireflies
 @export var baked_lighting_root: Node
 @export var volumetric_mist_root: Node
 @export var distortion_root: Node
@@ -89,6 +90,30 @@ signal lighting_updated
 
 var _hemi_sky_material: ShaderMaterial
 var _suppress_light_apply: bool = false
+
+
+## Bind the shared lighting pipeline to labs that construct their 3D stage in code.
+static func attach_to_stage(
+	world: Node3D,
+	environment: WorldEnvironment,
+	sun: DirectionalLight3D,
+	profile: VisualStyleProfile,
+	fireflies: PixelFireflies
+) -> void:
+	var lighting := EnvironmentLightingController.new()
+	lighting.style_profile = profile
+	lighting.world_environment = environment
+	lighting.key_light = sun
+	lighting.material_root = world
+	lighting.firefly_field = fireflies
+	lighting.key_light_yaw_degrees = sun.rotation_degrees.y
+	lighting.key_light_pitch_degrees = -sun.rotation_degrees.x
+	world.add_child(lighting)
+	var edges := EdgePass.new()
+	edges.style_profile = profile
+	edges.key_light = sun
+	edges.convexity_bias = minf(edges.convexity_bias, 0.3 * profile.ortho_size / float(profile.internal_resolution.y))
+	world.add_child(edges)
 
 
 func _ready() -> void:
@@ -376,6 +401,8 @@ func _apply_scene_feature_roots() -> void:
 	var dist_on: bool = style_profile.screen_space_distortion_enabled if style_profile != null else true
 	var water_on: bool = style_profile.water_enabled if style_profile != null else true
 
+	if firefly_field != null:
+		firefly_field.local_lighting_enabled = local_on
 	if local_lights_root != null:
 		if local_lights_root is Node3D:
 			(local_lights_root as Node3D).visible = local_on

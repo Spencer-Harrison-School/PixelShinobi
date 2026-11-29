@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://render/fireflies/pixel_fireflies.gd" id="1_fireflies"]
+
+[node name="Fireflies" type="Node3D"]
+script = ExtResource("1_fireflies")
+count = 16
+local_light_count = 16
+halo_radius = 3
+halo_intensity = 0.21
+local_light_energy = 1.10

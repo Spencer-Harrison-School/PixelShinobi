@@ -17,6 +17,7 @@ dynamic_shadows_enabled = true
 local_lights_enabled = true
 baked_lighting_enabled = true
 direct_light_bands = 4
+local_light_falloff_bands = 4
 ambient_strength = 0.3
 key_light_color = Color(0.95, 0.87, 0.76, 1)
 key_light_energy = 1.25

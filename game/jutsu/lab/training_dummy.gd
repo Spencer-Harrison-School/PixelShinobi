@@ -12,7 +12,9 @@ signal hit_taken(hit: Dictionary)
 var health: float
 var statuses := StatusSet.new()
 var _label: Label3D
-var _mat: StandardMaterial3D
+@export var style_profile: VisualStyleProfile
+
+var _mat: StylizedMaterial
 var _flash: float = 0.0
 
 
@@ -32,7 +34,8 @@ func _ready() -> void:
 	var cap_mesh := CapsuleMesh.new()
 	cap_mesh.radius = 0.4
 	cap_mesh.height = 1.6
-	_mat = StandardMaterial3D.new()
+	_mat = StylizedMaterial.new()
+	_mat.apply_profile(style_profile)
 	cap_mesh.material = _mat
 	mesh.mesh = cap_mesh
 	mesh.position.y = 0.8
@@ -87,4 +90,4 @@ func _refresh() -> void:
 		c = Color(1.0, 0.9, 0.3)
 	elif statuses.has(StatusSet.SOAKED):
 		c = Color(0.35, 0.6, 1.0)
-	_mat.albedo_color = Color.WHITE if _flash > 0.0 else c
+	_mat.base_color = Color.WHITE if _flash > 0.0 else c

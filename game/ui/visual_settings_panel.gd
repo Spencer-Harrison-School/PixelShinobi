@@ -12,9 +12,11 @@ const TOGGLE_SECTIONS: Array[Dictionary] = [
 		"header": "T3SSEL8R GEOMETRY & LIGHTING",
 		"items": [
 			{"prop": "hue_shift_enabled", "label": "Hue-Shifted Illumination"},
-			{"prop": "quantized_lighting_enabled", "label": "Quantized Light & Penumbra"},
+			{"prop": "quantized_lighting_enabled", "label": "Stepped Lighting Ramp"},
+			{"prop": "quantize_shadow_penumbra", "label": "Stepped Shadow Penumbra"},
 			{"prop": "edges_enabled", "label": "1px Geometry Edges"},
 			{"prop": "camera_snap_enabled", "label": "Pixel Grid Camera Snap"},
+			{"prop": "camera_subpixel_enabled", "label": "Subpixel Camera Motion"},
 			{"prop": "rim_enabled", "label": "Rim Light Accents"},
 			{"prop": "specular_enabled", "label": "Quantized Specular"},
 		],

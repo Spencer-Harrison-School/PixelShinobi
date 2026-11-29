@@ -2,11 +2,13 @@ class_name CombatAnimationLab
 extends Control
 ## Repeatable actual-model lab; controller inputs remain the game's logical actions.
 const PLAYER: PackedScene = preload("res://actors/player/player.tscn")
+const STYLE: VisualStyleProfile = preload("res://render/default_visual_style_profile.tres")
+const FIREFLIES: PackedScene = preload("res://render/fireflies/firefly_field.tscn")
 var renderer: PixelRenderController
 var world: Node3D
 var player: PlayerController
 var target: Grunt
-var camera: Camera3D
+var camera: PixelCameraController
 var status: Label
 var _style_picker: OptionButton
 var _loop_toggle: CheckButton
@@ -28,13 +30,18 @@ var _capture_frames: int = 0
 
 func _ready() -> void:
 	renderer = PixelRenderController.new()
-	renderer.style_profile = load("res://render/default_visual_style_profile.tres").duplicate() as VisualStyleProfile if ResourceLoader.exists("res://render/default_visual_style_profile.tres") else VisualStyleProfile.new()
+	renderer.style_profile = STYLE.duplicate() as VisualStyleProfile
+	renderer.style_profile.camera_pitch_degrees = 43.0
+	renderer.style_profile.ortho_size = 7.0
+	renderer.forward_world_input = true
 	add_child(renderer)
+	renderer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	world = Node3D.new()
 	renderer.get_world_viewport().add_child(world)
 	_build_stage()
 	player = PLAYER.instantiate() as PlayerController
 	world.add_child(player)
+	player.apply_style_profile(renderer.style_profile)
 	player.position = Vector3(-0.6, 0.0, 0.0)
 	player.aim = Vector3.RIGHT
 	player.facing = Vector3.RIGHT
@@ -90,13 +97,19 @@ func _build_stage() -> void:
 	floor_mesh.material_override = material
 	floor_body.add_child(floor_mesh)
 	world.add_child(floor_body)
-	camera = Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 7.0
+	var focus := Node3D.new()
+	focus.position.y = 0.7
+	world.add_child(focus)
+	camera = PixelCameraController.new()
+	camera.style_profile = renderer.style_profile
+	camera.camera_rig = focus
+	camera.follow_offset_distance = 14.0
 	world.add_child(camera)
-	camera.position = Vector3(0, 10, 10)
-	camera.look_at(Vector3(0, 0.7, 0))
-	camera.current = true
+	camera.make_current()
+	var fireflies: PixelFireflies = FIREFLIES.instantiate() as PixelFireflies
+	fireflies.field_size = Vector3(11.0, 1.65, 7.0)
+	world.add_child(fireflies)
+	EnvironmentLightingController.attach_to_stage(world, environment, light, renderer.style_profile, fireflies)
 	hitbox = MeshInstance3D.new()
 	hitbox.mesh = BoxMesh.new()
 	var overlay_material := StandardMaterial3D.new()

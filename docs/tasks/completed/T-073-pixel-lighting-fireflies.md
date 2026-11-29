@@ -1,7 +1,7 @@
 # T-073: Stepped lighting, edge highlights, and fireflies
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-073-pixel-lighting-fireflies`
 - **Depends on:** T-009, T-010, T-012, T-025
 
@@ -19,7 +19,11 @@ Update the existing lighting test scene with stepped direct lighting, light-faci
 - `game/render/fireflies/` for the effect and its runtime assets, `art/fireflies/` for any source art or atlas generator
 - Render tests under `game/tests/`, Godot-generated metadata for new files, and this ticket and board
 
+- Scene integration authorized in the follow-up: `game/rooms/arena_main.tscn`, `game/rooms/test_room.*`, `game/actors/enemies/grunt_test_room.tscn`, `game/jutsu/lab/jutsu_lab.gd`, `game/jutsu/lab/training_dummy.gd`, `game/render/*.tscn`, `game/render/render_test_controller.gd`, `game/render/environment_test_controller.gd`, `game/render/edges_test_controller.gd`, `game/render/environment_lighting_controller.gd`, `game/render/shader_lab_input.gd`, `game/render/shinobi_render_test_controller.gd`, `game/debug/combat_animation_lab.gd`, `game/debug/cloth_springs/cloth_springs_lab.gd`, `game/actors/player/model/shinobi_preview.gd`, `game/ui/visual_settings_panel.gd`, and `art/characters/shinobi/preview_animations.gd`.
+
 ## Done when
+
+- [x] Standalone 3D gameplay scenes and preview labs share the style and real firefly lighting. Their orthographic views use the shared subpixel camera. Existing diagnostic comparison and capture modes remain usable.
 
 - [x] The lighting test shows distinct, tunable direct-light bands with warm highlights and cool shadows. Indirect lighting stays smooth.
 - [x] The existing edge pass gives lit convex edges a restrained one-internal-pixel highlight. Changing key-light direction moves the highlights, while background pixels and opted-out materials avoid false highlights.
@@ -37,3 +41,7 @@ Update the existing lighting test scene with stepped direct lighting, light-faci
 - Key-light captures show lit edges moving with the key. At 2× upscale, the pan stepped one display pixel at a time on both axes while the HUD stayed fixed. The 560 × 320 resize used a stable 560 × 315 world presentation. Camera tests cover overscan, cursor mapping, toggles, and 3× resize.
 - Godot 4.7.2 headless import passed and GUT passed all 222 tests. The lighting test and main arena launched in Forward+ on an RTX 4060. The arena's shutdown warning about seven texture RIDs also reproduced on main.
 - At 640 × 360 visible internal resolution on the RTX 4060, median GPU time was 3.82 ms with edges only, 3.94 ms with visible fireflies only, and 3.72 ms with fireflies plus their point lights. The feature-off runs ranged from 3.53 to 3.96 ms, which prevented a reliable per-feature cost estimate.
+
+
+- The rollout was verified in Forward+ across all 13 standalone 3D entry points. Most scenes use a 16-light ambient field, the lighting test uses 32, and the close model preview uses five. The 2D Weave Lab uses its existing UI. The cloth lab retains its native close-up and has a pixel-camera game view.
+- Verified through runtime probes that legacy room input, encounter locks and spawns, and Jutsu Lab casts reach the rendered world. Camera comparison captures are all 640 × 360, the animation preview captures death framing, and the cloth lab's frozen pixel comparison reported zero changed pixels. The cloth lab emits a null-material diagnostic only during headless dummy-renderer teardown. Godot import and all 222 GUT tests passed. Independent agent review approved the integration.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam"]
@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://core/audio/adaptive_music_player.gd" id="19_music_player"]
 [ext_resource type="Resource" path="res://data/audio/shibuki_combat.tres" id="20_shibuki_track"]
 [ext_resource type="Resource" path="res://data/audio/death_requiem.tres" id="21_death_track"]
+
+[ext_resource type="PackedScene" path="res://render/fireflies/firefly_field.tscn" id="t073_fireflies"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -77,6 +79,7 @@ grow_vertical = 2
 script = ExtResource("1_render")
 style_profile = ExtResource("5_profile")
 world_viewport = NodePath("WorldViewport")
+forward_world_input = true
 display_rect = NodePath("DisplayRect")
 backdrop_rect = NodePath("Backdrop")
 ui_layer = NodePath("UILayer")
@@ -137,11 +140,12 @@ shadow_blur = 1.35
 directional_shadow_mode = 0
 directional_shadow_max_distance = 50.0
 
-[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root")]
+[node name="EnvironmentLightingController" type="Node" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("world_environment", "key_light", "material_root", "contact_shadows_root", "firefly_field")]
 script = ExtResource("3_light")
 style_profile = ExtResource("5_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
+firefly_field = NodePath("../Fireflies")
 material_root = NodePath("..")
 contact_shadows_root = NodePath("..")
 
@@ -240,6 +244,9 @@ enemy_definitions = Array[ExtResource("12_enemy_def")]([ExtResource("11_grunt_de
 wave_counts = Array[int]([5, 8, 12])
 spawn_radius = 6.5
 target = NodePath("../Player")
+
+[node name="Fireflies" parent="WorldViewport/ArenaWorld" instance=ExtResource("t073_fireflies")]
+field_size = Vector3(20, 1.65, 14)
 
 [node name="CameraRig" type="Node3D" parent="WorldViewport/ArenaWorld" node_paths=PackedStringArray("target")]
 script = ExtResource("8_rig")

@@ -6,6 +6,8 @@ extends Node3D
 
 @export var render_controller: PixelRenderController
 @export var camera_controller: PixelCameraController
+@export var edge_pass: EdgePass
+@export var lighting_controller: EnvironmentLightingController
 @export var camera_rig: Node3D
 @export var hud_label: Label
 
@@ -45,6 +47,10 @@ func _isolate_profile() -> void:
 		render_controller.style_profile = dup
 	if camera_controller != null:
 		camera_controller.style_profile = dup
+	if edge_pass != null:
+		edge_pass.style_profile = dup
+	if lighting_controller != null:
+		lighting_controller.style_profile = dup
 
 
 func _process(delta: float) -> void:
@@ -170,7 +176,10 @@ func _run_capture_sequence() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	# Capture sub-pixel pan steps with snapping OFF (before) vs ON (after).
+	if lighting_controller != null and lighting_controller.firefly_field != null:
+		lighting_controller.firefly_field.set_process(false)
+
+	# Capture unsnapped, snapped, and compensated motion from identical camera positions.
 	var pixel_size: float = camera_controller.get_pixel_size()
 	var step_offsets: Array[Vector3] = [
 		Vector3(0.0, 0.0, 0.0),
@@ -179,9 +188,9 @@ func _run_capture_sequence() -> void:
 		Vector3(pixel_size * 2.63, 0.0, pixel_size * 1.57),
 	]
 
-	for snap_state: bool in [false, true]:
-		profile.camera_snap_enabled = snap_state
-		var tag: String = "snap_on" if snap_state else "snap_off"
+	for tag: String in ["snap_off", "snap_on", "subpixel"]:
+		profile.camera_snap_enabled = tag != "snap_off"
+		profile.camera_subpixel_enabled = tag == "subpixel"
 		for i: int in range(step_offsets.size()):
 			camera_rig.global_position = step_offsets[i]
 			camera_controller.update_camera_transform()
@@ -189,12 +198,13 @@ func _run_capture_sequence() -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 
-			var vp_img: Image = render_controller.get_world_viewport().get_texture().get_image()
+			var vp_img: Image = render_controller.capture_world_frame()
 			vp_img.save_png(abs_dir.path_join("%s_frame_%02d_viewport.png" % [tag, i]))
 
-			if i == 0:
+			if i == 0 or tag == "subpixel":
 				var root_img: Image = get_tree().root.get_texture().get_image()
-				root_img.save_png(abs_dir.path_join("%s_full_window.png" % [tag]))
+				var filename: String = "%s_full_window.png" % tag if i == 0 else "%s_frame_%02d_window.png" % [tag, i]
+				root_img.save_png(abs_dir.path_join(filename))
 
 	# Also verify runtime resolution switching.
 	profile.camera_snap_enabled = true

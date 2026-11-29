@@ -9,6 +9,7 @@ const CONTACT_SHADOW_SHADER_PATH := "res://render/contact_shadow.gdshader"
 
 @export var render_controller: PixelRenderController
 @export var camera_controller: PixelCameraController
+@export var edge_pass: EdgePass
 @export var lighting_controller: EnvironmentLightingController
 @export var camera_rig: Node3D
 @export var static_arena: Node3D
@@ -119,6 +120,8 @@ func _isolate_profile() -> void:
 		render_controller.style_profile = dup
 	if camera_controller != null:
 		camera_controller.style_profile = dup
+	if edge_pass != null:
+		edge_pass.style_profile = dup
 	if lighting_controller != null:
 		lighting_controller.style_profile = dup
 
@@ -368,7 +371,7 @@ func _run_benchmark_sequence() -> void:
 			String(entry["id"]), avg_gpu, delta_gpu, avg_cpu
 		])
 
-		vp.get_texture().get_image().save_png(abs_dir.path_join("%s_viewport.png" % String(entry["id"])))
+		render_controller.capture_world_frame().save_png(abs_dir.path_join("%s_viewport.png" % String(entry["id"])))
 
 	# Also capture recommended SDFGI + all features full window screenshot.
 	profile.ao_enabled = true

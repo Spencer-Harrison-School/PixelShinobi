@@ -15,14 +15,5 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if renderer == null or renderer.world_viewport == null:
 		return
-	var forwarded: InputEvent = event.duplicate() as InputEvent
-	if forwarded is InputEventMouse:
-		var mouse: InputEventMouse = forwarded as InputEventMouse
-		mouse.position = renderer.screen_to_world_viewport_pos(mouse.position)
-		mouse.global_position = mouse.position
-		if forwarded is InputEventMouseMotion:
-			var rect: Rect2 = renderer.display_rect.get_global_rect()
-			var factor: Vector2 = Vector2(renderer.world_viewport.size) / rect.size.max(Vector2.ONE)
-			(forwarded as InputEventMouseMotion).relative *= factor
-	renderer.world_viewport.push_input(forwarded, true)
+	renderer.push_world_input(event)
 	get_viewport().set_input_as_handled()
