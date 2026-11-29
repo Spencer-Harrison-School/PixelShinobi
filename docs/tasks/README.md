@@ -33,7 +33,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
 | T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](todo/T-054-ronin-integration.md) | claude | T-053 |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
-| T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](todo/T-055-stance-progression-trees.md) (review) | gemini | none |
 
 ## Completed
 
@@ -41,6 +40,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](completed/T-055-stance-progression-trees.md) | gemini |
 | T-042 | [Recorded melee hit sounds](completed/T-042-recorded-hit-sounds.md) | codex |
 | T-043 | [Code-as-DAW 5-stem music pipeline and adaptive Godot audio engine](completed/T-043-adaptive-music-pipeline.md) | gemini |
 | T-001 | [Install GUT + test runner](completed/T-001-gut-setup.md) | codex |

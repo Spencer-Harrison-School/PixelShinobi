@@ -1,7 +1,7 @@
 # T-055: Document stance progression trees, stance orbs, and 4-jutsu starting loadout
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-055-stance-progression-trees`
 - **Depends on:** none
 
