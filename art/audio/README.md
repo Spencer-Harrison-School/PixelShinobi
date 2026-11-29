@@ -14,7 +14,7 @@ The script decodes at floating-point precision because several AAC transients ex
 It removes sub-40 Hz rumble, applies light FFT denoising (10 dB), adds 3 dB at 160 Hz,
 reduces treble by 5 dB and rolls off above 3.5 kHz. Each isolated impact is trimmed close to
 its onset, gently expanded near the noise floor, faded over 1 ms in / 25 ms out, and peak
-peak normalized.
+normalized.
 
 T-064 body-and-punch stage (before the fades): +5 dB bell at 220 Hz for low-mid body, a
 +7 dB low shelf at 110 Hz on the thin `hit_2` only, then tanh saturation with the gentlest
