@@ -1,7 +1,7 @@
 # T-061: Eased hit stop and one time-dilation system
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-061-eased-hit-stop-and-time`
 - **Depends on:** T-038
 
@@ -34,7 +34,7 @@ while the camera, VFX and polish kept running.
 
 - [x] Each actor has a local time scale that its movement, AI timers, move timer and animation
       sampling all read. Hit stop sets it on the attacker and target only.
-- [ ] Hit stop follows a `Curve` per strength (light, heavy, finisher, jutsu), with starting
+- [x] Hit stop follows a `Curve` per strength (light, heavy, finisher, jutsu), with starting
       durations tuned with the human. The talk's reference is 115 ms for a strong hit. Keep
       lights short so fast chains don't stutter.
 - [x] Camera shake, VFX and UI keep running during hit stop.
@@ -51,7 +51,7 @@ while the camera, VFX and polish kept running.
 - Implemented local actor clocks. Overlapping requests use the slowest rate, and impact
   clocks expire even at zero local speed. Camera, effects and UI keep their existing clocks.
 - Starting curve durations are 55 ms light, 80 ms finisher, and 115 ms each for heavy,
-  direct jutsu contact, and elite kills. Human feel tuning is pending Shader Lab review.
+  direct jutsu contact, and elite kills. The user approved these timings after playing in Shader Lab on 2026-11-29.
 - Twin weave runs the caster and enemies targeting them at 40%. Heavy anticipation uses
   the existing heavy startup on press and is disabled by default. A future perfect dodge
   can submit a request to the same clock.
