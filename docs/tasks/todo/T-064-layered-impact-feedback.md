@@ -118,3 +118,22 @@ Gaps for an audio ticket:
    transient but little "meat" between. A short low-mid layer for stagger and up would help
    the heavier classes.
 4. `sound_volume` is 0.2 (-14 dB) globally. Revisit once (1)-(3) are fixed and there's a mix.
+
+### Audio pass (2026-11-29, at the human's request)
+
+The human asked for louder hits with more body. Scope added: `art/audio/process_hits.py`,
+`art/audio/README.md`, `art/audio/exports.json`, `game/audio/hits/*.wav`.
+
+- `process_hits.py` gained a body-and-punch stage that works only on the recordings (no
+  oscillator or layered sample, so T-042's rule holds): +5 dB bell at 220 Hz, a +7 dB low shelf
+  at 110 Hz on `hit_2` only, then tanh saturation driven just far enough to reach a loudness
+  target at a -1 dBFS peak. Lights land at -13.5 dBFS RMS and the charged heavies
+  (`kick_2a`, `kick_2c`) at -11.5, so heavies now sound heavier than lights.
+- Playback `sound_volume` 0.2 → 0.35 (+4.9 dB). The quietest hit (`hit_2`) is about 17 dB
+  louder at playback than before, the loudest about 10 dB.
+- After: every hit -13.5 / -11.5 dBFS RMS. `hit_2` low end went from 22% to 59% (now in line
+  with the rest). The 150-400 Hz share stays at ~10-13%, but its absolute level rose with
+  everything else.
+- Re-export with `--sounds` pointing at the untracked originals (`sounds/` in the main checkout).
+- Gaps 1-3 above are addressed; gap 4 (the full mix) remains. `hit_2` uses the heaviest drive
+  (4.9) and may sound slightly crunchy; if so, lower `MAX_DRIVE` or re-record it.

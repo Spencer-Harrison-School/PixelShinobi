@@ -18,7 +18,8 @@ extends Resource
 @export var deflections_enabled: bool = true
 @export var deflection_duration: float = 0.10
 @export var sound_enabled: bool = true
-@export_range(0.0, 1.0) var sound_volume: float = 0.2
+## Raised from 0.2 with the T-064 body-and-punch export so hits land clearly over the mix.
+@export_range(0.0, 1.0) var sound_volume: float = 0.35
 ## Rumble plays whenever shake does (T-064). Per-class strength is under Reaction classes.
 @export var rumble_enabled: bool = true
 ## Legacy rumble for moves without an authored reaction.
