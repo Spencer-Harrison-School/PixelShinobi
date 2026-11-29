@@ -77,6 +77,36 @@
    "worst_take": "Punches/E15 - body jab right",
    "worst_take_share_of_frames": 1.0,
    "worst_take_triangles": 914
+  },
+  "Shoulder plates clear the outer sleeves": {
+   "outer_triangles": 12728,
+   "crossing_triangles_at_rest": 20,
+   "typical_take_median_share_crossing": 0.0053,
+   "takes_with_any_clipping": 0.814,
+   "typical_take_share_of_frames": 0.143,
+   "worst_take": "Punches/E12 - backfist right",
+   "worst_take_share_of_frames": 0.7,
+   "worst_take_triangles": 279
+  },
+  "Bracers clear their forearms": {
+   "outer_triangles": 7100,
+   "crossing_triangles_at_rest": 0,
+   "typical_take_median_share_crossing": 0.0011,
+   "takes_with_any_clipping": 0.407,
+   "typical_take_share_of_frames": 0.0,
+   "worst_take": "Punches/E5 -  hook left",
+   "worst_take_share_of_frames": 1.0,
+   "worst_take_triangles": 172
+  },
+  "Shin guards clear the legs": {
+   "outer_triangles": 3756,
+   "crossing_triangles_at_rest": 42,
+   "typical_take_median_share_crossing": 0.0101,
+   "takes_with_any_clipping": 0.983,
+   "typical_take_share_of_frames": 0.519,
+   "worst_take": "Punches/E1 -  Jab left",
+   "worst_take_share_of_frames": 0.929,
+   "worst_take_triangles": 48
   }
  },
  "per_take": {
@@ -115,6 +145,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03705377315860822,
     "worst": 770
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.20987654320987653,
+    "median_share": 0.005263984915147706,
+    "worst": 322
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.2716049382716049,
+    "median_share": 0.0060563380281690145,
+    "worst": 140
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5185185185185185,
+    "median_share": 0.010117145899893504,
+    "worst": 58
    }
   },
   "Extended/Extended 2": {
@@ -152,6 +197,21 @@
     "frames_clipping": 0.9295774647887324,
     "median_share": 0.04511221569513481,
     "worst": 788
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.6619718309859155,
+    "median_share": 0.01374921433060968,
+    "worst": 296
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.09859154929577464,
+    "median_share": 0.0008450704225352113,
+    "worst": 262
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.4788732394366197,
+    "median_share": 0.009850905218317359,
+    "worst": 64
    }
   },
   "Extended/Extended 3": {
@@ -189,6 +249,21 @@
     "frames_clipping": 0.9061032863849765,
     "median_share": 0.04292815183009489,
     "worst": 1014
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.4694835680751174,
+    "median_share": 0.009270898805782527,
+    "worst": 691
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.023474178403755867,
+    "median_share": 0.0,
+    "worst": 132
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.25821596244131456,
+    "median_share": 0.00718849840255591,
+    "worst": 67
    }
   },
   "Extended/Form 1": {
@@ -226,6 +301,21 @@
     "frames_clipping": 0.96,
     "median_share": 0.04405784003615002,
     "worst": 916
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.48,
+    "median_share": 0.009663733500942804,
+    "worst": 350
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.09333333333333334,
+    "median_share": 0.0016901408450704226,
+    "worst": 400
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5733333333333334,
+    "median_share": 0.010383386581469648,
+    "worst": 66
    }
   },
   "Kicks/G10-  roundhouse leading left": {
@@ -263,6 +353,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04925440578400361,
     "worst": 710
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.00031426775612822125,
+    "worst": 162
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.005633802816901409,
+    "worst": 54
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5454545454545454,
+    "median_share": 0.010117145899893504,
+    "worst": 49
    }
   },
   "Kicks/G13-  cresent right": {
@@ -300,6 +405,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03193251995782497,
     "worst": 666
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.0015713387806411063,
+    "worst": 182
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.005915492957746479,
+    "worst": 68
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.010383386581469648,
+    "worst": 42
    }
   },
   "Kicks/G14-  roundhouse body left": {
@@ -337,6 +457,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.052718782949239346,
     "worst": 804
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.004556882463859208,
+    "worst": 282
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 2
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.45454545454545453,
+    "median_share": 0.009850905218317359,
+    "worst": 56
    }
   },
   "Kicks/G15-  roundhouse body right": {
@@ -374,6 +509,21 @@
     "frames_clipping": 0.9166666666666666,
     "median_share": 0.03490736556710348,
     "worst": 639
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.16666666666666666,
+    "median_share": 0.0016499057196731615,
+    "worst": 179
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.005,
+    "worst": 49
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.75,
+    "median_share": 0.011714589989350373,
+    "worst": 55
    }
   },
   "Kicks/G16-  double kick": {
@@ -411,6 +561,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04963096851935533,
     "worst": 805
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.005892520427404149,
+    "worst": 91
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00042253521126760566,
+    "worst": 26
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.009984025559105431,
+    "worst": 51
    }
   },
   "Kicks/G17-  push kick left": {
@@ -448,6 +613,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03020033137520711,
     "worst": 636
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.05263157894736842,
+    "median_share": 0.0004714016341923319,
+    "worst": 128
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0033802816901408453,
+    "worst": 34
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.7894736842105263,
+    "median_share": 0.010649627263045794,
+    "worst": 75
    }
   },
   "Kicks/G18-  push kick right": {
@@ -485,6 +665,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.05045940653712908,
     "worst": 779
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.16666666666666666,
+    "median_share": 0.0056568196103079825,
+    "worst": 367
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 58
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.9166666666666666,
+    "median_share": 0.011714589989350373,
+    "worst": 83
    }
   },
   "Kicks/G19-  reverse spin cresent left t2": {
@@ -522,6 +717,21 @@
     "frames_clipping": 0.8461538461538461,
     "median_share": 0.04963096851935533,
     "worst": 861
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.15384615384615385,
+    "median_share": 0.006756756756756757,
+    "worst": 370
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 22
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.6153846153846154,
+    "median_share": 0.011182108626198083,
+    "worst": 53
    }
   },
   "Kicks/G19-  reverse spin cresent left": {
@@ -559,6 +769,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.039313149570718485,
     "worst": 731
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.15384615384615385,
+    "median_share": 0.007071024512884978,
+    "worst": 267
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 20
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5384615384615384,
+    "median_share": 0.010117145899893504,
+    "worst": 55
    }
   },
   "Kicks/G2 - Sidekick leading left": {
@@ -596,6 +821,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.05305768941105588,
     "worst": 897
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.08333333333333333,
+    "median_share": 0.0012963544940289126,
+    "worst": 130
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0060563380281690145,
+    "worst": 54
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.011847710330138445,
+    "worst": 66
    }
   },
   "Kicks/G20 -  reverse spin cresent right": {
@@ -633,6 +873,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.052681126675704175,
     "worst": 855
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.3333333333333333,
+    "median_share": 0.001807039597737272,
+    "worst": 252
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0050704225352112674,
+    "worst": 50
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.75,
+    "median_share": 0.0115814696485623,
+    "worst": 56
    }
   },
   "Kicks/G3 - front kick": {
@@ -670,6 +925,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04718331073956921,
     "worst": 699
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.2,
+    "median_share": 0.0073852922690132,
+    "worst": 148
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 2
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.7,
+    "median_share": 0.014776357827476038,
+    "worst": 66
    }
   },
   "Kicks/G3 - Sidekick leading right": {
@@ -707,6 +977,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.05045940653712908,
     "worst": 738
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.375,
+    "median_share": 0.008406662476429919,
+    "worst": 220
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0011267605633802818,
+    "worst": 30
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.75,
+    "median_share": 0.011714589989350373,
+    "worst": 56
    }
   },
   "Kicks/G4 -spinning back kick": {
@@ -744,6 +1029,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.044208465130290704,
     "worst": 742
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.006049654305468259,
+    "worst": 218
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 19
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.013312034078807242,
+    "worst": 63
    }
   },
   "Kicks/G5 -  back kick": {
@@ -781,6 +1081,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.050760656725410455,
     "worst": 867
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.3,
+    "median_share": 0.008799497171590195,
+    "worst": 296
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00014084507042253522,
+    "worst": 36
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.8,
+    "median_share": 0.013312034078807242,
+    "worst": 77
    }
   },
   "Kicks/G6 -  axe kick": {
@@ -818,6 +1133,21 @@
     "frames_clipping": 0.8333333333333334,
     "median_share": 0.028581111613194758,
     "worst": 781
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.16666666666666666,
+    "median_share": 0.003299811439346323,
+    "worst": 223
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0011971830985915493,
+    "worst": 24
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.3333333333333333,
+    "median_share": 0.00825346112886049,
+    "worst": 55
    }
   },
   "Kicks/G7 -  capoera": {
@@ -855,6 +1185,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04710799819249887,
     "worst": 754
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010174418604651164,
+    "worst": 181
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00028169014084507044,
+    "worst": 24
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010782747603833865,
+    "worst": 52
    }
   },
   "Kicks/G8 -  roundhouse left": {
@@ -892,6 +1237,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04714565446603404,
     "worst": 857
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.2727272727272727,
+    "median_share": 0.0064424890006285354,
+    "worst": 147
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.0,
+    "worst": 78
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.36363636363636365,
+    "median_share": 0.009052183173588925,
+    "worst": 56
    }
   },
   "Kicks/G9 -  roundhouse right": {
@@ -929,6 +1289,21 @@
     "frames_clipping": 0.875,
     "median_share": 0.0421373700858563,
     "worst": 661
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.375,
+    "median_share": 0.005892520427404149,
+    "worst": 214
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004647887323943662,
+    "worst": 42
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.375,
+    "median_share": 0.007055378061767838,
+    "worst": 51
    }
   },
   "Punches/E1 -  Jab left": {
@@ -966,6 +1341,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.02202892001807501,
     "worst": 705
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0036926461345066,
+    "worst": 62
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.5714285714285714,
+    "median_share": 0.01056338028169014,
+    "worst": 92
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.9285714285714286,
+    "median_share": 0.011847710330138445,
+    "worst": 48
    }
   },
   "Punches/E10 - body hook right": {
@@ -1003,6 +1393,21 @@
     "frames_clipping": 0.4,
     "median_share": 0.009263443289652055,
     "worst": 297
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0041640477686989315,
+    "worst": 82
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0030985915492957746,
+    "worst": 42
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.009717784877529287,
+    "worst": 60
    }
   },
   "Punches/E11 - backfist left": {
@@ -1040,6 +1445,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04081940051212532,
     "worst": 780
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.1,
+    "median_share": 0.006010370835952231,
+    "worst": 154
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.007323943661971831,
+    "worst": 70
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.9,
+    "median_share": 0.012779552715654952,
+    "worst": 55
    }
   },
   "Punches/E11 - body hook right t2": {
@@ -1077,6 +1497,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03389064618165386,
     "worst": 758
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.1,
+    "median_share": 0.00687460716530484,
+    "worst": 316
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.7,
+    "median_share": 0.011971830985915493,
+    "worst": 99
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.4,
+    "median_share": 0.00931842385516507,
+    "worst": 63
    }
   },
   "Punches/E12 - backfist right": {
@@ -1114,6 +1549,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04654315408947131,
     "worst": 856
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.7,
+    "median_share": 0.011785040854808297,
+    "worst": 279
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0025352112676056337,
+    "worst": 22
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.8,
+    "median_share": 0.012912673056443025,
+    "worst": 59
    }
   },
   "Punches/E13 - body cross left": {
@@ -1151,6 +1601,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.02387407742129839,
     "worst": 428
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006285355122564425,
+    "worst": 16
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0025352112676056337,
+    "worst": 70
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.006789137380191693,
+    "worst": 34
    }
   },
   "Punches/E14 - body cross left t2": {
@@ -1188,6 +1653,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03502033438770899,
     "worst": 567
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004714016341923318,
+    "worst": 64
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.6666666666666666,
+    "median_share": 0.013943661971830987,
+    "worst": 116
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5555555555555556,
+    "median_share": 0.010117145899893504,
+    "worst": 58
    }
   },
   "Punches/E14 - body cross right": {
@@ -1225,6 +1705,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.026472360295225185,
     "worst": 437
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.1,
+    "median_share": 0.0009428032683846638,
+    "worst": 182
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.9,
+    "median_share": 0.015,
+    "worst": 176
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.7,
+    "median_share": 0.010117145899893504,
+    "worst": 41
    }
   },
   "Punches/E15 - body jab right": {
@@ -1262,6 +1757,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.047522217201385754,
     "worst": 914
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.14285714285714285,
+    "median_share": 0.004085480829666876,
+    "worst": 174
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.8571428571428571,
+    "median_share": 0.014507042253521127,
+    "worst": 174
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.42857142857142855,
+    "median_share": 0.00718849840255591,
+    "worst": 52
    }
   },
   "Punches/E16 - body jab left": {
@@ -1299,6 +1809,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.02161470100918813,
     "worst": 514
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00251414204902577,
+    "worst": 63
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.017746478873239435,
+    "worst": 150
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.011980830670926517,
+    "worst": 48
    }
   },
   "Punches/E2 -  Jab right": {
@@ -1336,6 +1861,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04503690314806447,
     "worst": 699
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.08333333333333333,
+    "median_share": 0.007267441860465116,
+    "worst": 131
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.75,
+    "median_share": 0.012535211267605633,
+    "worst": 110
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.25,
+    "median_share": 0.008519701810436636,
+    "worst": 45
    }
   },
   "Punches/E3 -  cross left": {
@@ -1373,6 +1913,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03769392980870613,
     "worst": 638
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.07142857142857142,
+    "median_share": 0.005617536140791955,
+    "worst": 257
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.2857142857142857,
+    "median_share": 0.007394366197183098,
+    "worst": 171
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.21428571428571427,
+    "median_share": 0.00931842385516507,
+    "worst": 57
    }
   },
   "Punches/E4 -  cross right": {
@@ -1410,6 +1965,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.023761108600692877,
     "worst": 417
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.1,
+    "median_share": 0.004124764299182904,
+    "worst": 273
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.9,
+    "median_share": 0.014507042253521127,
+    "worst": 112
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010117145899893504,
+    "worst": 44
    }
   },
   "Punches/E5 -  hook left": {
@@ -1447,6 +2017,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.031104081940051213,
     "worst": 650
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.0017284726587052169,
+    "worst": 142
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.02,
+    "worst": 172
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.007987220447284345,
+    "worst": 42
    }
   },
   "Punches/E6 -  hook right": {
@@ -1484,6 +2069,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04857659286037054,
     "worst": 760
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.005578252671275927,
+    "worst": 251
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.016619718309859154,
+    "worst": 153
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.7272727272727273,
+    "median_share": 0.012779552715654952,
+    "worst": 68
    }
   },
   "Punches/E7 - uppercut left": {
@@ -1521,6 +2121,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03532158457599036,
     "worst": 737
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.003928346951602765,
+    "worst": 136
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.01788732394366197,
+    "worst": 149
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.010915867944621939,
+    "worst": 50
    }
   },
   "Punches/E8 - uppercut right": {
@@ -1558,6 +2173,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04390721494200934,
     "worst": 721
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.2727272727272727,
+    "median_share": 0.007149591451917034,
+    "worst": 413
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.012253521126760564,
+    "worst": 154
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.45454545454545453,
+    "median_share": 0.00931842385516507,
+    "worst": 57
    }
   },
   "Punches/E9 - body hook left": {
@@ -1595,6 +2225,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.035999397499623435,
     "worst": 667
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0009428032683846638,
+    "worst": 79
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.36363636363636365,
+    "median_share": 0.009014084507042254,
+    "worst": 108
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5454545454545454,
+    "median_share": 0.010117145899893504,
+    "worst": 75
    }
   },
   "Stances/D1 - stand to ready": {
@@ -1632,6 +2277,21 @@
     "frames_clipping": 0.8333333333333334,
     "median_share": 0.04409549630968519,
     "worst": 648
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.08333333333333333,
+    "median_share": 0.006088937774984287,
+    "worst": 153
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 6
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010383386581469648,
+    "worst": 60
    }
   },
   "Stances/D10 - victory 2": {
@@ -1669,6 +2329,21 @@
     "frames_clipping": 0.9069767441860465,
     "median_share": 0.03441783401114626,
     "worst": 881
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.23255813953488372,
+    "median_share": 0.0051854179761156504,
+    "worst": 252
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.023255813953488372,
+    "median_share": 0.0,
+    "worst": 76
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.3023255813953488,
+    "median_share": 0.00878594249201278,
+    "worst": 78
    }
   },
   "Stances/D11 - ready to taunt one to ready": {
@@ -1706,6 +2381,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.02677361048350655,
     "worst": 749
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.004753299811439346,
+    "worst": 246
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 18
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.36363636363636365,
+    "median_share": 0.009052183173588925,
+    "worst": 71
    }
   },
   "Stances/D12 - ready to taunt two to ready": {
@@ -1743,6 +2433,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.044999246874529296,
     "worst": 754
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.22727272727272727,
+    "median_share": 0.008249528598365807,
+    "worst": 220
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 0
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.01211395101171459,
+    "worst": 59
    }
   },
   "Stances/D13 -crouch to ready": {
@@ -1780,6 +2485,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.03769392980870613,
     "worst": 758
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.125,
+    "median_share": 0.006835323695788812,
+    "worst": 140
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 24
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.75,
+    "median_share": 0.013178913738019169,
+    "worst": 73
    }
   },
   "Stances/D14 -ready to crouch": {
@@ -1817,6 +2537,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04985690616056635,
     "worst": 749
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.35714285714285715,
+    "median_share": 0.00785669390320553,
+    "worst": 151
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 0
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.6428571428571429,
+    "median_share": 0.014510117145899894,
+    "worst": 75
    }
   },
   "Stances/D15 - switch stance": {
@@ -1854,6 +2589,21 @@
     "frames_clipping": 0.6153846153846154,
     "median_share": 0.024476577797861124,
     "worst": 615
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0033783783783783786,
+    "worst": 72
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 47
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.38461538461538464,
+    "median_share": 0.00931842385516507,
+    "worst": 48
    }
   },
   "Stances/D16 - switch stance and bounce": {
@@ -1891,6 +2641,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04650549781593614,
     "worst": 810
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.05,
+    "median_share": 0.005146134506599623,
+    "worst": 162
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00042253521126760566,
+    "worst": 44
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.65,
+    "median_share": 0.011847710330138445,
+    "worst": 73
    }
   },
   "Stances/D2 - walk to ready": {
@@ -1928,6 +2693,21 @@
     "frames_clipping": 0.8333333333333334,
     "median_share": 0.0242506401566501,
     "worst": 607
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.002631992457573853,
+    "worst": 99
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 0
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.4444444444444444,
+    "median_share": 0.009052183173588925,
+    "worst": 64
    }
   },
   "Stances/D3 - run to ready": {
@@ -1965,6 +2745,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.04902846814279259,
     "worst": 778
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.006206788183532369,
+    "worst": 203
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.0,
+    "worst": 97
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.01597444089456869,
+    "worst": 101
    }
   },
   "Stances/D4 - ready to relax": {
@@ -2002,6 +2797,21 @@
     "frames_clipping": 0.5882352941176471,
     "median_share": 0.01333032083145052,
     "worst": 602
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004006913890634821,
+    "worst": 69
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 0
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5882352941176471,
+    "median_share": 0.011448349307774228,
+    "worst": 59
    }
   },
   "Stances/D5 - ready to walk away": {
@@ -2039,6 +2849,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.039840337400210875,
     "worst": 646
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004281898177247014,
+    "worst": 108
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 0
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010117145899893504,
+    "worst": 52
    }
   },
   "Stances/D6 - ready to run": {
@@ -2076,6 +2901,21 @@
     "frames_clipping": 1.0,
     "median_share": 0.026961891851182408,
     "worst": 647
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.25,
+    "median_share": 0.007817410433689503,
+    "worst": 250
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 40
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.010516506922257722,
+    "worst": 64
    }
   },
   "Stances/D7 - walk to bow": {
@@ -2113,6 +2953,21 @@
     "frames_clipping": 0.6551724137931034,
     "median_share": 0.017924386202741376,
     "worst": 624
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.20689655172413793,
+    "median_share": 0.002435575109993715,
+    "worst": 217
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.2413793103448276,
+    "median_share": 0.0,
+    "worst": 115
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.1724137931034483,
+    "median_share": 0.005591054313099041,
+    "worst": 62
    }
   },
   "Stances/D8 - bow to ready": {
@@ -2150,6 +3005,21 @@
     "frames_clipping": 0.8888888888888888,
     "median_share": 0.03264798915499322,
     "worst": 659
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.1111111111111111,
+    "median_share": 0.005892520427404149,
+    "worst": 151
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.16666666666666666,
+    "median_share": 0.0030985915492957746,
+    "worst": 100
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.3888888888888889,
+    "median_share": 0.007987220447284345,
+    "worst": 58
    }
   },
   "Stances/D9 - t2 - male2 blanks": {
@@ -2187,6 +3057,21 @@
     "frames_clipping": 0.75,
     "median_share": 0.021388763367977105,
     "worst": 464
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.3333333333333333,
+    "median_share": 0.0032605279698302955,
+    "worst": 196
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.125,
+    "median_share": 0.0,
+    "worst": 158
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.20833333333333334,
+    "median_share": 0.006922257720979766,
+    "worst": 44
    }
   },
   "Stances/D9 - victory 1": {
@@ -2224,6 +3109,21 @@
     "frames_clipping": 0.9245283018867925,
     "median_share": 0.026058141286338304,
     "worst": 738
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.3018867924528302,
+    "median_share": 0.006128221244500315,
+    "worst": 495
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00028169014084507044,
+    "worst": 48
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.37735849056603776,
+    "median_share": 0.009052183173588925,
+    "worst": 71
    }
   },
   "Stances/D9 - warm up to ready to warm up": {
@@ -2261,6 +3161,21 @@
     "frames_clipping": 0.8,
     "median_share": 0.024401265250790782,
     "worst": 591
+   },
+   "Shoulder plates clear the outer sleeves": {
+    "frames_clipping": 0.11428571428571428,
+    "median_share": 0.004242614707730987,
+    "worst": 498
+   },
+   "Bracers clear their forearms": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 68
+   },
+   "Shin guards clear the legs": {
+    "frames_clipping": 0.3142857142857143,
+    "median_share": 0.008519701810436636,
+    "worst": 43
    }
   }
  }

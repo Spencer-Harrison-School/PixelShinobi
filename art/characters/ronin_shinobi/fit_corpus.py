@@ -41,6 +41,9 @@ PAIRS = [
     ("Kimono sleeves clear their arms", ("Kimono sleeve",), "BODY_ARMS"),
     ("Sleeves against the torso (arm-to-ribs contact)", ("Outer sleeve", "Kimono sleeve"), "BODY_TORSO"),
     ("Skirt panels clear the trousers (no D5 chains yet)", ("Over robe", "Under robe"), ("Hakama",)),
+    ("Shoulder plates clear the outer sleeves", ("Lame ",), ("Outer sleeve", "Shoulder pad")),
+    ("Bracers clear their forearms", ("Bracer",), "BODY_ARMS"),
+    ("Shin guards clear the legs", ("Greave", "Shin wrap"), ("RoninBody",)),
 ]
 
 
