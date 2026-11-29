@@ -13,8 +13,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"exploration_stripped"
-display_name = "Courtyard Pulse (Exploration)"
-bpm = 104.0
+display_name = "Temple Courtyard Rain (Exploration)"
+bpm = 86.0
 loop_stems = true
 stems = Array[AudioStream]([ExtResource("2_s1"), ExtResource("3_s2")])
 stem_thresholds = Array[float]([0.0, 0.05])

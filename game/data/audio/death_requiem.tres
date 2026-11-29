@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"death_requiem"
-display_name = "Fallen Shinobi (Death)"
-bpm = 74.0
+display_name = "Still Rain (Death)"
+bpm = 70.0
 loop_stems = false
 stems = Array[AudioStream]([ExtResource("2_s1")])
 stem_thresholds = Array[float]([0.0])

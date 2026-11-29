@@ -38,6 +38,7 @@ from daw_engine import (  # noqa: E402
     trim_sample_onset,
 )
 import hirajoshi_scores  # noqa: E402
+import mountain_v3_scores  # noqa: E402
 import soundtrack_scores  # noqa: E402
 
 
@@ -165,6 +166,7 @@ def render_track(
     kit: dict[str, Instrument],
     ir: Optional[np.ndarray],
     write_preview: bool,
+    preview_dir: Optional[Path] = None,
 ) -> dict:
     renderer = StemRenderer(track.bpm, track.bars, beats_per_bar=4, seed=1997, reverb_ir=ir)
     music_out = ROOT / "game/audio/music" / track.out_subdir
@@ -200,12 +202,29 @@ def render_track(
         }
 
     if write_preview:
-        preview_dir = THIS_DIR / "previews"
+        out_preview_dir = preview_dir or (THIS_DIR / "previews")
+        out_preview_dir.mkdir(parents=True, exist_ok=True)
         mix = np.zeros((renderer.loop_samples, 2), dtype=np.float32)
         scale = 1.0 if len(rendered) == 1 else (0.85 if len(rendered) == 2 else 0.72)
         for audio in rendered:
             mix += audio * scale
-        export_wav(master_polish(mix, ceiling_db=-1.0), preview_dir / f"{track.track_id}_preview.wav")
+        export_wav(master_polish(mix, ceiling_db=-1.0), out_preview_dir / f"{track.track_id}_preview.wav")
+        # For 5-stem adaptive combat/boss tracks, also write a calm-only (Stems 1+2, no shamisen) preview
+        # AND a dynamic escalation preview (bars 0-7 calm rain/flute/taiko -> bars 8-15 shamisen combat!).
+        if len(rendered) == 5:
+            calm_mix = (rendered[0] * 0.90 + rendered[1] * 0.85)
+            export_wav(master_polish(calm_mix, ceiling_db=-1.0), out_preview_dir / f"{track.track_id}_calm_preview.wav")
+            half = renderer.loop_samples // 2
+            xfade = min(int(2.0 * SAMPLE_RATE), half // 2)
+            ramp = np.zeros(renderer.loop_samples, dtype=np.float32)
+            ramp[half - xfade // 2:half + xfade // 2] = np.linspace(0.0, 1.0, xfade, dtype=np.float32)
+            ramp[half + xfade // 2:] = 1.0
+            dyn_mix = (
+                rendered[0] * 0.82
+                + rendered[1] * 0.78
+                + (rendered[2] * 0.76 + rendered[3] * 0.74 + rendered[4] * 0.68) * ramp[:, None]
+            )
+            export_wav(master_polish(dyn_mix, ceiling_db=-1.0), out_preview_dir / f"{track.track_id}_transition_preview.wav")
 
     return {
         "bpm": track.bpm,
@@ -219,11 +238,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Render Pixel Mages cohesive soundtrack suite.")
     parser.add_argument("--preview", action="store_true", help="Also write stereo preview WAVs.")
     parser.add_argument("--track", default="all", help="Track id to render, or 'all'.")
-    parser.add_argument("--set", dest="score_set", choices=["v1", "v2"], default="v2", help="Score set to render (default: v2 Hirajoshi).")
+    parser.add_argument("--set", dest="score_set", choices=["v1", "v2", "v3"], default="v3", help="Score set to render (default: v3 Tranquil Mountain).")
     args = parser.parse_args()
 
     kit, sample_counts, ir_studio, ir_temple = load_kit(THIS_DIR / "kit_manifest.json")
-    all_tracks = hirajoshi_scores.build_all_v2_tracks() if args.score_set == "v2" else soundtrack_scores.build_all_tracks()
+    if args.score_set == "v3":
+        all_tracks = mountain_v3_scores.build_all_v3_tracks()
+        preview_dir = THIS_DIR / "previews_v3"
+    elif args.score_set == "v2":
+        all_tracks = hirajoshi_scores.build_all_v2_tracks()
+        preview_dir = THIS_DIR / "previews_v2"
+    else:
+        all_tracks = soundtrack_scores.build_all_tracks()
+        preview_dir = THIS_DIR / "previews"
     selected = all_tracks if args.track == "all" else [t for t in all_tracks if t.track_id == args.track]
     if not selected:
         raise ValueError(f"Unknown track '{args.track}'. Choices: {[t.track_id for t in all_tracks]}")
@@ -231,7 +258,7 @@ def main() -> None:
     tracks_report: dict[str, dict] = {}
     for track in selected:
         ir = ir_temple if track.use_temple_ir else ir_studio
-        tracks_report[track.track_id] = render_track(track, kit, ir, args.preview)
+        tracks_report[track.track_id] = render_track(track, kit, ir, args.preview, preview_dir=preview_dir)
 
     weave_report = render_weave_notes(kit, ROOT / "game/audio/weave")
 

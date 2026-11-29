@@ -1,5 +1,5 @@
 {
-  "score_set": "v2",
+  "score_set": "v3",
   "sample_rate": 48000,
   "using_studio_ir": true,
   "using_temple_ir": true,
@@ -17,139 +17,143 @@
     "singing_bowl": 1,
     "bowl_drone": 1,
     "koshi_chime": 3,
-    "wind_bed": 1
+    "wind_bed": 1,
+    "rain_bed": 1,
+    "rain_drum": 0,
+    "flute_calm": 9,
+    "koshi_soft": 4
   },
   "tracks": {
     "main_theme": {
-      "bpm": 98.0,
+      "bpm": 84.0,
       "bars": 16,
       "loop": true,
       "stems": {
         "main_theme": {
-          "events": 153,
-          "samples": 1880816,
-          "duration_seconds": 39.1837,
-          "peak_dbfs": -2.1,
-          "rms_dbfs": -20.75
+          "events": 185,
+          "samples": 2194286,
+          "duration_seconds": 45.7143,
+          "peak_dbfs": -3.11,
+          "rms_dbfs": -17.69
         }
       }
     },
     "exploration_stripped": {
-      "bpm": 104.0,
+      "bpm": 86.0,
       "bars": 16,
       "loop": true,
       "stems": {
         "stem_01_base_beat": {
-          "events": 101,
-          "samples": 1772308,
-          "duration_seconds": 36.9231,
-          "peak_dbfs": -2.75,
-          "rms_dbfs": -19.19
+          "events": 163,
+          "samples": 2143256,
+          "duration_seconds": 44.6512,
+          "peak_dbfs": -3.01,
+          "rms_dbfs": -18.73
         },
         "stem_02_motif_echo": {
-          "events": 26,
-          "samples": 1772308,
-          "duration_seconds": 36.9231,
-          "peak_dbfs": -7.85,
-          "rms_dbfs": -33.1
+          "events": 19,
+          "samples": 2143256,
+          "duration_seconds": 44.6512,
+          "peak_dbfs": -10.37,
+          "rms_dbfs": -25.19
         }
       }
     },
     "shibuki_combat": {
-      "bpm": 108.0,
+      "bpm": 94.0,
       "bars": 16,
       "loop": true,
       "stems": {
         "stem_01_ma": {
-          "events": 104,
-          "samples": 1706667,
-          "duration_seconds": 35.5556,
-          "peak_dbfs": -2.56,
-          "rms_dbfs": -18.65
+          "events": 224,
+          "samples": 1960851,
+          "duration_seconds": 40.8511,
+          "peak_dbfs": -2.58,
+          "rms_dbfs": -17.33
         },
         "stem_02_shime_drive": {
-          "events": 127,
-          "samples": 1706667,
-          "duration_seconds": 35.5556,
-          "peak_dbfs": -7.17,
-          "rms_dbfs": -26.83
+          "events": 100,
+          "samples": 1960851,
+          "duration_seconds": 40.8511,
+          "peak_dbfs": -5.43,
+          "rms_dbfs": -22.96
         },
         "stem_03_shamisen_chops": {
           "events": 120,
-          "samples": 1706667,
-          "duration_seconds": 35.5556,
-          "peak_dbfs": -5.03,
-          "rms_dbfs": -25.08
+          "samples": 1960851,
+          "duration_seconds": 40.8511,
+          "peak_dbfs": -5.82,
+          "rms_dbfs": -26.74
         },
         "stem_04_shamisen_solo": {
-          "events": 63,
-          "samples": 1706667,
-          "duration_seconds": 35.5556,
-          "peak_dbfs": -4.93,
-          "rms_dbfs": -28.6
+          "events": 44,
+          "samples": 1960851,
+          "duration_seconds": 40.8511,
+          "peak_dbfs": -5.5,
+          "rms_dbfs": -31.88
         },
         "stem_05_odaiko_shakuhachi": {
-          "events": 23,
-          "samples": 1706667,
-          "duration_seconds": 35.5556,
-          "peak_dbfs": -2.79,
-          "rms_dbfs": -23.79
+          "events": 21,
+          "samples": 1960851,
+          "duration_seconds": 40.8511,
+          "peak_dbfs": -2.75,
+          "rms_dbfs": -24.12
         }
       }
     },
     "boss_battle": {
-      "bpm": 114.0,
+      "bpm": 102.0,
       "bars": 16,
       "loop": true,
       "stems": {
         "stem_01_boss_foundation": {
-          "events": 65,
-          "samples": 1616842,
-          "duration_seconds": 33.6842,
-          "peak_dbfs": -1.85,
-          "rms_dbfs": -17.58
+          "events": 194,
+          "samples": 1807059,
+          "duration_seconds": 37.6471,
+          "peak_dbfs": -1.98,
+          "rms_dbfs": -16.53
         },
         "stem_02_boss_shime_rim": {
-          "events": 99,
-          "samples": 1616842,
-          "duration_seconds": 33.6842,
-          "peak_dbfs": -4.12,
-          "rms_dbfs": -25.16
+          "events": 116,
+          "samples": 1807059,
+          "duration_seconds": 37.6471,
+          "peak_dbfs": -4.07,
+          "rms_dbfs": -24.4
         },
         "stem_03_boss_shamisen_drive": {
-          "events": 105,
-          "samples": 1616842,
-          "duration_seconds": 33.6842,
-          "peak_dbfs": -4.84,
-          "rms_dbfs": -24.81
+          "events": 104,
+          "samples": 1807059,
+          "duration_seconds": 37.6471,
+          "peak_dbfs": -4.78,
+          "rms_dbfs": -25.8
         },
         "stem_04_boss_shamisen_duel": {
-          "events": 50,
-          "samples": 1616842,
-          "duration_seconds": 33.6842,
-          "peak_dbfs": -5.12,
-          "rms_dbfs": -29.82
+          "events": 35,
+          "samples": 1807059,
+          "duration_seconds": 37.6471,
+          "peak_dbfs": -5.04,
+          "rms_dbfs": -32.47
         },
         "stem_05_boss_climax": {
           "events": 19,
-          "samples": 1616842,
-          "duration_seconds": 33.6842,
-          "peak_dbfs": -2.32,
-          "rms_dbfs": -23.03
+          "samples": 1807059,
+          "duration_seconds": 37.6471,
+          "peak_dbfs": -2.47,
+          "rms_dbfs": -23.48
         }
       }
     },
     "death_requiem": {
-      "bpm": 74.0,
+      "bpm": 70.0,
       "bars": 8,
       "loop": false,
       "stems": {
         "death_requiem": {
-          "events": 16,
-          "samples": 1245405,
-          "duration_seconds": 25.9459,
-          "peak_dbfs": -2.33,
-          "rms_dbfs": -25.11
+          "events": 25,
+          "samples": 1316571,
+          "duration_seconds": 27.4286,
+          "peak_dbfs": -2.45,
+          "rms_dbfs": -20.96
         }
       }
     }

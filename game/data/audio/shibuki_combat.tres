@@ -16,12 +16,12 @@
 [resource]
 script = ExtResource("1_def")
 id = &"shibuki_combat"
-display_name = "Shibuki (Combat)"
-bpm = 108.0
+display_name = "Mountain Rain / Shinobi Clash (Combat)"
+bpm = 94.0
 stems = Array[AudioStream]([ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_s5")])
-stem_thresholds = Array[float]([0.0, 0.22, 0.44, 0.68, 0.86])
-stem_full_at = Array[float]([0.05, 0.38, 0.62, 0.84, 0.98])
-stem_gain_db = Array[float]([0.0, -1.0, 0.0, 0.5, 0.0])
+stem_thresholds = Array[float]([0.0, 0.16, 0.44, 0.68, 0.86])
+stem_full_at = Array[float]([0.05, 0.34, 0.62, 0.84, 0.98])
+stem_gain_db = Array[float]([0.0, -0.5, 0.0, 0.5, 0.0])
 base_volume_db = -8.0
 silent_db = -60.0
 normal_cutoff_hz = 20000.0

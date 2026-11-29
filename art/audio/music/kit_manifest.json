@@ -209,6 +209,67 @@
       "zones": [
         { "path": "sounds/instruments/elements/elements/samples/WIND.wav", "start_sec": 0.2, "end_sec": 13.0, "trim_onset": false, "normalize_peak": 0.45 }
       ]
+    },
+    "rain_bed": {
+      "fallback": "rain_bed",
+      "pitched": false,
+      "natural_decay": false,
+      "attack_ms": 950.0,
+      "release_ms": 1400.0,
+      "gain_db": -10.5,
+      "lowpass_hz": 4800.0,
+      "pan": 0.0,
+      "zones": [
+        { "path": "sounds/instruments/elements/elements/samples/RAIN_LOOP.wav", "start_sec": 0.1, "end_sec": 13.3, "trim_onset": false, "normalize_peak": 0.38 }
+      ]
+    },
+    "rain_drum": {
+      "fallback": "rain_drum",
+      "pitched": true,
+      "natural_decay": true,
+      "gain_db": -2.2,
+      "pan": 0.0,
+      "zones": []
+    },
+    "flute_calm": {
+      "fallback": "shakuhachi",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 110.0,
+      "release_ms": 520.0,
+      "lead_ms": 60.0,
+      "gain_db": -3.2,
+      "notch_hz": 2650.0,
+      "notch_db": -5.0,
+      "lowpass_hz": 3100.0,
+      "pan": -0.06,
+      "zones": [
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch A3] shakuhachi mine in D.wav", "root": "A3", "trim_onset": true, "normalize_peak": 0.56 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch C4] shakuhachi mine in D.wav", "root": "C4", "trim_onset": true, "normalize_peak": 0.56 },
+        { "path": "sounds/instruments/4003_Shakuhachi_eamon_20211106-055019/Shakuhachi/Samples/Low velocity/shakuhachi low velocity 05 d.wav", "root": 61.96, "trim_onset": true, "normalize_peak": 0.60 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch E4] shakuhachi mine in D.wav", "root": "E4", "trim_onset": true, "normalize_peak": 0.56 },
+        { "path": "sounds/instruments/4003_Shakuhachi_eamon_20211106-055019/Shakuhachi/Samples/Low velocity/shakuhachi low velocity 09 f.wav", "root": 65.04, "trim_onset": true, "normalize_peak": 0.60 },
+        { "path": "sounds/instruments/4003_Shakuhachi_eamon_20211106-055019/Shakuhachi/Samples/Low velocity/shakuhachi low velocity 10 g.wav", "root": 67.26, "trim_onset": true, "normalize_peak": 0.60 },
+        { "path": "sounds/instruments/4003_Shakuhachi_eamon_20211106-055019/Shakuhachi/Samples/Low velocity/shakuhachi low velocity 14 a.wav", "root": 68.88, "trim_onset": true, "normalize_peak": 0.60 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch C5] shakuhachi mine in D.wav", "root": "C5", "trim_onset": true, "normalize_peak": 0.56 },
+        { "path": "sounds/instruments/4003_Shakuhachi_eamon_20211106-055019/Shakuhachi/Samples/Low velocity/shakuhachi low velocity 15 d.wav", "root": 74.34, "trim_onset": true, "normalize_peak": 0.58 }
+      ]
+    },
+    "koshi_soft": {
+      "fallback": "rain_drum",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 8.0,
+      "release_ms": 580.0,
+      "gain_db": -12.0,
+      "lowpass_hz": 4200.0,
+      "pan": 0.18,
+      "zones": [
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/L1 - 0004 - Audio - 04-A.wav", "root": 56.84, "trim_onset": true, "normalize_peak": 0.50 },
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/L1 - 0003 - Audio - 03-D.wav", "root": 62.02, "trim_onset": true, "normalize_peak": 0.50 },
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/L1 - 0002 - Audio - 02-A.wav", "root": 68.84, "trim_onset": true, "normalize_peak": 0.50 },
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/L1 - 0001 - Audio - 01-D.wav", "root": 73.84, "trim_onset": true, "normalize_peak": 0.50 }
+      ]
     }
   }
 }
