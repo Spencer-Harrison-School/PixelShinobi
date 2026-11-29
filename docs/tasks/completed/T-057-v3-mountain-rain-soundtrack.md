@@ -1,7 +1,7 @@
 # T-057: v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack (Combat Shamisen Escalation)
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-057-v3-mountain-rain-soundtrack`
 - **Depends on:** T-043
 
@@ -40,3 +40,4 @@ Compose and wire a `v3` tranquil mountain eastern martial-arts soundtrack center
     - `boss_battle` (102 BPM, 16 bars, 5 adaptive stems): stormy rain drum/flute/taiko base (0 shamisen in Stems 1–2) escalating into fierce shamisen duel (Stems 3–4) and peak climax (Stem 5).
     - `death_requiem` (70 BPM, 8 bars, non-looping, 0 shamisen): rain, single O-daiko toll, singing bowl, falling rain-drum droplets, and solitary grieving flute.
   - Auditioned stereo previews in `art/audio/music/previews_v3/`, balanced `rain_bed`, `flute_calm`, `rain_drum`, and `stem_03_shamisen_chops`, re-rendered, imported cleanly in Godot (`--import`), and verified **183/183 GUT tests passing**.
+  - Human approved and merged into `main`.
