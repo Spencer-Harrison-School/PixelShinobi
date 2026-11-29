@@ -345,15 +345,14 @@ func test_connect_triggers_short_hit_stop_on_attacker_and_target() -> void:
 	if not player.is_in_hit_stop():
 		pending("Strike did not reach the grunt in this headless layout")
 		return
-	assert_gt(enemy._hit_stop_remaining, 0.0)
-	assert_lte(player._hit_stop_remaining, player.feedback_profile.heavy_hold)
+	assert_true(CombatFeedbackProfile.has_impact(enemy.time_scale_channel))
 	var elapsed: float = player.taijutsu.move_elapsed
 	player._physics_process(0.016)
-	assert_eq(player.taijutsu.move_elapsed, elapsed, "Move timer frozen during hit stop")
+	assert_gt(player.taijutsu.move_elapsed, elapsed, "The move still advances during easing")
+	assert_lt(player.taijutsu.move_elapsed, elapsed + 0.016, "The move advances at the local rate")
 	player._physics_process(1.0)
 	player._physics_process(0.016)
 	assert_false(player.is_in_hit_stop())
-	assert_gt(player.taijutsu.move_elapsed, elapsed)
 
 
 func test_melee_slash_effect_is_disabled_by_default() -> void:
@@ -435,7 +434,7 @@ func test_dash_cancels_active_frames_and_hit_stop() -> void:
 	assert_eq(player.taijutsu.phase, TaijutsuRouter.Phase.ACTIVE)
 
 	# Simulate active hit-stop freeze and verify dash breaks both hit-stop and active frames.
-	player._hit_stop_remaining = 0.06
+	player.apply_impact_slowdown(CombatFeedbackProfile.Impact.HEAVY)
 	player.enable_player_input = true
 	Input.action_press(GameInput.DASH)
 	player._physics_process(1.0 / 60.0)

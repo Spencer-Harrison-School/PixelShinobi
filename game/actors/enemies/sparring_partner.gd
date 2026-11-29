@@ -13,7 +13,6 @@ var _recoil_remaining: float = 0.0
 var _recoil_direction: Vector3 = Vector3.ZERO
 var _glance_remaining: float = 0.0
 var _glance_side: float = 1.0
-var _pending_hit: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -37,20 +36,17 @@ func _ready() -> void:
 	_strike.active = definition.attack_active_time
 	_strike.recovery = definition.attack_recovery
 
-func apply_hit_stop(duration: float) -> void:
-	super.apply_hit_stop(duration)
-	if _animator != null and state != State.DEAD:
-		_animator.hold_contact(duration)
-
 func _physics_process(delta: float) -> void:
-	if _hit_stop_remaining > 0.0:
-		_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
-		if _animator != null:
-			_animator.tick(delta)
-		return
+	var rate: float = _advance_actor_clock(delta)
+	var local_delta: float = delta * rate
 	if ai_enabled:
-		super._physics_process(delta)
+		_step_ai(delta, rate)
 	else:
+		_update_statuses(local_delta)
+		if state == State.HIT_STUN:
+			_remaining = maxf(0.0, _remaining - local_delta)
+			if _remaining <= 0.0:
+				state = State.APPROACH
 		_update_visual()
 	if _animator == null:
 		return
@@ -59,19 +55,14 @@ func _physics_process(delta: float) -> void:
 			_attack_elapsed = 0.0
 			_animator.play_move(_strike)
 		elif state == State.HIT_STUN:
-			_pending_hit = _animator.is_holding_contact()
-			if not _pending_hit:
-				_animator.play_hit()
+			_animator.play_hit()
 		_last_state = state
 	if state in [State.WINDUP, State.LUNGE, State.RECOVER]:
-		_attack_elapsed += delta
-		_animator.sync_move(_strike, _attack_elapsed, delta)
+		_attack_elapsed += local_delta
+		_animator.sync_move(_strike, _attack_elapsed, local_delta)
 	elif state == State.APPROACH:
 		_animator.play_locomotion(velocity.length_squared() > 0.1)
-	_animator.tick(delta)
-	if _pending_hit and not _animator.is_holding_contact():
-		_pending_hit = false
-		_animator.play_hit()
+	_animator.tick(local_delta)
 	_recoil_remaining = maxf(0.0, _recoil_remaining - delta)
 	_glance_remaining = maxf(0.0, _glance_remaining - delta)
 	_apply_material_response()
@@ -93,8 +84,6 @@ func take_hit(hit: Dictionary) -> void:
 		return
 	_recoil_direction = direction.normalized() if not direction.is_zero_approx() else Vector3.BACK
 	_recoil_remaining = feedback_profile.recoil_duration
-	if feedback_profile.presentation_hold_enabled and _animator != null:
-		_animator.hold_contact(feedback_profile.heavy_hold if float(hit.get(Hit.STRENGTH, 0.0)) > 0.5 else feedback_profile.light_hold)
 	if glance:
 		_glance_remaining = feedback_profile.deflection_duration
 		_glance_side = ContactChoreography.side_for(direction, _direction)

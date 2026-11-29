@@ -245,6 +245,12 @@ func test_twin_weave_does_not_change_host_time_scale() -> void:
 	preview._physics_process(1.0 / 60.0)
 	assert_eq(preview.player.state, PlayerController.State.TWIN_WEAVE)
 	assert_almost_eq(Engine.time_scale, 0.8, 0.0001)
+	preview.player._cooldown_remaining = 1.0
+	preview.target.state = Grunt.State.HIT_STUN
+	preview.target._remaining = 1.0
+	preview._physics_process(0.1)
+	assert_almost_eq(preview.player._cooldown_remaining, 0.96, 0.0001)
+	assert_almost_eq(preview.target._remaining, 0.96, 0.0001)
 	Input.action_release(GameInput.WEAVE_KEY)
 	Input.action_release(GameInput.TWIN_KEY)
 	preview.reset()

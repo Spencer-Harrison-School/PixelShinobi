@@ -72,21 +72,14 @@ func test_once_per_swing_contact_and_whiff_has_no_feedback() -> void:
 	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
 	assert_eq(contacts.size(), 1)
 
-func test_target_hold_preserves_pose_while_gameplay_stun_is_immediate() -> void:
+func test_target_hit_pose_and_stun_advance_on_the_same_actor_clock() -> void:
 	var enemy: SparringPartner = partner()
-	enemy.feedback_profile = enemy.feedback_profile.duplicate() as CombatFeedbackProfile
-	enemy.feedback_profile.heavy_hold = 0.05
-	enemy._animator.play_move(enemy._strike)
-	enemy._animator.sync_move(enemy._strike, enemy._strike.startup, 1.0)
-	enemy.state = Grunt.State.LUNGE
-	var hit: Dictionary = Hit.make(1.0)
-	hit[Hit.STRENGTH] = 1.0
-	enemy.take_hit(hit)
+	enemy.take_hit(Hit.make(1.0))
+	enemy.feedback_profile.request_impact(enemy.time_scale_channel, CombatFeedbackProfile.Impact.HEAVY)
+	var remaining: float = enemy._remaining
+	enemy._physics_process(0.025)
 	assert_eq(enemy.state, Grunt.State.HIT_STUN)
-	enemy._physics_process(0.01)
-	assert_true(enemy._animator.is_holding_contact())
-	assert_true(enemy._pending_hit)
-	enemy._physics_process(0.06)
-	assert_false(enemy._animator.is_holding_contact())
-	assert_false(enemy._pending_hit)
 	assert_eq(enemy._animator.current_animation_name(), &"hit")
+	assert_gt(enemy._remaining, remaining - 0.025)
+	assert_lt(enemy._remaining, remaining)
+	assert_almost_eq(enemy._animator._anim_player.current_animation_position, remaining - enemy._remaining, 0.001)

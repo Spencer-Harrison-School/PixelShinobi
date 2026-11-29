@@ -23,7 +23,7 @@ var _impulse: Vector3 = Vector3.ZERO
 var _attack_hit: bool = false
 var statuses := StatusSet.new()
 var _material: StylizedMaterial
-var _hit_stop_remaining: float = 0.0
+var time_scale_channel := TimeScaleChannel.new()
 
 @onready var visual: Node3D = $Visual
 
@@ -52,17 +52,20 @@ func _ready() -> void:
 	health_changed.emit(health, definition.max_health)
 
 
-## Freeze AI, timers and knockback travel for a few frames on a confirmed hit.
-func apply_hit_stop(duration: float) -> void:
-	if state != State.DEAD:
-		_hit_stop_remaining = maxf(_hit_stop_remaining, duration)
+func _advance_actor_clock(delta: float) -> float:
+	var twin_rate: float = 1.0
+	if is_instance_valid(target) and target is PlayerController:
+		twin_rate = (target as PlayerController).twin_weave_rate()
+	return time_scale_channel.advance(delta, twin_rate)
 
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD or definition == null:
-		return
-	if _hit_stop_remaining > 0.0:
-		_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
+	_step_ai(delta, _advance_actor_clock(delta))
+
+
+func _step_ai(delta: float, rate: float) -> void:
+	delta *= rate
+	if delta <= 0.0 or state == State.DEAD or definition == null:
 		return
 	_update_statuses(delta)
 	if state == State.DEAD:
@@ -99,7 +102,9 @@ func _physics_process(delta: float) -> void:
 	velocity.x = desired.x + _impulse.x
 	velocity.z = desired.z + _impulse.z
 	velocity.y = 0.0 if is_on_floor() else velocity.y - profile.gravity * delta
+	velocity *= rate
 	move_and_slide()
+	velocity /= rate
 	if state == State.LUNGE:
 		_try_attack()
 	_update_visual()
@@ -110,7 +115,7 @@ func take_hit(hit: Dictionary) -> void:
 		return
 	var damage: float = Hit.damage_of(hit)
 	if is_finite(damage) and damage > 0.0:
-		_damage(damage)
+		_damage(damage, hit.get(Hit.SOURCE) as Node)
 	if state == State.DEAD:
 		return
 	var knockback: Vector3 = Hit.knockback_of(hit)
@@ -132,13 +137,15 @@ func has_status(status: StringName) -> bool:
 	return statuses.has(status)
 
 
-func _damage(amount: float) -> void:
+func _damage(amount: float, source: Node = null) -> void:
 	if state == State.DEAD:
 		return
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, definition.max_health)
 	if health <= 0.0:
 		state = State.DEAD
+		if definition.is_elite and is_instance_valid(source) and source.has_method(&"apply_impact_slowdown"):
+			source.call(&"apply_impact_slowdown", CombatFeedbackProfile.Impact.ELITE_KILL)
 		remove_from_group("enemies")
 		died.emit(global_position)
 		queue_free()

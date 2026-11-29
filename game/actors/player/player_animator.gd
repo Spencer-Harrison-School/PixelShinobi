@@ -18,8 +18,6 @@ var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
 var _current_clip: StringName = &""
 var _cast_release_timer: float = 0.0
-var _hold_remaining: float = 0.0
-var _held_pose: Array[Transform3D] = []
 var _combat: bool = false
 var _blend_elapsed: float = 0.0
 var _blend_duration: float = 0.0
@@ -59,11 +57,6 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 		nature_renderer.style_profile = profile
 
 func tick(delta: float) -> void:
-	_hold_remaining = maxf(0.0, _hold_remaining - delta)
-	if _hold_remaining > 0.0 and _skeleton != null:
-		for i: int in mini(_held_pose.size(), _skeleton.get_bone_count()):
-			_skeleton.set_bone_pose(i, _held_pose[i])
-		return
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
 	if _weave_layered:
 		_tick_weave_layer(delta)
@@ -100,7 +93,6 @@ func play_dash(duration: float) -> void:
 
 func play_move(move: TaijutsuMove) -> void:
 	_weave_layered = false
-	_hold_remaining = 0.0
 	_cast_release_timer = 0.0
 	_blend_from.clear()
 	_blend_elapsed = 0.0
@@ -117,10 +109,6 @@ func play_move(move: TaijutsuMove) -> void:
 
 func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
 	if move == null or not has_clip(move.animation):
-		return
-	if _hold_remaining > 0.0 and _skeleton != null:
-		for i: int in mini(_held_pose.size(), _skeleton.get_bone_count()):
-			_skeleton.set_bone_pose(i, _held_pose[i])
 		return
 	var fraction: float
 	if elapsed < move.startup:
@@ -188,7 +176,6 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 
 func _play(clip: StringName, blend: float, restart: bool) -> void:
 	_weave_layered = false
-	_hold_remaining = 0.0
 	_combat = false
 	if not restart and clip == _current_clip:
 		return
@@ -200,7 +187,6 @@ func _play(clip: StringName, blend: float, restart: bool) -> void:
 	animation_changed.emit(clip)
 
 func _start_weave_layer(clip: StringName, blend: float) -> void:
-	_hold_remaining = 0.0
 	_cast_release_timer = 0.0
 	_combat = false
 	# Preserve current locomotion phase when entering weave from idle/run.
@@ -303,13 +289,3 @@ func strike_position(bone_name: StringName) -> Vector3:
 		if index >= 0:
 			return (_skeleton.global_transform * _skeleton.get_bone_global_pose(index)).origin
 	return model_root.global_position + Vector3.UP if model_root != null else Vector3.ZERO
-
-func hold_contact(duration: float) -> void:
-	_hold_remaining = maxf(_hold_remaining, duration)
-	_held_pose.clear()
-	if _skeleton != null:
-		for i: int in _skeleton.get_bone_count():
-			_held_pose.append(_skeleton.get_bone_pose(i))
-
-func is_holding_contact() -> bool:
-	return _hold_remaining > 0.0
