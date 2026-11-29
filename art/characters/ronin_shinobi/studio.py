@@ -9,7 +9,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from compare import reference_stance, _aim, _turn
 from body import hand_pose
-from fabric import pose_cloth
+from fabric import PANEL_BONES, pose_cloth
 
 HERE = Path(__file__).resolve().parent
 REVIEW = HERE / "review"
@@ -228,7 +228,7 @@ def organize(ctx):
         group = ctx.rig.data.collections.new(label)
         for obj in bpy.context.scene.objects:
             if "seam_parent" in obj and (obj["seam_parent"] == prefix or obj.name.startswith(prefix)):
-                for k in range(1, 4):
+                for k in range(1, PANEL_BONES + 1):
                     group.assign(ctx.rig.data.bones[f"{obj.name}.{k:02}"])
 
 

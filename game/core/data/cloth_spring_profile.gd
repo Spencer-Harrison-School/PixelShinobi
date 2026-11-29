@@ -1,15 +1,18 @@
 class_name ClothSpringProfile
 extends Resource
-## Spring-bone follow-through for a character's cloth: which chains swing, how stiff they are,
-## and which body capsules they collide with. Built into a SpringBoneSimulator3D by
-## ClothSprings.
+## A character's soft cloth (T-069): which chains swing, how, and which body capsules they
+## can't pass through. Built into a ClothChainModifier by ClothSprings.
 
 @export var chains: Array[ClothSpringChain] = []
 @export var colliders: Array[ClothSpringCollider] = []
-## Stiff panels (the poncho) on a clamped hinge, so they never swing into the body.
-@export var panels: Array[ClothPanelSpring] = []
+## Linked neighbours (same link_group) may pull apart to this many times their animated
+## distance before the link holds them. Above 1 lets the drape open a little.
+@export_range(1.0, 3.0, 0.01) var link_max_stretch: float = 1.25
+## Neighbours further apart than this round the body, in degrees, are not linked (the open front
+## of a coat).
+@export_range(0.0, 180.0, 1.0) var link_max_gap_degrees: float = 70.0
 ## If the skeleton moves further than this in one physics frame (a teleport or respawn), the
-## springs restart from the current pose instead of whipping across the gap. Metres.
+## cloth restarts from the current pose instead of whipping across the gap. Metres.
 @export var teleport_reset_distance: float = 2.0
 
 
