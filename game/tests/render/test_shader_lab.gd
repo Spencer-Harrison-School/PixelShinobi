@@ -290,3 +290,26 @@ func test_root_input_bridge_delivers_unhandled_keys_and_aim_device_events() -> v
 	bridge._unhandled_input(motion)
 	assert_true(lab._using_controller)
 	assert_false(lab._combat_preview.player._mouse_aim_active)
+
+
+func test_game_speed_slider_scales_combat_clock_without_double_consuming_input() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	assert_not_null(lab._game_speed_slider)
+	assert_lte(lab._game_speed_slider.min_value, 1.0)
+	assert_gte(lab._game_speed_slider.max_value, 1.3)
+
+	var host_scale: float = Engine.time_scale
+	lab.set_game_speed(1.25)
+	assert_almost_eq(preview.game_speed, 1.25, 0.0001)
+	assert_eq(lab._game_speed_value_lbl.text, "1.25x")
+
+	# Pressing LIGHT once at 1.25x (2 substeps) must start one attack and NOT double-buffer a follow-up.
+	Input.action_press(GameInput.LIGHT)
+	preview._physics_process(1.0 / 60.0)
+	Input.action_release(GameInput.LIGHT)
+	assert_true(preview.player.taijutsu.is_attacking())
+	assert_false(preview.player.taijutsu.has_buffered_input(), "Substepping at >1.0x must poll actions only once per frame")
+	assert_almost_eq(preview.player.taijutsu.move_elapsed, (1.0 / 60.0) * 1.25, 0.0002,
+		"Combat move clock advances at 1.25x speed")
+	assert_almost_eq(Engine.time_scale, host_scale, 0.0001, "Lab game speed keeps host Engine.time_scale untouched")

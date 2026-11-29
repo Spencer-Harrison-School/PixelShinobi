@@ -35,7 +35,7 @@ recovery = 0.269
 transition_time = 0.136
 animation_contact = 0.34
 animation_recovery = 0.43
-blend_time = 0.1
+blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.35
 
@@ -60,7 +60,7 @@ recovery = 0.269
 transition_time = 0.136
 animation_contact = 0.34
 animation_recovery = 0.43
-blend_time = 0.1
+blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.35
 
@@ -85,7 +85,7 @@ recovery = 0.286
 transition_time = 0.187
 animation_contact = 0.51
 animation_recovery = 0.59
-blend_time = 0.1
+blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.55
 
@@ -110,7 +110,7 @@ recovery = 0.354
 transition_time = 0.212
 animation_contact = 0.47
 animation_recovery = 0.6
-blend_time = 0.1
+blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.7
 

@@ -16,9 +16,11 @@ func test_arbitrary_mixed_inputs_never_require_a_sequence() -> void:
 	for input: int in [1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1]:
 		assert_true(router.press(input as TaijutsuStyle.ComboInput))
 		assert_eq(int(router.current_move.input), input)
-		assert_false(router.can_dash_cancel())
+		assert_true(router.can_dash_cancel(), "Dash cancel is always available defensively (T-060)")
+		assert_false(router.is_cancel_window_open(), "Offensive cancel stays closed during startup")
 		transition()
 		assert_true(router.can_dash_cancel())
+		assert_true(router.is_cancel_window_open())
 
 func test_selection_is_deterministic_and_avoids_recent_repeat() -> void:
 	router.press_light()
@@ -102,3 +104,67 @@ func test_invalid_delta_is_ignored() -> void:
 	router.advance(NAN)
 	router.advance(-1.0)
 	assert_eq(router.move_elapsed, 0.0)
+
+
+func test_dash_cancel_allowed_in_startup_active_and_recovery() -> void:
+	assert_true(router.can_dash_cancel(), "IDLE")
+	router.press_heavy()
+	assert_eq(router.phase, TaijutsuRouter.Phase.STARTUP)
+	assert_true(router.can_dash_cancel(), "STARTUP")
+	assert_false(router.is_cancel_window_open(), "Heavy keeps startup")
+	router.advance(router.current_move.startup + 0.001)
+	assert_eq(router.phase, TaijutsuRouter.Phase.ACTIVE)
+	assert_true(router.can_dash_cancel(), "ACTIVE")
+	assert_false(router.is_cancel_window_open(), "Heavy keeps active frames")
+	router.advance(router.current_move.active)
+	assert_eq(router.phase, TaijutsuRouter.Phase.RECOVERY)
+	assert_true(router.can_dash_cancel(), "RECOVERY")
+
+
+func test_mashing_consumes_buffer_once_and_dash_out_of_startup_clears_it() -> void:
+	var starts: Array[StringName] = []
+	var actives: Array[StringName] = []
+	router.move_started.connect(func(m: TaijutsuMove) -> void: starts.append(m.id))
+	router.active_started.connect(func(m: TaijutsuMove) -> void: actives.append(m.id))
+
+	# Mash 5 times during startup/active: only ONE follow-up fires when transition_time opens.
+	assert_true(router.press_light())
+	var first_move: TaijutsuMove = router.current_move
+	router.advance(first_move.startup * 0.5)
+	for _i: int in 5:
+		assert_false(router.press_light())
+	assert_true(router.has_buffered_input())
+	router.advance(first_move.total_time() + 2.0)
+	assert_eq(starts.size(), 2, "Mashing must queue at most one follow-up")
+	assert_eq(router.phase, TaijutsuRouter.Phase.IDLE)
+
+	# Now mash during startup and dash-cancel out of startup: zero active frames, buffer cleared.
+	starts.clear()
+	actives.clear()
+	assert_true(router.press_heavy())
+	router.advance(router.current_move.startup * 0.5)
+	assert_false(router.press_light())
+	assert_false(router.press_heavy())
+	assert_true(router.has_buffered_input())
+	router.cancel_all()
+	assert_false(router.has_buffered_input())
+	assert_eq(router.phase, TaijutsuRouter.Phase.IDLE)
+	router.advance(2.0)
+	assert_true(actives.is_empty(), "Dash out of startup never reaches active frames")
+	assert_eq(starts.size(), 1, "No buffered follow-up starts after dash cancel")
+
+
+func test_default_blend_time_is_zero_and_validates_non_negative() -> void:
+	var fresh := TaijutsuMove.new()
+	assert_eq(fresh.blend_time, 0.0)
+	for path: String in ["wind_step", "gentle_palm"]:
+		var loaded: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
+		for move: TaijutsuMove in loaded.moves:
+			assert_eq(move.blend_time, 0.0, "%s/%s defaults to instant startup" % [path, move.id])
+	var bad_style := TaijutsuStyle.new()
+	var bad_move := TaijutsuMove.new()
+	bad_move.id = &"bad_blend"
+	bad_move.animation = &"light_1"
+	bad_move.blend_time = -0.05
+	bad_style.moves = [bad_move]
+	assert_false(bad_style.validation_errors().is_empty())

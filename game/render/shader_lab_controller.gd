@@ -123,6 +123,11 @@ var _model_option: OptionButton
 var _play_button: Button
 var _speed_slider: HSlider
 var _speed_value_lbl: Label
+var _game_speed: float = 1.0
+var _game_speed_slider: HSlider
+var _game_speed_value_lbl: Label
+var _accel_slider: HSlider
+var _accel_value_lbl: Label
 var _scrub_slider: HSlider
 var _scrub_value_lbl: Label
 var _zoom_slider: HSlider
@@ -1742,6 +1747,7 @@ func activate_fluid_combat_preset() -> void:
 	_speed_slider.set_value_no_signal(1.0)
 	_speed_value_lbl.text = "1.00x"
 	_combat_preview.speed = 1.0
+	set_game_speed(1.0)
 	_is_playing = true
 	_combat_preview.playing = true
 	_combat_preview.process_mode = Node.PROCESS_MODE_INHERIT
@@ -1754,6 +1760,16 @@ func activate_fluid_combat_preset() -> void:
 	set_target_mode(TargetMode.ATTACK_ARC_ONLY)
 	select_shader_path(DEFAULT_ARC_SHADER)
 	_play_button.text = "Pause [P]"
+
+func set_game_speed(value: float) -> void:
+	_game_speed = clampf(value, 0.5, 2.0)
+	if _combat_preview != null:
+		_combat_preview.game_speed = _game_speed
+	if _game_speed_slider != null:
+		_game_speed_slider.set_value_no_signal(clampf(_game_speed, _game_speed_slider.min_value, _game_speed_slider.max_value))
+	if _game_speed_value_lbl != null:
+		_game_speed_value_lbl.text = "%.2fx" % _game_speed
+
 
 func _select_combat_style(index: int) -> void:
 	_style_index = clampi(index, 0, STYLE_PATHS.size() - 1)
@@ -1825,6 +1841,20 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	(distance["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
 		_combat_preview.set_distance(value)
 		(distance["label"] as Label).text = "%.2f m" % value)
+	# T-060: global game-speed slider (1.0x..1.35x) for testing faster combat feel (+25% experiment).
+	var game_spd: Dictionary = _make_labeled_slider(_combat_controls, "Game Speed", 1.0, 1.35, 0.05, _game_speed, "%.2fx" % _game_speed)
+	_game_speed_slider = game_spd["slider"] as HSlider
+	_game_speed_value_lbl = game_spd["label"] as Label
+	_game_speed_slider.value_changed.connect(set_game_speed)
+	# T-060: live movement acceleration tuning slider (kept separate from attack lunge momentum).
+	var init_accel: float = _combat_preview.player.acceleration if _combat_preview != null and _combat_preview.player != null else 150.0
+	var accel_pair: Dictionary = _make_labeled_slider(_combat_controls, "Move Accel", 35.0, 300.0, 5.0, init_accel, "%.0f" % init_accel)
+	_accel_slider = accel_pair["slider"] as HSlider
+	_accel_value_lbl = accel_pair["label"] as Label
+	_accel_slider.value_changed.connect(func(value: float) -> void:
+		if _combat_preview != null and _combat_preview.player != null:
+			_combat_preview.player.acceleration = value
+		_accel_value_lbl.text = "%.0f" % value)
 	var infusion_row := HBoxContainer.new()
 	_combat_controls.add_child(infusion_row)
 	var prepare: Button = _make_button("Prepare ← ↑ →", Color(0.13, 0.25, 0.28))

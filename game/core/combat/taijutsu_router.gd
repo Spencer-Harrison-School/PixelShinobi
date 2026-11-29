@@ -35,8 +35,12 @@ func is_active() -> bool:
 func is_cancel_window_open() -> bool:
 	return current_move != null and phase == Phase.RECOVERY and phase_elapsed + 0.000001 >= current_move.transition_time
 
+## T-060: Defensive cancel (dash) can break out of startup, active frames, or recovery at any time.
 func can_dash_cancel() -> bool:
-	return phase == Phase.IDLE or phase == Phase.RECOVERY
+	return true
+
+func has_buffered_input() -> bool:
+	return _buffered_input >= 0 and _buffer_remaining > 0.0
 
 func press_light() -> bool:
 	return press(TaijutsuStyle.ComboInput.LIGHT)

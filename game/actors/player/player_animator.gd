@@ -86,11 +86,11 @@ func play_move(move: TaijutsuMove) -> void:
 	_hold_remaining = 0.0
 	_cast_release_timer = 0.0
 	_blend_from.clear()
-	if _skeleton != null:
+	_blend_elapsed = 0.0
+	_blend_duration = clampf(move.blend_time, 0.0, move.startup * 0.75)
+	if _blend_duration > 0.0 and _skeleton != null:
 		for i: int in _skeleton.get_bone_count():
 			_blend_from.append(_skeleton.get_bone_pose(i))
-	_blend_elapsed = 0.0
-	_blend_duration = minf(move.blend_time, move.startup * 0.75)
 	_combat = true
 	_current_clip = move.animation
 	if has_clip(move.animation):
