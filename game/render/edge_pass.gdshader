@@ -13,7 +13,8 @@ uniform sampler2D normal_rough_tex : hint_normal_roughness_texture, filter_neare
 uniform bool edges_enabled = true;
 uniform bool debug_visualize_classes = false;
 
-uniform vec3 key_light_world_dir = vec3(-0.38, -0.74, -0.55);
+uniform vec3 key_light_world_dir = vec3(0.38, 0.74, 0.55);
+uniform bool key_light_active = true;
 uniform float depth_threshold : hint_range(0.05, 3.0) = 0.42;
 uniform float grazing_depth_bias : hint_range(0.0, 2.0) = 0.28;
 uniform float normal_threshold : hint_range(0.05, 1.2) = 0.32;
@@ -70,7 +71,7 @@ void fragment() {
 		vec3 n_c = decode_normal(nr_c);
 		// Exact view vector for both orthographic (parallel +Z) and perspective cameras.
 		vec3 view_dir = (PROJECTION_MATRIX[3][3] > 0.5) ? vec3(0.0, 0.0, 1.0) : normalize(-pos_c);
-		vec3 to_light_view = normalize((VIEW_MATRIX * vec4(-key_light_world_dir, 0.0)).xyz);
+		vec3 to_light_view = normalize((VIEW_MATRIX * vec4(key_light_world_dir, 0.0)).xyz);
 		float lit_c = dot(n_c, to_light_view);
 
 		float eff_depth_thresh = depth_threshold + (1.0 - abs(dot(n_c, view_dir))) * grazing_depth_bias;
@@ -124,13 +125,14 @@ void fragment() {
 			}
 
 			vec3 delta_p = pos_n - pos_c;
-			float signed_plane = dot(n_c, delta_p);
+			// Test both surface planes so either side of the crease classifies it consistently.
+			float signed_plane = 0.5 * dot(n_c - n_n, delta_p);
 			float lit_n = dot(n_n, to_light_view);
 
 			if (signed_plane < -convexity_bias) {
 				// Convex corner: mutually exclusive 1px tie-breaker on the brighter/preferred side.
 				if (lit_c > lit_n + 0.02 || (abs(lit_c - lit_n) <= 0.02 && (i == 0 || i == 2))) {
-					if (lit_c > 0.25) {
+					if (key_light_active && lit_c > 0.25) {
 						has_convex_lit = true;
 					} else {
 						has_convex_dark = true;
@@ -145,6 +147,9 @@ void fragment() {
 		}
 
 		bool any_edge = has_silhouette || has_concave || has_convex_lit || has_convex_dark;
+		if (!debug_visualize_classes && !any_edge) {
+			discard;
+		}
 		vec3 base_col = texture(screen_tex, uv).rgb;
 
 		if (debug_visualize_classes) {
@@ -160,8 +165,6 @@ void fragment() {
 				ALBEDO = base_col * 0.25;
 			}
 			ALPHA = 1.0;
-		} else if (!any_edge) {
-			discard;
 		} else {
 			vec3 dark_tint_col = max(base_col * edge_shadow_tint.rgb, min_outline_color.rgb);
 			vec3 sil_col = max(base_col * edge_shadow_tint.rgb * 0.72, min_outline_color.rgb);

@@ -135,8 +135,10 @@ func _sync_shader_params() -> void:
 func _sync_key_light_direction() -> void:
 	if _edge_material == null or key_light == null or not key_light.is_inside_tree():
 		return
-	var light_dir: Vector3 = -key_light.global_basis.z.normalized()
-	_edge_material.set_shader_parameter("key_light_world_dir", light_dir)
+	# DirectionalLight3D emits along local -Z. The shader needs the direction toward it.
+	var to_light: Vector3 = key_light.global_basis.z.normalized()
+	_edge_material.set_shader_parameter("key_light_world_dir", to_light)
+	_edge_material.set_shader_parameter("key_light_active", key_light.is_visible_in_tree() and key_light.light_energy > 0.0)
 
 
 func _on_style_profile_changed() -> void:

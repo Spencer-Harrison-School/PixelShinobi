@@ -1,0 +1,39 @@
+# T-073: Stepped lighting, edge highlights, and fireflies
+
+- **Owner:** codex
+- **Status:** review
+- **Branch:** `codex/T-073-pixel-lighting-fireflies`
+- **Depends on:** T-009, T-010, T-012, T-025
+
+## Goal
+
+Update the existing lighting test scene with stepped direct lighting, light-facing pixel edges, and drifting fireflies with stepped halos. Add subpixel camera compensation to the orthographic pixel-render pipeline and demonstrate it during the scene's camera pan.
+
+## May touch
+
+- `game/render/lighting_test.tscn`, `game/render/lighting_test_controller.gd`
+- `game/render/lighting_ramp*.gdshader`, `game/render/stylized_material.gd`, `game/render/ramps/`
+- `game/render/edge_pass.gd`, `game/render/edge_pass.gdshader`
+- `game/render/pixel_camera_controller.gd`, `game/render/pixel_render_controller.gd`, and a presentation shader if needed
+- `game/render/visual_style_profile.gd`, `game/render/default_visual_style_profile.tres`
+- `game/render/fireflies/` for the effect and its runtime assets, `art/fireflies/` for any source art or atlas generator
+- Render tests under `game/tests/`, Godot-generated metadata for new files, and this ticket and board
+
+## Done when
+
+- [x] The lighting test shows distinct, tunable direct-light bands with warm highlights and cool shadows. Indirect lighting stays smooth.
+- [x] The existing edge pass gives lit convex edges a restrained one-internal-pixel highlight. Changing key-light direction moves the highlights, while background pixels and opted-out materials avoid false highlights.
+- [x] Sparse fireflies drift and pulse in the scene. Their cores read as crisp pixels and their halo size, intensity, and banding are independently tunable. The fireflies and edge treatment can be toggled for comparison. Each demo firefly casts real light on nearby surfaces. The light pool has a configurable budget, and its surface lighting can be disabled independently of the visible fireflies.
+- [x] If the effect uses a prerendered atlas, verify seamless spatial tiling and temporal looping. Use world-aligned sampling, nearest filtering, and a masked or density-controlled distribution suited to the scene. The reference's 128 × 128 frames, 64-frame loop, and 30 fps are starting points.
+- [x] The logical camera follows continuously. Its orthographic render camera snaps at internal resolution, while overscan lets the nearest-neighbor presentation shift by the snap residual at display-pixel precision. At supported integer scales, slow pans show subpixel motion without exposed borders, visible shimmer, or HUD drift.
+- [x] Run Godot headless import and GUT. Check the scene in Forward+ with a stationary camera, a slow pan on both screen axes, and changes to key-light direction. Check resize behavior and record the GPU timing impact of fireflies and edge highlighting where measurements are available.
+
+## Notes
+
+- 2026-11-29 (codex): Opened from the supplied orthographic particle and stepped-lighting reference. The initial showcase is the existing isolated lighting test scene. Keep lighting and edges in the current Godot pipeline. Use the reference's bounded light-volume and looping texture ideas where they fit the effect.
+- 2026-11-29 (codex): Took ownership at the human's request. General lighting improvements will go through the shared ramp and edge shaders. The lighting test will demonstrate and compare the changes.
+
+- The scene draws 32 world-space fireflies in one MultiMesh batch. Each firefly drives an unshadowed Forward+ point light with matching motion and pulse. The scene exposes separate controls for halo banding and local light falloff. Press L in the lighting test to compare the surface lighting with the visible fireflies held active. The billboards are generated at runtime, so the atlas checks are inapplicable.
+- Key-light captures show lit edges moving with the key. At 2× upscale, the pan stepped one display pixel at a time on both axes while the HUD stayed fixed. The 560 × 320 resize used a stable 560 × 315 world presentation. Camera tests cover overscan, cursor mapping, toggles, and 3× resize.
+- Godot 4.7.2 headless import passed and GUT passed all 222 tests. The lighting test and main arena launched in Forward+ on an RTX 4060. The arena's shutdown warning about seven texture RIDs also reproduced on main.
+- At 640 × 360 visible internal resolution on the RTX 4060, median GPU time was 3.82 ms with edges only, 3.94 ms with visible fireflies only, and 3.72 ms with fireflies plus their point lights. The feature-off runs ranged from 3.53 to 3.96 ms, which prevented a reliable per-feature cost estimate.

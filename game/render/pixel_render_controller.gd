@@ -4,6 +4,10 @@ extends Control
 ## Owns the low-resolution 3D SubViewport, nearest-neighbor integer upscale,
 ## and native-resolution UI layer overlay.
 
+# Leave a full neighbor texel beyond the half-pixel snap residual for screen-space passes.
+const PRESENTATION_PADDING: int = 2
+const PRESENTATION_SHADER: Shader = preload("res://render/pixel_presentation.gdshader")
+
 signal internal_resolution_changed(new_resolution: Vector2i)
 signal display_scale_changed(scale_factor: int, display_size: Vector2)
 
@@ -35,11 +39,17 @@ signal display_scale_changed(scale_factor: int, display_size: Vector2)
 
 var current_integer_scale: int = 1
 var current_display_size: Vector2 = Vector2(640.0, 360.0)
+var _presentation_camera: PixelCameraController
+var _presentation_material: ShaderMaterial
+var _original_display_material: Material
+var _sample_origin: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Read the snap residual after the camera has followed the logical rig.
+	process_priority = 110
 	_resolve_or_create_nodes()
 
 	if style_profile != null and not style_profile.changed.is_connected(_on_style_profile_changed):
@@ -62,6 +72,10 @@ func _exit_tree() -> void:
 	var root_vp: Viewport = get_viewport()
 	if root_vp != null and root_vp.size_changed.is_connected(update_display_layout):
 		root_vp.size_changed.disconnect(update_display_layout)
+
+
+func _process(_delta: float) -> void:
+	_update_world_presentation()
 
 
 func get_internal_resolution() -> Vector2i:
@@ -100,7 +114,7 @@ func screen_to_world_viewport_pos(screen_pos: Vector2) -> Vector2:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return screen_pos
 	var norm: Vector2 = (screen_pos - rect.position) / rect.size
-	return norm * Vector2(world_viewport.size)
+	return norm * Vector2(get_internal_resolution()) + _sample_origin
 
 
 func apply_profile() -> void:
@@ -110,9 +124,9 @@ func apply_profile() -> void:
 	if backdrop_rect != null:
 		backdrop_rect.color = backdrop_color
 
+	var padding: int = PRESENTATION_PADDING if is_instance_valid(_presentation_camera) else 0
+	var res_changed: bool = world_viewport != null and world_viewport.size - Vector2i.ONE * (2 * padding) != target_res
 	if world_viewport != null:
-		var res_changed: bool = world_viewport.size != target_res
-		world_viewport.size = target_res
 		world_viewport.msaa_3d = Viewport.MSAA_DISABLED
 		world_viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		world_viewport.use_taa = false
@@ -121,8 +135,6 @@ func apply_profile() -> void:
 		world_viewport.scaling_3d_scale = 1.0
 		world_viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 		world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		if res_changed:
-			internal_resolution_changed.emit(target_res)
 
 	if display_rect != null and world_viewport != null:
 		if not Engine.is_editor_hint() or display_rect.texture == null:
@@ -133,6 +145,8 @@ func apply_profile() -> void:
 		display_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	update_display_layout()
+	if res_changed:
+		internal_resolution_changed.emit(target_res)
 
 
 func update_display_layout() -> void:
@@ -170,8 +184,51 @@ func update_display_layout() -> void:
 		display_rect.position = ((avail - target_size) * 0.5).floor()
 		display_rect.size = target_size
 
+	_update_world_presentation()
 	if changed:
 		display_scale_changed.emit(current_integer_scale, current_display_size)
+
+
+func _update_world_presentation() -> void:
+	if display_rect == null or world_viewport == null:
+		return
+	var frame: Vector2i = get_internal_resolution()
+	var camera: PixelCameraController = world_viewport.get_camera_3d() as PixelCameraController
+	var profile_enabled: bool = style_profile == null or style_profile.camera_subpixel_enabled
+	var integer_fit: bool = current_integer_scale > 1 and current_display_size == Vector2(frame * current_integer_scale)
+	if not profile_enabled or not integer_fit or camera == null or not camera.is_snap_enabled():
+		if world_viewport.size != frame:
+			world_viewport.size = frame
+		if is_instance_valid(_presentation_camera):
+			_presentation_camera.set_presentation_frame(0, 0)
+		_presentation_camera = null
+		_sample_origin = Vector2.ZERO
+		if _presentation_material != null and display_rect.material == _presentation_material:
+			display_rect.material = _original_display_material
+		return
+
+	if _presentation_camera != camera:
+		if is_instance_valid(_presentation_camera):
+			_presentation_camera.set_presentation_frame(0, 0)
+		_presentation_camera = camera
+
+	var padded_size: Vector2i = frame + Vector2i.ONE * (2 * PRESENTATION_PADDING)
+	if world_viewport.size != padded_size:
+		world_viewport.size = padded_size
+	camera.set_presentation_frame(frame.y, PRESENTATION_PADDING)
+	var shift: Vector2 = camera.snap_residual_pixels * Vector2(1.0, -1.0)
+	var display_scale: float = float(current_integer_scale)
+	# Half-up rounding keeps the sampling phase consistent across snap boundaries.
+	_sample_origin = Vector2.ONE * PRESENTATION_PADDING + (shift * display_scale + Vector2.ONE * 0.5).floor() / display_scale
+
+	if _presentation_material == null:
+		_presentation_material = ShaderMaterial.new()
+		_presentation_material.shader = PRESENTATION_SHADER
+	if display_rect.material != _presentation_material:
+		_original_display_material = display_rect.material
+		display_rect.material = _presentation_material
+	_presentation_material.set_shader_parameter("frame_size", Vector2(frame))
+	_presentation_material.set_shader_parameter("sample_origin", _sample_origin)
 
 
 func _resolve_or_create_nodes() -> void:

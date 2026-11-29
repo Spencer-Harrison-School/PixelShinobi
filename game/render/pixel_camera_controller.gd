@@ -30,6 +30,8 @@ var current_pixel_size: float = 0.05
 var current_zoom_step: int = 1
 var snap_residual_world: Vector2 = Vector2.ZERO
 var snap_residual_pixels: Vector2 = Vector2.ZERO
+var _presentation_frame_height: int = 0
+var _presentation_padding: int = 0
 
 
 func _ready() -> void:
@@ -63,7 +65,17 @@ func get_logical_rig() -> Node3D:
 	return null
 
 
+func set_presentation_frame(frame_height: int, padding: int) -> void:
+	if frame_height == _presentation_frame_height and padding == _presentation_padding:
+		return
+	_presentation_frame_height = frame_height
+	_presentation_padding = padding
+	update_camera_transform()
+
+
 func get_effective_viewport_height() -> int:
+	if _presentation_frame_height > 0:
+		return _presentation_frame_height
 	if style_profile != null:
 		return maxi(1, style_profile.internal_resolution.y)
 	if is_inside_tree():
@@ -109,8 +121,10 @@ func update_camera_transform() -> void:
 	keep_aspect = Camera3D.KEEP_HEIGHT
 
 	var pitch_deg: float = style_profile.camera_pitch_degrees if style_profile != null else fallback_pitch_degrees
-	var target_ortho: float = style_profile.ortho_size if style_profile != null else fallback_ortho_size
-	size = maxf(0.1, target_ortho)
+	var pixel_size: float = get_pixel_size()
+	var render_height: int = get_effective_viewport_height() + 2 * _presentation_padding
+	size = pixel_size * float(render_height)
+	current_pixel_size = pixel_size
 
 	# Fixed pitch, zero yaw and roll (no camera rotation in v1).
 	var fixed_basis: Basis = Basis.from_euler(Vector3(deg_to_rad(-clampf(pitch_deg, 30.0, 45.0)), 0.0, 0.0))
@@ -118,11 +132,11 @@ func update_camera_transform() -> void:
 
 	var rig: Node3D = get_logical_rig()
 	if rig == null:
+		snap_residual_world = Vector2.ZERO
+		snap_residual_pixels = Vector2.ZERO
 		return
 
 	var base_pos: Vector3 = rig.global_position + fixed_basis.z * follow_offset_distance
-	var pixel_size: float = size / float(get_effective_viewport_height())
-	current_pixel_size = pixel_size
 
 	if not is_snap_enabled() or pixel_size <= 0.0:
 		global_position = base_pos

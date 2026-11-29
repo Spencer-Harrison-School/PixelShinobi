@@ -1,5 +1,5 @@
 class_name LightingTestController
-extends Node3D
+extends Node
 ## Drives the isolated Phase 2 artistic lighting test scene:
 ## toggles Before (StandardMaterial3D + neutral lighting) vs After (StylizedMaterial +
 ## EnvironmentLightingController), switches 3 key light directions, swaps ramp textures
@@ -26,6 +26,9 @@ const RAMP_PRESET_NAMES: Array[String] = [
 @export var geometry_root: Node3D
 @export var hud_label: Label
 @export var swappable_target_mesh: MeshInstance3D
+@export var edge_pass: EdgePass
+@export var fireflies: PixelFireflies
+@export_range(0, 8, 1) var local_light_falloff_bands: int = 4
 
 @export_group("Panning")
 @export var auto_pan_enabled: bool = false
@@ -33,6 +36,9 @@ const RAMP_PRESET_NAMES: Array[String] = [
 @export var pan_amplitude: Vector2 = Vector2(2.4, 1.5)
 
 var _stylized_mode: bool = true
+var _edges_enabled: bool = true
+var _fireflies_enabled: bool = true
+var _firefly_lights_enabled: bool = true
 var _light_preset_index: int = 0
 var _ramp_preset_index: int = 0
 var _pan_time: float = 0.0
@@ -58,6 +64,8 @@ func _ready() -> void:
 	_apply_light_preset(0)
 	_apply_render_mode(true)
 	_update_camera_rig()
+	if render_controller != null:
+		render_controller.display_scale_changed.connect(_on_display_scale_changed)
 	_update_hud()
 	if not _capture_dir.is_empty():
 		auto_pan_enabled = false
@@ -69,21 +77,23 @@ func _isolate_profile() -> void:
 	if base == null:
 		return
 	var dup: VisualStyleProfile = base.duplicate() as VisualStyleProfile
+	dup.local_light_falloff_bands = local_light_falloff_bands
 	if render_controller != null:
 		render_controller.style_profile = dup
 	if camera_controller != null:
 		camera_controller.style_profile = dup
 	if lighting_controller != null:
 		lighting_controller.style_profile = dup
+	if edge_pass != null:
+		edge_pass.style_profile = dup
+	_edges_enabled = dup.edges_enabled
+	dup.changed.connect(_sync_fireflies)
 
 
 func _process(delta: float) -> void:
 	if auto_pan_enabled:
 		_pan_time += delta
 		_update_camera_rig()
-	if camera_controller != null:
-		camera_controller.update_camera_transform()
-	_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -106,6 +116,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_P:
 			if profile != null:
 				profile.quantize_shadow_penumbra = not profile.quantize_shadow_penumbra
+		KEY_E:
+			_edges_enabled = not _edges_enabled
+			_sync_edges()
+		KEY_F:
+			_fireflies_enabled = not _fireflies_enabled
+			_sync_fireflies()
+		KEY_L:
+			_firefly_lights_enabled = not _firefly_lights_enabled
+			_sync_fireflies()
+		KEY_C:
+			if profile != null:
+				profile.camera_subpixel_enabled = not profile.camera_subpixel_enabled
+		KEY_Q:
+			if profile != null:
+				profile.quantized_lighting_enabled = not profile.quantized_lighting_enabled
+		KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
+			if profile != null:
+				profile.direct_light_bands += 1 if key_event.keycode == KEY_BRACKETRIGHT else -1
 		KEY_T:
 			_cycle_swappable_ramp()
 		KEY_SPACE:
@@ -116,6 +144,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_R:
 			_pan_time = 0.0
 			_update_camera_rig()
+		_:
+			return
+	if not _stylized_mode:
+		_apply_baseline_environment()
+	_update_hud()
 
 
 func _get_profile() -> VisualStyleProfile:
@@ -187,6 +220,8 @@ func _apply_light_preset(index: int) -> void:
 
 func _apply_render_mode(stylized: bool) -> void:
 	_stylized_mode = stylized
+	_sync_edges()
+	_sync_fireflies()
 	for mi_variant: Variant in _stylized_materials.keys():
 		var mi: MeshInstance3D = mi_variant as MeshInstance3D
 		if not is_instance_valid(mi):
@@ -198,6 +233,20 @@ func _apply_render_mode(stylized: bool) -> void:
 			lighting_controller.apply_profile()
 	else:
 		_apply_baseline_environment()
+
+
+func _sync_edges() -> void:
+	var profile: VisualStyleProfile = _get_profile()
+	if profile != null:
+		profile.edges_enabled = _stylized_mode and _edges_enabled
+
+
+func _sync_fireflies() -> void:
+	if fireflies == null:
+		return
+	var profile: VisualStyleProfile = _get_profile()
+	fireflies.visible = _stylized_mode and _fireflies_enabled
+	fireflies.local_lighting_enabled = _firefly_lights_enabled and (profile == null or profile.local_lights_enabled)
 
 
 func _apply_baseline_environment() -> void:
@@ -223,22 +272,27 @@ func _update_camera_rig() -> void:
 
 
 func _update_hud() -> void:
-	if hud_label == null:
+	if hud_label == null or _get_profile() == null:
 		return
 	var profile: VisualStyleProfile = _get_profile()
 	var preset: Dictionary = _light_presets[_light_preset_index]
-	var mode_str: String = "AFTER: StylizedMaterial + Ramp + Hemi Ambient" if _stylized_mode else "BEFORE: StandardMaterial3D + Flat Neutral Light"
-	var penumbra_str: String = "ON (%d bands)" % profile.shadow_penumbra_bands if (profile != null and profile.quantize_shadow_penumbra) else "OFF (smooth)"
-	var ramp_name: String = RAMP_PRESET_NAMES[_ramp_preset_index] if _ramp_preset_index < RAMP_PRESET_NAMES.size() else "Custom"
-	var bands: int = profile.direct_light_bands if profile != null else 4
-
+	var mode: String = "Stylized" if _stylized_mode else "Baseline"
+	var ramp: String = RAMP_PRESET_NAMES[_ramp_preset_index]
+	var bands: String = str(profile.direct_light_bands + 1) if profile.quantized_lighting_enabled else "smooth"
+	var camera_mode: String = "Unsnap"
+	if profile.camera_snap_enabled:
+		camera_mode = "Snap"
+		if profile.camera_subpixel_enabled and render_controller != null and render_controller.current_integer_scale > 1:
+			camera_mode = "Subpixel"
 	hud_label.text = (
-		"Render Phase 2: Artistic Lighting — %s\n" % mode_str
-		+ "Key Light: %s (yaw %.0f°, pitch %.0f°) | Direct Bands: %d | Penumbra: %s\n" % [
-			String(preset["name"]), float(preset["yaw"]), float(preset["pitch"]), bands, penumbra_str
-		]
-		+ "Poncho Cloth Ramp: %s | [B] Before/After  [1/2/3] Light Dir  [P] Penumbra  [T] Swap Ramp  [Space] Pan" % ramp_name
+		"%s | %s | %s bands | %s\n" % [mode, preset["name"], bands, camera_mode]
+		+ "B Compare   1–3 Key   Q Bands   [ / ] Count   P Penumbra   T %s\n" % ramp
+		+ "E Edges   F Fireflies   L Spill   Space Pan   C Subpixel   S Snap"
 	)
+
+
+func _on_display_scale_changed(_scale: int, _display_size: Vector2) -> void:
+	_update_hud()
 
 
 func _parse_cli_args() -> void:
@@ -300,7 +354,75 @@ func _run_capture_sequence() -> void:
 		abs_dir.path_join("penumbra_2band_viewport.png")
 	)
 
-	# Restore 3-band default.
+	# Restore 3-band default and benchmark the passes in isolation at the same framing.
 	profile.shadow_penumbra_bands = 3
+	await _measure_effects()
+	await _capture_firefly_spill(abs_dir)
+	await _capture_subpixel_pan(abs_dir)
 	print("LightingTestController: Capture complete in ", abs_dir)
 	get_tree().quit(0)
+
+func _measure_effects() -> void:
+	var profile: VisualStyleProfile = _get_profile()
+	var viewport_rid: RID = render_controller.get_world_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+	_firefly_lights_enabled = false
+	for state: Vector3i in [Vector3i.ZERO, Vector3i(1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, 1, 1), Vector3i.ZERO]:
+		profile.edges_enabled = state.x == 1
+		_fireflies_enabled = state.y == 1
+		_firefly_lights_enabled = state.z == 1
+		_sync_fireflies()
+		var timings: Array[float] = []
+		for frame: int in range(80):
+			await RenderingServer.frame_post_draw
+			if frame >= 20:
+				timings.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid))
+		timings.sort()
+		print("Lighting viewport GPU ms (edges, fireflies, spill) ", state, ": %.3f" % timings[timings.size() >> 1])
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, false)
+	_edges_enabled = true
+	_fireflies_enabled = true
+	_firefly_lights_enabled = true
+	_sync_edges()
+	_sync_fireflies()
+
+
+func _capture_firefly_spill(abs_dir: String) -> void:
+	if fireflies == null:
+		return
+	# Keep the core and halo fixed in both images so the difference shows surface lighting.
+	await RenderingServer.frame_post_draw
+	fireflies.set_process(false)
+	for enabled: bool in [false, true]:
+		_firefly_lights_enabled = enabled
+		_sync_fireflies()
+		for frame: int in range(8):
+			await RenderingServer.frame_post_draw
+		var suffix: String = "on" if enabled else "off"
+		get_tree().root.get_texture().get_image().save_png(abs_dir.path_join("firefly_spill_%s.png" % suffix))
+	fireflies.set_process(true)
+
+
+func _capture_subpixel_pan(abs_dir: String) -> void:
+	if camera_controller == null or camera_rig == null:
+		return
+	var window: Window = get_tree().root
+	var frame: Vector2i = render_controller.get_internal_resolution()
+	window.size = frame * 2
+	await RenderingServer.frame_post_draw
+	var start: Vector3 = camera_rig.global_position
+	var pan_basis: Basis = camera_controller.global_basis
+	var pixel_size: float = camera_controller.get_pixel_size()
+	for step: int in range(9):
+		var offset: float = pixel_size * 0.30 * float(step)
+		camera_rig.global_position = start + (pan_basis.x + pan_basis.y) * offset
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		window.get_texture().get_image().save_png(abs_dir.path_join("subpixel_%02d.png" % step))
+
+	# A smaller window takes the fractional-fit path and keeps the full frame.
+	window.size = frame - Vector2i(80, 40)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	print("Lighting resize viewport: ", render_controller.get_world_viewport().size, " display: ", render_controller.current_display_size)
+	window.get_texture().get_image().save_png(abs_dir.path_join("resize_window.png"))

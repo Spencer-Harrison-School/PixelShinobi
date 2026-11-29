@@ -192,6 +192,7 @@ const DEFAULT_RAMP_PATH := "res://render/ramps/ramp_default_warm_cool.tres"
 
 var _has_profile_override: bool = false
 var _profile_direct_light_bands: int = 4
+var _profile_local_light_falloff_bands: int = 0
 var _profile_quantize_penumbra: bool = true
 var _profile_penumbra_bands: int = 3
 var _profile_hue_shift_enabled: bool = true
@@ -213,6 +214,7 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 		return
 	_has_profile_override = true
 	_profile_direct_light_bands = profile.direct_light_bands
+	_profile_local_light_falloff_bands = profile.local_light_falloff_bands
 	_profile_quantize_penumbra = profile.quantize_shadow_penumbra
 	_profile_penumbra_bands = profile.shadow_penumbra_bands
 	_profile_hue_shift_enabled = profile.hue_shift_enabled
@@ -251,6 +253,7 @@ func _sync_effective_lighting_overrides() -> void:
 	set_shader_parameter("wet_surfaces_enabled", _profile_wet_surfaces_enabled)
 	set_shader_parameter("emissions_enabled", _profile_emissions_enabled)
 	set_shader_parameter("direct_light_bands", eff_bands)
+	set_shader_parameter("local_light_falloff_bands", _profile_local_light_falloff_bands)
 	set_shader_parameter("quantize_shadow_penumbra", eff_quantize)
 	set_shader_parameter("shadow_penumbra_bands", eff_penumbra_bands)
 	set_shader_parameter("rim_enabled", _rim_enabled)

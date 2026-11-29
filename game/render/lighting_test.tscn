@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render_ctrl"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam_ctrl"]
@@ -14,6 +14,9 @@
 [ext_resource type="Material" path="res://render/materials/cloth_scarf.tres" id="12_mat_scarf"]
 [ext_resource type="Material" path="res://render/materials/emissive_eyes.tres" id="13_mat_eyes"]
 [ext_resource type="Material" path="res://render/materials/emissive_spell.tres" id="14_mat_spell"]
+
+[ext_resource type="Script" path="res://render/edge_pass.gd" id="15_edges"]
+[ext_resource type="Script" path="res://render/fireflies/pixel_fireflies.gd" id="16_fireflies"]
 
 [sub_resource type="Environment" id="Environment_lighting_test"]
 background_mode = 1
@@ -141,15 +144,19 @@ audio_listener_enable_3d = true
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="TestWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "camera_rig", "geometry_root", "hud_label", "swappable_target_mesh")]
+[node name="TestWorld" type="Node3D" parent="WorldViewport"]
+
+[node name="LightingControls" type="Node" parent="." node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "camera_rig", "geometry_root", "hud_label", "swappable_target_mesh", "edge_pass", "fireflies")]
 script = ExtResource("4_test_ctrl")
-render_controller = NodePath("../..")
-camera_controller = NodePath("PixelCameraController")
-lighting_controller = NodePath("EnvironmentLightingController")
-camera_rig = NodePath("CameraRig")
-geometry_root = NodePath("Showcase")
-hud_label = NodePath("../../UILayer/NativeHUD/Panel/Margin/StatsLabel")
-swappable_target_mesh = NodePath("Showcase/ShinobiPlaceholder/Poncho")
+render_controller = NodePath("..")
+camera_controller = NodePath("../WorldViewport/TestWorld/PixelCameraController")
+lighting_controller = NodePath("../WorldViewport/TestWorld/EnvironmentLightingController")
+camera_rig = NodePath("../WorldViewport/TestWorld/CameraRig")
+geometry_root = NodePath("../WorldViewport/TestWorld/Showcase")
+hud_label = NodePath("../UILayer/NativeHUD/Panel/Margin/StatsLabel")
+swappable_target_mesh = NodePath("../WorldViewport/TestWorld/Showcase/ShinobiPlaceholder/Poncho")
+edge_pass = NodePath("../WorldViewport/TestWorld/EdgePass")
+fireflies = NodePath("../WorldViewport/TestWorld/Fireflies")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="WorldViewport/TestWorld"]
 environment = SubResource("Environment_lighting_test")
@@ -171,6 +178,14 @@ style_profile = ExtResource("5_profile")
 world_environment = NodePath("../WorldEnvironment")
 key_light = NodePath("../KeyLight")
 material_root = NodePath("../Showcase")
+
+[node name="EdgePass" type="MeshInstance3D" parent="WorldViewport/TestWorld" node_paths=PackedStringArray("key_light")]
+script = ExtResource("15_edges")
+style_profile = ExtResource("5_profile")
+key_light = NodePath("../KeyLight")
+
+[node name="Fireflies" type="Node3D" parent="WorldViewport/TestWorld"]
+script = ExtResource("16_fireflies")
 
 [node name="Showcase" type="Node3D" parent="WorldViewport/TestWorld"]
 
@@ -306,7 +321,7 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 880.0
+offset_right = 548.0
 offset_bottom = 112.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_hud")

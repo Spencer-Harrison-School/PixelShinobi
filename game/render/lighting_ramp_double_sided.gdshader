@@ -12,7 +12,7 @@ uniform sampler2D albedo_texture : source_color, filter_nearest_mipmap, repeat_e
 group_uniforms LightingRamp;
 uniform bool hue_shift_enabled = true;
 uniform bool quantized_lighting_enabled = true;
-uniform sampler2D ramp_texture : source_color, filter_nearest, repeat_disable;
+uniform sampler2D ramp_texture : source_color, filter_linear, repeat_disable;
 uniform vec4 band_thresholds = vec4(0.15, 0.35, 0.60, 0.85);
 uniform int direct_light_bands : hint_range(1, 8) = 4;
 uniform vec4 shadow_tint : source_color = vec4(0.64, 0.74, 0.94, 1.0);
@@ -20,6 +20,9 @@ uniform float shadow_tint_strength : hint_range(0.0, 1.0) = 0.55;
 uniform vec4 highlight_tint : source_color = vec4(1.08, 0.99, 0.86, 1.0);
 uniform float highlight_tint_strength : hint_range(0.0, 1.0) = 0.45;
 uniform float shadow_floor_strength : hint_range(0.0, 1.0) = 0.32;
+
+group_uniforms LocalLights;
+uniform int local_light_falloff_bands : hint_range(0, 8) = 0;
 
 group_uniforms ShadowPenumbra;
 uniform bool quantize_shadow_penumbra = true;
@@ -93,7 +96,7 @@ float compute_wet_mask(vec3 wpos, vec3 wnorm) {
 
 float quantize_ndotl(float ndotl) {
 	if (!quantized_lighting_enabled) {
-		return clamp(ndotl, 0.02, 0.98);
+		return clamp(ndotl, 0.0, 1.0);
 	}
 	if (direct_light_bands == 4) {
 		if (ndotl < band_thresholds.x) {
@@ -117,7 +120,7 @@ float quantize_ndotl(float ndotl) {
 
 float quantize_penumbra(float atten) {
 	float clamped = clamp(atten, 0.0, 1.0);
-	if (!quantized_lighting_enabled || !quantize_shadow_penumbra) {
+	if (!quantize_shadow_penumbra) {
 		return clamped;
 	}
 	float steps = float(max(shadow_penumbra_bands, 1));
@@ -126,7 +129,7 @@ float quantize_penumbra(float atten) {
 
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
@@ -152,6 +155,10 @@ void light() {
 	float wet_mask = compute_wet_mask(v_world_pos, normalize(v_world_normal));
 
 	float atten_used = LIGHT_IS_DIRECTIONAL ? quantize_penumbra(ATTENUATION) : clamp(ATTENUATION, 0.0, 1.0);
+	if (!LIGHT_IS_DIRECTIONAL && local_light_falloff_bands > 0) {
+		float bands = float(local_light_falloff_bands);
+		atten_used = round(atten_used * bands) / bands;
+	}
 
 	if (LIGHT_IS_DIRECTIONAL) {
 		float ramp_u = quantize_ndotl(ndotl);

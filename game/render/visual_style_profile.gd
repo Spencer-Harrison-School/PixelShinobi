@@ -40,6 +40,14 @@ enum IndirectLightMode {
 		camera_snap_enabled = value
 		emit_changed()
 
+## Shift the snapped image at window-pixel precision during integer upscale.
+@export var camera_subpixel_enabled: bool = true:
+	set(value):
+		if camera_subpixel_enabled == value:
+			return
+		camera_subpixel_enabled = value
+		emit_changed()
+
 @export_range(30.0, 45.0, 0.5, "suffix:deg") var camera_pitch_degrees: float = 40.0:
 	set(value):
 		var clamped := clampf(value, 30.0, 45.0)
@@ -103,6 +111,15 @@ enum IndirectLightMode {
 		if direct_light_bands == clamped:
 			return
 		direct_light_bands = clamped
+		emit_changed()
+
+## Distance falloff steps for local lights on stylized materials. Zero uses smooth falloff.
+@export_range(0, 8, 1) var local_light_falloff_bands: int = 0:
+	set(value):
+		var clamped: int = clampi(value, 0, 8)
+		if local_light_falloff_bands == clamped:
+			return
+		local_light_falloff_bands = clamped
 		emit_changed()
 
 @export_range(0.0, 1.0, 0.01) var ambient_strength: float = 0.30:
