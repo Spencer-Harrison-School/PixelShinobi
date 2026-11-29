@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-058**). Agents update the status in
+to make a new one, using the next unused number (next: **T-059**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -38,6 +38,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |
 | T-050 | [Ronin Shinobi phase 2: armour](completed/T-050-ronin-armour.md) | claude |
 | T-056 | [Wire Ronin Shinobi model into shader lab and main game](completed/T-056-wire-ronin-model.md) | gemini |

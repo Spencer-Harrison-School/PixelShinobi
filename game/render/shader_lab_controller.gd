@@ -1058,7 +1058,7 @@ func _sync_nature_colors_to_shaders() -> void:
 		if nat.id == &"tide":
 			secondary = Color(0.74, 0.96, 1.0, 1.0)
 		elif nat.id == &"spark":
-			secondary = Color(1.0, 0.98, 0.72, 1.0)
+			secondary = Color(0.9, 0.84, 1.0, 1.0)  # T-058: Spark is violet, as on the nature sheet
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat == null:
 			continue

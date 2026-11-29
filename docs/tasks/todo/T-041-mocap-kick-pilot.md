@@ -60,3 +60,6 @@ Agreed with the human on 2026-11-28.
     light_1 in the chain. The kick is head height, so check that it connects with the dummy.
     Stylisation is timing only so far. Pose exaggeration and smears are next if the human likes
     the base motion.
+- 2026-11-29 (claude), board tidy: the clip box stays unticked on purpose. `mocap_light_1` is in
+  the GLB and playable in review mode, but there's no measured contact frame against the dummy
+  yet, and it doesn't blend into light_2.
