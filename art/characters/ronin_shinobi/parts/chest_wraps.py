@@ -1,32 +1,19 @@
-"""Overlapping kimono lapels with a broad worn linen facing."""
-
-import math
-from fabric import grid, spline
+"""3.4 Chest wraps: two worn linen straps crossing in an X over the kimono front, from each
+shoulder to the opposite hip, as in the sheet's "chest wrap" close-up. The strap from the left
+shoulder lies on top, like the robe beneath it. (The kimono lapels themselves are in mid_robe.)"""
+from garment import band
 from parts import mat
+from parts.mid_robe import BODICE
 
-NAME, LAYER, PASS = "chest wraps", 3, "D0"
+NAME, LAYER, PASS = "chest wraps", 3, "D2"
 
 
 def build(ctx):
     out = []
-    for s, color, offset, width in ((-1, "scarf", 0, 0.084), (1, "linen", -0.015, 0.050)):
-        path = [
-            (s * 0.130, -0.068, 1.441),
-            (s * 0.117, -0.115, 1.372),
-            (s * 0.065, -0.141, 1.289),
-            (-s * 0.010, -0.145, 1.205),
-            (-s * 0.079, -0.127, 1.114),
-            (-s * 0.117, -0.114, 0.992),
-        ]
-
-        def point(t, u):
-            c = spline(path, t)
-            fold = 0.005 * math.sin(9 * u + 8 * t) + 0.002 * math.cos(15 * u - 18 * t)
-            return (
-                c.x + (u - 0.5) * width,
-                c.y + offset - 0.005 * (1 - abs(2 * u - 1)) + fold,
-                c.z - s * (u - 0.5) * width * 0.75,
-            )
-
-        out.append((grid(f"Wrap facing {s}", point, 15, 5, mat(color), 0.001), "body"))
+    # Clear of the lapel (5.2 mm + 4 mm folds + 2.5 mm cloth) and its collar band (8.5 + 4.5 mm).
+    for side, lift in ((-1, 0.017), (1, 0.0195)):
+        path = [(side * 62, 1.43), (side * 40, 1.36), (side * 18, 1.27), (0, 1.18), (-side * 22, 1.1),
+                (-side * 50, 1.0)]
+        strap = band(f"Chest strap {side:+d}", BODICE, path, 0.042, mat("linen"), lift, 0.003, wobble=0.0012)
+        out.append((strap, "torso"))
     return out

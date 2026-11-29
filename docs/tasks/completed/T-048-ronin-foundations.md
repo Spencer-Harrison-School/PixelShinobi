@@ -1,7 +1,7 @@
 # T-048: Ronin Shinobi phase 0: foundations and whole-outfit blockout
 
 - **Owner:** codex (portrait revision), claude (original blockout)
-- **Status:** review (portrait revision awaiting visual sign-off)
+- **Status:** done (human signed off on the portrait revision, 2026-11-28)
 - **Branch:** `codex/T-048-ronin-foundations`
 - **Depends on:** T-047
 
