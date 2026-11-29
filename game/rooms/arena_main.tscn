@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://render/pixel_render_controller.gd" id="1_render"]
 [ext_resource type="Script" path="res://render/pixel_camera_controller.gd" id="2_cam"]
@@ -18,6 +18,9 @@
 [ext_resource type="Material" path="res://render/materials/terracotta_block.tres" id="16_mat_door"]
 [ext_resource type="Script" path="res://rooms/arena_showcase_props.gd" id="17_props"]
 [ext_resource type="PackedScene" path="res://ui/visual_settings_panel.tscn" id="18_vpanel"]
+[ext_resource type="Script" path="res://core/audio/adaptive_music_player.gd" id="19_music_player"]
+[ext_resource type="Resource" path="res://data/audio/shibuki_combat.tres" id="20_shibuki_track"]
+[ext_resource type="Resource" path="res://data/audio/death_requiem.tres" id="21_death_track"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -106,7 +109,7 @@ audio_listener_enable_3d = true
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="ArenaWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "edge_pass", "showcase_props", "player", "encounter_director", "combat_hud", "visual_settings_panel", "door")]
+[node name="ArenaWorld" type="Node3D" parent="WorldViewport" node_paths=PackedStringArray("render_controller", "camera_controller", "lighting_controller", "edge_pass", "showcase_props", "player", "encounter_director", "combat_hud", "visual_settings_panel", "door", "music_player")]
 script = ExtResource("6_arena")
 render_controller = NodePath("../..")
 camera_controller = NodePath("PixelCameraController")
@@ -118,6 +121,7 @@ encounter_director = NodePath("EncounterDirector")
 combat_hud = NodePath("../../UILayer/CombatHUD")
 visual_settings_panel = NodePath("../../UILayer/VisualSettingsPanel")
 door = NodePath("Door")
+music_player = NodePath("AdaptiveMusicPlayer")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="WorldViewport/ArenaWorld"]
 environment = SubResource("Environment_arena")
@@ -253,6 +257,11 @@ far = 150.0
 script = ExtResource("2_cam")
 style_profile = ExtResource("5_profile")
 camera_rig = NodePath("../CameraRig")
+
+[node name="AdaptiveMusicPlayer" type="Node" parent="WorldViewport/ArenaWorld"]
+script = ExtResource("19_music_player")
+track = ExtResource("20_shibuki_track")
+death_track = ExtResource("21_death_track")
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 layer = 10

@@ -26,6 +26,7 @@ const NATURE_PATHS: Array[String] = [
 @export var combat_hud: CombatHUD
 @export var visual_settings_panel: VisualSettingsPanel
 @export var door: RoomDoor
+@export var music_player: AdaptiveMusicPlayer
 
 var _profile: VisualStyleProfile
 var _natures: Array[Nature] = []
@@ -59,6 +60,9 @@ func _ready() -> void:
 		combat_hud.bind_player(player)
 		combat_hud.bind_encounter(encounter_director)
 		combat_hud.respawn_requested.connect(_on_respawn_requested)
+	if music_player != null:
+		music_player.bind_player(player)
+		music_player.bind_encounter(encounter_director)
 	if visual_settings_panel != null:
 		visual_settings_panel.bind_profile(_profile)
 		if not visual_settings_panel.freeze_enemies_toggled.is_connected(_on_freeze_enemies_toggled):
@@ -88,6 +92,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F2:
 			if visual_settings_panel != null:
 				visual_settings_panel.toggle_panel()
+		KEY_M:
+			if music_player != null:
+				music_player.toggle_muted()
 
 
 func _on_respawn_requested() -> void:

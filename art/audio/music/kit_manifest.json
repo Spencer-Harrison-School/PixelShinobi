@@ -1,0 +1,214 @@
+{
+  "_comment": "Full acoustic Pixel Mages kit mapped from sounds/instruments/. Missing source files gracefully fall back to built-in placeholders.",
+  "reverb_ir": "sounds/instruments/elements/elements/IR/Studio.wav",
+  "reverb_ir_temple": "sounds/instruments/elements/elements/IR/Church.wav",
+  "instruments": {
+    "odaiko": {
+      "fallback": "odaiko",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": 0.5,
+      "low_boost_hz": 75.0,
+      "low_boost_db": 5.0,
+      "lowpass_hz": 4500.0,
+      "pan": 0.0,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_CenterHit_*_Vel[2-3]_*.wav", "vel_min": 0.0, "vel_max": 0.55 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_CenterHit_*_Vel[4-6]_*.wav", "vel_min": 0.55, "vel_max": 0.85 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_CenterHit_*_Vel[7-8]_*.wav", "vel_min": 0.85, "vel_max": 1.0 }
+      ]
+    },
+    "odaiko_flam": {
+      "fallback": "odaiko",
+      "pitched": false,
+      "natural_decay": true,
+      "align_to_peak_ms": 7.0,
+      "gain_db": 1.0,
+      "low_boost_hz": 72.0,
+      "low_boost_db": 5.5,
+      "lowpass_hz": 4800.0,
+      "pan": 0.0,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_CenterHitFlam_Vel[1-3]_*.wav", "vel_min": 0.0, "vel_max": 0.72 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_CenterHitFlam_Vel[4-5]_*.wav", "vel_min": 0.72, "vel_max": 1.0 }
+      ]
+    },
+    "odaiko_buzz": {
+      "fallback": "odaiko",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": -1.0,
+      "low_boost_hz": 80.0,
+      "low_boost_db": 4.0,
+      "lowpass_hz": 4000.0,
+      "pan": 0.0,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_Buzz_*_Vel[1-3]_*.wav", "vel_min": 0.0, "vel_max": 0.70 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_Buzz_*_Vel[4-5]_*.wav", "vel_min": 0.70, "vel_max": 1.0 }
+      ]
+    },
+    "nagado": {
+      "fallback": "nagado",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": -1.0,
+      "low_boost_hz": 88.0,
+      "low_boost_db": 4.5,
+      "lowpass_hz": 4200.0,
+      "pan": -0.06,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Okedo_*_CenterHit_*_Vel[1-2]_A.wav", "vel_min": 0.0, "vel_max": 0.55 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Okedo_*_CenterHit_*_Vel3_[A-C].wav", "vel_min": 0.55, "vel_max": 0.76 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Okedo_*_CenterHit_*_Vel4_[A-C].wav", "vel_min": 0.76, "vel_max": 1.0 }
+      ]
+    },
+    "fuchi": {
+      "fallback": "fuchi",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": -5.5,
+      "pan": 0.16,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_KaHigh_*_Vel[1-2]_[A-B].wav", "vel_min": 0.0, "vel_max": 0.55 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_KaHigh_*_Vel[3-4]_[A-B].wav", "vel_min": 0.55, "vel_max": 0.75 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_KaHigh_*_Vel[5-6]_*.wav", "vel_min": 0.75, "vel_max": 1.0 }
+      ]
+    },
+    "shime": {
+      "fallback": "shime",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": -5.0,
+      "pan": -0.14,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Shime_*_CenterHit_*_Vel[1-2]_[A-B].wav", "vel_min": 0.0, "vel_max": 0.58 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Shime_*_CenterHit_*_Vel3_[A-C].wav", "vel_min": 0.58, "vel_max": 0.76 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Shime_*_CenterHit_*_Vel4_[A-C].wav", "vel_min": 0.76, "vel_max": 1.0 }
+      ]
+    },
+    "shime_rimshot": {
+      "fallback": "shime",
+      "pitched": false,
+      "natural_decay": true,
+      "gain_db": -4.5,
+      "pan": 0.14,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Shime_*_Rimshot_*_Vel[2-3]_[A-B].wav", "vel_min": 0.0, "vel_max": 0.75 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Shime_*_Rimshot_*_Vel4_[A-B].wav", "vel_min": 0.75, "vel_max": 1.0 }
+      ]
+    },
+    "shamisen": {
+      "fallback": "shamisen",
+      "pitched": true,
+      "natural_decay": false,
+      "onset_threshold": 0.18,
+      "release_ms": 110.0,
+      "gain_db": 0.5,
+      "pan": 0.10,
+      "zones": [
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 48.23, "start_sec": 5.32, "end_sec": 6.25, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 48.28, "start_sec": 6.27, "end_sec": 6.71, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 48.14, "start_sec": 7.18, "end_sec": 7.63, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 48.19, "start_sec": 8.56, "end_sec": 9.00, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 55.21, "start_sec": 9.49, "end_sec": 9.96, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 55.21, "start_sec": 10.46, "end_sec": 10.95, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 55.28, "start_sec": 11.45, "end_sec": 11.95, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 60.23, "start_sec": 14.37, "end_sec": 14.89, "trim_onset": true, "normalize_peak": 0.72 },
+        { "path": "sounds/instruments/shamisen_short.wav", "root": 60.23, "start_sec": 15.41, "end_sec": 15.93, "trim_onset": true, "normalize_peak": 0.72 }
+      ]
+    },
+    "shamisen_slap": {
+      "fallback": "shamisen_slap",
+      "pitched": false,
+      "natural_decay": false,
+      "release_ms": 60.0,
+      "gain_db": -6.0,
+      "pan": 0.12,
+      "zones": [
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_TakeSlap_Vel[1-2]_*.wav", "vel_min": 0.0, "vel_max": 0.68 },
+        { "glob": "sounds/instruments/Low Explosive Taiko Drums/Low Explosive Taiko Drums/Low Explosive Taiko Drums Samples/Odaiko_TakeSlap_Vel[3-4]_*.wav", "vel_min": 0.68, "vel_max": 1.0 }
+      ]
+    },
+    "shakuhachi": {
+      "fallback": "shakuhachi",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 55.0,
+      "release_ms": 420.0,
+      "lead_ms": 48.0,
+      "gain_db": -6.5,
+      "notch_hz": 2650.0,
+      "notch_db": -6.0,
+      "lowpass_hz": 2800.0,
+      "pan": -0.08,
+      "zones": [
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch A3] shakuhachi mine in D.wav", "root": "A3", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch A#3] shakuhachi mine in D.wav", "root": "A#3", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch C4] shakuhachi mine in D.wav", "root": "C4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch D4] shakuhachi mine in D.wav", "root": "D4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch D#4] shakuhachi mine in D.wav", "root": "D#4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch E4] shakuhachi mine in D.wav", "root": "E4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch F4] shakuhachi mine in D.wav", "root": "F4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch G4] shakuhachi mine in D.wav", "root": "G4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch A4] shakuhachi mine in D.wav", "root": "A4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch A#4] shakuhachi mine in D.wav", "root": "A#4", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch C5] shakuhachi mine in D.wav", "root": "C5", "trim_onset": true, "normalize_peak": 0.62 },
+        { "path": "sounds/instruments/MDM Shakuhachi v1.1/samples/[Pitch D5] shakuhachi mine in D.wav", "root": "D5", "trim_onset": true, "normalize_peak": 0.62 }
+      ]
+    },
+    "singing_bowl": {
+      "fallback": "shakuhachi",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 20.0,
+      "release_ms": 800.0,
+      "gain_db": -8.5,
+      "lowpass_hz": 3400.0,
+      "pan": 0.0,
+      "zones": [
+        { "path": "sounds/instruments/4839_TibetanSingingBowl_aletheiaprocess_20220127-114145/Tibetan Singing Bowl/Samples/Singing Bowl Mallet.wav", "root": 65.6, "start_sec": 0.0, "end_sec": 7.5, "trim_onset": true, "normalize_peak": 0.55 }
+      ]
+    },
+    "bowl_drone": {
+      "fallback": "shakuhachi",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 700.0,
+      "release_ms": 1100.0,
+      "gain_db": -11.5,
+      "lowpass_hz": 2400.0,
+      "pan": 0.0,
+      "zones": [
+        { "path": "sounds/instruments/4839_TibetanSingingBowl_aletheiaprocess_20220127-114145/Tibetan Singing Bowl/Samples/Singing Bowl Drone.wav", "root": 75.5, "start_sec": 1.0, "end_sec": 12.0, "trim_onset": false, "normalize_peak": 0.45 }
+      ]
+    },
+    "koshi_chime": {
+      "fallback": "shamisen",
+      "pitched": true,
+      "natural_decay": false,
+      "attack_ms": 6.0,
+      "release_ms": 450.0,
+      "gain_db": -11.0,
+      "lowpass_hz": 4500.0,
+      "pan": -0.22,
+      "zones": [
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/H1 - 0002 - Audio - 02-A.wav", "root": 61.8, "trim_onset": true, "normalize_peak": 0.55 },
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/H1 - 0001 - Audio - 01-D.wav", "root": 73.8, "trim_onset": true, "normalize_peak": 0.55 },
+        { "path": "sounds/instruments/Koshi_Water_Chimes_06-02-24/Koshi_Water_Chimes/Koshi Water Chimes Samples/H1 - 0008 - Audio - 08-(A)E.wav", "root": 76.2, "trim_onset": true, "normalize_peak": 0.55 }
+      ]
+    },
+    "wind_bed": {
+      "fallback": "shakuhachi",
+      "pitched": false,
+      "natural_decay": false,
+      "attack_ms": 900.0,
+      "release_ms": 1400.0,
+      "gain_db": -15.0,
+      "lowpass_hz": 1800.0,
+      "pan": 0.0,
+      "zones": [
+        { "path": "sounds/instruments/elements/elements/samples/WIND.wav", "start_sec": 0.2, "end_sec": 13.0, "trim_onset": false, "normalize_peak": 0.45 }
+      ]
+    }
+  }
+}
