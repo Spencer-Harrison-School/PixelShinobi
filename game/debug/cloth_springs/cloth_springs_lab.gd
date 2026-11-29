@@ -210,10 +210,10 @@ func _physics_process(delta: float) -> void:
 	if not frozen:
 		_advance(delta)
 	if _tracing:
-		var pm := _springs.panel_modifier()
+		var pm := _springs.chain_modifier()
 		var row: Array = [_t - _trace_start]
 		if pm != null:
-			row.append_array(Array(pm.last_angles))
+			row.append_array(Array(pm.last_deflections))
 		_trace.append(row)
 
 
@@ -271,9 +271,9 @@ func _run_capture() -> void:
 		var now := Time.get_ticks_usec()
 		cpu.append((now - last_us) / 1000.0)
 		last_us = now
-		var pm := _springs.panel_modifier()
+		var pm := _springs.chain_modifier()
 		if pm != null:
-			for a: float in pm.last_angles:
+			for a: float in pm.last_deflections:
 				panel_min = minf(panel_min, a)
 				panel_max = maxf(panel_max, a)
 		for at: float in shot_at:
@@ -282,6 +282,7 @@ func _run_capture() -> void:
 				_save("%s_%s" % [tag, shot_at[at]])
 	_tracing = false
 	_metrics["run_reversals_per_s"] = _reversals(2.6, 4.9)
+	_metrics["run_wobble_deg"] = _wobble(2.6, 4.9)
 	_metrics["frames"] = cpu.size()
 	_metrics["frame_ms_avg"] = _avg(cpu)
 	_metrics["frame_ms_p95"] = _pct(cpu, 0.95)
@@ -341,6 +342,21 @@ static func _pct(v: Array[float], p: float) -> float:
 ## Jitter check: how often each poncho panel's swing reverses direction per second, per
 ## physics tick, between t0 and t1 of the routine (the steady part of the run). A smooth
 ## swing reverses a few times a second; jitter reverses nearly every tick.
+## Size of frame-to-frame flicker: the mean |second difference| of each swing angle, in degrees.
+## Smooth motion is near 0 however fast it is; a panel buzzing against a leg is not.
+func _wobble(t0: float, t1: float) -> Dictionary:
+	var rows: Array = _trace.filter(func(r: Array) -> bool: return r[0] >= t0 and r[0] <= t1)
+	var out: Dictionary = {}
+	if rows.size() < 3:
+		return out
+	for k: int in rows[0].size() - 1:
+		var total := 0.0
+		for j: int in range(2, rows.size()):
+			total += absf(float(rows[j][k + 1]) - 2.0 * float(rows[j - 1][k + 1]) + float(rows[j - 2][k + 1]))
+		out["panel_%d" % k] = snappedf(total / (rows.size() - 2), 0.01)
+	return out
+
+
 func _reversals(t0: float, t1: float) -> Dictionary:
 	var rows: Array = _trace.filter(func(r: Array) -> bool: return r[0] >= t0 and r[0] <= t1)
 	var out: Dictionary = {}

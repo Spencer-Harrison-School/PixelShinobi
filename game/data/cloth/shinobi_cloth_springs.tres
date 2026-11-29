@@ -1,133 +1,335 @@
-[gd_resource type="Resource" script_class="ClothSpringProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="ClothSpringProfile" format=3]
 
 [ext_resource type="Script" path="res://core/data/cloth_spring_profile.gd" id="1"]
 [ext_resource type="Script" path="res://core/data/cloth_spring_chain.gd" id="2"]
 [ext_resource type="Script" path="res://core/data/cloth_spring_collider.gd" id="3"]
-[ext_resource type="Script" path="res://core/data/cloth_panel_spring.gd" id="4"]
 
-[sub_resource type="Resource" id="AshPennon"]
+[sub_resource type="Resource" id="C_over_robe_01"]
+script = ExtResource("2")
+id = &"over_robe_01"
+root_bone = "Over robe 01.01"
+end_bone = "Over robe 01.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 45.0
+damping = 6.0
+air_drag = 1.0
+gravity = 0.0
+max_angle_degrees = 40.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_02"]
+script = ExtResource("2")
+id = &"over_robe_02"
+root_bone = "Over robe 02.01"
+end_bone = "Over robe 02.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 45.0
+damping = 6.0
+air_drag = 1.0
+gravity = 0.0
+max_angle_degrees = 40.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_03"]
+script = ExtResource("2")
+id = &"over_robe_03"
+root_bone = "Over robe 03.01"
+end_bone = "Over robe 03.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_04"]
+script = ExtResource("2")
+id = &"over_robe_04"
+root_bone = "Over robe 04.01"
+end_bone = "Over robe 04.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_05"]
+script = ExtResource("2")
+id = &"over_robe_05"
+root_bone = "Over robe 05.01"
+end_bone = "Over robe 05.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_06"]
+script = ExtResource("2")
+id = &"over_robe_06"
+root_bone = "Over robe 06.01"
+end_bone = "Over robe 06.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_07"]
+script = ExtResource("2")
+id = &"over_robe_07"
+root_bone = "Over robe 07.01"
+end_bone = "Over robe 07.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_over_robe_08"]
+script = ExtResource("2")
+id = &"over_robe_08"
+root_bone = "Over robe 08.01"
+end_bone = "Over robe 08.05"
+tip_length = 0.0
+link_group = &"over_robe"
+stiffness = 18.0
+damping = 2.5
+air_drag = 2.2
+gravity = 0.0
+max_angle_degrees = 70.0
+radius = 0.035
+
+[sub_resource type="Resource" id="C_under_robe_01"]
+script = ExtResource("2")
+id = &"under_robe_01"
+root_bone = "Under robe 01.01"
+end_bone = "Under robe 01.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 45.0
+damping = 6.0
+air_drag = 1.0
+gravity = 0.0
+max_angle_degrees = 40.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_02"]
+script = ExtResource("2")
+id = &"under_robe_02"
+root_bone = "Under robe 02.01"
+end_bone = "Under robe 02.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 45.0
+damping = 6.0
+air_drag = 1.0
+gravity = 0.0
+max_angle_degrees = 40.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_03"]
+script = ExtResource("2")
+id = &"under_robe_03"
+root_bone = "Under robe 03.01"
+end_bone = "Under robe 03.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 26.0
+damping = 3.0
+air_drag = 1.8
+gravity = 0.0
+max_angle_degrees = 55.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_04"]
+script = ExtResource("2")
+id = &"under_robe_04"
+root_bone = "Under robe 04.01"
+end_bone = "Under robe 04.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 26.0
+damping = 3.0
+air_drag = 1.8
+gravity = 0.0
+max_angle_degrees = 55.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_05"]
+script = ExtResource("2")
+id = &"under_robe_05"
+root_bone = "Under robe 05.01"
+end_bone = "Under robe 05.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 26.0
+damping = 3.0
+air_drag = 1.8
+gravity = 0.0
+max_angle_degrees = 55.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_06"]
+script = ExtResource("2")
+id = &"under_robe_06"
+root_bone = "Under robe 06.01"
+end_bone = "Under robe 06.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 26.0
+damping = 3.0
+air_drag = 1.8
+gravity = 0.0
+max_angle_degrees = 55.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_under_robe_07"]
+script = ExtResource("2")
+id = &"under_robe_07"
+root_bone = "Under robe 07.01"
+end_bone = "Under robe 07.05"
+tip_length = 0.0
+link_group = &"under_robe"
+stiffness = 26.0
+damping = 3.0
+air_drag = 1.8
+gravity = 0.0
+max_angle_degrees = 55.0
+radius = 0.03
+
+[sub_resource type="Resource" id="C_ash_pennon"]
 script = ExtResource("2")
 id = &"ash_pennon"
 root_bone = "Ash pennon.01"
-end_bone = "Ash pennon.03"
-tip_length = 0.22
-stiffness = 1.25
-drag = 0.35
+end_bone = "Ash pennon.05"
+tip_length = 0.0
+link_group = &""
+stiffness = 9.0
+damping = 1.6
+air_drag = 3.0
 gravity = 0.0
-radius = 0.03
+max_angle_degrees = 110.0
+radius = 0.02
 
-[sub_resource type="Resource" id="SablePennon"]
+[sub_resource type="Resource" id="C_sable_pennon"]
 script = ExtResource("2")
 id = &"sable_pennon"
 root_bone = "Sable pennon.01"
-end_bone = "Sable pennon.03"
-tip_length = 0.24
-stiffness = 1.15
-drag = 0.34
+end_bone = "Sable pennon.05"
+tip_length = 0.0
+link_group = &""
+stiffness = 9.0
+damping = 1.6
+air_drag = 3.0
 gravity = 0.0
-radius = 0.03
+max_angle_degrees = 110.0
+radius = 0.02
 
-[sub_resource type="Resource" id="MadderPennon"]
+[sub_resource type="Resource" id="C_madder_pennon"]
 script = ExtResource("2")
 id = &"madder_pennon"
 root_bone = "Madder pennon.01"
-end_bone = "Madder pennon.03"
-tip_length = 0.2
-stiffness = 1.3
-drag = 0.35
+end_bone = "Madder pennon.05"
+tip_length = 0.0
+link_group = &""
+stiffness = 9.0
+damping = 1.6
+air_drag = 3.0
 gravity = 0.0
-radius = 0.03
+max_angle_degrees = 110.0
+radius = 0.02
 
-[sub_resource type="Resource" id="SmokePennon"]
+[sub_resource type="Resource" id="C_smoke_pennon"]
 script = ExtResource("2")
 id = &"smoke_pennon"
 root_bone = "Smoke pennon.01"
-end_bone = "Smoke pennon.03"
-tip_length = 0.25
-stiffness = 1.05
-drag = 0.32
+end_bone = "Smoke pennon.05"
+tip_length = 0.0
+link_group = &""
+stiffness = 9.0
+damping = 1.6
+air_drag = 3.0
 gravity = 0.0
-radius = 0.03
+max_angle_degrees = 110.0
+radius = 0.02
 
-[sub_resource type="Resource" id="OverRobeFrontL"]
-script = ExtResource("4")
-id = &"over_robe_front_l"
-bone = "Over robe 01.01"
-length = 0.48
-outward = Vector3(-0.14, 0, 0.99)
-stiffness = 160.0
-damping = 6.0
-air_drag = 1.5
-max_outward_degrees = 35.0
-max_inward_degrees = 1.0
-
-[sub_resource type="Resource" id="OverRobeFrontR"]
-script = ExtResource("4")
-id = &"over_robe_front_r"
-bone = "Over robe 02.01"
-length = 0.44
-outward = Vector3(0.39, 0, 0.92)
-stiffness = 160.0
-damping = 6.0
-air_drag = 1.5
-max_outward_degrees = 35.0
-max_inward_degrees = 1.0
-
-[sub_resource type="Resource" id="OverRobeBackR"]
-script = ExtResource("4")
-id = &"over_robe_back_r"
-bone = "Over robe 07.01"
-length = 0.72
-outward = Vector3(0.34, 0, -0.94)
-stiffness = 140.0
-damping = 5.5
-air_drag = 1.5
-max_outward_degrees = 40.0
-max_inward_degrees = 2.0
-
-[sub_resource type="Resource" id="OverRobeBackL"]
-script = ExtResource("4")
-id = &"over_robe_back_l"
-bone = "Over robe 08.01"
-length = 0.66
-outward = Vector3(-0.07, 0, -1.0)
-stiffness = 140.0
-damping = 5.5
-air_drag = 1.5
-max_outward_degrees = 40.0
-max_inward_degrees = 2.0
-
-[sub_resource type="Resource" id="ColHips"]
+[sub_resource type="Resource" id="K_Hips"]
 script = ExtResource("3")
 bone = "Hips"
-radius = 0.11
-start = -0.05
-length = 0.12
+radius = 0.12
+start = -0.08
+length = 0.16
 
-[sub_resource type="Resource" id="ColTorso"]
+[sub_resource type="Resource" id="K_Spine"]
 script = ExtResource("3")
 bone = "Spine"
+radius = 0.12
+start = 0.0
+length = 0.16
+
+[sub_resource type="Resource" id="K_Chest"]
+script = ExtResource("3")
+bone = "Chest"
+radius = 0.14
+start = 0.0
+length = 0.2
+
+[sub_resource type="Resource" id="K_Head"]
+script = ExtResource("3")
+bone = "Head"
 radius = 0.1
 start = 0.0
-length = 0.34
+length = 0.12
 
-[sub_resource type="Resource" id="ColThighL"]
+[sub_resource type="Resource" id="K_Thigh_L"]
 script = ExtResource("3")
 bone = "Thigh_L"
-radius = 0.075
-start = 0.05
+radius = 0.08
+start = 0.04
 length = 0.38
 
-[sub_resource type="Resource" id="ColThighR"]
+[sub_resource type="Resource" id="K_Thigh_R"]
 script = ExtResource("3")
 bone = "Thigh_R"
-radius = 0.075
-start = 0.05
+radius = 0.08
+start = 0.04
 length = 0.38
+
+[sub_resource type="Resource" id="K_Shin_L"]
+script = ExtResource("3")
+bone = "Shin_L"
+radius = 0.06
+start = 0.02
+length = 0.4
+
+[sub_resource type="Resource" id="K_Shin_R"]
+script = ExtResource("3")
+bone = "Shin_R"
+radius = 0.06
+start = 0.02
+length = 0.4
 
 [resource]
 script = ExtResource("1")
-chains = Array[ExtResource("2")]([SubResource("AshPennon"), SubResource("SablePennon"), SubResource("MadderPennon"), SubResource("SmokePennon")])
-colliders = Array[ExtResource("3")]([SubResource("ColHips"), SubResource("ColTorso"), SubResource("ColThighL"), SubResource("ColThighR")])
-panels = Array[ExtResource("4")]([SubResource("OverRobeFrontL"), SubResource("OverRobeFrontR"), SubResource("OverRobeBackR"), SubResource("OverRobeBackL")])
+chains = Array[ExtResource("2")]([SubResource("C_over_robe_01"), SubResource("C_over_robe_02"), SubResource("C_over_robe_03"), SubResource("C_over_robe_04"), SubResource("C_over_robe_05"), SubResource("C_over_robe_06"), SubResource("C_over_robe_07"), SubResource("C_over_robe_08"), SubResource("C_under_robe_01"), SubResource("C_under_robe_02"), SubResource("C_under_robe_03"), SubResource("C_under_robe_04"), SubResource("C_under_robe_05"), SubResource("C_under_robe_06"), SubResource("C_under_robe_07"), SubResource("C_ash_pennon"), SubResource("C_sable_pennon"), SubResource("C_madder_pennon"), SubResource("C_smoke_pennon")])
+colliders = Array[ExtResource("3")]([SubResource("K_Hips"), SubResource("K_Spine"), SubResource("K_Chest"), SubResource("K_Head"), SubResource("K_Thigh_L"), SubResource("K_Thigh_R"), SubResource("K_Shin_L"), SubResource("K_Shin_R")])
+link_max_stretch = 1.25
+link_max_gap_degrees = 70.0
 teleport_reset_distance = 2.0
