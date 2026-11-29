@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-056**). Agents update the status in
+to make a new one, using the next unused number (next: **T-057**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -32,6 +32,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-053 | [Ronin Shinobi phase 5: surface, patterns and chakra natures](todo/T-053-ronin-surface-natures.md) | claude | T-052 |
 | T-054 | [Ronin Shinobi phase 6: motion, integration and replacing the Shinobi](todo/T-054-ronin-integration.md) | claude | T-053 |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](todo/T-037-cloth-ready-garments.md) | claude | T-030, T-031 |
+| T-056 | [Wire Ronin Shinobi model into shader lab and main game](todo/T-056-wire-ronin-model.md) (review) | gemini | T-049 |
 
 ## Completed
 

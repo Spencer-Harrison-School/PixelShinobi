@@ -25,8 +25,8 @@ func before_each() -> void:
 
 
 func test_profile_bones_exist_on_the_model() -> void:
-	assert_eq(PROFILE.chains.size(), 3, "three scarf chains")
-	assert_eq(PROFILE.panels.size(), 2, "two poncho panels")
+	assert_eq(PROFILE.chains.size(), 4, "four scarf pennon chains")
+	assert_eq(PROFILE.panels.size(), 4, "four front/back outer robe skirt panels")
 	for c: ClothSpringChain in PROFILE.chains:
 		assert_true(skeleton.find_bone(c.root_bone) >= 0, "missing %s" % c.root_bone)
 		assert_true(skeleton.find_bone(c.end_bone) >= 0, "missing %s" % c.end_bone)
@@ -40,7 +40,7 @@ func test_builds_simulator_and_panels_on_the_physics_clock() -> void:
 	var sim: SpringBoneSimulator3D = springs.simulator()
 	assert_not_null(sim)
 	assert_eq(sim.get_parent(), skeleton)
-	assert_eq(sim.setting_count, 3)
+	assert_eq(sim.setting_count, PROFILE.chains.size())
 	assert_eq(sim.get_children().filter(func(n: Node) -> bool: return n is SpringBoneCollisionCapsule3D).size(),
 		PROFILE.colliders.size())
 	assert_not_null(springs.panel_modifier())
@@ -103,18 +103,18 @@ func test_panels_stay_inside_their_limits_and_front_never_enters_body() -> void:
 	var max_back := 0.0
 	var max_front := 0.0
 	for row: PackedFloat32Array in m.angles:
-		if row.size() < 2:
+		if row.size() < PROFILE.panels.size():
 			continue
-		for k: int in 2:
+		for k: int in PROFILE.panels.size():
 			var p: ClothPanelSpring = PROFILE.panels[k]
 			assert_between(row[k], -p.max_inward_degrees, p.max_outward_degrees)
 		min_front = minf(min_front, row[0])
 		max_front = maxf(max_front, row[0])
-		max_back = maxf(max_back, row[1])
+		max_back = maxf(max_back, row[2])
 	assert_lt(min_front, 0.0, "front hem trails back against the body while running")
 	assert_gt(max_back, 5.0, "back hem flares out while running")
 	assert_gt(max_front, 5.0, "front hem swings forward when he stops")
-	var pose: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("PonchoBack"))
+	var pose: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone(PROFILE.panels[2].bone))
 	assert_lt(pose.basis.y.y, 0.0, "back panel still hangs downward")
 
 
