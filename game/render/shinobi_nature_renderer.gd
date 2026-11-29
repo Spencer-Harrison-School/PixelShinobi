@@ -58,6 +58,7 @@ signal nature_applied(new_nature: Nature, effect_color: Color)
 
 var _slot_materials: Dictionary[String, StylizedMaterial] = {}
 var _original_slot_colors: Dictionary[String, Color] = {}
+var _textured_slots: Dictionary[String, bool] = {}
 var _slot_bindings: Array[Dictionary] = []
 var _original_materials: Array[Dictionary] = []
 var _bound_root: Node3D = null
@@ -86,6 +87,7 @@ func bind_model(root: Node3D) -> void:
 	_bound_root = root
 	_slot_materials.clear()
 	_original_slot_colors.clear()
+	_textured_slots.clear()
 	_slot_bindings.clear()
 	_original_materials.clear()
 	if root == null:
@@ -114,9 +116,23 @@ func _apply_current_nature() -> void:
 	var eff_color: Color = nature.effect_color
 	for slot_name: String in _slot_materials.keys():
 		var mat: StylizedMaterial = _slot_materials[slot_name]
-		var slot_col_variant: Variant = nature.slot_color(slot_name)
+		var slot_col_variant: Variant = _resolve_nature_color(slot_name, nature)
 		if slot_col_variant is Color:
-			mat.base_color = slot_col_variant as Color
+			var target_col: Color = slot_col_variant as Color
+			if _textured_slots.get(slot_name, false):
+				# Textured slots (e.g. wave brocade on pattern/armour) multiply base_color * texture;
+				# keep base_color bright enough that the woven motif stays legible while taking nature hue.
+				var bright: Color = Color(
+					clampf(target_col.r * 1.65 + 0.25, 0.0, 1.0),
+					clampf(target_col.g * 1.65 + 0.25, 0.0, 1.0),
+					clampf(target_col.b * 1.65 + 0.25, 0.0, 1.0),
+					1.0
+				)
+				mat.base_color = Color.WHITE.lerp(bright, 0.6)
+			else:
+				mat.base_color = target_col
+		elif _textured_slots.get(slot_name, false):
+			mat.base_color = Color.WHITE
 		elif _original_slot_colors.has(slot_name):
 			mat.base_color = _original_slot_colors[slot_name]
 
@@ -124,10 +140,10 @@ func _apply_current_nature() -> void:
 			var eye_base: Color = mat.base_color
 			mat.emission_color = eye_base.lerp(eff_color, eye_effect_tint_mix)
 			mat.emission_intensity = eye_glow_intensity
-		elif slot_name == "Trim":
+		elif slot_name == "Trim" or slot_name == "gold":
 			var trim_base: Color = mat.base_color
 			mat.emission_color = trim_base.lerp(eff_color, trim_effect_tint_mix)
-			mat.emission_intensity = trim_glow_intensity
+			mat.emission_intensity = trim_glow_intensity * (0.45 if slot_name == "gold" else 1.0)
 		else:
 			mat.emission_color = Color(0.0, 0.0, 0.0, 1.0)
 			mat.emission_intensity = 0.0
@@ -209,6 +225,47 @@ func _resolve_slot_name(mat: Material, mesh: Mesh, surface_index: int) -> String
 	return "Slot_%d" % surface_index
 
 
+func _resolve_nature_color(slot_name: String, target_nature: Nature) -> Variant:
+	var direct: Variant = target_nature.slot_color(slot_name)
+	if direct is Color:
+		return direct
+	# Map Ronin Shinobi material slots onto the Nature resource's palette keys while keeping
+	# skin and hair natural across every chakra nature.
+	match slot_name:
+		"outer_robe", "pattern":
+			return target_nature.slot_color("Cloak")
+		"mid_robe":
+			return target_nature.slot_color("Hood")
+		"scarf":
+			return target_nature.slot_color("Scarf")
+		"rope":
+			var cloak_v: Variant = target_nature.slot_color("Cloak")
+			var base_col: Color = cloak_v as Color if cloak_v is Color else target_nature.effect_color
+			var accent: Color = target_nature.effect_color.lerp(base_col, 0.42)
+			return Color(accent.r * 0.72, accent.g * 0.72, accent.b * 0.72, 1.0)
+		"gold":
+			return target_nature.slot_color("Trim")
+		"linen":
+			return target_nature.slot_color("Wraps")
+		"leather":
+			return target_nature.slot_color("Leather")
+		"armour":
+			return target_nature.slot_color("Hood")
+		"mask":
+			return target_nature.slot_color("Ink")
+		"inner":
+			return target_nature.slot_color("Trousers")
+		"collar":
+			var wraps_v: Variant = target_nature.slot_color("Wraps")
+			var hood_v: Variant = target_nature.slot_color("Hood")
+			if wraps_v is Color and hood_v is Color:
+				return (wraps_v as Color).lerp(hood_v as Color, 0.35)
+			return wraps_v
+		"skin", "hair":
+			return null
+	return null
+
+
 func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMaterial:
 	var sm := StylizedMaterial.new()
 	# shinobi_mage.glb has thin double-sided scarf ribbons and filigree trim; opt into cull_disabled per model.
@@ -217,6 +274,9 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 		var base: BaseMaterial3D = source_mat as BaseMaterial3D
 		sm.base_color = base.albedo_color
 		_original_slot_colors[slot_name] = base.albedo_color
+		if base.albedo_texture != null:
+			sm.albedo_texture = base.albedo_texture
+			_textured_slots[slot_name] = true
 		sm.roughness = clampf(base.roughness, 0.15, 0.95)
 		sm.metallic = base.metallic
 	else:
@@ -240,7 +300,7 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 			# Opt out of EdgePass so small glowing eyes remain sharp at 320x180 & 640x360.
 			sm.edge_strength = 0.0
 			sm.rim_strength = 0.0
-		"Trim":
+		"Trim", "gold":
 			sm.ramp_texture = metal_ramp
 			sm.band_thresholds = Vector4(0.16, 0.38, 0.62, 0.85)
 			sm.shadow_tint = Color(0.58, 0.66, 0.90, 1.0)
@@ -256,7 +316,23 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 			sm.rim_strength = 0.35
 			sm.rim_power = 3.4
 			sm.rim_threshold = 0.40
-		"Leather":
+		"armour":
+			sm.ramp_texture = metal_ramp
+			sm.band_thresholds = Vector4(0.16, 0.38, 0.62, 0.86)
+			sm.shadow_tint = Color(0.54, 0.64, 0.92, 1.0)
+			sm.shadow_tint_strength = 0.52
+			sm.highlight_tint = Color(1.08, 1.02, 0.92, 1.0)
+			sm.highlight_tint_strength = 0.48
+			sm.shadow_floor_strength = 0.32
+			sm.roughness = 0.44
+			sm.metallic = 0.36
+			sm.specular_band_count = 2
+			sm.specular_intensity = 0.28
+			sm.edge_strength = 1.0
+			sm.rim_strength = 0.34
+			sm.rim_power = 3.4
+			sm.rim_threshold = 0.40
+		"Leather", "leather":
 			sm.ramp_texture = default_ramp
 			sm.band_thresholds = Vector4(0.16, 0.38, 0.62, 0.86)
 			sm.shadow_tint = Color(0.56, 0.64, 0.90, 1.0)
@@ -269,19 +345,33 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 			sm.specular_intensity = 0.14
 			sm.edge_strength = 1.0
 			sm.rim_strength = 0.24
-		"Ink":
+		"Ink", "mask":
 			sm.ramp_texture = default_ramp
 			sm.shadow_tint = Color(0.48, 0.54, 0.78, 1.0)
 			sm.shadow_tint_strength = 0.65
 			sm.highlight_tint_strength = 0.2
 			sm.shadow_floor_strength = 0.22
-			sm.roughness = 0.95
+			sm.roughness = 0.92
 			sm.metallic = 0.0
 			sm.specular_intensity = 0.0
 			sm.edge_strength = 0.6
-			sm.rim_strength = 0.0
+			sm.rim_strength = 0.10 if slot_name == "mask" else 0.0
+		"skin", "hair":
+			sm.ramp_texture = cloth_ramp
+			sm.band_thresholds = Vector4(0.15, 0.36, 0.60, 0.85)
+			sm.shadow_tint = Color(0.66, 0.64, 0.82, 1.0)
+			sm.shadow_tint_strength = 0.40
+			sm.highlight_tint = Color(1.06, 0.99, 0.92, 1.0)
+			sm.highlight_tint_strength = 0.35
+			sm.shadow_floor_strength = 0.42
+			sm.roughness = 0.82
+			sm.metallic = 0.0
+			sm.specular_intensity = 0.0
+			sm.edge_strength = 0.55
+			sm.rim_strength = 0.14
 		_:
-			# Cloth slots: Cloak, Hood, Scarf, ScarfShadeA/B/C, Trousers, Wraps.
+			# Cloth slots: outer_robe, mid_robe, scarf, pattern, rope, linen, inner, collar,
+			# plus legacy Cloak, Hood, Scarf, ScarfShadeA/B/C, Trousers, Wraps.
 			sm.ramp_texture = cloth_ramp
 			sm.band_thresholds = Vector4(0.14, 0.34, 0.58, 0.84)
 			sm.shadow_tint = Color(0.56, 0.66, 0.92, 1.0)
@@ -293,7 +383,10 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 			sm.metallic = 0.0
 			sm.specular_intensity = 0.0
 			sm.edge_strength = 1.0
-			sm.rim_strength = 0.38 if slot_name in ["Cloak", "Hood", "Scarf", "ScarfShadeA", "ScarfShadeB", "ScarfShadeC"] else 0.22
+			sm.rim_strength = 0.38 if slot_name in [
+				"outer_robe", "scarf", "pattern", "rope",
+				"Cloak", "Hood", "Scarf", "ScarfShadeA", "ScarfShadeB", "ScarfShadeC",
+			] else 0.24
 			sm.rim_power = 3.4
 			sm.rim_threshold = 0.40
 

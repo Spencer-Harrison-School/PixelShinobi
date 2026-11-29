@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-056**). Agents update the status in
+to make a new one, using the next unused number (next: **T-057**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -39,6 +39,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-056 | [Wire Ronin Shinobi model into shader lab and main game](completed/T-056-wire-ronin-model.md) | gemini |
 | T-055 | [Document stance progression trees, stance orbs, and 4-jutsu starting loadout](completed/T-055-stance-progression-trees.md) | gemini |
 | T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](completed/T-048-ronin-foundations.md) | codex / claude |
 | T-042 | [Recorded melee hit sounds](completed/T-042-recorded-hit-sounds.md) | codex |

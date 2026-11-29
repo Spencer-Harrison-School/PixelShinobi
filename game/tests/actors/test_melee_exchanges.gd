@@ -35,8 +35,9 @@ func test_deflections_require_compatible_overlapping_attacks() -> void:
 func test_hit_materials_are_isolated_and_restore() -> void:
 	var first: SparringPartner = partner()
 	var second: SparringPartner = partner()
-	var first_material: StylizedMaterial = first._renderer._slot_materials["Cloak"]
-	var second_material: StylizedMaterial = second._renderer._slot_materials["Cloak"]
+	var slot: String = "outer_robe" if first._renderer._slot_materials.has("outer_robe") else "Cloak"
+	var first_material: StylizedMaterial = first._renderer._slot_materials[slot]
+	var second_material: StylizedMaterial = second._renderer._slot_materials[slot]
 	assert_ne(first_material, second_material)
 	var original: Color = second_material.base_color
 	first.take_hit(Hit.make(1.0))
