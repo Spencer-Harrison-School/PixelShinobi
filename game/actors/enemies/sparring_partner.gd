@@ -31,7 +31,7 @@ func _ready() -> void:
 	for slot: String in _renderer._slot_materials:
 		var material: StylizedMaterial = _renderer._slot_materials[slot]
 		_base_slots[slot] = {"base": material.base_color, "emission": material.emission_color, "intensity": material.emission_intensity}
-	var style: TaijutsuStyle = preload("res://data/taijutsu/wing_chun.tres")
+	var style: TaijutsuStyle = preload("res://data/taijutsu/gentle_palm.tres")  # its opening palm (T-068)
 	_strike = style.moves[0].duplicate() as TaijutsuMove
 	_strike.startup = definition.telegraph_time
 	_strike.active = definition.attack_active_time

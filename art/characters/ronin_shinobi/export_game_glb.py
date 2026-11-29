@@ -13,7 +13,7 @@ Pipeline:
    ClothPanelModifier).
 4. Applies non-Armature modifiers (SOLIDIFY thickness) and joins all visible skinned meshes into a
    single multi-surface mesh (`RoninShinobi`) so draw calls and material overrides stay fast.
-5. Adapts and bakes all 44 current game animations from art/characters/shinobi/rig_and_animate.py:
+5. Adapts and bakes the base and style clips (game/core/data/animation_catalog.gd) from art/characters/shinobi/rig_and_animate.py:
    - Hand-keyed clips: exact rest-pose retargeting from the old Shinobi's downward arm rest pose
      onto the Ronin's 45-degree A-pose arms, symmetric legs with stretched-leg vertical root scaling,
      natural finger poses per move family, and mapped secondary motion on the 4 scarf pennons and
@@ -220,9 +220,7 @@ def finger_preset_for_clip(clip_name, t):
         return FINGER_PRESETS["seal"]
     if clip_name == "cast_release":
         return FINGER_PRESETS["cast"] if t > 0.25 else FINGER_PRESETS["seal"]
-    if clip_name.startswith(("light_", "ws_", "wc_")) or clip_name in (
-        "charged_heavy", "launcher", "guard_break", "dash_strike", "mocap_light_1", "mocap_cross_r",
-    ):
+    if clip_name.startswith(("light_", "mocap_")) or clip_name == "charged_heavy":
         return FINGER_PRESETS["fist"]
     if clip_name == "run":
         return FINGER_PRESETS["trail"]
@@ -260,7 +258,7 @@ def map_cloth_pose(pose, cloth_bones):
 
 
 def bake_all_animations(rig, rig_and_animate, only=None):
-    """Bake all 44 game clips onto the Ronin skeleton (or just the clips named in `only`)."""
+    """Bake the game clips onto the Ronin skeleton (or just the clips named in `only`)."""
     retarget = _load_module("retarget", SHINOBI_DIR / "mocap/retarget.py")
 
     # Build the exact clip list from rig_and_animate.py.
@@ -272,10 +270,7 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         ("light_1", 0.75, False, rig_and_animate.mawashi_geri("R", chain_entry=False), False),
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
         ("light_3", 1.15, False, rig_and_animate.ushiro_mawashi_geri, False),
-        ("launcher", 0.6, False, rig_and_animate.make_strike("launcher"), False),
-        ("guard_break", 0.55, False, rig_and_animate.make_strike("guard_break"), False),
         ("charged_heavy", 1.2, False, rig_and_animate.charged_heavy_mae_geri, False),
-        ("dash_strike", 0.45, False, rig_and_animate.make_strike("dash_strike"), False),
         ("weave", 1.2, True, rig_and_animate.weave, False),
         ("twin_weave", 1.4, True, lambda t: rig_and_animate.weave(t, True), False),
         ("cast_release", 0.5, False, rig_and_animate.cast_release, False),
@@ -297,10 +292,8 @@ def bake_all_animations(rig, rig_and_animate, only=None):
             clips.append((name, duration, False, sampler, True))
             mocap_instances.append((name, duration, joints_file, options, clip_obj))
 
-    martial = json.loads((SHINOBI_DIR / "martial_moves.json").read_text())
-    for move in martial["moves"]:
-        duration = move["startup"] + move["active"] + move["recovery"]
-        clips.append((move["animation"], duration, False, rig_and_animate.martial_strike(move), False))
+    # T-068: only the base clips and the two styles (game/core/data/animation_catalog.gd). The generated
+    # Wind Step / Wing Chun library (martial_moves.json) and the old placeholder strikes are no longer baked.
 
     arm_align = compute_arm_rest_alignment(rig)
     bones_ordered = topological_bones(rig)

@@ -9,7 +9,7 @@ extends SceneTree
 ## player sees), and in close-up. Writes <clip>_gamezoom.png and <clip>_closeup.png.
 
 const SCENE: String = "res://render/shinobi_render_test.tscn"
-const BEATS: Array[float] = [0.08, 0.17, 0.26, 0.37, 0.58, 0.67, 0.76, 0.87]
+const BEATS: Array[float] = [0.10, 0.21, 0.33, 0.45, 0.60, 0.71, 0.83, 0.95]  # mid-stance, toe-off, flight, reach, x2
 const CROP: Vector2i = Vector2i(64, 64)
 const ENLARGE: int = 4
 const CLOSE_CROP: Vector2i = Vector2i(300, 330)

@@ -236,14 +236,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## The catalog's clips in its order (base, then each style), then the review-only mocap clips.
 func _clip_names() -> PackedStringArray:
 	var names := PackedStringArray()
 	if _player == null:
 		return names
+	for clip: StringName in AnimationCatalog.all_clips():
+		if _player.has_animation(clip):
+			names.append(String(clip))
+	var review := PackedStringArray()
 	for n: StringName in _player.get_animation_list():
-		if n != &"RESET":
-			names.append(String(n))
-	names.sort()
+		if AnimationCatalog.is_review_clip(n):
+			review.append(String(n))
+	review.sort()
+	names.append_array(review)
 	return names
 
 

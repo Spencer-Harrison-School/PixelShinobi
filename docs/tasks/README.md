@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-068**). Agents update the status in
+to make a new one, using the next unused number (next: **T-069**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -26,6 +26,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](todo/T-064-layered-impact-feedback.md) | gemini | T-062 |
 | T-065 | [Melee aim assist and forgiving player hitboxes](todo/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 |
 | T-066 | [Dynamic camera framing](todo/T-066-dynamic-camera-framing.md) | codex | none |
+| T-068 | [Lab and animation list cleanup: base clips and the two styles only](todo/T-068-lab-animation-cleanup.md) (review) | claude | none |
 | T-067 | [Combat animation principles and review checklist](todo/T-067-combat-animation-checklist.md) | claude | none |
 | T-038 | [Animation and combat feel in the shader lab](todo/T-038-animation-combat-feel.md) | claude | T-036 |
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |

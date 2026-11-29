@@ -33,9 +33,9 @@ import math
 
 RUN_SPEED = 6.0          # m/s, PlayerController.move_speed; the cycle is planted for this speed
 CYCLE = 42 / 60          # s for two bounding dash-steps (whole 60 fps frames, so the plant holds): ~2.1 m a step
-STANCE = 0.2             # share of the cycle each foot is down: short, light contacts, long glides
-LAND_F, LIFT_F = 0.40, -0.44   # ball of foot ahead of / behind the pelvis at touchdown / toe-off
-BOB_MEAN, BOB_AMP = -0.17, 0.10  # pelvis drop: crouched run, lowest at GATHER, highest in FLIGHT
+STANCE = 0.21            # share of the cycle each foot is down: quick contacts, long drives
+LAND_F, LIFT_F = 0.42, -0.46   # ball of foot ahead of / behind the pelvis at touchdown / toe-off
+BOB_MEAN, BOB_AMP = -0.08, 0.035  # pelvis stays level: a sprinter glides, it doesn't hop (human, 2026-11-29)
 GATHER_T = 0.09          # cycle time of the lowest, most compact beat (just after touchdown)
 MAX_REACH = 0.985        # leg never fully locks
 
@@ -46,10 +46,10 @@ FOOT_LAND, FOOT_MID, FOOT_LIFT = 46.0, 34.0, 84.0
 # Trailing stretch (FLIGHT), heel to the seat (GATHER), knee drive (DRIVE), reach, then a slight
 # paw-back into touchdown so the foot meets the floor already moving backward.
 SWING_KEYS = (
-    (0.16, -0.70, 0.40, 80.0),
-    (0.42, -0.25, 0.62, 52.0),
-    (0.64, 0.22, 0.50, 30.0),
-    (0.84, 0.52, 0.22, 36.0),
+    (0.12, -0.64, 0.26, 82.0),   # push-off leg stays long: one straight diagonal behind
+    (0.38, -0.30, 0.60, 55.0),   # heel snaps up under the seat
+    (0.62, 0.30, 0.50, 26.0),    # knee drive: thigh near horizontal, shin hanging below the knee
+    (0.84, 0.47, 0.24, 34.0),
 )
 
 
@@ -233,10 +233,10 @@ def make_ninja_run(rig_module):
         stride = math.cos(2.0 * math.pi * (t - 0.02))   # +1 as the right leg reaches forward
 
         # Pelvis: leads everything. Yaws toward the reaching leg, rolls down over the swing side.
-        hips = (30.0 + 2.0 * bob, -3.0 * math.sin(2.0 * math.pi * (t - 0.05)), -10.0 * stride)
+        hips = (30.0 - 1.0 * bob, -3.0 * math.sin(2.0 * math.pi * (t - 0.05)), -10.0 * stride)
         # y is backward in armature space: the pelvis lags at the braking GATHER and surges at
         # push-off. The drop is sharpened at both ends so GATHER hits and FLIGHT floats.
-        root = (0.0, 0.05 * _wave(t, 0.03), BOB_MEAN - BOB_AMP * 0.5 * (bob + bob ** 3))
+        root = (0.0, 0.02 * _wave(t, 0.03), BOB_MEAN - BOB_AMP * 0.5 * (bob + bob ** 3))
         pose = {"Hips": hips}
 
         hips_m = _euler_matrix(hips)
@@ -257,9 +257,9 @@ def make_ninja_run(rig_module):
 
         # Spine and chest follow the pelvis a few frames late (overlap), and counter its yaw
         # partly, so the shoulders turn less than the hips.
-        spine = (18.0 + 2.0 * _wave(t, 0.04), 2.0 * math.sin(2.0 * math.pi * (t - 0.1)),
+        spine = (4.0 + 1.0 * _wave(t, 0.04), 2.0 * math.sin(2.0 * math.pi * (t - 0.1)),
                  4.5 * math.cos(2.0 * math.pi * (t - 0.06)))
-        chest = (20.0 + 4.0 * _wave(t, 0.08), 1.5 * math.sin(2.0 * math.pi * (t - 0.14)),
+        chest = (2.0 + 1.0 * _wave(t, 0.08), 1.5 * math.sin(2.0 * math.pi * (t - 0.14)),
                  3.5 * math.cos(2.0 * math.pi * (t - 0.11)))
         pose["Spine"], pose["Chest"] = spine, chest
         torso_pitch = hips[0] + spine[0] + chest[0]

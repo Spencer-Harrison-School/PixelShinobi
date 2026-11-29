@@ -163,4 +163,4 @@ if "--render" in sys.argv:
     rig_obj = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     # The sheet's eight beats: GATHER, DRIVE, STRETCH, FLIGHT for each foot.
     n = round(locomotion.CYCLE * exporter.FPS)
-    render_strip(rig_obj, [round(n * u) for u in (0.08, 0.17, 0.26, 0.37, 0.58, 0.67, 0.76, 0.87)], target)
+    render_strip(rig_obj, [round(n * u) for u in (0.10, 0.21, 0.33, 0.45, 0.60, 0.71, 0.83, 0.95)], target)

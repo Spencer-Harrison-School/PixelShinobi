@@ -51,7 +51,7 @@ func test_shader_lab_scene_loads_and_switches_modes_and_animations() -> void:
 	assert_not_null(lab, "ShaderLabController resolves inside shader_lab.tscn")
 	assert_true(lab.get_viewport().audio_listener_enable_3d, "Lab world must listen to recorded 3D impacts")
 
-	lab.play_animation_clip(&"charged_heavy", true)
+	lab.play_animation_clip(&"charged_heavy")
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_OVERLAY)
 	assert_not_null(lab.get_inspected_material(), "Model overlay material active")
 
@@ -90,6 +90,11 @@ func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
 		for move: TaijutsuMove in lab._combat_preview.style.moves:
 			assert_true(lab._combat_preview.player.animator.has_clip(move.animation))
 			assert_true(lab._anim_buttons.has(move.animation))
+	# T-068: the ANIMATIONS list is exactly the catalog (base clips, then each style), run included.
+	assert_eq(lab._anim_buttons.size(), AnimationCatalog.all_clips().size())
+	assert_true(lab._anim_buttons.has(&"run"))
+	for clip: StringName in lab._anim_buttons:
+		assert_true(AnimationCatalog.all_clips().has(clip), "%s is not in the catalog" % clip)
 
 func test_normal_movement_attacks_and_space_dodge_do_not_pause_lab() -> void:
 	var lab: ShaderLabController = create_live_lab()
@@ -174,8 +179,8 @@ func test_glb_reload_updates_both_live_actor_libraries_without_clearing_infusion
 	lab._select_combat_style(1)
 	lab._combat_preview.request_attack(false)
 	assert_true(lab.reload_animations_from_glb())
-	assert_true(lab._combat_preview.player.animator.has_clip(&"wc_l01"))
-	assert_true(lab._combat_preview.target._animator.has_clip(&"ws_h04"))
+	assert_true(lab._combat_preview.player.animator.has_clip(&"gp_opening_palm"))
+	assert_true(lab._combat_preview.target._animator.has_clip(&"light_3"))
 	assert_true(lab._combat_preview.player.infusion.is_active())
 
 func test_sidebar_blocks_mouse_actions_but_not_controller_input() -> void:

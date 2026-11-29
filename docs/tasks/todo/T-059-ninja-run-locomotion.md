@@ -97,3 +97,16 @@ collarbones, forearm twist and toes. Don't tune it on the old Shinobi and hope i
     - Two frames dip a toe tip slightly into the floor near touchdown (`check_run.py` reports
       it); fix in the next pass.
     - Not yet reviewed by the human in the lab's review mode or the arena.
+- 2026-11-29 (claude), second pass. The human said the deep step-down (the GATHER beat) read as
+  hopping, and asked for the angular shape of a sprinter reference instead:
+  - The pelvis stays level: it rises and falls 7 cm (was 20 cm), with a 2 cm surge.
+  - The push-off leg locks into one straight diagonal behind at toe-off, and the drive thigh
+    comes up near horizontal with the shin hanging below the knee. That's the sprinter
+    silhouette, on the toe-off frame.
+  - The torso is a straight line leaning about 34° from the hips: no spine curl, no hunch
+    oscillation.
+  - Same 0.7 s cycle and planted feet (0.0 cm slide on the skeleton bake).
+  - The new GUT check `pelvis glides, not hops` keeps the pelvis range under 8 cm.
+  - `run_v5_mannequin.png` and fresh `run_gamezoom.png` / `run_closeup.png` captures.
+  - Arms are still swept back (the ninja direction). The sprinter reference pumps bent arms:
+    that's the human's call.
