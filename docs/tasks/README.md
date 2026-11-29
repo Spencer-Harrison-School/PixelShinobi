@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-043**). Agents update the status in
+to make a new one, using the next unused number (next: **T-044**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -31,6 +31,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | ID | Task | Owner |
 |---|---|---|
 | T-042 | [Recorded melee hit sounds](completed/T-042-recorded-hit-sounds.md) | codex |
+| T-043 | [Code-as-DAW 5-stem music pipeline and adaptive Godot audio engine](completed/T-043-adaptive-music-pipeline.md) | gemini |
 | T-001 | [Install GUT + test runner](completed/T-001-gut-setup.md) | codex |
 | T-002 | [Core data resources](completed/T-002-data-resources.md) | claude |
 | T-003 | [Jutsu matcher + tests](completed/T-003-jutsu-matcher.md) | claude |

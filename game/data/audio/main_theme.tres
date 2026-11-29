@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MusicTrackDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/data/music_track_def.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://audio/music/main_theme/main_theme.ogg" id="2_s1"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_up.wav" id="3_up"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_right.wav" id="4_right"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_down.wav" id="5_down"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_left.wav" id="6_left"]
+[ext_resource type="AudioStream" path="res://audio/weave/weave_match.wav" id="7_match"]
+[ext_resource type="AudioStream" path="res://audio/weave/weave_fizzle.wav" id="8_fizzle"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"main_theme"
+display_name = "Shinobi of the Mist (Main Theme)"
+bpm = 98.0
+loop_stems = true
+stems = Array[AudioStream]([ExtResource("2_s1")])
+stem_thresholds = Array[float]([0.0])
+stem_full_at = Array[float]([0.0])
+stem_gain_db = Array[float]([0.0])
+base_volume_db = -7.0
+silent_db = -60.0
+normal_cutoff_hz = 20000.0
+twin_weave_cutoff_hz = 750.0
+filter_lerp_speed = 8.0
+sign_up_sound = ExtResource("3_up")
+sign_right_sound = ExtResource("4_right")
+sign_down_sound = ExtResource("5_down")
+sign_left_sound = ExtResource("6_left")
+weave_match_sound = ExtResource("7_match")
+weave_fizzle_sound = ExtResource("8_fizzle")
+weave_volume_db = -4.0

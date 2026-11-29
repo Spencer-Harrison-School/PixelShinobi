@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="MusicTrackDef" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://core/data/music_track_def.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://audio/music/shibuki/stem_01_ma.ogg" id="2_s1"]
+[ext_resource type="AudioStream" path="res://audio/music/shibuki/stem_02_shime_drive.ogg" id="3_s2"]
+[ext_resource type="AudioStream" path="res://audio/music/shibuki/stem_03_shamisen_chops.ogg" id="4_s3"]
+[ext_resource type="AudioStream" path="res://audio/music/shibuki/stem_04_shamisen_solo.ogg" id="5_s4"]
+[ext_resource type="AudioStream" path="res://audio/music/shibuki/stem_05_odaiko_shakuhachi.ogg" id="6_s5"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_up.wav" id="7_up"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_right.wav" id="8_right"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_down.wav" id="9_down"]
+[ext_resource type="AudioStream" path="res://audio/weave/sign_left.wav" id="10_left"]
+[ext_resource type="AudioStream" path="res://audio/weave/weave_match.wav" id="11_match"]
+[ext_resource type="AudioStream" path="res://audio/weave/weave_fizzle.wav" id="12_fizzle"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"shibuki_combat"
+display_name = "Shibuki (Combat)"
+bpm = 108.0
+stems = Array[AudioStream]([ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_s5")])
+stem_thresholds = Array[float]([0.0, 0.22, 0.44, 0.68, 0.86])
+stem_full_at = Array[float]([0.05, 0.38, 0.62, 0.84, 0.98])
+stem_gain_db = Array[float]([0.0, -1.0, 0.0, 0.5, 0.0])
+base_volume_db = -8.0
+silent_db = -60.0
+normal_cutoff_hz = 20000.0
+twin_weave_cutoff_hz = 650.0
+filter_lerp_speed = 8.0
+sign_up_sound = ExtResource("7_up")
+sign_right_sound = ExtResource("8_right")
+sign_down_sound = ExtResource("9_down")
+sign_left_sound = ExtResource("10_left")
+weave_match_sound = ExtResource("11_match")
+weave_fizzle_sound = ExtResource("12_fizzle")
+weave_volume_db = -4.0
