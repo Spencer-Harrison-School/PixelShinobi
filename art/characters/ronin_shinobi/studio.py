@@ -56,6 +56,9 @@ def textile(mat):
     return im
 
 
+MARKINGS_GLOW = 0.6  # set per nature by make()
+
+
 def surface():
     for mat in bpy.data.materials:
         if mat.users == 0:
@@ -74,6 +77,11 @@ def surface():
             tex = nodes.new("ShaderNodeTexImage")
             tex.image = textile(mat)
             mat.node_tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+        if mat.name == "markings":
+            # T-053: the shared markings glow in the nature's colour (natures.json markings_glow).
+            shader.inputs["Emission Color"].default_value = mat.diffuse_color
+            shader.inputs["Emission Strength"].default_value = MARKINGS_GLOW
+            continue
         if mat.name in ("skin", "hair", "gold"):
             continue
         noise = nodes.new("ShaderNodeTexNoise")
@@ -225,6 +233,11 @@ def organize(ctx):
 
 
 def make(ctx, args):
+    global MARKINGS_GLOW
+    import json
+
+    nature = getattr(ctx, "nature", "baseline")
+    MARKINGS_GLOW = json.loads((HERE / "natures.json").read_text())["natures"][nature]["markings_glow"]
     surface()
     study(ctx)
     cam = stage()
@@ -235,7 +248,7 @@ def make(ctx, args):
     sc.render.resolution_percentage = 55 if "--draft" in args else 100
     if "--draft" in args:
         sc.cycles.samples = 4
-        render(REVIEW / "draft.png")
+        render(REVIEW / ("draft.png" if nature == "baseline" else f"nature_{nature}.png"))
         if "--closeups" in args:
             render_closeups(sc, cam)
         return

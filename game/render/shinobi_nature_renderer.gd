@@ -44,6 +44,14 @@ signal nature_applied(new_nature: Nature, effect_color: Color)
 		if is_inside_tree() and nature != null:
 			apply_nature(nature)
 
+## T-053: the Ronin's shared markings slot (coat hem scrollwork, armour engraving, hood marks)
+## glows in the nature's markings colour at this strength.
+@export_range(0.0, 8.0, 0.1) var markings_glow_intensity: float = 1.4:
+	set(value):
+		markings_glow_intensity = maxf(0.0, value)
+		if is_inside_tree() and nature != null:
+			apply_nature(nature)
+
 @export_range(0.0, 1.0, 0.05) var eye_effect_tint_mix: float = 0.35:
 	set(value):
 		eye_effect_tint_mix = clampf(value, 0.0, 1.0)
@@ -140,6 +148,9 @@ func _apply_current_nature() -> void:
 			var eye_base: Color = mat.base_color
 			mat.emission_color = eye_base.lerp(eff_color, eye_effect_tint_mix)
 			mat.emission_intensity = eye_glow_intensity
+		elif slot_name == "markings":
+			mat.emission_color = mat.base_color
+			mat.emission_intensity = markings_glow_intensity
 		elif slot_name == "Trim" or slot_name == "gold":
 			var trim_base: Color = mat.base_color
 			mat.emission_color = trim_base.lerp(eff_color, trim_effect_tint_mix)
@@ -261,6 +272,9 @@ func _resolve_nature_color(slot_name: String, target_nature: Nature) -> Variant:
 			if wraps_v is Color and hood_v is Color:
 				return (wraps_v as Color).lerp(hood_v as Color, 0.35)
 			return wraps_v
+		"markings":
+			# Natures without their own markings colour glow in their jutsu colour.
+			return target_nature.effect_color
 		"skin", "hair":
 			return null
 	return null
@@ -286,6 +300,19 @@ func _build_slot_material(slot_name: String, source_mat: Material) -> StylizedMa
 	var default_ramp: Texture2D = load(RAMP_DEFAULT_PATH) as Texture2D
 	var metal_ramp: Texture2D = load(RAMP_METAL_PATH) as Texture2D
 
+	match slot_name:
+		"markings":
+			# Thin glowing lines: keep them flat, bright and sharp at pixel scale, like the eyes.
+			sm.ramp_texture = default_ramp
+			sm.shadow_floor_strength = 0.6
+			sm.shadow_tint_strength = 0.1
+			sm.highlight_tint_strength = 0.15
+			sm.quantize_shadow_penumbra = false
+			sm.roughness = 0.35
+			sm.metallic = 0.0
+			sm.specular_intensity = 0.0
+			sm.edge_strength = 0.0
+			sm.rim_strength = 0.0
 	match slot_name:
 		"Eyes":
 			sm.ramp_texture = default_ramp

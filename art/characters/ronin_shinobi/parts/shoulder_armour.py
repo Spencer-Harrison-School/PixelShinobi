@@ -78,7 +78,9 @@ def build(ctx):
             parent = "Clavicle_" + s if k == 0 else "UpperArm_" + s
             bone = add_bone(ctx.rig, f"Lame {s}{k + 1}", point(0, 0.5, 0.01), point(1, 0.5, 0.01), parent)
             name = f"Lame {s}{k + 1}"
-            out.append((grid(name, plate, 5, plates * 6, mat("armour"), 0.003), bone))
+            lame = grid(name, plate, 5, plates * 6, mat("armour"), 0.003)
+            lame["pattern_rows"], lame["pattern_columns"] = 5, plates * 6 + 1  # for markings.py
+            out.append((lame, bone))
             # Turned brass lip on the lower edge.
             lip = [point(1, i / 48, 0.0042) for i in range(49)]
             out.append((tube(name + " lip", lip, 0.0021, mat("gold"), 6), bone))

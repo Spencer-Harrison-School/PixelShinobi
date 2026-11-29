@@ -63,5 +63,5 @@ def build(ctx):
             shell(v, u + du) + Vector((0.003, -0.001, 0.002))
             for v, du in ((0.50, 0), (0.48, -0.008), (0.38, -0.008), (0.33, 0.012), (0.30, 0.012))
         ]
-        out.append((tube(f"Madder hood stitch {i}", pts, 0.0027, mat("rope"), 7), "Head"))
+        out.append((tube(f"Madder hood stitch {i}", pts, 0.0027, mat("markings"), 7), "Head"))  # T-053: glowing marks
     return out

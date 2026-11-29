@@ -216,6 +216,8 @@ def build(parts=PARTS):
     if {"trousers","mid_robe","outer_robe"}.issubset(ctx.parts):
         from fit_check import fit_panels
         fit_panels(ctx)
+    import markings
+    print(f"T-053: {len(markings.build(ctx))} markings laid (shared emissive material)")
     from fabric import fray_all
     print(f"T-049: {fray_all(bpy.context.scene.objects)} frayed threads and slivers on torn panel ends")
     body_module.expose_hands(body, j)
@@ -224,7 +226,10 @@ def build(parts=PARTS):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    nature = args[args.index("--nature") + 1] if "--nature" in args else "baseline"
+    importlib.import_module("parts").set_nature(nature)
     ctx = build()
+    ctx.nature = nature
     if "--fit-rest" in args:
         import fit_corpus
         fit_corpus.apply_pose(ctx.rig, {}, __import__("mathutils").Vector((0, 0, 0)))

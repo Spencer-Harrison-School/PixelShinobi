@@ -1,7 +1,7 @@
 # T-050: Ronin Shinobi phase 2: armour
 
 - **Owner:** claude
-- **Status:** in progress
+- **Status:** done (human signed off, 2026-11-28)
 - **Branch:** `claude/T-050-ronin-armour`
 - **Depends on:** T-049
 

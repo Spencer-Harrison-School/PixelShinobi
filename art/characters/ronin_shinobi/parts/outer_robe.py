@@ -6,7 +6,11 @@ from mathutils import Vector
 from parts import SIDES, along_arm, arm_axes, mat
 from shapes import loft, ring
 from parts.mid_robe import gore
-from fabric import grid, tears
+import random
+
+import bmesh
+
+from fabric import grid, strip_geometry, tears
 from garment import band, radii, seam
 from parts.mid_robe import BODICE
 
@@ -94,14 +98,17 @@ def build(ctx):
         out.append((grid(f"Coat gather {k}", crease, 4, 24, mat("outer_robe")), "torso"))
     for i, (angle, drift, length, flare, width, color) in enumerate(
         [
-            (-8, -44, 0.472, 0.066, 0.142, "pattern"),
-            (23, 28, 0.426, 0.064, 0.137, "pattern"),
-            (-58, -29, 0.63, 0.116, 0.191, "outer_robe"),
-            (67, 36, 0.66, 0.163, 0.205, "outer_robe"),
-            (-118, -17, 0.70, 0.082, 0.210, "mid_robe"),
-            (115, 15, 0.65, 0.16, 0.215, "mid_robe"),
-            (160, 12, 0.73, 0.07, 0.22, "outer_robe"),
-            (-176, -16, 0.66, 0.07, 0.21, "scarf"),
+            # T-053: the coat is the prominent layer (the human's reference, reference/coat_layer.png):
+            # one cloth all round (only the two front flaps are patterned), longer and wider so the
+            # panels overlap into a continuous flared skirt.
+            (-8, -44, 0.52, 0.066, 0.15, "pattern"),
+            (23, 28, 0.47, 0.064, 0.145, "pattern"),
+            (-58, -29, 0.74, 0.13, 0.235, "outer_robe"),
+            (67, 36, 0.77, 0.18, 0.25, "outer_robe"),
+            (-118, -17, 0.81, 0.1, 0.255, "outer_robe"),
+            (115, 15, 0.76, 0.18, 0.26, "outer_robe"),
+            (160, 12, 0.84, 0.09, 0.27, "outer_robe"),
+            (-176, -16, 0.78, 0.09, 0.26, "outer_robe"),
         ]
     ):
         out.append(gore(f"Over robe {i + 1:02}", angle, drift, length, flare, width, color, 11 + i, True))
@@ -110,7 +117,7 @@ def build(ctx):
     return out
 
 
-def outer_sleeve(ctx, s, x, length=0.31, seed=None):
+def outer_sleeve(ctx, s, x, length=0.43, seed=None):
     """1.4 / D2: the loose outer kimono sleeve. It widens from the shoulder seam to an open end
     near the elbow, and its underside drops into the hanging bag of a kimono sleeve (the sode).
     The opening is torn, deeper at the bag. Weighted along the arm (build.arm_weights) until D5
@@ -129,10 +136,23 @@ def outer_sleeve(ctx, s, x, length=0.31, seed=None):
         down = max(0.0, math.cos(theta)) ** 1.6  # 1 on the underside, 0 above the arm
         end = 1.0 - 0.2 * tears(u, seed) - 0.12 * down * (0.5 + 0.5 * math.sin(7 * u + seed))
         d = -0.02 + (length + 0.02) * v * end
-        r = 0.078 + 0.042 * v ** 0.8  # roomier at the shoulder seam, where it met the body
+        r = 0.078 + 0.06 * v ** 0.8  # roomier at the shoulder seam; wide, coat-like at the open end
         bag = 0.085 * v ** 1.15 * down
         fold = 0.012 * v * math.sin(6 * theta + 4 * v + seed) + 0.006 * math.sin(11 * theta - 9 * v)
         direction = hang * math.cos(theta) + side * math.sin(theta)
         return along_arm(ctx.j, s, d) + direction * (r + bag + fold) + hang * 0.25 * bag
 
-    return grid(f"Outer sleeve {s}", point, 12, 36, mat("outer_robe"), 0.0025)
+    sleeve = grid(f"Outer sleeve {s}", point, 12, 36, mat("outer_robe"), 0.0025)
+    # Dangling torn strips from the open end, mostly from the hanging underside.
+    rnd = random.Random(int(seed * 1000))
+    bm = bmesh.new()
+    bm.from_mesh(sleeve.data)
+    for k in range(5):
+        u = (rnd.random() - 0.5) * 0.45 % 1.0
+        root, above = point(0.97, u), point(0.88, u)
+        across = (point(0.97, (u + 0.01) % 1.0) - point(0.97, (u - 0.01) % 1.0)).normalized()
+        strip_geometry(bm, root, root - above, across, 0.06 + 0.1 * rnd.random(), 0.008 + 0.012 * rnd.random(),
+                       rnd.random() * 1000)
+    bm.to_mesh(sleeve.data)
+    bm.free()
+    return sleeve
