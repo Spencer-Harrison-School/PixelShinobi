@@ -102,6 +102,8 @@ def build(parts=PARTS):
     if {"trousers","mid_robe","outer_robe"}.issubset(ctx.parts):
         from fit_check import fit_panels
         fit_panels(ctx)
+    from fabric import fray_all
+    print(f"T-049: {fray_all(bpy.context.scene.objects)} frayed threads and slivers on torn panel ends")
     body_module.expose_hands(body, j)
     return ctx
 
@@ -109,6 +111,19 @@ def build(parts=PARTS):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ctx = build()
+    if "--fit-rest" in args:
+        import fit_corpus
+        fit_corpus.apply_pose(ctx.rig, {}, __import__("mathutils").Vector((0, 0, 0)))
+        sizes = fit_corpus.outer_triangles()
+        for label, count in fit_corpus.crossings().items():
+            print(f"T-049: rest {label}: {count} of {sizes[label]} triangles crossing")
+        return
+    if "--fit-corpus" in args:
+        import fit_corpus
+        i = args.index("--fit-corpus")
+        poses = Path(args[i + 1]) if i + 1 < len(args) and not args[i + 1].startswith("--") else HERE.parents[2] / "poses"
+        fit_corpus.run(ctx, poses)
+        return
     if "--studio" in args:
         import studio
         studio.make(ctx, args)

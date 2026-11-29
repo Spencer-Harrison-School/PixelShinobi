@@ -25,7 +25,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-045 | [Use the motion capture to find what the model is missing](todo/T-045-mocap-body-gap.md) | claude | T-040, T-041 |
 | T-046 | [Base body with the new skeleton (rig only)](todo/T-046-base-body-rig.md) | claude | T-045 |
 | T-047 | [Ronin Shinobi build plan](todo/T-047-ronin-shinobi-plan.md) | claude | T-045, T-046 |
-| T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](todo/T-048-ronin-foundations.md) (review) | codex / claude | T-047 |
 | T-049 | [Ronin Shinobi phase 1: cloth layers](todo/T-049-ronin-cloth-layers.md) | claude | T-048 |
 | T-050 | [Ronin Shinobi phase 2: armour](todo/T-050-ronin-armour.md) | claude | T-049 |
 | T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](todo/T-051-ronin-cloth-pieces.md) | claude | T-049 |
@@ -40,6 +39,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-048 | [Ronin Shinobi phase 0: foundations and whole-outfit blockout](completed/T-048-ronin-foundations.md) | codex / claude |
 | T-042 | [Recorded melee hit sounds](completed/T-042-recorded-hit-sounds.md) | codex |
 | T-043 | [Code-as-DAW 5-stem music pipeline and adaptive Godot audio engine](completed/T-043-adaptive-music-pipeline.md) | gemini |
 | T-001 | [Install GUT + test runner](completed/T-001-gut-setup.md) | codex |

@@ -1,0 +1,1962 @@
+{
+ "attribution": "Motion capture: ACCAD Open Motion Project, The Ohio State University, CC BY 3.0",
+ "takes": 59,
+ "samples": 1253,
+ "skipped": [
+  "Kicks/G11-  roundhouse leading right ('RANK')",
+  "Kicks/G12-  cresent left ('LTOE')",
+  "Kicks/G9-  roundhouse right t2 ('RANK')"
+ ],
+ "summary": {
+  "Trousers clear the legs": {
+   "outer_triangles": 15616,
+   "crossing_triangles_at_rest": 861,
+   "typical_take_median_share_crossing": 0.0004,
+   "takes_with_any_clipping": 0.153,
+   "typical_take_share_of_frames": 0.0,
+   "worst_take": "Stances/D14 -ready to crouch",
+   "worst_take_share_of_frames": 0.5,
+   "worst_take_triangles": 453
+  },
+  "Mid robe clears the body": {
+   "outer_triangles": 904,
+   "crossing_triangles_at_rest": 75,
+   "typical_take_median_share_crossing": 0.0044,
+   "takes_with_any_clipping": 0.458,
+   "typical_take_share_of_frames": 0.0,
+   "worst_take": "Punches/E16 - body jab left",
+   "worst_take_share_of_frames": 0.909,
+   "worst_take_triangles": 28
+  },
+  "Outer coat clears the mid robe": {
+   "outer_triangles": 658,
+   "crossing_triangles_at_rest": 293,
+   "typical_take_median_share_crossing": 0.0213,
+   "takes_with_any_clipping": 1.0,
+   "typical_take_share_of_frames": 0.753,
+   "worst_take": "Stances/D2 - walk to ready",
+   "worst_take_share_of_frames": 1.0,
+   "worst_take_triangles": 59
+  },
+  "Outer sleeves clear the arms": {
+   "outer_triangles": 1920,
+   "crossing_triangles_at_rest": 56,
+   "typical_take_median_share_crossing": 0.0701,
+   "takes_with_any_clipping": 1.0,
+   "typical_take_share_of_frames": 1.0,
+   "worst_take": "Extended/Extended 2",
+   "worst_take_share_of_frames": 1.0,
+   "worst_take_triangles": 270
+  },
+  "Kimono sleeves clear the arms": {
+   "outer_triangles": 540,
+   "crossing_triangles_at_rest": 2,
+   "typical_take_median_share_crossing": 0.113,
+   "takes_with_any_clipping": 1.0,
+   "typical_take_share_of_frames": 1.0,
+   "worst_take": "Punches/E4 -  cross right",
+   "worst_take_share_of_frames": 1.0,
+   "worst_take_triangles": 103
+  },
+  "Skirt panels clear the trousers (no D5 chains yet)": {
+   "outer_triangles": 13278,
+   "crossing_triangles_at_rest": 0,
+   "typical_take_median_share_crossing": 0.0388,
+   "takes_with_any_clipping": 1.0,
+   "typical_take_share_of_frames": 1.0,
+   "worst_take": "Kicks/G2 - Sidekick leading left",
+   "worst_take_share_of_frames": 1.0,
+   "worst_take_triangles": 894
+  }
+ },
+ "per_take": {
+  "Extended/Extended 1": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.04938271604938271,
+    "median_share": 0.0007684426229508197,
+    "worst": 214
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.2962962962962963,
+    "median_share": 0.0055309734513274336,
+    "worst": 35
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7530864197530864,
+    "median_share": 0.019756838905775075,
+    "worst": 30
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07708333333333334,
+    "worst": 202
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1574074074074074,
+    "worst": 98
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.03953908721192951,
+    "worst": 786
+   }
+  },
+  "Extended/Extended 2": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 33
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.2676056338028169,
+    "median_share": 0.004424778761061947,
+    "worst": 84
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7605633802816901,
+    "median_share": 0.03343465045592705,
+    "worst": 80
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06770833333333333,
+    "worst": 270
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9014084507042254,
+    "median_share": 0.07962962962962963,
+    "worst": 94
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9436619718309859,
+    "median_share": 0.0447356529597831,
+    "worst": 810
+   }
+  },
+  "Extended/Extended 3": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.046948356807511735,
+    "median_share": 0.0004482581967213115,
+    "worst": 303
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.051643192488262914,
+    "median_share": 0.0011061946902654867,
+    "worst": 31
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.1267605633802817,
+    "median_share": 0.0,
+    "worst": 56
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.8403755868544601,
+    "median_share": 0.040625,
+    "worst": 175
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.6431924882629108,
+    "median_share": 0.044444444444444446,
+    "worst": 89
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9061032863849765,
+    "median_share": 0.0433047145654466,
+    "worst": 996
+   }
+  },
+  "Extended/Form 1": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.013333333333333334,
+    "median_share": 0.00038422131147540983,
+    "worst": 216
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.22666666666666666,
+    "median_share": 0.00663716814159292,
+    "worst": 61
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.56,
+    "median_share": 0.015197568389057751,
+    "worst": 52
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06041666666666667,
+    "worst": 240
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9466666666666667,
+    "median_share": 0.07962962962962963,
+    "worst": 82
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.96,
+    "median_share": 0.043756589847868656,
+    "worst": 875
+   }
+  },
+  "Kicks/G10-  roundhouse leading left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00032018442622950817,
+    "worst": 22
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.5454545454545454,
+    "median_share": 0.023230088495575223,
+    "worst": 41
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7272727272727273,
+    "median_share": 0.03951367781155015,
+    "worst": 35
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.07708333333333334,
+    "worst": 165
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.10555555555555556,
+    "worst": 68
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05038409399005874,
+    "worst": 741
+   }
+  },
+  "Kicks/G13-  cresent right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005122950819672131,
+    "worst": 79
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.5454545454545454,
+    "median_share": 0.011061946902654867,
+    "worst": 28
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.04559270516717325,
+    "worst": 39
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.07291666666666667,
+    "worst": 192
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.13518518518518519,
+    "worst": 94
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.031179394487121554,
+    "worst": 666
+   }
+  },
+  "Kicks/G14-  roundhouse body left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 113
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.18181818181818182,
+    "median_share": 0.00663716814159292,
+    "worst": 21
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.013677811550151976,
+    "worst": 33
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.053125,
+    "worst": 169
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.06851851851851852,
+    "worst": 60
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05309534568459105,
+    "worst": 804
+   }
+  },
+  "Kicks/G15-  roundhouse body right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0008004610655737705,
+    "worst": 26
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.75,
+    "median_share": 0.029867256637168143,
+    "worst": 36
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.03343465045592705,
+    "worst": 41
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.061197916666666664,
+    "worst": 173
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.08333333333333333,
+    "worst": 70
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9166666666666666,
+    "median_share": 0.037957523723452326,
+    "worst": 724
+   }
+  },
+  "Kicks/G16-  double kick": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 3.201844262295082e-05,
+    "worst": 108
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.125,
+    "median_share": 0.007190265486725664,
+    "worst": 12
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.75,
+    "median_share": 0.0182370820668693,
+    "worst": 30
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07890625,
+    "worst": 172
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08425925925925926,
+    "worst": 72
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.050685344178340114,
+    "worst": 804
+   }
+  },
+  "Kicks/G17-  push kick left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 102
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.7894736842105263,
+    "median_share": 0.015486725663716814,
+    "worst": 31
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8421052631578947,
+    "median_share": 0.0486322188449848,
+    "worst": 42
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08489583333333334,
+    "worst": 181
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.12037037037037036,
+    "worst": 85
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.02944720590450369,
+    "worst": 637
+   }
+  },
+  "Kicks/G18-  push kick right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00032018442622950817,
+    "worst": 116
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.08333333333333333,
+    "median_share": 0.007743362831858407,
+    "worst": 16
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6666666666666666,
+    "median_share": 0.015197568389057751,
+    "worst": 24
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07265625,
+    "worst": 183
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.09259259259259259,
+    "worst": 93
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05211628257267661,
+    "worst": 771
+   }
+  },
+  "Kicks/G19-  reverse spin cresent left t2": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00025614754098360657,
+    "worst": 76
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.07692307692307693,
+    "median_share": 0.007743362831858407,
+    "worst": 14
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6923076923076923,
+    "median_share": 0.0243161094224924,
+    "worst": 29
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.9230769230769231,
+    "median_share": 0.05364583333333333,
+    "worst": 169
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8461538461538461,
+    "median_share": 0.08148148148148149,
+    "worst": 73
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8461538461538461,
+    "median_share": 0.05098659436662148,
+    "worst": 873
+   }
+  },
+  "Kicks/G19-  reverse spin cresent left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 25
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.07692307692307693,
+    "median_share": 0.00331858407079646,
+    "worst": 11
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6153846153846154,
+    "median_share": 0.0182370820668693,
+    "worst": 38
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.9230769230769231,
+    "median_share": 0.065625,
+    "worst": 172
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9230769230769231,
+    "median_share": 0.08888888888888889,
+    "worst": 60
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9230769230769231,
+    "median_share": 0.03878596174122609,
+    "worst": 707
+   }
+  },
+  "Kicks/G2 - Sidekick leading left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00038422131147540983,
+    "worst": 101
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.5833333333333334,
+    "median_share": 0.016039823008849558,
+    "worst": 38
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6666666666666666,
+    "median_share": 0.03875379939209726,
+    "worst": 30
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0765625,
+    "worst": 166
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.12777777777777777,
+    "worst": 84
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05418737761711101,
+    "worst": 894
+   }
+  },
+  "Kicks/G20 -  reverse spin cresent right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 6.403688524590164e-05,
+    "worst": 66
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.4166666666666667,
+    "median_share": 0.009402654867256638,
+    "worst": 26
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.75,
+    "median_share": 0.03875379939209726,
+    "worst": 34
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07708333333333334,
+    "worst": 159
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9166666666666666,
+    "median_share": 0.13240740740740742,
+    "worst": 78
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05339659587287242,
+    "worst": 845
+   }
+  },
+  "Kicks/G3 - front kick": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 6.403688524590164e-05,
+    "worst": 42
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0055309734513274336,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.5,
+    "median_share": 0.00911854103343465,
+    "worst": 15
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07005208333333333,
+    "worst": 167
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.12777777777777777,
+    "worst": 80
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.047522217201385754,
+    "worst": 746
+   }
+  },
+  "Kicks/G3 - Sidekick leading right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00041623975409836063,
+    "worst": 122
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.375,
+    "median_share": 0.007598784194528876,
+    "worst": 31
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06848958333333334,
+    "worst": 190
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1361111111111111,
+    "worst": 85
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05403675252297033,
+    "worst": 741
+   }
+  },
+  "Kicks/G4 -spinning back kick": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.0004482581967213115,
+    "worst": 192
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.007743362831858407,
+    "worst": 10
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7272727272727273,
+    "median_share": 0.022796352583586626,
+    "worst": 17
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06197916666666667,
+    "worst": 160
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.11666666666666667,
+    "worst": 75
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04654315408947131,
+    "worst": 748
+   }
+  },
+  "Kicks/G5 -  back kick": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00022412909836065574,
+    "worst": 113
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.006084070796460177,
+    "worst": 9
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.4,
+    "median_share": 0.00303951367781155,
+    "worst": 20
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06770833333333333,
+    "worst": 153
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.13425925925925927,
+    "worst": 88
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0523798764874228,
+    "worst": 846
+   }
+  },
+  "Kicks/G6 -  axe kick": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00041623975409836063,
+    "worst": 18
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00497787610619469,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.044072948328267476,
+    "worst": 38
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0796875,
+    "worst": 175
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9166666666666666,
+    "median_share": 0.12962962962962962,
+    "worst": 85
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.02583220364512728,
+    "worst": 751
+   }
+  },
+  "Kicks/G7 -  capoera": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00035220286885245903,
+    "worst": 35
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.5,
+    "median_share": 0.006838905775075988,
+    "worst": 13
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.8,
+    "median_share": 0.03802083333333333,
+    "worst": 113
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8,
+    "median_share": 0.07407407407407407,
+    "worst": 67
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04703268564542853,
+    "worst": 757
+   }
+  },
+  "Kicks/G8 -  roundhouse left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 131
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 6
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.015197568389057751,
+    "worst": 36
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0578125,
+    "worst": 175
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.09259259259259259,
+    "worst": 75
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04639252899533062,
+    "worst": 893
+   }
+  },
+  "Kicks/G9 -  roundhouse right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005443135245901639,
+    "worst": 74
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.625,
+    "median_share": 0.01327433628318584,
+    "worst": 29
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.75,
+    "median_share": 0.017477203647416412,
+    "worst": 44
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0578125,
+    "worst": 152
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.75,
+    "median_share": 0.08611111111111111,
+    "worst": 62
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.045714716071697546,
+    "worst": 729
+   }
+  },
+  "Punches/E1 -  Jab left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00028816598360655737,
+    "worst": 16
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.35714285714285715,
+    "median_share": 0.008849557522123894,
+    "worst": 20
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04711246200607903,
+    "worst": 35
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0890625,
+    "worst": 181
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.17962962962962964,
+    "worst": 101
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.022593764121102575,
+    "worst": 678
+   }
+  },
+  "Punches/E10 - body hook right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004802766393442623,
+    "worst": 12
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 5
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06003039513677812,
+    "worst": 48
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0796875,
+    "worst": 164
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.10555555555555556,
+    "worst": 82
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.4,
+    "median_share": 0.007154691971682482,
+    "worst": 290
+   }
+  },
+  "Punches/E11 - backfist left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005122950819672131,
+    "worst": 20
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.2,
+    "median_share": 0.0011061946902654867,
+    "worst": 17
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8,
+    "median_share": 0.0182370820668693,
+    "worst": 26
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0515625,
+    "worst": 174
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1425925925925926,
+    "worst": 92
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04029221268263292,
+    "worst": 828
+   }
+  },
+  "Punches/E11 - body hook right t2": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006083504098360656,
+    "worst": 16
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00331858407079646,
+    "worst": 5
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9,
+    "median_share": 0.03115501519756839,
+    "worst": 33
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.09453125,
+    "worst": 190
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.15462962962962962,
+    "worst": 93
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.035999397499623435,
+    "worst": 762
+   }
+  },
+  "Punches/E12 - backfist right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00016009221311475409,
+    "worst": 10
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.006084070796460177,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.5,
+    "median_share": 0.011398176291793313,
+    "worst": 12
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05130208333333333,
+    "worst": 115
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.14444444444444443,
+    "worst": 80
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.048124717577948485,
+    "worst": 890
+   }
+  },
+  "Punches/E13 - body cross left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 11
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04635258358662614,
+    "worst": 46
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08567708333333333,
+    "worst": 179
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.75,
+    "median_share": 0.11666666666666667,
+    "worst": 92
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0251543907214942,
+    "worst": 402
+   }
+  },
+  "Punches/E14 - body cross left t2": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005122950819672131,
+    "worst": 65
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7777777777777778,
+    "median_share": 0.013677811550151976,
+    "worst": 22
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07708333333333334,
+    "worst": 185
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1685185185185185,
+    "worst": 93
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0339659587287242,
+    "worst": 595
+   }
+  },
+  "Punches/E14 - body cross right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006083504098360656,
+    "worst": 28
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9,
+    "median_share": 0.044832826747720364,
+    "worst": 36
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.090625,
+    "worst": 182
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1675925925925926,
+    "worst": 100
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.027300798312998947,
+    "worst": 474
+   }
+  },
+  "Punches/E15 - body jab right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00038422131147540983,
+    "worst": 17
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8571428571428571,
+    "median_share": 0.030395136778115502,
+    "worst": 45
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.09739583333333333,
+    "worst": 195
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1648148148148148,
+    "worst": 93
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.048877843048651906,
+    "worst": 853
+   }
+  },
+  "Punches/E16 - body jab left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005122950819672131,
+    "worst": 17
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.017699115044247787,
+    "worst": 28
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.05319148936170213,
+    "worst": 38
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.09635416666666667,
+    "worst": 190
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.17962962962962964,
+    "worst": 99
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.022593764121102575,
+    "worst": 530
+   }
+  },
+  "Punches/E2 -  Jab right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006083504098360656,
+    "worst": 12
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.016717325227963525,
+    "worst": 18
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07109375,
+    "worst": 179
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1648148148148148,
+    "worst": 91
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04409549630968519,
+    "worst": 710
+   }
+  },
+  "Punches/E3 -  cross left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.000896516393442623,
+    "worst": 55
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7142857142857143,
+    "median_share": 0.019756838905775075,
+    "worst": 19
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07864583333333333,
+    "worst": 158
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.16018518518518518,
+    "worst": 89
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.03554752221720139,
+    "worst": 669
+   }
+  },
+  "Punches/E4 -  cross right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 29
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 6
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9,
+    "median_share": 0.041033434650455926,
+    "worst": 38
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08828125,
+    "worst": 174
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1787037037037037,
+    "worst": 103
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.02349751468594668,
+    "worst": 419
+   }
+  },
+  "Punches/E5 -  hook left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 55
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.0182370820668693,
+    "worst": 35
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08333333333333333,
+    "worst": 187
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.16296296296296298,
+    "worst": 94
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.03065220665762916,
+    "worst": 636
+   }
+  },
+  "Punches/E6 -  hook right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00038422131147540983,
+    "worst": 25
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 6
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9090909090909091,
+    "median_share": 0.031914893617021274,
+    "worst": 32
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.09583333333333334,
+    "worst": 196
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.16111111111111112,
+    "worst": 90
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.048049405030878144,
+    "worst": 803
+   }
+  },
+  "Punches/E7 - uppercut left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 21
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.034954407294832825,
+    "worst": 33
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0921875,
+    "worst": 191
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1685185185185185,
+    "worst": 93
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.03690314806446754,
+    "worst": 729
+   }
+  },
+  "Punches/E8 - uppercut right": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005763319672131147,
+    "worst": 34
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 9
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8181818181818182,
+    "median_share": 0.013677811550151976,
+    "worst": 42
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.08177083333333333,
+    "worst": 188
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.16296296296296298,
+    "worst": 92
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04458502786564242,
+    "worst": 755
+   }
+  },
+  "Punches/E9 - body hook left": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 54
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7272727272727273,
+    "median_share": 0.016717325227963525,
+    "worst": 37
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0859375,
+    "worst": 181
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1574074074074074,
+    "worst": 88
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.037204398252748905,
+    "worst": 702
+   }
+  },
+  "Stances/D1 - stand to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004802766393442623,
+    "worst": 14
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 2
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.017477203647416412,
+    "worst": 56
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06927083333333334,
+    "worst": 147
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.6666666666666666,
+    "median_share": 0.11944444444444445,
+    "worst": 83
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.04650549781593614,
+    "worst": 668
+   }
+  },
+  "Stances/D10 - victory 2": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005122950819672131,
+    "worst": 151
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.004424778761061947,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.5116279069767442,
+    "median_share": 0.010638297872340425,
+    "worst": 33
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05572916666666667,
+    "worst": 150
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.7209302325581395,
+    "median_share": 0.06851851851851852,
+    "worst": 87
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9069767441860465,
+    "median_share": 0.03494502184063865,
+    "worst": 927
+   }
+  },
+  "Stances/D11 - ready to taunt one to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00016009221311475409,
+    "worst": 11
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0055309734513274336,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.020516717325227963,
+    "worst": 24
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.050520833333333334,
+    "worst": 141
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9545454545454546,
+    "median_share": 0.09444444444444444,
+    "worst": 77
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.027602048501280313,
+    "worst": 766
+   }
+  },
+  "Stances/D12 - ready to taunt two to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00028816598360655737,
+    "worst": 14
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.007743362831858407,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.36363636363636365,
+    "median_share": 0.00911854103343465,
+    "worst": 22
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.7727272727272727,
+    "median_share": 0.05677083333333333,
+    "worst": 145
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.6363636363636364,
+    "median_share": 0.10833333333333334,
+    "worst": 76
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04518752824220515,
+    "worst": 744
+   }
+  },
+  "Stances/D13 -crouch to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.375,
+    "median_share": 0.0008644979508196721,
+    "worst": 384
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0625,
+    "median_share": 0.00663716814159292,
+    "worst": 11
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.4375,
+    "median_share": 0.001519756838905775,
+    "worst": 15
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.050520833333333334,
+    "worst": 113
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.5625,
+    "median_share": 0.032407407407407406,
+    "worst": 80
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.037166741979213734,
+    "worst": 744
+   }
+  },
+  "Stances/D14 -ready to crouch": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.5,
+    "median_share": 0.012359118852459017,
+    "worst": 453
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.35714285714285715,
+    "median_share": 0.008849557522123894,
+    "worst": 13
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.35714285714285715,
+    "median_share": 0.0,
+    "worst": 22
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0453125,
+    "worst": 111
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.5714285714285714,
+    "median_share": 0.03333333333333333,
+    "worst": 79
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04827534267208917,
+    "worst": 790
+   }
+  },
+  "Stances/D15 - switch stance": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 12
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.38461538461538464,
+    "median_share": 0.004424778761061947,
+    "worst": 24
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.028875379939209727,
+    "worst": 47
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.059895833333333336,
+    "worst": 149
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.1,
+    "worst": 69
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.6153846153846154,
+    "median_share": 0.02229251393282121,
+    "worst": 636
+   }
+  },
+  "Stances/D16 - switch stance and bounce": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 13
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.35,
+    "median_share": 0.00663716814159292,
+    "worst": 30
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.016717325227963525,
+    "worst": 31
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.055989583333333336,
+    "worst": 170
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.11018518518518519,
+    "worst": 78
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04771049856906161,
+    "worst": 821
+   }
+  },
+  "Stances/D2 - walk to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006083504098360656,
+    "worst": 138
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 4
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.04635258358662614,
+    "worst": 59
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07213541666666666,
+    "worst": 164
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.2777777777777778,
+    "median_share": 0.0,
+    "worst": 76
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8888888888888888,
+    "median_share": 0.025305015815634886,
+    "worst": 631
+   }
+  },
+  "Stances/D3 - run to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.09090909090909091,
+    "median_share": 0.000896516393442623,
+    "worst": 176
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 6
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.5454545454545454,
+    "median_share": 0.0121580547112462,
+    "worst": 50
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06770833333333333,
+    "worst": 152
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.10740740740740741,
+    "worst": 72
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05166440729025456,
+    "worst": 778
+   }
+  },
+  "Stances/D4 - ready to relax": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 76
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.05927051671732523,
+    "worst": 55
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07135416666666666,
+    "worst": 157
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.47058823529411764,
+    "median_share": 0.0,
+    "worst": 77
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.6470588235294118,
+    "median_share": 0.0125771953607471,
+    "worst": 627
+   }
+  },
+  "Stances/D5 - ready to walk away": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00041623975409836063,
+    "worst": 62
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0,
+    "worst": 5
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 1.0,
+    "median_share": 0.037993920972644375,
+    "worst": 47
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07291666666666667,
+    "worst": 170
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.5,
+    "median_share": 0.008333333333333333,
+    "worst": 76
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.03758096098810062,
+    "worst": 654
+   }
+  },
+  "Stances/D6 - ready to run": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.3125,
+    "median_share": 0.0037461577868852457,
+    "worst": 663
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.25,
+    "median_share": 0.0038716814159292035,
+    "worst": 94
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.75,
+    "median_share": 0.022796352583586626,
+    "worst": 56
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.07109375,
+    "worst": 171
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.75,
+    "median_share": 0.08888888888888889,
+    "worst": 78
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 1.0,
+    "median_share": 0.029673143545714716,
+    "worst": 661
+   }
+  },
+  "Stances/D7 - walk to bow": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00038422131147540983,
+    "worst": 37
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.13793103448275862,
+    "median_share": 0.0,
+    "worst": 37
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7586206896551724,
+    "median_share": 0.05319148936170213,
+    "worst": 58
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06458333333333334,
+    "worst": 147
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.3103448275862069,
+    "median_share": 0.0,
+    "worst": 98
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.6896551724137931,
+    "median_share": 0.017924386202741376,
+    "worst": 642
+   }
+  },
+  "Stances/D8 - bow to ready": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0004482581967213115,
+    "worst": 23
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00165929203539823,
+    "worst": 5
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.7222222222222222,
+    "median_share": 0.025835866261398176,
+    "worst": 56
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.065625,
+    "worst": 148
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.9444444444444444,
+    "median_share": 0.1388888888888889,
+    "worst": 95
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.03441783401114626,
+    "worst": 737
+   }
+  },
+  "Stances/D9 - t2 - male2 blanks": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0006403688524590163,
+    "worst": 154
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0022123893805309734,
+    "worst": 8
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.8333333333333334,
+    "median_share": 0.02735562310030395,
+    "worst": 45
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.06640625,
+    "worst": 180
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.625,
+    "median_share": 0.06851851851851852,
+    "worst": 92
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.75,
+    "median_share": 0.021727669829793645,
+    "worst": 488
+   }
+  },
+  "Stances/D9 - victory 1": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.07547169811320754,
+    "median_share": 0.0005763319672131147,
+    "worst": 244
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.09433962264150944,
+    "median_share": 0.004424778761061947,
+    "worst": 22
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.660377358490566,
+    "median_share": 0.02127659574468085,
+    "worst": 31
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 0.8679245283018868,
+    "median_share": 0.059375,
+    "worst": 149
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.8679245283018868,
+    "median_share": 0.10555555555555556,
+    "worst": 80
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.9245283018867925,
+    "median_share": 0.02628407892754933,
+    "worst": 698
+   }
+  },
+  "Stances/D9 - warm up to ready to warm up": {
+   "Trousers clear the legs": {
+    "frames_clipping": 0.0,
+    "median_share": 0.0005763319672131147,
+    "worst": 25
+   },
+   "Mid robe clears the body": {
+    "frames_clipping": 0.0,
+    "median_share": 0.00331858407079646,
+    "worst": 7
+   },
+   "Outer coat clears the mid robe": {
+    "frames_clipping": 0.9142857142857143,
+    "median_share": 0.0364741641337386,
+    "worst": 59
+   },
+   "Outer sleeves clear the arms": {
+    "frames_clipping": 1.0,
+    "median_share": 0.0671875,
+    "worst": 174
+   },
+   "Kimono sleeves clear the arms": {
+    "frames_clipping": 0.7142857142857143,
+    "median_share": 0.11296296296296296,
+    "worst": 89
+   },
+   "Skirt panels clear the trousers (no D5 chains yet)": {
+    "frames_clipping": 0.8,
+    "median_share": 0.022895014309383944,
+    "worst": 617
+   }
+  }
+ }
+}

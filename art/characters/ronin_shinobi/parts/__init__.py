@@ -18,12 +18,14 @@ PALETTE = {
     "linen": "85776f",
     "leather": "40363b",
     "rope": "6c2c35",
+    "inner": "615a66",
+    "collar": "6b6470",
     "armour": "36323a",
     "mask": "26232b",
     "hair": "cdc2b4",
     "skin": "bb9280",
 }
-SHARED = {"trousers": "scarf", "obi": "mask", "inner": "mid_robe", "tabi": "mask", "hood": "outer_robe"}
+SHARED = {"trousers": "scarf", "obi": "mask", "tabi": "mask", "hood": "outer_robe"}
 
 
 def mat(key):

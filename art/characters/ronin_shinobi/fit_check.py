@@ -40,7 +40,8 @@ def fit_panels(ctx):
         for obj in panels:
             ev = obj.evaluated_get(deps)
             extra = allowances[obj]
-            for v in ev.data.vertices:
+            # Only the pattern surface: the thickness modifier appends its offset copy after it.
+            for v in list(ev.data.vertices)[: len(extra)]:
                 p = ev.matrix_world @ v.co
                 direction = Vector((p.x, p.y, 0)).normalized()
                 clearance = 0.025 if obj["layer"] == 5 else 0.015

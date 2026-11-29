@@ -4,9 +4,24 @@ import math
 from parts import SIDES, along_arm, arm_axes, mat
 from shapes import loft, ring
 from parts.mid_robe import gore
-from fabric import grid
+from fabric import grid, tears
+from garment import band, radii
+from parts.mid_robe import BODICE
 
-NAME, LAYER, PASS = "outer robe", 5, "D0"
+CLEARANCE = 0.016  # metres between the mid robe surface and the coat
+
+NAME, LAYER, PASS = "outer robe", 5, "D2"
+
+# The coat hangs open over the chest so the crossed kimono front shows (as on the sheet),
+# narrowing to the waist where it tucks under the obi. Opening width in degrees by height.
+OPENING = [(0.988, 80), (1.1, 92), (1.22, 104), (1.32, 118), (1.402, 130), (1.45, 150)]
+
+
+def coat_gap(z):
+    for (z0, g0), (z1, g1) in zip(OPENING, OPENING[1:]):
+        if z0 <= z <= z1:
+            return g0 + (g1 - g0) * (z - z0) / (z1 - z0)
+    return OPENING[0][1] if z < OPENING[0][0] else OPENING[-1][1]
 
 
 def build(ctx):
@@ -22,6 +37,10 @@ def build(ctx):
         (1.018, 0.159, 0.12),
         (0.988, 0.151, 0.115),
     ]
+    # D1 fit: the coat must clear the mid robe everywhere, its lapels and collar bands included
+    # (up to 13 mm off the bodice), allowing for the coat's own folds pulling in by ~5 %.
+    profile = [(z, max(rx, (radii(BODICE, z)[0] + CLEARANCE) / 0.95), max(ry, (radii(BODICE, z)[1] + CLEARANCE) / 0.95))
+               for z, rx, ry in profile]
 
     def folds(a):
         return 1 + 0.035 * math.sin(7 * a + 0.4) + 0.014 * math.cos(13 * a)
@@ -35,7 +54,7 @@ def build(ctx):
                         (0, 0, z),
                         rx,
                         ry,
-                        gap=37,
+                        gap=coat_gap(z),
                         shape=folds,
                         drop=lambda a, z=z: 0.021 * math.sin(2 * a + z * 13),
                     )
@@ -48,6 +67,11 @@ def build(ctx):
             "body",
         )
     ]
+    # D2: the coat's front edges, a darker facing turned back along each side of the opening.
+    for side in (-1, 1):
+        edge = [(side * (coat_gap(z) / 2 + 3), z) for z, _rx, _ry in profile]
+        out.append((band(f"Coat facing {side:+d}", profile, edge, 0.03, mat("scarf"), 0.006, 0.003,
+                         wobble=0.002), "body"))
     # Gathered fabric buckles on a diagonal as it disappears under the obi.
     for k in range(3):
 
@@ -72,32 +96,27 @@ def build(ctx):
     ):
         out.append(gore(f"Over robe {i + 1:02}", angle, drift, length, flare, width, color, 11 + i, True))
     for s, x in SIDES:
-        along, _ = arm_axes(x)
-        profile = [
-            (-0.015, 0.064),
-            (0.08, 0.081),
-            (0.17, 0.080),
-            (0.21, 0.086),
-            (0.23, 0.078),
-            (0.272, 0.089),
-            (0.292, 0.061),
-            (0.32, 0.057),
-        ]
-        rings = []
-        for d, r in profile:
-
-            def sleeve_fold(a, d=d):
-                return 1 + 0.09 * math.cos(5 * a + 7 * d) + 0.042 * math.sin(3 * a - 15 * d)
-
-            rings.append(
-                ring(
-                    along_arm(ctx.j, s, d),
-                    r,
-                    r * 0.96,
-                    axis=along,
-                    shape=sleeve_fold,
-                    drop=lambda a, d=d: 0.015 * math.sin(2 * a + 9 * d),
-                )
-            )
-        out.append((loft("Gathered sleeve " + s, rings, mat("outer_robe"), 28, 0.002), "body"))
+        out.append((outer_sleeve(ctx, s, x), "UpperArm_" + s))
     return out
+
+
+def outer_sleeve(ctx, s, x, length=0.31, seed=None):
+    """1.4 / D2: the loose outer kimono sleeve. It widens from the shoulder seam to an open end
+    near the elbow, and its underside drops into the hanging bag of a kimono sleeve (the sode).
+    The opening is torn, deeper at the bag. Rigid on the upper arm until D5 gives the bag a chain."""
+    along, palm = arm_axes(x)  # palm: across the arm, pointing down and in (where the bag hangs)
+    side = along.cross(palm).normalized()
+    seed = 5.0 + x if seed is None else seed
+
+    def point(v, u):
+        theta = 2 * math.pi * u
+        down = max(0.0, math.cos(theta)) ** 1.6  # 1 on the underside, 0 above the arm
+        end = 1.0 - 0.2 * tears(u, seed) - 0.12 * down * (0.5 + 0.5 * math.sin(7 * u + seed))
+        d = -0.02 + (length + 0.02) * v * end
+        r = 0.068 + 0.052 * v ** 0.8
+        bag = 0.11 * v ** 1.15 * down
+        fold = 0.012 * v * math.sin(6 * theta + 4 * v + seed) + 0.006 * math.sin(11 * theta - 9 * v)
+        direction = palm * math.cos(theta) + side * math.sin(theta)
+        return along_arm(ctx.j, s, d) + direction * (r + bag + fold) + palm * 0.25 * bag
+
+    return grid(f"Outer sleeve {s}", point, 12, 36, mat("outer_robe"), 0.0025)

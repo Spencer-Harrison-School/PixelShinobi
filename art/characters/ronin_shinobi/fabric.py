@@ -88,7 +88,7 @@ def panel(name, coords, width, material, seed, rip=0.22, twist=0.0, skirt=False)
         return center + across * (offset * w) + normal * (w * pleat)
 
     rows, cols = 14, 24
-    obj = grid(name, point, rows, cols, material)
+    obj = grid(name, point, rows, cols, material, CLOTH_THICKNESS)  # D2: real cloth thickness
     return obj, (rows, cols, [point(t, 0.5) for t in (0, 0.34, 0.67, 1)])
 
 
@@ -116,6 +116,7 @@ def bind_panel(obj, rig, spec, parent):
             groups[k + 1].add(ids, s - k, "REPLACE")
     obj["seam_parent"] = parent
     obj["pattern_columns"] = cols + 1
+    obj["pattern_rows"] = rows
 
 
 def pose_cloth(rig, objects, drive, follow):
@@ -130,3 +131,61 @@ def pose_cloth(rig, objects, drive, follow):
             sign = 1 if obj["seam_parent"] == "Chest" else -0.62
             p.rotation_euler.x = sign * math.radians((6 + i * 2.6) * follow + 0.9 * drive)
             p.rotation_euler.z = math.radians((3 + phase * 0.8) * follow)
+
+
+CLOTH_THICKNESS = 0.0022  # metres: a worn, medium-weight cotton
+
+
+def fray(obj, rows, cols, bone, seed, chance=0.42):
+    """D3: loose threads and torn slivers trailing from a panel's torn end.
+
+    At irregular columns of the last row a thin sliver hangs on, continuing the panel's own
+    downward direction with a slight curl. Each one is weighted to the panel's last bone, so it
+    swings with the tip. Lengths vary from a stray thread to a torn strip."""
+    import random
+
+    rnd = random.Random(seed)
+    mesh = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.ensure_lookup_table()
+    first_new = len(bm.verts)
+    grid_co = [v.co.copy() for v in bm.verts]  # read before adding anything
+    width_of = lambda j, i: grid_co[j * (cols + 1) + i]
+    for i in range(1, cols):
+        if rnd.random() > chance:
+            continue
+        base, above = width_of(rows, i), width_of(rows - 1, i)
+        down = (base - above).normalized()
+        across = (width_of(rows, i + 1) - width_of(rows, i - 1)).normalized()
+        length = 0.012 + 0.05 * rnd.random() ** 2.2
+        width = 0.0018 if length < 0.025 else 0.0035 + 0.004 * rnd.random()
+        curl = across * (0.012 * (rnd.random() - 0.5))
+        previous = None
+        for k in range(4):
+            t = k / 3
+            centre = base + down * length * t + curl * t * t
+            w = width * (1 - 0.75 * t)
+            pair = (bm.verts.new(centre - across * w / 2), bm.verts.new(centre + across * w / 2))
+            if previous:
+                bm.faces.new((previous[0], previous[1], pair[1], pair[0]))
+            previous = pair
+    added = len(bm.verts) - first_new
+    bm.to_mesh(mesh)
+    bm.free()
+    if added:
+        group = obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)
+        group.add(list(range(first_new, first_new + added)), 1.0, "REPLACE")
+        for poly in mesh.polygons[-added // 2:]:
+            poly.use_smooth = True
+    return added // 8
+
+
+def fray_all(objects):
+    """Fray every bound panel's torn end. Run after the fit pass has eased the hems."""
+    count = 0
+    for obj in objects:
+        if "seam_parent" in obj and "pattern_rows" in obj:
+            count += fray(obj, obj["pattern_rows"], obj["pattern_columns"] - 1, f"{obj.name}.03",
+                          sum(map(ord, obj.name)))
+    return count

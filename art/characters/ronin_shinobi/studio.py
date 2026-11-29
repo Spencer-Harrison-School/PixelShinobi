@@ -230,6 +230,8 @@ def make(ctx, args):
     if "--draft" in args:
         sc.cycles.samples = 4
         render(REVIEW / "draft.png")
+        if "--closeups" in args:
+            render_closeups(sc, cam)
         return
     for a in bpy.context.screen.areas:
         if a.type == "VIEW_3D":
@@ -247,6 +249,28 @@ def make(ctx, args):
         render_proofs(sc, cam)
     if "--motion" in args:
         render_motion(sc, REVIEW / "palm_strike.mp4")
+
+
+# Close-ups for judging cloth construction (T-049): (name, camera position, target, ortho scale).
+CLOSEUPS = [
+    ("chest", (0.55, -5.7, 1.32), (0.0, 0, 1.22), 0.62),
+    ("sleeve", (3.2, -4.6, 1.3), (0.33, 0, 1.12), 0.7),
+    ("hem", (1.0, -5.7, 0.55), (0.0, 0, 0.5), 0.95),
+    ("trousers", (2.0, -5.3, 0.42), (0.1, 0, 0.36), 0.75),
+]
+
+
+def render_closeups(sc, cam):
+    """Close-up proofs of the cloth construction, at frame 1 (the portrait stance)."""
+    sc.frame_set(1)
+    sc.render.resolution_percentage = 100
+    sc.render.resolution_x, sc.render.resolution_y = 900, 900
+    sc.cycles.samples = 10
+    for name, pos, target, scale in CLOSEUPS:
+        cam.location = pos
+        cam.data.ortho_scale = scale
+        aim(cam, target)
+        render(REVIEW / f"closeup_{name}.png")
 
 
 def render_proofs(sc, cam):
