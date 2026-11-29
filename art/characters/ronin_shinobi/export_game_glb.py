@@ -44,6 +44,8 @@ sys.dont_write_bytecode = True
 
 import build as ronin_build  # noqa: E402
 import studio as ronin_studio  # noqa: E402
+import locomotion as ronin_locomotion  # noqa: E402
+import rig as ronin_rig  # noqa: E402
 
 
 # Old Shinobi arm rest bone directions (from art/characters/shinobi/rig_and_animate.py lines 96-105).
@@ -69,6 +71,8 @@ FINGER_PRESETS = {
     "open_palm": {"Thumb": 10.0, "Index": 6.0, "Middle": 9.0, "Ring": 13.0, "Pinky": 16.0},
     "seal": {"Thumb": 26.0, "Index": 4.0, "Middle": 4.0, "Ring": 56.0, "Pinky": 60.0},
     "cast": {"Thumb": 8.0, "Index": 4.0, "Middle": 6.0, "Ring": 10.0, "Pinky": 12.0},
+    # T-059: the run's trailing hands, open with the fingers loosely spread.
+    "trail": {"Thumb": 12.0, "Index": 12.0, "Middle": 16.0, "Ring": 21.0, "Pinky": 26.0},
 }
 
 SCARF_MAPPING = {
@@ -220,6 +224,8 @@ def finger_preset_for_clip(clip_name, t):
         "charged_heavy", "launcher", "guard_break", "dash_strike", "mocap_light_1", "mocap_cross_r",
     ):
         return FINGER_PRESETS["fist"]
+    if clip_name == "run":
+        return FINGER_PRESETS["trail"]
     return FINGER_PRESETS["relaxed"]
 
 
@@ -253,14 +259,15 @@ def map_cloth_pose(pose, cloth_bones):
     return out
 
 
-def bake_all_animations(rig, rig_and_animate):
-    """Bake all 44 game clips onto the Ronin skeleton."""
+def bake_all_animations(rig, rig_and_animate, only=None):
+    """Bake all 44 game clips onto the Ronin skeleton (or just the clips named in `only`)."""
     retarget = _load_module("retarget", SHINOBI_DIR / "mocap/retarget.py")
 
     # Build the exact clip list from rig_and_animate.py.
     clips = [
         ("idle", 2.0, True, rig_and_animate.idle, False),
-        ("run", 0.8, True, rig_and_animate.run, False),
+        # T-059: the ninja run, IK-planted on the Ronin's own legs (locomotion.py).
+        ("run", ronin_locomotion.CYCLE, True, ronin_locomotion.make_ninja_run(ronin_rig), False),
         ("dash", 0.3, False, rig_and_animate.dash, False),
         ("light_1", 0.75, False, rig_and_animate.mawashi_geri("R", chain_entry=False), False),
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
@@ -318,6 +325,10 @@ def bake_all_animations(rig, rig_and_animate):
     rig.animation_data_create()
     manifest = []
     identity = Quaternion()
+
+    if only is not None:
+        clips = [c for c in clips if c[0] in only]
+        mocap_instances = [m for m in mocap_instances if m[0] in only]
 
     for name, duration, loop, sampler, is_mocap in clips:
         action = bpy.data.actions.new(name + "-loop" if loop else name)
@@ -388,7 +399,7 @@ def bake_all_animations(rig, rig_and_animate):
                 pb.location = (0.0, 0.0, 0.0)
                 if bname == "Root":
                     loc_vec = Vector(location)
-                    if not is_mocap:
+                    if not is_mocap and not getattr(sampler, "native_root", False):
                         loc_vec.z *= leg_scale
                     pb.location = rest_quats[bname].inverted() @ loc_vec
                     pb.keyframe_insert(data_path="location", frame=frame)

@@ -7,6 +7,11 @@ signal animation_changed(clip_name: StringName)
 @export var locomotion_blend: float = 0.10
 @export var combat_blend: float = 0.04
 @export var cast_release_hold: float = 0.24
+## T-059: ground speed (m/s) the `run` clip's planted feet were built for
+## (art/characters/ronin_shinobi/locomotion.py RUN_SPEED). The clip's playback rate follows the
+## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
+@export var run_cycle_speed: float = 6.0
+@export var run_rate_range: Vector2 = Vector2(0.55, 1.3)
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _current_clip: StringName = &""
@@ -62,6 +67,15 @@ func has_clip(clip: StringName) -> bool:
 func play_locomotion(moving: bool) -> void:
 	if not is_cast_releasing():
 		_play(&"run" if moving else &"idle", locomotion_blend, false)
+
+## Match the run cycle to the actual ground speed. No effect on any other clip.
+func set_locomotion_speed(speed: float) -> void:
+	if _anim_player == null or _combat or _current_clip != &"run" or is_cast_releasing():
+		return
+	_anim_player.speed_scale = run_rate_for(speed)
+
+func run_rate_for(speed: float) -> float:
+	return clampf(speed / maxf(run_cycle_speed, 0.01), run_rate_range.x, run_rate_range.y)
 
 func play_dash(duration: float) -> void:
 	_play(&"dash", combat_blend, true)

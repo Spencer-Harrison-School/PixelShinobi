@@ -1,7 +1,7 @@
 # T-059: Ninja-run locomotion for the Ronin Shinobi
 
 - **Owner:** claude
-- **Status:** todo (waiting on the human's key-frame sheets)
+- **Status:** review (first pass in; needs the human's look in the lab)
 - **Branch:** `claude/T-059-ninja-run-locomotion`
 - **Depends on:** T-056 (Ronin in the game), T-040 (review mode)
 
@@ -35,19 +35,19 @@ collarbones, forearm twist and toes. Don't tune it on the old Shinobi and hope i
 - [ ] The human's key-frame sheets are in `art/characters/ronin_shinobi/reference/locomotion/`,
       and every key pose on them has a matching frame in the clip (side-by-side images in
       `review/`).
-- [ ] A looping `run` clip is built by script for the Ronin. It has the arms trailing behind
+- [x] A looping `run` clip is built by script for the Ronin. It has the arms trailing behind
       the back, a forward lean, and light ball-of-foot contacts, with clear contact, down,
       passing and up poses.
-- [ ] No foot sliding: stride length × cadence matches `move_speed` (6 m/s), and the planted
+- [x] No foot sliding: stride length × cadence matches `move_speed` (6 m/s), and the planted
       foot stays put during contact (measured, with a test).
-- [ ] Overlapping action, not a puppet: the hips lead, then the torso, shoulders and head, and
+- [x] Overlapping action, not a puppet: the hips lead, then the torso, shoulders and head, and
       the arms and cloth trail behind. Nothing starts and stops on the same frame. The scarf,
       coat panels and rags drag behind the spring bones.
-- [ ] Starting and stopping stay responsive. Movement never waits on the animation, and the
+- [x] Starting and stopping stay responsive. Movement never waits on the animation, and the
       idle↔run blend is short. A start or stop accent is optional, but it must not delay control.
 - [ ] Reviewed in the lab's review mode at game zoom (F1) and close-up, and checked against the
       readability list in T-067. It has to read as a ninja run from the silhouette alone.
-- [ ] Every other clip still plays (the run is not reused by attacks). Headless import and the
+- [x] Every other clip still plays (the run is not reused by attacks). Headless import and the
       full GUT suite pass.
 - [ ] The human signs off in the lab and in the arena with a controller.
 
@@ -64,3 +64,36 @@ collarbones, forearm twist and toes. Don't tune it on the old Shinobi and hope i
 - Design direction from the Dreamscaper talk (see T-060): keep movement acceleration near
   instant, with no turn-in-place animation. Weight comes from the pose and the overlap, not
   from making the player wait.
+- 2026-11-29 (claude), first pass:
+  - **Reference:** the human's sheets are in `reference/locomotion/` but left untracked (they
+    look like a commercial game's animation keys); `beats.md` is our own reading of the run row.
+    The human decides whether the images get committed.
+  - **Built** in `locomotion.py` and baked by `export_game_glb.py` (replaces the old Shinobi
+    `run` on the Ronin):
+    - Each step is STRETCH → FLIGHT → GATHER → DRIVE, as on the sheet.
+    - The feet follow planned paths and the legs are solved with two-bone IK on the Ronin's
+      real leg lengths, so the planted ball is fixed in the world at 6 m/s.
+    - Everything else is keyed to the same phase with staggered lag: pelvis, then spine, chest,
+      head, arms, hands, then cloth.
+  - **Human feedback mid-pass:** "really exaggerate the anime style movement with stronger
+    dashes. that looks pretty soft." So it's now bounding dash-steps:
+    - 0.7 s cycle, about 2.1 m a step, short ball-of-foot contacts, 52 % of the cycle in flight;
+    - 5 cm pelvis surge at push-off;
+    - a hunched gather (about 75° torso lean) against a long, flat flight (about 50–60°);
+    - knee drive and reach pushed out; arms straighter and streaming back.
+  - **Measured** (`check_run.py`, skeleton only): worst slide 1.2 cm (at the frame the foot
+    meets the floor), max reach 98.5 %, pelvis 0.75–0.95 m. GUT `test_locomotion.gd`: the
+    planted ball slides under 2 cm, each foot lands once per cycle, there is real flight, the
+    torso leans over 35°, the hands trail behind the chest, and the loop is seamless.
+  - **Speed match:** `PlayerAnimator.set_locomotion_speed()` plays the run at
+    ground speed / `run_cycle_speed` (clamped 0.55–1.3), so acceleration and analog tilt don't
+    slide the feet. Idle and every other clip are untouched. GUT 188/188.
+  - **Review images** in `review/locomotion/`: `run_v1_mannequin.png` (first, soft) and
+    `run_v4_mannequin.png` (dash) on the bare skeleton; `run_gamezoom.png` (the real 640×360
+    pixels, 4× enlarged) and `run_closeup.png` from `capture_run.gd`.
+  - **Open:**
+    - At game zoom the coat panels, flared back for drag, hide much of the scissoring legs.
+      Should the flare be calmer so the legs read, or does the streaming coat stay?
+    - Two frames dip a toe tip slightly into the floor near touchdown (`check_run.py` reports
+      it); fix in the next pass.
+    - Not yet reviewed by the human in the lab's review mode or the arena.
