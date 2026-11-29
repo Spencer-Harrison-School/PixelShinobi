@@ -107,25 +107,32 @@ func test_weave_entry_and_four_directional_signs_pull_apart_and_snap_into_distin
 	var skel: Skeleton3D = player.animator._skeleton
 	var hl: int = skel.find_bone("Hand_L")
 	var hr: int = skel.find_bone("Hand_R")
+	var seal_bones: Array[int] = [
+		hl, hr,
+		skel.find_bone("Index1_L"), skel.find_bone("Index1_R"),
+		skel.find_bone("Ring1_L"), skel.find_bone("Ring1_R"),
+	]
 
-	# 1. Prayer clap (`weave`): starts wide apart, claps flat together in front of chest.
+	# 1. Prayer clap (`weave`): starts apart, claps flat together at chest center.
 	ap.play(&"weave", 0.0)
 	var weave_len: float = ap.get_animation(&"weave").length
 	ap.seek(0.0, true)
 	var open_dist: float = skel.get_bone_global_pose(hl).origin.distance_to(skel.get_bone_global_pose(hr).origin)
 	ap.seek(weave_len * 0.5, true)
 	var prayer_dist: float = skel.get_bone_global_pose(hl).origin.distance_to(skel.get_bone_global_pose(hr).origin)
-	assert_gt(open_dist, prayer_dist + 0.35, "Entry clap sweeps hands inward from wide open to prayer pose")
+	assert_gt(open_dist, prayer_dist + 0.25, "Entry clap sweeps hands inward from open to prayer pose")
 	assert_lt(prayer_dist, 0.12, "Prayer pose brings palms close together at chest center")
 
-	# 2. Each directional sign pulls wide apart (~22%) then snaps into a distinct held seal (~72%).
+	# 2. Each directional sign pulls apart with a slight directional nudge, then rejoins centered
+	#    in front of the chest into a distinct hand/finger seal.
 	var sign_clips: Dictionary = {
 		Sign.UP: &"weave_up",
 		Sign.RIGHT: &"weave_right",
 		Sign.DOWN: &"weave_down",
 		Sign.LEFT: &"weave_left",
 	}
-	var held_centers: Dictionary = {}
+	var pull_centers: Dictionary = {}
+	var held_signatures: Dictionary = {}
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
 	for sign_dir: int in sign_clips:
 		var clip: StringName = sign_clips[sign_dir]
@@ -135,19 +142,41 @@ func test_weave_entry_and_four_directional_signs_pull_apart_and_snap_into_distin
 		ap.play(clip, 0.0)
 		var length: float = ap.get_animation(clip).length
 		ap.seek(length * 0.22, true)
-		var pull_dist: float = skel.get_bone_global_pose(hl).origin.distance_to(skel.get_bone_global_pose(hr).origin)
-		ap.seek(length * 0.72, true)
-		var pos_l: Vector3 = skel.get_bone_global_pose(hl).origin
-		var pos_r: Vector3 = skel.get_bone_global_pose(hr).origin
-		var hold_dist: float = pos_l.distance_to(pos_r)
-		assert_gt(pull_dist, hold_dist + 0.35, "%s pulls hands wide apart before snapping back together" % clip)
-		held_centers[sign_dir] = (pos_l + pos_r) * 0.5
+		var pull_l: Vector3 = skel.get_bone_global_pose(hl).origin
+		var pull_r: Vector3 = skel.get_bone_global_pose(hr).origin
+		var pull_dist: float = pull_l.distance_to(pull_r)
+		pull_centers[sign_dir] = (pull_l + pull_r) * 0.5
 
-	# Distinct spatial signatures for UP (high), DOWN (low), RIGHT (+X/-X mirror), LEFT.
-	assert_gt((held_centers[Sign.UP] as Vector3).y, (held_centers[Sign.DOWN] as Vector3).y + 0.28,
-		"UP seal sits clearly above DOWN seal")
-	assert_gt(absf((held_centers[Sign.RIGHT] as Vector3).x - (held_centers[Sign.LEFT] as Vector3).x), 0.25,
-		"RIGHT and LEFT seals shift distinctly to opposite sides")
+		ap.seek(length * 0.72, true)
+		var hold_l: Vector3 = skel.get_bone_global_pose(hl).origin
+		var hold_r: Vector3 = skel.get_bone_global_pose(hr).origin
+		var hold_dist: float = hold_l.distance_to(hold_r)
+		var hold_center: Vector3 = (hold_l + hold_r) * 0.5
+		assert_gt(pull_dist, hold_dist + 0.20, "%s pulls hands apart before snapping back together" % clip)
+		assert_lt(hold_dist, 0.15, "%s rejoins hands tightly at chest center" % clip)
+		assert_lt(absf(hold_center.x), 0.10, "%s finishes centered in front of the chest" % clip)
+
+		var sig: Array[Quaternion] = []
+		for b: int in seal_bones:
+			sig.append(skel.get_bone_pose_rotation(b))
+		held_signatures[sign_dir] = sig
+
+	# Slight directional nudge during the pull-apart anticipation beat.
+	assert_gt((pull_centers[Sign.UP] as Vector3).y, (pull_centers[Sign.DOWN] as Vector3).y + 0.05,
+		"UP pull-apart nudges slightly higher than DOWN")
+	assert_gt(absf((pull_centers[Sign.RIGHT] as Vector3).x - (pull_centers[Sign.LEFT] as Vector3).x), 0.05,
+		"RIGHT and LEFT pull-aparts nudge slightly toward their respective sides")
+
+	# Every pair of directional signs has a distinct hand/finger seal pose.
+	var dirs: Array = [Sign.UP, Sign.RIGHT, Sign.DOWN, Sign.LEFT]
+	for i: int in dirs.size():
+		for j: int in range(i + 1, dirs.size()):
+			var a: Array[Quaternion] = held_signatures[dirs[i]]
+			var b: Array[Quaternion] = held_signatures[dirs[j]]
+			var total_diff: float = 0.0
+			for k: int in a.size():
+				total_diff += a[k].angle_to(b[k])
+			assert_gt(total_diff, 0.5, "Signs %d and %d form distinct hand/finger seals" % [dirs[i], dirs[j]])
 	player._on_weave_cancelled()
 
 

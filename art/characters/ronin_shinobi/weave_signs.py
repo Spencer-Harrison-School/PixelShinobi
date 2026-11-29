@@ -371,9 +371,10 @@ class RoninWeaveSolver:
         return quats, root_loc
 
 
-# ----------------------------------------------------------------- Pose templates (chest-relative Z around 1.28)
-# Helper note: on the stretched Ronin, chest_z ~ 1.29, shoulder_z ~ 1.49, neck_z ~ 1.52,
-# chin ~ 1.58, waist/obi ~ 1.04. Front is -Y (chest front surface is around y ~ -0.14).
+# ----------------------------------------------------------------- Pose templates (chest-centered seals)
+# Disciplined shinobi hand weaving: all seals join back together right in front of the chest
+# (x ~ 0, y ~ -0.37, z ~ 1.35). On each directional flick the hands pull apart with a slight
+# directional nudge, then rapidly snap back to chest center into 1 of 4 distinct hand/finger seals.
 
 def _blend_hand(a, b, w):
     return {
@@ -387,16 +388,13 @@ def _blend_hand(a, b, w):
 
 def _prayer_hands(spread=0.0, z_shift=0.0, y_shift=0.0, fingers=FINGER_FLAT_PRAYER):
     """Flat palms pressed together in front of chest (Gassho prayer pose)."""
-    # At spread = 0, wrists sit at x = +/- 0.020 m, pushed well forward (y = -0.42) so the
-    # flat praying palms and glowing-edge wrists read cleanly from the 35-deg ortho camera.
     wx = 0.020 + spread
-    wy = -0.42 + y_shift
-    wz = 1.37 + z_shift
-    px = 0.42 + spread * 0.55
-    py = -0.10
-    pz = 1.24 + z_shift * 0.6
-    # Fingertips point up and forward so the flat prayer silhouette reads clearly from above.
-    fdir = Vector((0.0, -0.34, 0.94)).normalized()
+    wy = -0.37 + y_shift
+    wz = 1.35 + z_shift
+    px = 0.35 + spread * 0.45
+    py = -0.09
+    pz = 1.22 + z_shift * 0.5
+    fdir = Vector((0.0, -0.26, 0.965)).normalized()
     return {
         "L": {
             "wrist": Vector((-wx, wy, wz)),
@@ -415,45 +413,49 @@ def _prayer_hands(spread=0.0, z_shift=0.0, y_shift=0.0, fingers=FINGER_FLAT_PRAY
     }
 
 
-def _pull_apart_hands(width=0.44, z_center=1.37, y_depth=-0.34, bias_x=0.0, bias_z_l=0.0, bias_z_r=0.0):
-    """High-contrast open anticipation pose: arms whipped wide outside the cloak silhouette
-    before snapping rapidly back together into a directional seal."""
+def _pull_apart_hands(width=0.26, z_center=1.35, y_depth=-0.34, bias_x=0.0, bias_z=0.0):
+    """Crisp, controlled pull-apart in front of chest with a slight directional nudge before
+    snapping back together into the middle."""
+    zc = z_center + bias_z
     return {
         "L": {
-            "wrist": Vector((-width + bias_x, y_depth, z_center + bias_z_l)),
-            "pole": Vector((-0.56, 0.06, z_center - 0.12 + bias_z_l * 0.5)),
-            "finger_dir": Vector((-0.42, -0.66, 0.62)).normalized(),
-            "palm_dir": Vector((0.86, -0.44, -0.25)).normalized(),
+            "wrist": Vector((-width + bias_x, y_depth, zc)),
+            "pole": Vector((-0.44 + bias_x * 0.4, 0.02, zc - 0.13)),
+            "finger_dir": Vector((-0.24, -0.62, 0.75)).normalized(),
+            "palm_dir": Vector((0.90, -0.35, -0.25)).normalized(),
             "fingers": FINGER_OPEN_SPREAD,
         },
         "R": {
-            "wrist": Vector((width + bias_x, y_depth, z_center + bias_z_r)),
-            "pole": Vector((0.56, 0.06, z_center - 0.12 + bias_z_r * 0.5)),
-            "finger_dir": Vector((0.42, -0.66, 0.62)).normalized(),
-            "palm_dir": Vector((-0.86, -0.44, -0.25)).normalized(),
+            "wrist": Vector((width + bias_x, y_depth, zc)),
+            "pole": Vector((0.44 + bias_x * 0.4, 0.02, zc - 0.13)),
+            "finger_dir": Vector((0.24, -0.62, 0.75)).normalized(),
+            "palm_dir": Vector((-0.90, -0.35, -0.25)).normalized(),
             "fingers": FINGER_OPEN_SPREAD,
         },
     }
 
 
-# 4 distinct directional seal target poses (each tuned for 640x360 game-zoom silhouette readability):
+# 4 distinct chest-centered directional hand seals:
+# All join cleanly in the middle in front of the sternum; each uses a different classic shinobi
+# wrist/finger mudra with only a subtle directional nuance.
 
 def _seal_up_hands(overshoot=0.0):
-    """UP (Sky Spire): Hands snapped high & forward above brow/hood line, twin index+middle pointing up."""
-    z = 1.54 + overshoot * 0.035
-    y = -0.43 - overshoot * 0.02
-    fdir = Vector((0.0, -0.24, 0.97)).normalized()
+    """UP (Ram / Tiger): Joined centered at upper chest; twin index & middle fingers straight up,
+    ring & pinky tightly curled together."""
+    z = 1.385 + overshoot * 0.014
+    y = -0.38 - overshoot * 0.010
+    fdir = Vector((0.0, -0.18, 0.984)).normalized()
     return {
         "L": {
-            "wrist": Vector((-0.022, y, z)),
-            "pole": Vector((-0.24, -0.22, 1.24)),
+            "wrist": Vector((-0.020, y, z)),
+            "pole": Vector((-0.31, -0.12, 1.21)),
             "finger_dir": fdir,
             "palm_dir": Vector((1.0, 0.0, 0.0)),
             "fingers": FINGER_KUJI_SWORD,
         },
         "R": {
-            "wrist": Vector((0.022, y, z)),
-            "pole": Vector((0.24, -0.22, 1.24)),
+            "wrist": Vector((0.020, y, z)),
+            "pole": Vector((0.31, -0.12, 1.21)),
             "finger_dir": fdir,
             "palm_dir": Vector((-1.0, 0.0, 0.0)),
             "fingers": FINGER_KUJI_SWORD,
@@ -462,70 +464,68 @@ def _seal_up_hands(overshoot=0.0):
 
 
 def _seal_right_hands(overshoot=0.0):
-    """RIGHT (Right Kuji Blade): Shifted boldly right (+X); Right hand upright sword-fingers with
-    high flared right elbow, Left forearm slicing across chest pointing right."""
-    ox = 0.22 + overshoot * 0.03
+    """RIGHT (Half-Ram / Horizontal Brace): Joined centered at chest; Right hand upright sword
+    fingers (index+middle up), Left flat knife-hand pressed horizontally across the right wrist."""
+    ox = 0.025 + overshoot * 0.010
     return {
         "L": {
-            # Left hand sweeps across the sternum pointing RIGHT (+X), flat knife-hand bracing right wrist.
-            "wrist": Vector((ox - 0.09, -0.42, 1.34)),
-            "pole": Vector((-0.24, -0.22, 1.20)),
-            "finger_dir": Vector((0.97, -0.18, 0.14)).normalized(),
-            "palm_dir": Vector((0.18, 0.97, -0.10)).normalized(),
+            "wrist": Vector((ox - 0.065, -0.385, 1.34)),
+            "pole": Vector((-0.34, -0.12, 1.21)),
+            "finger_dir": Vector((0.96, -0.22, 0.14)).normalized(),
+            "palm_dir": Vector((0.22, 0.97, -0.08)).normalized(),
             "fingers": FINGER_KNIFE_HAND,
         },
         "R": {
-            # Right hand snaps upright well right-of-center with kuji sword fingers & flared wing elbow.
-            "wrist": Vector((ox + 0.02, -0.41, 1.38 + overshoot * 0.02)),
-            "pole": Vector((0.56, -0.02, 1.44)),
-            "finger_dir": Vector((0.18, -0.28, 0.94)).normalized(),
-            "palm_dir": Vector((-0.94, 0.28, 0.18)).normalized(),
+            "wrist": Vector((ox + 0.015, -0.375, 1.36 + overshoot * 0.008)),
+            "pole": Vector((0.37, -0.09, 1.24)),
+            "finger_dir": Vector((0.06, -0.22, 0.973)).normalized(),
+            "palm_dir": Vector((-0.96, 0.25, 0.12)).normalized(),
             "fingers": FINGER_KUJI_SWORD,
         },
     }
 
 
 def _seal_down_hands(overshoot=0.0):
-    """DOWN (Earth Press): Elbows flared dramatically high & wide, wrists slammed low & forward in
-    front of waist with clenched knuckles/fingers pointing down."""
-    z = 1.09 - overshoot * 0.035
-    y = -0.44 - overshoot * 0.02
-    fdir = Vector((0.0, -0.35, -0.935)).normalized()
+    """DOWN (Boar / Serpent Clasp): Joined centered at lower sternum; clenched interlocked fingers
+    rolled forward-downward with thumbs braced across the top."""
+    z = 1.31 - overshoot * 0.014
+    y = -0.385 - overshoot * 0.010
+    fdir = Vector((0.0, -0.68, -0.73)).normalized()
     return {
         "L": {
-            "wrist": Vector((-0.032, y, z)),
-            "pole": Vector((-0.54, -0.04, 1.40 + overshoot * 0.025)),
+            "wrist": Vector((-0.028, y, z)),
+            "pole": Vector((-0.39, -0.08, 1.27 + overshoot * 0.010)),
             "finger_dir": fdir,
-            "palm_dir": Vector((0.92, 0.35, -0.15)).normalized(),
+            "palm_dir": Vector((0.92, 0.30, -0.25)).normalized(),
             "fingers": FINGER_EARTH_CLENCH,
         },
         "R": {
-            "wrist": Vector((0.032, y, z)),
-            "pole": Vector((0.54, -0.04, 1.40 + overshoot * 0.025)),
+            "wrist": Vector((0.028, y, z)),
+            "pole": Vector((0.39, -0.08, 1.27 + overshoot * 0.010)),
             "finger_dir": fdir,
-            "palm_dir": Vector((-0.92, 0.35, -0.15)).normalized(),
+            "palm_dir": Vector((-0.92, 0.30, -0.25)).normalized(),
             "fingers": FINGER_EARTH_CLENCH,
         },
     }
 
 
 def _seal_left_hands(overshoot=0.0):
-    """LEFT (Left Cross Seal): Shifted boldly left (-X); Left hand upright sword-fingers with
-    high flared left elbow, Right forearm slicing across chest pointing left (-X)."""
-    ox = -0.22 - overshoot * 0.03
+    """LEFT (Flat Horizontal / Bird Seal): Joined centered at chest; palms stacked horizontally
+    with Left hand upright-tilted sword fingers and Right flat knife-hand bracing across from right."""
+    ox = -0.025 - overshoot * 0.010
     return {
         "L": {
-            "wrist": Vector((ox - 0.02, -0.41, 1.38 + overshoot * 0.02)),
-            "pole": Vector((-0.56, -0.02, 1.44)),
-            "finger_dir": Vector((-0.18, -0.28, 0.94)).normalized(),
-            "palm_dir": Vector((0.94, 0.28, 0.18)).normalized(),
+            "wrist": Vector((ox - 0.015, -0.375, 1.36 + overshoot * 0.008)),
+            "pole": Vector((-0.37, -0.09, 1.24)),
+            "finger_dir": Vector((-0.06, -0.22, 0.973)).normalized(),
+            "palm_dir": Vector((0.96, 0.25, 0.12)).normalized(),
             "fingers": FINGER_KUJI_SWORD,
         },
         "R": {
-            "wrist": Vector((ox + 0.09, -0.42, 1.34)),
-            "pole": Vector((0.24, -0.22, 1.20)),
-            "finger_dir": Vector((-0.97, -0.18, 0.14)).normalized(),
-            "palm_dir": Vector((-0.18, 0.97, -0.10)).normalized(),
+            "wrist": Vector((ox + 0.065, -0.385, 1.34)),
+            "pole": Vector((0.34, -0.12, 1.21)),
+            "finger_dir": Vector((-0.96, -0.22, 0.14)).normalized(),
+            "palm_dir": Vector((-0.22, 0.97, -0.08)).normalized(),
             "fingers": FINGER_KNIFE_HAND,
         },
     }
@@ -562,54 +562,54 @@ def make_weave_entry(rig):
         t = _clamp(t, 0.0, 1.0)
         spec = _base_stance(drop=0.03)
 
-        # 0.00 -> 0.13 (0.00 -> 0.098s): Rapid inward clap from wide open hands to flat prayer pose.
+        # 0.00 -> 0.13 (0.00 -> 0.098s): Rapid inward clap from open guard to flat prayer pose.
         # 0.13 -> 0.24 (0.098 -> 0.18s): Impact settle (subtle downward absorb + shoulder lock).
         # 0.24 -> 1.00: Calm, poised prayer hold with gentle chakra breathing.
         if t < 0.13:
             w = _ease_in_cubic(t / 0.13)
-            open_h = _prayer_hands(spread=0.40, z_shift=-0.02, y_shift=0.08, fingers=FINGER_OPEN_SPREAD)
-            clap_h = _prayer_hands(spread=0.0, z_shift=0.005, y_shift=0.0, fingers=FINGER_FLAT_PRAYER)
+            open_h = _prayer_hands(spread=0.28, z_shift=-0.01, y_shift=0.04, fingers=FINGER_OPEN_SPREAD)
+            clap_h = _prayer_hands(spread=0.0, z_shift=0.004, y_shift=0.0, fingers=FINGER_FLAT_PRAYER)
             hands = {s: _blend_hand(open_h[s], clap_h[s], w) for s in ("L", "R")}
-            spine_pitch = 3.0 + 3.0 * w
-            chest_pitch = 2.0 + 3.5 * w
-            head_pitch = -3.0 - 2.0 * w
-            clav_drop = -3.0 * w
-            cloth_imp = w
+            spine_pitch = 3.5 + 2.0 * w
+            chest_pitch = 2.5 + 2.5 * w
+            head_pitch = -3.5 - 1.5 * w
+            clav_drop = -2.5 * w
+            cloth_imp = w * 0.85
         elif t < 0.24:
             u = (t - 0.13) / 0.11
             recoil = math.sin(u * math.pi)
             hands = _prayer_hands(
                 spread=0.0,
-                z_shift=0.005 - 0.018 * recoil,
-                y_shift=-0.014 * recoil,
+                z_shift=0.004 - 0.014 * recoil,
+                y_shift=-0.010 * recoil,
                 fingers=FINGER_FLAT_PRAYER,
             )
-            spine_pitch = 6.0 + 2.0 * recoil
-            chest_pitch = 5.5 + 2.5 * recoil
-            head_pitch = -5.0 + 1.5 * recoil
-            clav_drop = -3.0 - 3.0 * recoil
-            cloth_imp = 1.0 - 0.7 * u
+            spine_pitch = 5.5 + 1.5 * recoil
+            chest_pitch = 5.0 + 1.8 * recoil
+            head_pitch = -5.0 + 1.0 * recoil
+            clav_drop = -2.5 - 2.0 * recoil
+            cloth_imp = 0.85 - 0.6 * u
         else:
             u = (t - 0.24) / 0.76
             breath = math.sin(u * math.pi * 2.0) * 0.5
             hands = _prayer_hands(
                 spread=0.0,
-                z_shift=0.006 * breath,
-                y_shift=-0.004 * breath,
+                z_shift=0.005 * breath,
+                y_shift=-0.003 * breath,
                 fingers=FINGER_FLAT_PRAYER,
             )
-            spine_pitch = 5.5 + 0.8 * breath
-            chest_pitch = 4.5 + 1.0 * breath
-            head_pitch = -4.5 - 0.8 * breath
-            clav_drop = -2.5 + 0.8 * breath
-            cloth_imp = 0.25 * (1.0 - u)
+            spine_pitch = 5.0 + 0.6 * breath
+            chest_pitch = 4.5 + 0.8 * breath
+            head_pitch = -4.5 - 0.6 * breath
+            clav_drop = -2.0 + 0.6 * breath
+            cloth_imp = 0.20 * (1.0 - u)
 
         spec["Spine"] = (spine_pitch, 0.0, 0.0)
         spec["Chest"] = (chest_pitch, 0.0, 0.0)
         spec["Neck"] = (head_pitch * 0.45, 0.0, 0.0)
         spec["Head"] = (head_pitch * 0.55, 0.0, 0.0)
-        spec["Clavicle_L"] = (0.0, -clav_drop, -7.0)
-        spec["Clavicle_R"] = (0.0, clav_drop, 7.0)
+        spec["Clavicle_L"] = (0.0, -clav_drop, -6.0)
+        spec["Clavicle_R"] = (0.0, clav_drop, 6.0)
         spec["hand_L"] = hands["L"]
         spec["hand_R"] = hands["R"]
         spec["cloth_impulse"] = cloth_imp
@@ -620,46 +620,47 @@ def make_weave_entry(rig):
 
 
 def make_sign_clip(rig, direction):
-    """Build one of the 4 directional sign clips: pull apart -> rapid snap together -> seal hold."""
+    """Build one of the 4 directional sign clips: pull apart (slight directional nudge) ->
+    rapidly snap back to chest center into a distinct hand/finger seal -> poised hold."""
     solver = RoninWeaveSolver(rig)
 
-    # Direction-specific choreography parameters.
+    # Subtle directional accent during pull-apart; disciplined centered chest posture on seal lock.
     configs = {
         "up": {
             "seal_fn": _seal_up_hands,
-            "pull_kwargs": {"width": 0.44, "z_center": 1.35, "y_depth": -0.34},
-            "torso_seal": (-3.0, 0.0, 0.0),     # torso lifts upright so spire pops above hood
-            "chest_seal": (-6.0, 0.0, 0.0),
-            "head_seal": (-6.0, 0.0, 0.0),      # chin lifts with sky spire
-            "clav_y": 7.0,                      # slight shoulder lift
-            "drop": 0.018,
+            "pull_kwargs": {"width": 0.26, "z_center": 1.35, "y_depth": -0.34, "bias_x": 0.0, "bias_z": 0.055},
+            "torso_seal": (3.0, 0.0, 0.0),
+            "chest_seal": (2.0, 0.0, 0.0),
+            "head_seal": (-3.5, 0.0, 0.0),
+            "clav_y": 1.5,
+            "drop": 0.026,
         },
         "right": {
             "seal_fn": _seal_right_hands,
-            "pull_kwargs": {"width": 0.44, "z_center": 1.37, "y_depth": -0.34, "bias_x": -0.05, "bias_z_r": 0.05},
-            "torso_seal": (5.0, 0.0, 8.0),      # +Z yaw turns forward (-Y) toward right (+X)
-            "chest_seal": (4.0, 0.0, 10.0),
-            "head_seal": (-4.0, 0.0, -17.0),    # head stays locked forward on target
-            "clav_y": -2.0,
-            "drop": 0.032,
+            "pull_kwargs": {"width": 0.26, "z_center": 1.35, "y_depth": -0.34, "bias_x": 0.055, "bias_z": 0.0},
+            "torso_seal": (5.0, 0.0, 2.0),
+            "chest_seal": (4.0, 0.0, 2.5),
+            "head_seal": (-4.5, 0.0, -4.0),
+            "clav_y": -1.5,
+            "drop": 0.030,
         },
         "down": {
             "seal_fn": _seal_down_hands,
-            "pull_kwargs": {"width": 0.46, "z_center": 1.43, "y_depth": -0.34},
-            "torso_seal": (12.0, 0.0, 0.0),     # grounded forward crunch
-            "chest_seal": (11.0, 0.0, 0.0),
-            "head_seal": (-14.0, 0.0, 0.0),     # eyes locked forward under brow
-            "clav_y": -6.0,                     # shoulders press down & forward
-            "drop": 0.048,
+            "pull_kwargs": {"width": 0.26, "z_center": 1.35, "y_depth": -0.34, "bias_x": 0.0, "bias_z": -0.055},
+            "torso_seal": (6.5, 0.0, 0.0),
+            "chest_seal": (5.5, 0.0, 0.0),
+            "head_seal": (-6.0, 0.0, 0.0),
+            "clav_y": -2.5,
+            "drop": 0.034,
         },
         "left": {
             "seal_fn": _seal_left_hands,
-            "pull_kwargs": {"width": 0.44, "z_center": 1.37, "y_depth": -0.34, "bias_x": 0.05, "bias_z_l": 0.05},
-            "torso_seal": (5.0, 0.0, -8.0),     # -Z yaw turns forward (-Y) toward left (-X)
-            "chest_seal": (4.0, 0.0, -10.0),
-            "head_seal": (-4.0, 0.0, 17.0),     # head stays locked forward on target
-            "clav_y": -2.0,
-            "drop": 0.032,
+            "pull_kwargs": {"width": 0.26, "z_center": 1.35, "y_depth": -0.34, "bias_x": -0.055, "bias_z": 0.0},
+            "torso_seal": (5.0, 0.0, -2.0),
+            "chest_seal": (4.0, 0.0, -2.5),
+            "head_seal": (-4.5, 0.0, 4.0),
+            "clav_y": -1.5,
+            "drop": 0.030,
         },
     }
     cfg = configs[direction]
