@@ -1,15 +1,17 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-076**). Agents update the status in
+to make a new one, using the next unused number (next: **T-077**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
 |---|---|---|
-| To Do | [`todo/`](todo/) | `todo`, `review` |
+| To Do | [`todo/`](todo/) | `todo` |
+| In Progress | [`in-progress/`](in-progress/) | `in-progress`, `review` |
+| Cancelled | [`cancelled/`](cancelled/) | `cancelled` |
 | Completed | [`completed/`](completed/) | `done` |
 
-When a task becomes `done`, move its file to `completed/` and move its row on this board.
+Move the file and its board row when its status changes folders. Review stays in In Progress.
 
 Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
 (#34–39) are marked proposed.
@@ -21,13 +23,24 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-073 | [Stepped lighting, edge highlights, and fireflies](todo/T-073-pixel-lighting-fireflies.md) | gemini | T-009, T-010, T-012, T-025 |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
 | T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
-| T-062 | [Enemy hit reactions and hit states](todo/T-062-enemy-hit-reactions.md) | codex | T-038 |
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](todo/T-064-layered-impact-feedback.md) | gemini | T-062 |
 | T-065 | [Melee aim assist and forgiving player hitboxes](todo/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 |
-| T-038 | [Animation and combat feel in the shader lab](todo/T-038-animation-combat-feel.md) | claude | T-036 |
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](todo/T-028-gesture-weaving.md) | codex | T-004, T-003, T-006, T-017, T-023, T-027 |
-| T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](todo/T-041-mocap-kick-pilot.md) | claude | T-038 |
+
+## In Progress
+
+| ID | Task | Owner | Depends on | Status |
+|---|---|---|---|---|
+| T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
+| T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
+| T-062 | [Enemy hit reactions and hit states](in-progress/T-062-enemy-hit-reactions.md) | codex | T-038 | in-progress |
+
+## Cancelled
+
+| ID | Task | Owner |
+|---|---|---|
+| T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](cancelled/T-037-cloth-ready-garments.md) | claude |
 
 ## Completed
 
@@ -35,6 +48,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-076 | [Organize task board folders](completed/T-076-task-board-folders.md) | codex |
 | T-075 | [Close out approved tickets](completed/T-075-ticket-closeout.md) | codex |
 | T-074 | [Systems design philosophy](completed/T-074-systems-design-philosophy.md) | codex |
 | T-071 | [Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer](completed/T-071-weave-sign-animations.md) | gemini |
@@ -53,7 +67,6 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | T-052 | [Ronin Shinobi phase 4: threading and small details](completed/T-052-ronin-threading.md) | claude |
 | T-051 | [Ronin Shinobi phase 3: other cloth and leather pieces](completed/T-051-ronin-cloth-pieces.md) | claude |
 | T-049 | [Ronin Shinobi phase 1: cloth layers](completed/T-049-ronin-cloth-layers.md) | claude |
-| T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](completed/T-037-cloth-ready-garments.md) (canceled) | claude |
 | T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |
 | T-050 | [Ronin Shinobi phase 2: armour](completed/T-050-ronin-armour.md) | claude |

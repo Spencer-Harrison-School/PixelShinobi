@@ -20,7 +20,7 @@ Agreed with the human on 2026-11-28.
 - `game/actors/player/model/shinobi_mage.glb` (re-export only)
 - `game/render/` (adding the variant to the lab's move list, if needed)
 - `game/tests/actors/`
-- `docs/tasks/todo/T-041-mocap-kick-pilot.md`, `docs/tasks/README.md`
+- `docs/tasks/in-progress/T-041-mocap-kick-pilot.md`, `docs/tasks/README.md`
 
 ## Done when
 

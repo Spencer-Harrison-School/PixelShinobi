@@ -1,7 +1,7 @@
 # T-062: Enemy hit reactions and hit states
 
 - **Owner:** codex
-- **Status:** todo
+- **Status:** in-progress
 - **Branch:** `codex/T-062-enemy-hit-reactions`
 - **Depends on:** T-038; a rigged humanoid enemy for the animated part (see Notes)
 
@@ -41,7 +41,7 @@ shake and hold length.
 - `game/data/taijutsu/*.tres`, `game/data/enemies/`
 - `game/actors/enemies/`
 - `game/tests/`
-- `docs/tasks/todo/T-062-enemy-hit-reactions.md`, `docs/tasks/README.md`
+- `docs/tasks/in-progress/T-062-enemy-hit-reactions.md`, `docs/tasks/README.md`
 
 ## Done when
 
@@ -64,3 +64,4 @@ shake and hold length.
   data and state machine don't wait on it.
 - Enemy telegraphs and recovery poses are T-063. Hit flash and VFX are T-064.
 - Enemy reactions are a very-high-priority item in [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md), section 7.
+- 2026-11-29: Implementation is on codex/T-062-enemy-hit-reactions. Arena verification and acceptance remain open.

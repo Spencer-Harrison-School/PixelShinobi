@@ -11,7 +11,7 @@ notes.
 3. `docs/tech/architecture.md`: code layout and conventions.
    - For any rendering, shader or visual work, also read `docs/art/rendering-spec.md`.
 4. For systems-level work, read the [systems design philosophy](docs/tech/systems-design-philosophy.md).
-5. Your task file in `docs/tasks/todo/`.
+5. Your task file in `docs/tasks/todo/` or `docs/tasks/in-progress/`.
 
 ## Project facts
 
@@ -21,15 +21,17 @@ notes.
 
 ## Workflow
 
-1. **Work only from a task file.** Each task in `docs/tasks/todo/` lists its owner, status, the
+1. **Work only from a task file.** Each task file lists its owner, status, the
    files it may touch, and what "done" means. No task file means no work. Ask the human first.
 2. **One task, one branch:** `<agent>/<task-id>-<slug>`, e.g. `claude/T-002-rune-resolver`.
    Use a separate git worktree when another agent is active.
 3. **Stay inside the task's file list.** If you need to touch another area, stop and note it
    in the task file. Don't edit it anyway.
-4. **Update the task file's status** (`todo` → `review` → `done`) and append
-   short notes on what you did. When it is `done`, move the file to `docs/tasks/completed/`
-   and update the board in `docs/tasks/README.md`.
+4. **Update the task status and board.** Start tickets in `docs/tasks/todo/` with status `todo`.
+   Move started work to `docs/tasks/in-progress/` and set its status to `in-progress`. Keep it
+   there during `review`. Move finished work to `docs/tasks/completed/` with status `done`.
+   Move abandoned work to `docs/tasks/cancelled/` with status `cancelled`. Update the row in
+   `docs/tasks/README.md` and record the outcome in the ticket.
 5. **Don't change a locked design doc.** Propose the change in `docs/decisions.md` (as a new
    row marked `PROPOSED`) and let the human decide.
 6. **Another agent reviews before merge.** The human merges.

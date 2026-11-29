@@ -1,7 +1,7 @@
 # T-###: Title
 
 - **Owner:** claude | codex | gemini
-- **Status:** todo | review | done
+- **Status:** todo | in-progress | review | cancelled | done
 - **Branch:** `<agent>/T-###-slug`
 - **Depends on:** none
 

@@ -1,8 +1,7 @@
 # T-037: Cloth-ready poncho and scarf (real cloth simulation)
 
 - **Owner:** claude (the model build needs coordinating with gemini; see below)
-- **Status:** done
-- **Disposition:** canceled
+- **Status:** cancelled
 - **Branch:** `claude/T-037-cloth-ready-garments`
 - **Depends on:** T-030 (trial and addon, at tag `archive/T-030-cloth-trial`), T-031 (spring bones)
 
@@ -73,7 +72,7 @@ shader; the cloth variant of the shader needs Gemini's review.
 - `game/addons/godot_gpu_cloth/` (patches, listed in `PATCHES.md`)
 - `game/render/` (cloth variant of the character shader, Gemini review)
 - `game/debug/cloth_trial/` (reuse the T-030 harness for before/after)
-- `docs/tasks/todo/T-037-cloth-ready-garments.md`, `docs/tasks/README.md`
+- `docs/tasks/cancelled/T-037-cloth-ready-garments.md`, `docs/tasks/README.md`
 
 ## Done when
 

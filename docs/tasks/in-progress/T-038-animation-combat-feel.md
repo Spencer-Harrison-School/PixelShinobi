@@ -1,7 +1,7 @@
 # T-038: Animation and combat feel in the shader lab
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** in-progress
 - **Branch:** `claude/T-038-animation-combat-feel`
 - **Depends on:** T-036 (fluid combat in the shader lab)
 
@@ -17,7 +17,7 @@ before work starts.
 - `game/actors/`, `game/data/`
 - `art/characters/shinobi/`
 - `game/tests/`
-- `docs/tasks/todo/T-038-animation-combat-feel.md`, `docs/tasks/README.md`
+- `docs/tasks/in-progress/T-038-animation-combat-feel.md`, `docs/tasks/README.md`
 
 ## Done when
 
