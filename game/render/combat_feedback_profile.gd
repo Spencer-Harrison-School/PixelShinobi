@@ -149,5 +149,3 @@ func flash_time_for(reaction: int, heavy: bool) -> float:
 ## Flash whiteness after the player's flash setting.
 func flash_amount_for(reaction: int, heavy: bool) -> float:
 	return clampf(_pick(reaction_flash_amount, reaction, 1.0 if heavy else 0.7) * flash_scale, 0.0, 1.0)
-
-
