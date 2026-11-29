@@ -2,10 +2,11 @@ class_name AdaptiveMusicPlayer
 extends Node
 ## Plays a MusicTrackDef's synchronized stems via AudioStreamSynchronized,
 ## maps live PlayerController and EncounterDirector signals through MusicIntensity,
-## sweeps a low-pass ma filter during Twin Weave, and plays scale-matched weaving notes.
+## muffles the score during weaving and plays recorded weave cues on a separate bus.
 
 const MUSIC_BUS: StringName = &"Music"
 const WEAVE_BUS: StringName = &"Weave"
+const WEAVE_CLAP: AudioStream = preload("res://audio/weave/start_clap.wav")
 
 @export var track: MusicTrackDef
 @export var death_track: MusicTrackDef
@@ -16,9 +17,12 @@ var intensity: MusicIntensity = MusicIntensity.new()
 
 var _music_player: AudioStreamPlayer
 var _weave_player: AudioStreamPlayer
+var _weave_playback: AudioStreamPlaybackPolyphonic
 var _sync_stream: AudioStreamSynchronized
 var _lowpass: AudioEffectLowPassFilter
 var _current_cutoff_hz: float = 20000.0
+var _current_duck_db: float = 0.0
+var _weaving: bool = false
 var _bound_player: PlayerController
 var _bound_encounter: EncounterDirector
 var _last_stem_volumes_db: Array[float] = []
@@ -35,8 +39,12 @@ func _ready() -> void:
 	_weave_player = AudioStreamPlayer.new()
 	_weave_player.name = "WeaveStreamPlayer"
 	_weave_player.bus = WEAVE_BUS
-	_weave_player.max_polyphony = 6
+	var weave_stream := AudioStreamPolyphonic.new()
+	weave_stream.polyphony = 6
+	_weave_player.stream = weave_stream
 	add_child(_weave_player)
+	_weave_player.play()
+	_weave_playback = _weave_player.get_stream_playback() as AudioStreamPlaybackPolyphonic
 
 	if track != null:
 		set_track(track, auto_play)
@@ -49,7 +57,7 @@ func _process(delta: float) -> void:
 		intensity.set_encounter(true, maxi(0, _bound_encounter.wave_index), _bound_encounter.living_count())
 	intensity.advance(delta)
 	_apply_stem_mix()
-	_update_lowpass(delta)
+	_update_weave_mix(delta / Engine.time_scale)
 
 
 func set_track(new_track: MusicTrackDef, start_playing: bool = true) -> void:
@@ -66,6 +74,7 @@ func set_track(new_track: MusicTrackDef, start_playing: bool = true) -> void:
 	_music_player.stream = _sync_stream
 	_music_player.volume_db = track.silent_db if muted else track.base_volume_db
 	_weave_player.volume_db = track.silent_db if muted else track.weave_volume_db
+	_current_duck_db = 0.0
 	_current_cutoff_hz = track.normal_cutoff_hz
 	if _lowpass != null:
 		_lowpass.cutoff_hz = _current_cutoff_hz
@@ -80,7 +89,7 @@ func set_muted(value: bool) -> void:
 	if track == null:
 		return
 	if _music_player != null:
-		_music_player.volume_db = track.silent_db if muted else track.base_volume_db
+		_music_player.volume_db = track.silent_db if muted else track.base_volume_db + _current_duck_db
 	if _weave_player != null:
 		_weave_player.volume_db = track.silent_db if muted else track.weave_volume_db
 
@@ -95,6 +104,8 @@ func bind_player(player: PlayerController) -> void:
 		return
 	_unbind_player()
 	_bound_player = player
+	_weaving = player != null and _is_weave_state(player.state)
+	intensity.set_twin_weaving(player != null and player.state == PlayerController.State.TWIN_WEAVE)
 	if player == null:
 		return
 	player.move_hit.connect(_on_player_move_hit)
@@ -109,7 +120,6 @@ func bind_player(player: PlayerController) -> void:
 		player.weave_input.sign_added.connect(_on_weave_sign_added)
 	intensity.set_health_ratio(player.health / maxf(player.max_health, 1.0))
 	intensity.set_infusion_active(player.infusion.is_active())
-	intensity.set_twin_weaving(player.state == PlayerController.State.TWIN_WEAVE)
 	intensity.set_dead(player.state == PlayerController.State.DEAD)
 
 
@@ -127,30 +137,24 @@ func bind_encounter(encounter: EncounterDirector) -> void:
 
 
 func play_sign_note(sign_dir: int) -> bool:
-	if track == null or _weave_player == null or muted:
-		return false
-	var stream: AudioStream = track.sound_for_sign(sign_dir)
-	if stream == null:
-		return false
-	_weave_player.stream = stream
-	_weave_player.play()
-	return true
+	return track != null and _play_weave_cue(track.sound_for_sign(sign_dir))
 
 
 func play_weave_match() -> bool:
-	if track == null or _weave_player == null or muted or track.weave_match_sound == null:
-		return false
-	_weave_player.stream = track.weave_match_sound
-	_weave_player.play()
-	return true
+	return track != null and _play_weave_cue(track.weave_match_sound)
 
 
 func play_weave_fizzle() -> bool:
-	if track == null or _weave_player == null or muted or track.weave_fizzle_sound == null:
+	return track != null and _play_weave_cue(track.weave_fizzle_sound)
+
+
+func _play_weave_cue(stream: AudioStream) -> bool:
+	if _weave_playback == null or muted or stream == null:
 		return false
-	_weave_player.stream = track.weave_fizzle_sound
-	_weave_player.play()
-	return true
+	var playback_id: int = _weave_playback.play_stream(
+		stream, 0.0, 0.0, 1.0, AudioServer.PLAYBACK_TYPE_DEFAULT, WEAVE_BUS
+	)
+	return playback_id != AudioStreamPlaybackPolyphonic.INVALID_ID
 
 
 func stem_volume_db(index: int) -> float:
@@ -180,13 +184,17 @@ func _apply_stem_mix() -> void:
 			_last_stem_volumes_db[i] = db
 
 
-func _update_lowpass(delta: float) -> void:
-	if track == null or _lowpass == null:
-		return
-	var target_hz: float = track.twin_weave_cutoff_hz if intensity.twin_weaving else track.normal_cutoff_hz
-	var t: float = clampf(delta * track.filter_lerp_speed, 0.0, 1.0)
-	_current_cutoff_hz = lerpf(_current_cutoff_hz, target_hz, t)
+func _update_weave_mix(delta: float) -> void:
+	var target_hz: float = track.normal_cutoff_hz
+	if _weaving:
+		target_hz = track.twin_weave_cutoff_hz if intensity.twin_weaving else track.weave_cutoff_hz
+	var weight: float = 1.0 - exp(-delta * track.filter_lerp_speed)
+	# Interpolate in octaves so the muffling is audible early in the sweep.
+	_current_cutoff_hz *= pow(target_hz / _current_cutoff_hz, weight)
 	_lowpass.cutoff_hz = _current_cutoff_hz
+	var target_duck_db: float = track.weave_music_trim_db if _weaving else 0.0
+	_current_duck_db = lerpf(_current_duck_db, target_duck_db, weight)
+	_music_player.volume_db = track.silent_db if muted else track.base_volume_db + _current_duck_db
 
 
 func _ensure_audio_buses() -> void:
@@ -286,7 +294,14 @@ func _on_player_health_changed(current: float, maximum: float) -> void:
 	intensity.set_health_ratio(current / maxf(maximum, 1.0))
 
 
-func _on_player_state_changed(new_state: PlayerController.State, _prev: PlayerController.State) -> void:
+func _is_weave_state(state: PlayerController.State) -> bool:
+	return state == PlayerController.State.WEAVE or state == PlayerController.State.TWIN_WEAVE
+
+
+func _on_player_state_changed(new_state: PlayerController.State, prev: PlayerController.State) -> void:
+	_weaving = _is_weave_state(new_state)
+	if _weaving and not _is_weave_state(prev):
+		_play_weave_cue(WEAVE_CLAP)
 	intensity.set_twin_weaving(new_state == PlayerController.State.TWIN_WEAVE)
 	intensity.set_dead(new_state == PlayerController.State.DEAD)
 
@@ -298,4 +313,5 @@ func _on_player_died() -> void:
 
 
 func _on_weave_sign_added(_hand: int, sign_dir: int) -> void:
-	play_sign_note(sign_dir)
+	if _weaving:
+		play_sign_note(sign_dir)

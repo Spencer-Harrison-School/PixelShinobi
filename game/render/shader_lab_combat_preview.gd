@@ -8,6 +8,7 @@ signal move_changed(move: TaijutsuMove)
 @export var stage_half_size: float = 10.5
 @export var mixed_pattern: String = "LLHLHHLL"
 var player: PlayerController
+var music_player: AdaptiveMusicPlayer
 var target: SparringPartner
 var style: TaijutsuStyle
 var enabled: bool = false
@@ -33,6 +34,12 @@ func _ready() -> void:
 	player.set_physics_process(false)
 	player.weave_input.set_physics_process(false)
 	player._feedback.set_process(false)
+	music_player = AdaptiveMusicPlayer.new()
+	music_player.name = "AdaptiveMusicPlayer"
+	music_player.track = preload("res://data/audio/shibuki_combat.tres")
+	music_player.muted = true
+	add_child(music_player)
+	music_player.bind_player(player)
 	player.confirmed_contact.connect(func(event: Dictionary) -> void:
 		contact_count += 1
 		contact.emit(event))
@@ -81,6 +88,7 @@ func _build_collision_stage() -> void:
 func set_enabled(value: bool) -> void:
 	enabled = value
 	visible = value
+	music_player.set_muted(not value)
 	player.collision_layer = 2 if value else 0
 	target.collision_layer = 4 if value else 0
 	player.enable_player_input = value and live_controls

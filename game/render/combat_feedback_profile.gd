@@ -18,7 +18,7 @@ extends Resource
 @export var deflections_enabled: bool = true
 @export var deflection_duration: float = 0.10
 @export var sound_enabled: bool = true
-@export_range(0.0, 1.0) var sound_volume: float = 0.2
+@export_range(0.0, 1.0) var sound_volume: float = 0.4
 @export var rumble_enabled: bool = false
 @export_range(0.0, 1.0) var rumble_strength: float = 0.15
 

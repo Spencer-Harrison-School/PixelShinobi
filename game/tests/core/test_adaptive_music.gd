@@ -85,7 +85,7 @@ func test_adaptive_music_player_drives_stems_twin_weave_filter_and_weave_notes()
 	assert_lt(music.stem_volume_db(2), mid_before - 6.0)
 	player._on_weave_cancelled()
 
-	# Scale-matched weave sign playback works on the Weave bus.
+	# Recorded weave sign playback works on the Weave bus.
 	assert_true(music.play_sign_note(Sign.UP))
 	assert_true(music.play_weave_match())
 	assert_true(music.play_weave_fizzle())
@@ -94,3 +94,56 @@ func test_adaptive_music_player_drives_stems_twin_weave_filter_and_weave_notes()
 	assert_true(music.toggle_muted())
 	assert_false(music.play_sign_note(Sign.RIGHT))
 	assert_false(music.toggle_muted())
+
+
+class CueTrackingMusicPlayer extends AdaptiveMusicPlayer:
+	var cues: Array[AudioStream] = []
+
+	func _play_weave_cue(stream: AudioStream) -> bool:
+		var played: bool = super._play_weave_cue(stream)
+		if played:
+			cues.append(stream)
+		return played
+
+
+func test_regular_weave_plays_recorded_cues_and_restores_mix_on_release_and_cancel() -> void:
+	var music := CueTrackingMusicPlayer.new()
+	music.track = SHIBUKI_TRACK
+	music.auto_play = false
+	add_child_autofree(music)
+
+	var player: PlayerController = PLAYER_SCENE.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	music.bind_player(player)
+
+	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.UP)
+	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.RIGHT)
+	music._process(0.5)
+	assert_lt(music.current_cutoff_hz(), 1000.0)
+	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db - 8.0, 0.2)
+
+	var result := WeaveResult.new()
+	result.mode = WeaveResult.Mode.SINGLE
+	result.right = [Sign.UP, Sign.RIGHT]
+	player._on_weave_released(result)
+	assert_eq(music.cues, [
+		AdaptiveMusicPlayer.WEAVE_CLAP,
+		SHIBUKI_TRACK.sound_for_sign(Sign.UP),
+		SHIBUKI_TRACK.sound_for_sign(Sign.RIGHT),
+		SHIBUKI_TRACK.weave_match_sound,
+	])
+	music._process(0.8)
+	assert_gt(music.current_cutoff_hz(), 19000.0)
+	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db, 0.1)
+
+	player.clear_preparation()
+	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	music._process(0.5)
+	player._on_weave_cancelled()
+	music._process(0.8)
+	assert_eq(music.cues.size(), 5, "Cancellation adds no cue after the second entry clap")
+	assert_eq(music.cues.back(), AdaptiveMusicPlayer.WEAVE_CLAP)
+	assert_gt(music.current_cutoff_hz(), 19000.0)
+	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db, 0.1)

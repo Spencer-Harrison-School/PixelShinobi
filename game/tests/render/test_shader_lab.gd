@@ -313,3 +313,28 @@ func test_game_speed_slider_scales_combat_clock_without_double_consuming_input()
 	assert_almost_eq(preview.player.taijutsu.move_elapsed, (1.0 / 60.0) * 1.25, 0.0002,
 		"Combat move clock advances at 1.25x speed")
 	assert_almost_eq(Engine.time_scale, host_scale, 0.0001, "Lab game speed keeps host Engine.time_scale untouched")
+
+
+func test_live_lab_weave_uses_gameplay_audio() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	var music: AdaptiveMusicPlayer = preview.music_player
+	assert_true(music.is_music_playing())
+	assert_false(music.muted)
+
+	preview.player._on_weave_started(WeaveResult.Mode.SINGLE)
+	preview.player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.UP)
+	music._process(0.5)
+	assert_lt(music.current_cutoff_hz(), 1000.0)
+	assert_lt(music._music_player.volume_db, music.track.base_volume_db - 7.0)
+
+	var result := WeaveResult.new()
+	result.mode = WeaveResult.Mode.SINGLE
+	result.right = [Sign.UP, Sign.RIGHT]
+	preview.player._on_weave_released(result)
+	assert_not_null(preview.player.prepared_jutsu)
+	music._process(0.8)
+	assert_gt(music.current_cutoff_hz(), 19000.0)
+
+	lab.set_model_mode(ShaderLabController.ModelMode.SHINOBI_MAGE)
+	assert_true(music.muted)
