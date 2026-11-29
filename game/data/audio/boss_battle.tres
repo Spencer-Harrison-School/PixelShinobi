@@ -16,8 +16,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"boss_battle"
-display_name = "Shibuki (Boss Duel)"
-bpm = 114.0
+display_name = "Storm Over the Peak (Boss Duel)"
+bpm = 102.0
 loop_stems = true
 stems = Array[AudioStream]([ExtResource("2_s1"), ExtResource("3_s2"), ExtResource("4_s3"), ExtResource("5_s4"), ExtResource("6_s5")])
 stem_thresholds = Array[float]([0.0, 0.18, 0.36, 0.58, 0.78])

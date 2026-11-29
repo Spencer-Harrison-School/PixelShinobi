@@ -516,6 +516,81 @@ def synth_shakuhachi(midi: float, velocity: float, duration: float, rng: np.rand
     return stereo_pan(out.astype(np.float32), rng.uniform(-0.10, 0.10))
 
 
+def synth_rain_drum(midi: float, velocity: float, duration: float, rng: np.random.Generator) -> np.ndarray:
+    """Physical-modeled acoustic steel-tongue rain drum (Zen lotus / Rav Vast handpan).
+
+    Produces a warm, liquid, bell-woody resonant tone: soft rubber-mallet thump, singing
+    fundamental with sympathetic shell beating, tuned octave halo, and gentle silk rolloff.
+    """
+    # Lower tongues ring longer than higher tongues, just like a real circular steel tongue drum
+    pitch_norm = float(np.clip((midi - 48.0) / 28.0, 0.0, 1.0))
+    ring_sec = max(duration + 1.8, 3.2 - 1.0 * pitch_norm)
+    n = max(int(SAMPLE_RATE * ring_sec), 1)
+    t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
+
+    f0 = midi_to_hz(midi) * (1.0 + rng.uniform(-0.0018, 0.0018))
+    # Subtle tongue stabilization glide on mallet strike
+    freq_env = f0 * (1.0 + 0.0035 * np.exp(-t * 28.0))
+    phase = 2.0 * math.pi * np.cumsum(freq_env) / SAMPLE_RATE
+
+    # Decay constants scaled by pitch and touch velocity
+    d_fund = (0.85 + 0.65 * pitch_norm) * (1.05 - 0.15 * velocity)
+    d_oct = d_fund * 2.15
+    d_twelfth = d_fund * 3.8
+    d_shell = 7.5 + 3.0 * pitch_norm
+
+    # Sympathetic doublet (+0.55 Hz) creates natural acoustic steel shimmer
+    beat_hz = 0.45 + 0.25 * rng.uniform(0.0, 1.0)
+    fund = (
+        0.78 * np.sin(phase)
+        + 0.22 * np.sin(phase + 2.0 * math.pi * beat_hz * t + 0.4)
+    ) * np.exp(-t * d_fund)
+
+    # Tuned octave harmonic (hallmark of tongue drums & handpans)
+    octave = (0.20 + 0.10 * velocity) * np.sin(2.0 * phase + 0.25) * np.exp(-t * d_oct)
+
+    # Soft lotus twelfth + brief hollow shell overtone
+    twelfth = (0.055 + 0.045 * velocity) * np.sin(2.996 * phase + 0.7) * np.exp(-t * d_twelfth)
+    shell = 0.042 * np.sin(2.74 * phase + 1.1) * np.exp(-t * d_shell)
+
+    # Soft rubber/felt mallet thump (tactile, warm, never clicky)
+    mallet_noise = rng.standard_normal(n)
+    b_m, a_m = signal.butter(2, [210.0 / (SAMPLE_RATE * 0.5), 760.0 / (SAMPLE_RATE * 0.5)], btype="band")
+    mallet = signal.lfilter(b_m, a_m, mallet_noise) * np.exp(-t * 68.0) * (0.28 + 0.22 * velocity)
+    thump = 0.14 * np.sin(2.0 * math.pi * min(195.0, f0 * 0.52) * t) * np.exp(-t * 48.0)
+
+    raw = (fund + octave + twelfth + shell + mallet + thump) * velocity * 0.68
+
+    # Smooth rubber-mallet attack bloom (11 ms) + gentle fade-out
+    atk = min(int(0.011 * SAMPLE_RATE), max(1, n // 16))
+    rel = min(int(0.35 * SAMPLE_RATE), max(1, n // 4))
+    raw[:atk] *= np.sin(np.linspace(0.0, math.pi * 0.5, atk)) ** 1.3
+    raw[-rel:] *= np.cos(np.linspace(0.0, math.pi * 0.5, rel)) ** 1.5
+
+    # Warm silk tone shaping (3.1 kHz low-pass keeps the drum soothing & liquid)
+    b_lp, a_lp = signal.butter(2, 3100.0 / (SAMPLE_RATE * 0.5), btype="low")
+    raw = signal.lfilter(b_lp, a_lp, raw)
+
+    # Spatialize tongues gently across the circular steel shell
+    tongue_pan = -0.24 + 0.48 * pitch_norm + rng.uniform(-0.06, 0.06)
+    return stereo_pan(raw.astype(np.float32), float(np.clip(tongue_pan, -0.45, 0.45)))
+
+
+def synth_rain_bed(midi: float, velocity: float, duration: float, rng: np.random.Generator) -> np.ndarray:
+    """Fallback gentle misty rain bed if RAIN_LOOP.wav is absent."""
+    n = max(int(SAMPLE_RATE * max(duration, 4.0)), 1)
+    left = rng.standard_normal(n)
+    right = rng.standard_normal(n)
+    b_bp, a_bp = signal.butter(2, [320.0 / (SAMPLE_RATE * 0.5), 4200.0 / (SAMPLE_RATE * 0.5)], btype="band")
+    l_f = signal.lfilter(b_bp, a_bp, left)
+    r_f = signal.lfilter(b_bp, a_bp, right)
+    stereo = np.stack([l_f, r_f], axis=1) * (0.045 * velocity)
+    fade = min(int(0.9 * SAMPLE_RATE), n // 4)
+    stereo[:fade] *= np.linspace(0.0, 1.0, fade)[:, None]
+    stereo[-fade:] *= np.linspace(1.0, 0.0, fade)[:, None]
+    return stereo.astype(np.float32)
+
+
 SYNTH_FALLBACKS: dict[str, Callable] = {
     "odaiko": synth_odaiko,
     "nagado": synth_odaiko,
@@ -524,6 +599,8 @@ SYNTH_FALLBACKS: dict[str, Callable] = {
     "shamisen": synth_shamisen,
     "shamisen_slap": synth_shamisen_slap,
     "shakuhachi": synth_shakuhachi,
+    "rain_drum": synth_rain_drum,
+    "rain_bed": synth_rain_bed,
 }
 
 

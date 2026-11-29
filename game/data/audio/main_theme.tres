@@ -12,8 +12,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"main_theme"
-display_name = "Shinobi of the Mist (Main Theme)"
-bpm = 98.0
+display_name = "Mist on the Ridge (Main Theme)"
+bpm = 84.0
 loop_stems = true
 stems = Array[AudioStream]([ExtResource("2_s1")])
 stem_thresholds = Array[float]([0.0])
