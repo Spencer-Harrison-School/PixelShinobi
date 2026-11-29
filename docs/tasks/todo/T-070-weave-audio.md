@@ -32,3 +32,4 @@ Clean and integrate the recorded clap, hand signs, and success cue. Muffle and l
 - Godot imported the clips successfully. All 201 GUT tests passed, including the cue sequence and mix restoration regression test. In-game listening and independent review are pending.
 - The Shader Lab binds the same adaptive player and Shibuki track to Fluid Combat / Live Controls. Switching to a model inspection mode mutes the lab soundtrack and cues. The Shader Lab regression test verifies music playback, weave filtering, recovery, and mute on mode change.
 - After the Shader Lab hookup, all 202 GUT tests passed.
+- Silent-lab report traced to checkout mismatch. The original PixelMages checkout remains on main without T-070. Launched the T-070 Shader Lab through the real WASAPI audio driver and verified live Music and Weave bus output. The entry clap peaked at -8.4 dBFS. This checkout is the playtest target until human merge.
