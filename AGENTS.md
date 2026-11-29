@@ -10,7 +10,8 @@ notes.
 2. `docs/design/01-combat-and-magic.md`: the core systems. Read its implementation contract.
 3. `docs/tech/architecture.md`: code layout and conventions.
    - For any rendering, shader or visual work, also read `docs/art/rendering-spec.md`.
-4. Your task file in `docs/tasks/todo/`.
+4. For systems-level work, read the [systems design philosophy](docs/tech/systems-design-philosophy.md).
+5. Your task file in `docs/tasks/todo/`.
 
 ## Project facts
 
