@@ -1,0 +1,7355 @@
+{
+ "attribution": "Motion capture: ACCAD Open Motion Project, The Ohio State University, CC BY 3.0",
+ "captures": 59,
+ "seconds": 306.2,
+ "skipped": [
+  "Kicks/G11-  roundhouse leading right ('RANK')",
+  "Kicks/G12-  cresent left ('LTOE')",
+  "Kicks/G9-  roundhouse right t2 ('RANK')"
+ ],
+ "motion": {
+  "Extended/Extended 1": {
+   "girdle_travel_L": 7.060451488962665,
+   "girdle_lift_L": 10.418120640663263,
+   "girdle_reach_L": 4.2779852911076794,
+   "forearm_twist_L": 54.62049829432151,
+   "elbow_bend_L": 133.79094757550368,
+   "wrist_bend_L": 48.85800969925869,
+   "knee_bend_L": 121.43976623520788,
+   "leg_raise_L": 111.73220961316552,
+   "arm_raise_L": 88.68622927800456,
+   "on_ball_share_L": 16.199095022624434,
+   "heel_lift_L": 17.94973364047231,
+   "ball_pivot_L": 51.45139485015928,
+   "girdle_travel_R": 5.652209013893166,
+   "girdle_lift_R": 4.363665485495377,
+   "girdle_reach_R": 3.4265601166442736,
+   "forearm_twist_R": 53.45626460195633,
+   "elbow_bend_R": 145.24505187021,
+   "wrist_bend_R": 44.12545358562689,
+   "knee_bend_R": 62.15545910754639,
+   "leg_raise_R": 68.08534738268142,
+   "arm_raise_R": 93.5899431020477,
+   "on_ball_share_R": 15.335753176043557,
+   "heel_lift_R": 10.669034451615481,
+   "ball_pivot_R": 27.68080258571405,
+   "spine_twist": 38.64721267256245,
+   "spine_twist_range": 29.02653596537225,
+   "trunk_lean": 33.87912481166476
+  },
+  "Extended/Extended 2": {
+   "girdle_travel_L": 51.97381992720754,
+   "girdle_lift_L": 23.228938683941532,
+   "girdle_reach_L": 31.74705761993271,
+   "forearm_twist_L": 100.42311384010006,
+   "elbow_bend_L": 126.65826298752941,
+   "wrist_bend_L": 128.74144336362662,
+   "knee_bend_L": 84.58550664373396,
+   "leg_raise_L": 60.74423274199504,
+   "arm_raise_L": 87.51352677864838,
+   "on_ball_share_L": 22.427440633245382,
+   "heel_lift_L": 19.095745687571718,
+   "ball_pivot_L": 58.94999991780148,
+   "girdle_travel_R": 46.54512935433324,
+   "girdle_lift_R": 19.89287771455721,
+   "girdle_reach_R": 37.160078872785746,
+   "forearm_twist_R": 84.45712222104578,
+   "elbow_bend_R": 140.61035870700616,
+   "wrist_bend_R": 151.44663141014982,
+   "knee_bend_R": 76.54934512291791,
+   "leg_raise_R": 78.34359483674524,
+   "arm_raise_R": 90.98182853728916,
+   "on_ball_share_R": 7.339449541284404,
+   "heel_lift_R": 13.322092035246254,
+   "ball_pivot_R": 36.27012210474307,
+   "spine_twist": 179.80502649060742,
+   "spine_twist_range": 67.75855659280364,
+   "trunk_lean": 64.24040850263864
+  },
+  "Extended/Extended 3": {
+   "girdle_travel_L": 6.560258648400297,
+   "girdle_lift_L": 7.9409388957017875,
+   "girdle_reach_L": 7.212414607488974,
+   "forearm_twist_L": 45.99734268790405,
+   "elbow_bend_L": 125.64882933009322,
+   "wrist_bend_L": 81.22076421328892,
+   "knee_bend_L": 135.32671561038106,
+   "leg_raise_L": 140.777438794483,
+   "arm_raise_L": 114.61207691443137,
+   "on_ball_share_L": 22.579185520361992,
+   "heel_lift_L": 22.29519078161232,
+   "ball_pivot_L": 84.99823884529705,
+   "girdle_travel_R": 6.199240769933133,
+   "girdle_lift_R": 4.4379053313439165,
+   "girdle_reach_R": 3.8353458910622145,
+   "forearm_twist_R": 51.72728357105458,
+   "elbow_bend_R": 151.94100050227533,
+   "wrist_bend_R": 61.41270335606419,
+   "knee_bend_R": 141.96370604953083,
+   "leg_raise_R": 137.23043959622535,
+   "arm_raise_R": 135.63519427405552,
+   "on_ball_share_R": 29.474130619168786,
+   "heel_lift_R": 23.447141035110562,
+   "ball_pivot_R": 90.0,
+   "spine_twist": 131.59130799477555,
+   "spine_twist_range": 46.488280627665944,
+   "trunk_lean": 153.44224876108746
+  },
+  "Extended/Form 1": {
+   "girdle_travel_L": 16.93415098621897,
+   "girdle_lift_L": 15.314834219975292,
+   "girdle_reach_L": 13.373093728340292,
+   "forearm_twist_L": 109.93909092759688,
+   "elbow_bend_L": 126.6753931019678,
+   "wrist_bend_L": 151.248337358166,
+   "knee_bend_L": 125.43113754086659,
+   "leg_raise_L": 119.81912626970394,
+   "arm_raise_L": 94.75374586491535,
+   "on_ball_share_L": 10.739614994934144,
+   "heel_lift_L": 18.513386222289217,
+   "ball_pivot_L": 53.49065069291709,
+   "girdle_travel_R": 9.844337154065705,
+   "girdle_lift_R": 10.589188663550976,
+   "girdle_reach_R": 8.40650232020052,
+   "forearm_twist_R": 97.87409579829946,
+   "elbow_bend_R": 134.7824041750444,
+   "wrist_bend_R": 48.621975437015976,
+   "knee_bend_R": 128.97653847485847,
+   "leg_raise_R": 149.10357599651195,
+   "arm_raise_R": 90.93231649599574,
+   "on_ball_share_R": 8.4,
+   "heel_lift_R": 20.00535915856613,
+   "ball_pivot_R": 61.23317349743875,
+   "spine_twist": 36.58992909109395,
+   "spine_twist_range": 48.90990482681495,
+   "trunk_lean": 22.861233963395883
+  },
+  "Kicks/G10-  roundhouse leading left": {
+   "girdle_travel_L": 7.7956188884398,
+   "girdle_lift_L": 7.3963455489474175,
+   "girdle_reach_L": 3.532429708552317,
+   "forearm_twist_L": 26.44796265221997,
+   "elbow_bend_L": 94.89625776194765,
+   "wrist_bend_L": 38.706016083018184,
+   "knee_bend_L": 116.44419319701724,
+   "leg_raise_L": 87.81134351702845,
+   "arm_raise_L": 87.89431665506577,
+   "on_ball_share_L": 8.849557522123893,
+   "heel_lift_L": 16.4390053885278,
+   "ball_pivot_L": 45.39435258711713,
+   "girdle_travel_R": 4.058839373602571,
+   "girdle_lift_R": 3.810958976137344,
+   "girdle_reach_R": 3.385800734780943,
+   "forearm_twist_R": 25.260376106496494,
+   "elbow_bend_R": 130.0082795301239,
+   "wrist_bend_R": 30.06909161337532,
+   "knee_bend_R": 61.27369534607609,
+   "leg_raise_R": 61.12341752395747,
+   "arm_raise_R": 69.63522658838404,
+   "on_ball_share_R": 13.793103448275861,
+   "heel_lift_R": 11.400186906401697,
+   "ball_pivot_R": 29.97105241827,
+   "spine_twist": 17.220728861928457,
+   "spine_twist_range": 15.027561787954019,
+   "trunk_lean": 56.59089716054784
+  },
+  "Kicks/G13-  cresent right": {
+   "girdle_travel_L": 4.332771273157429,
+   "girdle_lift_L": 4.554121541920389,
+   "girdle_reach_L": 4.92058902924052,
+   "forearm_twist_L": 10.742128856029453,
+   "elbow_bend_L": 113.56233831070294,
+   "wrist_bend_L": 44.6526041706739,
+   "knee_bend_L": 54.97637704454022,
+   "leg_raise_L": 38.64614264475385,
+   "arm_raise_L": 58.257039846302405,
+   "on_ball_share_L": 8.053691275167786,
+   "heel_lift_L": 5.79546088395169,
+   "ball_pivot_L": 15.158625944666065,
+   "girdle_travel_R": 4.352767728620624,
+   "girdle_lift_R": 3.3386497737593124,
+   "girdle_reach_R": 3.778293448889979,
+   "forearm_twist_R": 53.88280872902003,
+   "elbow_bend_R": 127.69606925077782,
+   "wrist_bend_R": 56.2500024190725,
+   "knee_bend_R": 92.13184114822255,
+   "leg_raise_R": 125.5086875087029,
+   "arm_raise_R": 81.22721874205457,
+   "on_ball_share_R": 13.91304347826087,
+   "heel_lift_R": 16.203725775651815,
+   "ball_pivot_R": 46.047074487108006,
+   "spine_twist": 40.70883408526502,
+   "spine_twist_range": 42.96611939602494,
+   "trunk_lean": 18.425200267296436
+  },
+  "Kicks/G14-  roundhouse body left": {
+   "girdle_travel_L": 6.667899206047911,
+   "girdle_lift_L": 9.225360355541946,
+   "girdle_reach_L": 5.136014677575876,
+   "forearm_twist_L": 20.517027081040446,
+   "elbow_bend_L": 107.26205570706728,
+   "wrist_bend_L": 16.59601755095908,
+   "knee_bend_L": 113.69584118822,
+   "leg_raise_L": 91.23984576337556,
+   "arm_raise_L": 84.94475410350913,
+   "on_ball_share_L": 15.254237288135593,
+   "heel_lift_L": 21.875365134431593,
+   "ball_pivot_L": 71.35009545448962,
+   "girdle_travel_R": 3.0779703626679265,
+   "girdle_lift_R": 3.1792764908415534,
+   "girdle_reach_R": 4.938066972076819,
+   "forearm_twist_R": 16.75383522530239,
+   "elbow_bend_R": 101.50896687859803,
+   "wrist_bend_R": 38.85077511228744,
+   "knee_bend_R": 48.211211275425995,
+   "leg_raise_R": 42.695457860236345,
+   "arm_raise_R": 48.63944364581828,
+   "on_ball_share_R": 3.1645569620253164,
+   "heel_lift_R": 5.136500254180799,
+   "ball_pivot_R": 13.368476477714701,
+   "spine_twist": 27.91003469310846,
+   "spine_twist_range": 39.48106126245994,
+   "trunk_lean": 31.936239936214196
+  },
+  "Kicks/G15-  roundhouse body right": {
+   "girdle_travel_L": 3.99196907567635,
+   "girdle_lift_L": 2.803897091041798,
+   "girdle_reach_L": 4.557102427405041,
+   "forearm_twist_L": 11.051163777716173,
+   "elbow_bend_L": 92.75939892916332,
+   "wrist_bend_L": 12.129218121516955,
+   "knee_bend_L": 55.00966738655487,
+   "leg_raise_L": 36.87385198910811,
+   "arm_raise_L": 40.563926575004615,
+   "on_ball_share_L": 3.468208092485549,
+   "heel_lift_L": 4.787086170803999,
+   "ball_pivot_L": 12.446845962370533,
+   "girdle_travel_R": 3.365790832187801,
+   "girdle_lift_R": 2.0749109919612563,
+   "girdle_reach_R": 3.9002127152513695,
+   "forearm_twist_R": 56.318991570328016,
+   "elbow_bend_R": 127.93643726804892,
+   "wrist_bend_R": 51.5124363616845,
+   "knee_bend_R": 113.65187526053263,
+   "leg_raise_R": 101.77672395444087,
+   "arm_raise_R": 64.71867200870128,
+   "on_ball_share_R": 13.076923076923077,
+   "heel_lift_R": 20.972005085657177,
+   "ball_pivot_R": 65.48716181874181,
+   "spine_twist": 20.03379790355304,
+   "spine_twist_range": 24.063703277572596,
+   "trunk_lean": 28.54521152274836
+  },
+  "Kicks/G16-  double kick": {
+   "girdle_travel_L": 3.084847191809389,
+   "girdle_lift_L": 2.323431048808938,
+   "girdle_reach_L": 4.886069495412833,
+   "forearm_twist_L": 11.752893250820318,
+   "elbow_bend_L": 111.31046592248475,
+   "wrist_bend_L": 17.33439856627789,
+   "knee_bend_L": 73.26350503776486,
+   "leg_raise_L": 63.853341682374015,
+   "arm_raise_L": 42.13154719707634,
+   "on_ball_share_L": 7.522123893805309,
+   "heel_lift_L": 14.697028003268978,
+   "ball_pivot_L": 40.99331983146167,
+   "girdle_travel_R": 5.208150270365582,
+   "girdle_lift_R": 3.700159423023324,
+   "girdle_reach_R": 4.835085648671192,
+   "forearm_twist_R": 43.13193485126451,
+   "elbow_bend_R": 119.17230735530374,
+   "wrist_bend_R": 25.452213291074152,
+   "knee_bend_R": 138.70435343797908,
+   "leg_raise_R": 92.44028566095115,
+   "arm_raise_R": 39.309787730174385,
+   "on_ball_share_R": 7.865168539325842,
+   "heel_lift_R": 19.593529434328236,
+   "ball_pivot_R": 60.01331137512571,
+   "spine_twist": 15.009026247914889,
+   "spine_twist_range": 11.469717269950863,
+   "trunk_lean": 61.90008516466879
+  },
+  "Kicks/G17-  push kick left": {
+   "girdle_travel_L": 3.249568058368599,
+   "girdle_lift_L": 4.216415098666214,
+   "girdle_reach_L": 2.44647086827522,
+   "forearm_twist_L": 17.015999904096986,
+   "elbow_bend_L": 107.32547401351086,
+   "wrist_bend_L": 17.697387262170928,
+   "knee_bend_L": 106.39154809734916,
+   "leg_raise_L": 126.40147519549362,
+   "arm_raise_L": 54.33080805475813,
+   "on_ball_share_L": 1.4705882352941178,
+   "heel_lift_L": 7.6921108610921,
+   "ball_pivot_L": 20.04635207730166,
+   "girdle_travel_R": 2.0577406030801058,
+   "girdle_lift_R": 2.356266947232719,
+   "girdle_reach_R": 1.2507654865909807,
+   "forearm_twist_R": 16.351203913300193,
+   "elbow_bend_R": 120.42601589821626,
+   "wrist_bend_R": 42.7407488446227,
+   "knee_bend_R": 56.20445188749768,
+   "leg_raise_R": 31.648480651386972,
+   "arm_raise_R": 53.656723025191226,
+   "on_ball_share_R": 16.07843137254902,
+   "heel_lift_R": 8.11542400833925,
+   "ball_pivot_R": 21.21306212354893,
+   "spine_twist": 12.690736563008072,
+   "spine_twist_range": 6.035737719202976,
+   "trunk_lean": 27.201245445048706
+  },
+  "Kicks/G18-  push kick right": {
+   "girdle_travel_L": 4.755377472671504,
+   "girdle_lift_L": 4.40514248553522,
+   "girdle_reach_L": 3.1507076263249605,
+   "forearm_twist_L": 12.895739849849958,
+   "elbow_bend_L": 115.51282860179431,
+   "wrist_bend_L": 24.906264317883988,
+   "knee_bend_L": 60.68798613417999,
+   "leg_raise_L": 31.628430631078402,
+   "arm_raise_L": 81.18030900283493,
+   "on_ball_share_L": 3.0120481927710845,
+   "heel_lift_L": 12.82208727959109,
+   "ball_pivot_L": 33.140800596695044,
+   "girdle_travel_R": 6.76880859720817,
+   "girdle_lift_R": 4.9966203992695535,
+   "girdle_reach_R": 4.1702344993674565,
+   "forearm_twist_R": 19.870629768887884,
+   "elbow_bend_R": 123.51720925240228,
+   "wrist_bend_R": 48.78322254294164,
+   "knee_bend_R": 110.54759526389685,
+   "leg_raise_R": 127.14954483415009,
+   "arm_raise_R": 85.7693765023831,
+   "on_ball_share_R": 2.6315789473684212,
+   "heel_lift_R": 7.769682435499281,
+   "ball_pivot_R": 19.831664432391506,
+   "spine_twist": 12.992580974158546,
+   "spine_twist_range": 19.316892773912564,
+   "trunk_lean": 18.91450648169969
+  },
+  "Kicks/G19-  reverse spin cresent left t2": {
+   "girdle_travel_L": 19.621516313516594,
+   "girdle_lift_L": 16.06345610675764,
+   "girdle_reach_L": 13.970775144283657,
+   "forearm_twist_L": 19.169813027881496,
+   "elbow_bend_L": 114.60933117838502,
+   "wrist_bend_L": 52.390856745556086,
+   "knee_bend_L": 76.76378574209963,
+   "leg_raise_L": 124.96731305470935,
+   "arm_raise_L": 81.6453970739886,
+   "on_ball_share_L": 2.7027027027027026,
+   "heel_lift_L": 9.749869525001609,
+   "ball_pivot_L": 24.723804043734045,
+   "girdle_travel_R": 17.107523945623434,
+   "girdle_lift_R": 17.242074926290265,
+   "girdle_reach_R": 14.21043930879931,
+   "forearm_twist_R": 42.87022844261787,
+   "elbow_bend_R": 109.02740689051629,
+   "wrist_bend_R": 55.94373332159454,
+   "knee_bend_R": 68.82980385126696,
+   "leg_raise_R": 41.795751191816414,
+   "arm_raise_R": 82.87054176579214,
+   "on_ball_share_R": 12.727272727272727,
+   "heel_lift_R": 14.477439223271258,
+   "ball_pivot_R": 38.06871177293191,
+   "spine_twist": 50.84579928555763,
+   "spine_twist_range": 76.85908844872418,
+   "trunk_lean": 31.01455030395058
+  },
+  "Kicks/G19-  reverse spin cresent left": {
+   "girdle_travel_L": 5.119780247705394,
+   "girdle_lift_L": 6.689998159249277,
+   "girdle_reach_L": 4.73665532817102,
+   "forearm_twist_L": 24.969939355072228,
+   "elbow_bend_L": 114.17853748705397,
+   "wrist_bend_L": 49.83684752430781,
+   "knee_bend_L": 68.12124685695902,
+   "leg_raise_L": 124.79535621216512,
+   "arm_raise_L": 78.45084246709277,
+   "on_ball_share_L": 11.643835616438356,
+   "heel_lift_L": 13.497196364265065,
+   "ball_pivot_L": 35.361937081960825,
+   "girdle_travel_R": 6.16501021624652,
+   "girdle_lift_R": 5.849815574542111,
+   "girdle_reach_R": 3.4944691894423845,
+   "forearm_twist_R": 30.649084260604543,
+   "elbow_bend_R": 105.13801713935506,
+   "wrist_bend_R": 59.76463335085347,
+   "knee_bend_R": 64.21049227407399,
+   "leg_raise_R": 45.97614115256604,
+   "arm_raise_R": 80.59158767751485,
+   "on_ball_share_R": 11.299435028248588,
+   "heel_lift_R": 9.963361276563944,
+   "ball_pivot_R": 26.027359867045792,
+   "spine_twist": 43.368080314619725,
+   "spine_twist_range": 45.82006357112506,
+   "trunk_lean": 35.31552725449678
+  },
+  "Kicks/G2 - Sidekick leading left": {
+   "girdle_travel_L": 6.516752232427505,
+   "girdle_lift_L": 6.9124474164775265,
+   "girdle_reach_L": 6.001119485879369,
+   "forearm_twist_L": 34.76133702010108,
+   "elbow_bend_L": 111.58174737593932,
+   "wrist_bend_L": 36.198107223572904,
+   "knee_bend_L": 105.65629189357563,
+   "leg_raise_L": 81.03798835109937,
+   "arm_raise_L": 60.20809704309489,
+   "on_ball_share_L": 6.956521739130435,
+   "heel_lift_L": 13.298321768652379,
+   "ball_pivot_L": 36.4976894965363,
+   "girdle_travel_R": 4.67665303527195,
+   "girdle_lift_R": 5.273589754985971,
+   "girdle_reach_R": 4.640818814915112,
+   "forearm_twist_R": 46.8879572597607,
+   "elbow_bend_R": 130.443936316144,
+   "wrist_bend_R": 15.126994124651075,
+   "knee_bend_R": 66.5659034999204,
+   "leg_raise_R": 59.07848620721233,
+   "arm_raise_R": 65.60003961919972,
+   "on_ball_share_R": 12.751677852348994,
+   "heel_lift_R": 13.639451203541231,
+   "ball_pivot_R": 37.69871508232277,
+   "spine_twist": 14.57319422892506,
+   "spine_twist_range": 15.749437026968177,
+   "trunk_lean": 59.463947933022
+  },
+  "Kicks/G20 -  reverse spin cresent right": {
+   "girdle_travel_L": 5.914279418828503,
+   "girdle_lift_L": 5.568397249323665,
+   "girdle_reach_L": 6.1406121977157655,
+   "forearm_twist_L": 20.995477856088286,
+   "elbow_bend_L": 105.41534331022508,
+   "wrist_bend_L": 18.480690431660914,
+   "knee_bend_L": 77.34039714202127,
+   "leg_raise_L": 49.790511520978434,
+   "arm_raise_L": 67.19910301711559,
+   "on_ball_share_L": 19.10828025477707,
+   "heel_lift_L": 17.8332907414341,
+   "ball_pivot_L": 50.311712221714004,
+   "girdle_travel_R": 3.979187318940738,
+   "girdle_lift_R": 2.482030885922594,
+   "girdle_reach_R": 4.635382874439826,
+   "forearm_twist_R": 45.97976411863091,
+   "elbow_bend_R": 128.19188634300738,
+   "wrist_bend_R": 44.383843057023064,
+   "knee_bend_R": 84.39411108281186,
+   "leg_raise_R": 121.91787947710878,
+   "arm_raise_R": 71.42636856613902,
+   "on_ball_share_R": 6.2015503875969,
+   "heel_lift_R": 19.43691768563655,
+   "ball_pivot_R": 58.21484233219674,
+   "spine_twist": 48.50037559831791,
+   "spine_twist_range": 57.83674656283631,
+   "trunk_lean": 27.888939626536853
+  },
+  "Kicks/G3 - front kick": {
+   "girdle_travel_L": 3.073558955341429,
+   "girdle_lift_L": 3.1892594822080316,
+   "girdle_reach_L": 3.6693505765775454,
+   "forearm_twist_L": 8.307986835834708,
+   "elbow_bend_L": 106.17757876122016,
+   "wrist_bend_L": 11.991267937076561,
+   "knee_bend_L": 63.911610026183396,
+   "leg_raise_L": 38.940049099834084,
+   "arm_raise_L": 63.78746450782924,
+   "on_ball_share_L": 4.958677685950414,
+   "heel_lift_L": 6.809594837690316,
+   "ball_pivot_L": 17.884393126262133,
+   "girdle_travel_R": 1.764655164695285,
+   "girdle_lift_R": 1.8500244755688031,
+   "girdle_reach_R": 1.74832199353188,
+   "forearm_twist_R": 15.377594057444071,
+   "elbow_bend_R": 111.06727703708644,
+   "wrist_bend_R": 31.421469069037844,
+   "knee_bend_R": 111.49124736943665,
+   "leg_raise_R": 97.83011770860244,
+   "arm_raise_R": 51.81918015730977,
+   "on_ball_share_R": 9.090909090909092,
+   "heel_lift_R": 17.547364319773724,
+   "ball_pivot_R": 50.2344887609369,
+   "spine_twist": 10.03985880256485,
+   "spine_twist_range": 11.425626134629194,
+   "trunk_lean": 25.10277227539984
+  },
+  "Kicks/G3 - Sidekick leading right": {
+   "girdle_travel_L": 9.423909625702374,
+   "girdle_lift_L": 7.326981912477356,
+   "girdle_reach_L": 9.696585726159057,
+   "forearm_twist_L": 8.62254133315368,
+   "elbow_bend_L": 106.52964769217765,
+   "wrist_bend_L": 27.724770907193722,
+   "knee_bend_L": 72.98414347052216,
+   "leg_raise_L": 62.7368857908329,
+   "arm_raise_L": 53.789433600764575,
+   "on_ball_share_L": 18.0,
+   "heel_lift_L": 11.561960587926091,
+   "ball_pivot_L": 31.85558569054281,
+   "girdle_travel_R": 7.440042063410409,
+   "girdle_lift_R": 5.682964177509319,
+   "girdle_reach_R": 9.465461430421264,
+   "forearm_twist_R": 71.03558366157154,
+   "elbow_bend_R": 117.43291772088995,
+   "wrist_bend_R": 56.41189839296931,
+   "knee_bend_R": 115.44426716290572,
+   "leg_raise_R": 82.95237426223807,
+   "arm_raise_R": 62.6672110311096,
+   "on_ball_share_R": 11.267605633802816,
+   "heel_lift_R": 10.119461461219034,
+   "ball_pivot_R": 26.465096991621834,
+   "spine_twist": 16.866015752045147,
+   "spine_twist_range": 21.558007805423255,
+   "trunk_lean": 63.04145758630211
+  },
+  "Kicks/G4 -spinning back kick": {
+   "girdle_travel_L": 4.309424713194206,
+   "girdle_lift_L": 6.0061162431597115,
+   "girdle_reach_L": 4.48004865670557,
+   "forearm_twist_L": 25.278694446717758,
+   "elbow_bend_L": 115.2024238247739,
+   "wrist_bend_L": 33.0861808301613,
+   "knee_bend_L": 131.54974394276906,
+   "leg_raise_L": 114.2662712669428,
+   "arm_raise_L": 52.84933319359319,
+   "on_ball_share_L": 5.2631578947368425,
+   "heel_lift_L": 13.631958864113708,
+   "ball_pivot_L": 37.28908299622025,
+   "girdle_travel_R": 3.8779482648021255,
+   "girdle_lift_R": 4.099659488680237,
+   "girdle_reach_R": 4.020697172644216,
+   "forearm_twist_R": 26.539033627925452,
+   "elbow_bend_R": 110.60629390962394,
+   "wrist_bend_R": 50.51710704488439,
+   "knee_bend_R": 58.425711367855875,
+   "leg_raise_R": 49.94481573961278,
+   "arm_raise_R": 74.16911981981684,
+   "on_ball_share_R": 11.949685534591195,
+   "heel_lift_R": 12.632538429951108,
+   "ball_pivot_R": 32.65807458189977,
+   "spine_twist": 23.99724652956416,
+   "spine_twist_range": 33.23383169846665,
+   "trunk_lean": 48.306249942632135
+  },
+  "Kicks/G5 -  back kick": {
+   "girdle_travel_L": 7.728807222316247,
+   "girdle_lift_L": 8.090076571886442,
+   "girdle_reach_L": 8.409196000796022,
+   "forearm_twist_L": 16.1066039173335,
+   "elbow_bend_L": 107.04268369130482,
+   "wrist_bend_L": 20.62791749160533,
+   "knee_bend_L": 73.81327379424835,
+   "leg_raise_L": 73.47405244911967,
+   "arm_raise_L": 69.40830038339953,
+   "on_ball_share_L": 19.834710743801654,
+   "heel_lift_L": 15.170195815572798,
+   "ball_pivot_L": 42.923609161196474,
+   "girdle_travel_R": 7.177479732365524,
+   "girdle_lift_R": 7.6437283360646795,
+   "girdle_reach_R": 6.861646661209118,
+   "forearm_twist_R": 62.78471580605644,
+   "elbow_bend_R": 122.87705660263201,
+   "wrist_bend_R": 48.39019638262618,
+   "knee_bend_R": 121.96052717828634,
+   "leg_raise_R": 91.8949018859148,
+   "arm_raise_R": 56.62640731404273,
+   "on_ball_share_R": 14.117647058823529,
+   "heel_lift_R": 18.065365415069866,
+   "ball_pivot_R": 51.46758845240818,
+   "spine_twist": 28.583485159383283,
+   "spine_twist_range": 45.42366164322286,
+   "trunk_lean": 69.21717119985507
+  },
+  "Kicks/G6 -  axe kick": {
+   "girdle_travel_L": 6.215292391344359,
+   "girdle_lift_L": 5.953057521992295,
+   "girdle_reach_L": 8.844254653743757,
+   "forearm_twist_L": 12.229136771902944,
+   "elbow_bend_L": 113.15843507413423,
+   "wrist_bend_L": 46.33872515975075,
+   "knee_bend_L": 59.936965853802064,
+   "leg_raise_L": 36.71419290216448,
+   "arm_raise_L": 64.06431256545737,
+   "on_ball_share_L": 25.0,
+   "heel_lift_L": 9.519485783542507,
+   "ball_pivot_L": 26.298897960043224,
+   "girdle_travel_R": 2.9354539731368705,
+   "girdle_lift_R": 2.5300933297511694,
+   "girdle_reach_R": 3.6246666111040455,
+   "forearm_twist_R": 38.30875938830437,
+   "elbow_bend_R": 117.75894997073134,
+   "wrist_bend_R": 57.72835588378674,
+   "knee_bend_R": 62.28567666407269,
+   "leg_raise_R": 146.56827807849493,
+   "arm_raise_R": 59.00637990014451,
+   "on_ball_share_R": 1.5267175572519085,
+   "heel_lift_R": 7.162423639395076,
+   "ball_pivot_R": 18.766230002636355,
+   "spine_twist": 23.847426958207077,
+   "spine_twist_range": 29.39999645218024,
+   "trunk_lean": 23.02498262610506
+  },
+  "Kicks/G7 -  capoera": {
+   "girdle_travel_L": 4.6431143462308215,
+   "girdle_lift_L": 6.022162726516513,
+   "girdle_reach_L": 4.521685475747165,
+   "forearm_twist_L": 55.39035257333875,
+   "elbow_bend_L": 104.60933317683939,
+   "wrist_bend_L": 38.873946529046705,
+   "knee_bend_L": 56.144595524706276,
+   "leg_raise_L": 102.00579483882476,
+   "arm_raise_L": 53.63433366509193,
+   "on_ball_share_L": 4.25531914893617,
+   "heel_lift_L": 14.24719001911203,
+   "ball_pivot_L": 41.39393112098948,
+   "girdle_travel_R": 4.25147277426641,
+   "girdle_lift_R": 4.126505378962709,
+   "girdle_reach_R": 5.325853688451075,
+   "forearm_twist_R": 46.598426765497706,
+   "elbow_bend_R": 118.92060122401043,
+   "wrist_bend_R": 59.15038077841589,
+   "knee_bend_R": 57.65245882172956,
+   "leg_raise_R": 121.76354452262318,
+   "arm_raise_R": 88.40981835248331,
+   "on_ball_share_R": 22.535211267605632,
+   "heel_lift_R": 8.715171631720912,
+   "ball_pivot_R": 21.74052804492909,
+   "spine_twist": 23.83727486777744,
+   "spine_twist_range": 30.460510259873303,
+   "trunk_lean": 125.73870095919226
+  },
+  "Kicks/G8 -  roundhouse left": {
+   "girdle_travel_L": 16.433361928952813,
+   "girdle_lift_L": 17.3154057641984,
+   "girdle_reach_L": 13.478066643873813,
+   "forearm_twist_L": 21.517436682824638,
+   "elbow_bend_L": 136.0529013229368,
+   "wrist_bend_L": 28.505543491596217,
+   "knee_bend_L": 109.95261748529704,
+   "leg_raise_L": 92.08967156028689,
+   "arm_raise_L": 87.32950099184073,
+   "on_ball_share_L": 23.0,
+   "heel_lift_L": 20.427275741546854,
+   "ball_pivot_L": 70.44903169807347,
+   "girdle_travel_R": 14.217997702182064,
+   "girdle_lift_R": 12.55634055739974,
+   "girdle_reach_R": 11.927992434257384,
+   "forearm_twist_R": 30.873359036591175,
+   "elbow_bend_R": 96.4325790421478,
+   "wrist_bend_R": 36.369377632105554,
+   "knee_bend_R": 51.689980298969814,
+   "leg_raise_R": 53.02151201728546,
+   "arm_raise_R": 52.50463403675016,
+   "on_ball_share_R": 10.06711409395973,
+   "heel_lift_R": 7.231676125024144,
+   "ball_pivot_R": 19.037190094005847,
+   "spine_twist": 47.25113960264064,
+   "spine_twist_range": 61.41828618518845,
+   "trunk_lean": 47.96710372958432
+  },
+  "Kicks/G9 -  roundhouse right": {
+   "girdle_travel_L": 4.7818239604286426,
+   "girdle_lift_L": 3.7405618207317857,
+   "girdle_reach_L": 5.754853115151335,
+   "forearm_twist_L": 7.991092655331997,
+   "elbow_bend_L": 91.23248964963946,
+   "wrist_bend_L": 13.579705268191189,
+   "knee_bend_L": 56.57012314018724,
+   "leg_raise_L": 44.224477668213744,
+   "arm_raise_L": 56.983991622755,
+   "on_ball_share_L": 5.660377358490566,
+   "heel_lift_L": 7.156882451798011,
+   "ball_pivot_L": 18.494742487087915,
+   "girdle_travel_R": 2.4090926216750663,
+   "girdle_lift_R": 2.7013477641119175,
+   "girdle_reach_R": 3.2008754042523146,
+   "forearm_twist_R": 59.68736984737364,
+   "elbow_bend_R": 127.87064888596336,
+   "wrist_bend_R": 43.91239266465752,
+   "knee_bend_R": 110.31177615261299,
+   "leg_raise_R": 106.98003036604828,
+   "arm_raise_R": 68.41661155742705,
+   "on_ball_share_R": 25.0,
+   "heel_lift_R": 22.199274612012065,
+   "ball_pivot_R": 72.02909022139363,
+   "spine_twist": 18.802923266301985,
+   "spine_twist_range": 29.350650490660787,
+   "trunk_lean": 39.94231105864176
+  },
+  "Punches/E1 -  Jab left": {
+   "girdle_travel_L": 3.279684967763424,
+   "girdle_lift_L": 3.4421750887669265,
+   "girdle_reach_L": 1.2814658370086491,
+   "forearm_twist_L": 8.160706483392618,
+   "elbow_bend_L": 128.16064505774375,
+   "wrist_bend_L": 21.758269403012836,
+   "knee_bend_L": 54.335677979636344,
+   "leg_raise_L": 42.5056673937692,
+   "arm_raise_L": 86.01865791652105,
+   "on_ball_share_L": 5.0761421319796955,
+   "heel_lift_L": 5.865051778925941,
+   "ball_pivot_L": 15.361622340872408,
+   "girdle_travel_R": 0.720638122384711,
+   "girdle_lift_R": 0.7436485827050364,
+   "girdle_reach_R": 0.7529515246346555,
+   "forearm_twist_R": 12.262077385268281,
+   "elbow_bend_R": 128.55777957684498,
+   "wrist_bend_R": 10.081004898875626,
+   "knee_bend_R": 32.81997420726005,
+   "leg_raise_R": 31.476516978653564,
+   "arm_raise_R": 33.025576561655775,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 3.020284811481045,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 6.815354007891358,
+   "spine_twist_range": 7.5819288432262,
+   "trunk_lean": 11.15759212245773
+  },
+  "Punches/E10 - body hook right": {
+   "girdle_travel_L": 1.250522707410094,
+   "girdle_lift_L": 1.9462108621952374,
+   "girdle_reach_L": 1.881202662942849,
+   "forearm_twist_L": 10.746684052770512,
+   "elbow_bend_L": 94.96644478585871,
+   "wrist_bend_L": 80.09743715144278,
+   "knee_bend_L": 53.06459343547532,
+   "leg_raise_L": 30.08824687890262,
+   "arm_raise_L": 26.72316976918825,
+   "on_ball_share_L": 1.4705882352941178,
+   "heel_lift_L": 5.385231260864075,
+   "ball_pivot_L": 14.082599254580636,
+   "girdle_travel_R": 2.0231242868112673,
+   "girdle_lift_R": 2.427922250442556,
+   "girdle_reach_R": 1.4458364503533656,
+   "forearm_twist_R": 33.53869479820203,
+   "elbow_bend_R": 123.48017596672248,
+   "wrist_bend_R": 33.372939492275115,
+   "knee_bend_R": 46.11985516289228,
+   "leg_raise_R": 26.792774519472555,
+   "arm_raise_R": 44.14706088906623,
+   "on_ball_share_R": 33.57664233576642,
+   "heel_lift_R": 7.63429942772105,
+   "ball_pivot_R": 19.059169896369095,
+   "spine_twist": 16.45820981034965,
+   "spine_twist_range": 8.851091769397733,
+   "trunk_lean": 6.95279661514318
+  },
+  "Punches/E11 - backfist left": {
+   "girdle_travel_L": 5.551060616335187,
+   "girdle_lift_L": 6.837741978890897,
+   "girdle_reach_L": 2.448004660215871,
+   "forearm_twist_L": 82.38016250382472,
+   "elbow_bend_L": 116.68427434634319,
+   "wrist_bend_L": 84.59894845602054,
+   "knee_bend_L": 66.17132347156875,
+   "leg_raise_L": 53.51377058095745,
+   "arm_raise_L": 81.03785174731597,
+   "on_ball_share_L": 5.172413793103448,
+   "heel_lift_L": 6.514371340690376,
+   "ball_pivot_L": 16.91489820061775,
+   "girdle_travel_R": 1.5051096286416819,
+   "girdle_lift_R": 1.2398349016059327,
+   "girdle_reach_R": 1.6838054282058779,
+   "forearm_twist_R": 12.113153266840044,
+   "elbow_bend_R": 135.59118053504395,
+   "wrist_bend_R": 21.732219061518407,
+   "knee_bend_R": 57.07668411998124,
+   "leg_raise_R": 35.44886279237918,
+   "arm_raise_R": 48.907928136807726,
+   "on_ball_share_R": 3.3333333333333335,
+   "heel_lift_R": 4.671638725741762,
+   "ball_pivot_R": 11.592092481736326,
+   "spine_twist": 7.386225523621277,
+   "spine_twist_range": 7.044492708218705,
+   "trunk_lean": 6.733156087568965
+  },
+  "Punches/E11 - body hook right t2": {
+   "girdle_travel_L": 5.90119827390278,
+   "girdle_lift_L": 6.738124294250192,
+   "girdle_reach_L": 6.798545064110509,
+   "forearm_twist_L": 17.978672153382057,
+   "elbow_bend_L": 118.02381104636609,
+   "wrist_bend_L": 18.410067983190274,
+   "knee_bend_L": 43.04445320606732,
+   "leg_raise_L": 43.330033660549304,
+   "arm_raise_L": 58.58967005888203,
+   "on_ball_share_L": 3.401360544217687,
+   "heel_lift_L": 4.797505300296452,
+   "ball_pivot_L": 12.585258563275138,
+   "girdle_travel_R": 5.276047366699393,
+   "girdle_lift_R": 5.499641081345858,
+   "girdle_reach_R": 4.200889101217086,
+   "forearm_twist_R": 59.083999408123915,
+   "elbow_bend_R": 140.4284297882737,
+   "wrist_bend_R": 65.9248424349905,
+   "knee_bend_R": 58.65129202557388,
+   "leg_raise_R": 55.62335988348051,
+   "arm_raise_R": 55.9160232441318,
+   "on_ball_share_R": 6.521739130434782,
+   "heel_lift_R": 4.827251199196764,
+   "ball_pivot_R": 12.159537209490471,
+   "spine_twist": 26.234815907195305,
+   "spine_twist_range": 21.579419429828235,
+   "trunk_lean": 14.658451685324662
+  },
+  "Punches/E12 - backfist right": {
+   "girdle_travel_L": 2.4491876261668413,
+   "girdle_lift_L": 1.96684357490325,
+   "girdle_reach_L": 1.1590276168536213,
+   "forearm_twist_L": 16.454270776041596,
+   "elbow_bend_L": 113.5061121934554,
+   "wrist_bend_L": 16.04796658705184,
+   "knee_bend_L": 50.63793992149109,
+   "leg_raise_L": 32.360432249712424,
+   "arm_raise_L": 78.61292285609719,
+   "on_ball_share_L": 7.482993197278912,
+   "heel_lift_L": 5.44890721629802,
+   "ball_pivot_L": 13.944826703605928,
+   "girdle_travel_R": 3.6986641360222356,
+   "girdle_lift_R": 3.6167097499352097,
+   "girdle_reach_R": 2.106635156529975,
+   "forearm_twist_R": 20.48063107181108,
+   "elbow_bend_R": 128.52644266893296,
+   "wrist_bend_R": 48.46194410476258,
+   "knee_bend_R": 60.93034173649955,
+   "leg_raise_R": 56.73559130301997,
+   "arm_raise_R": 69.76054689927544,
+   "on_ball_share_R": 6.569343065693431,
+   "heel_lift_R": 11.806151901127675,
+   "ball_pivot_R": 31.009614346240053,
+   "spine_twist": 21.915225315690083,
+   "spine_twist_range": 16.58468091870913,
+   "trunk_lean": 9.533102491582836
+  },
+  "Punches/E13 - body cross left": {
+   "girdle_travel_L": 1.7194748060352834,
+   "girdle_lift_L": 2.186838112811278,
+   "girdle_reach_L": 1.5119571005313672,
+   "forearm_twist_L": 12.978158372533315,
+   "elbow_bend_L": 122.69451296687426,
+   "wrist_bend_L": 10.776708330939261,
+   "knee_bend_L": 31.742904601567815,
+   "leg_raise_L": 17.984395226189445,
+   "arm_raise_L": 25.626979048914563,
+   "on_ball_share_L": 0.0,
+   "heel_lift_L": 1.7692647212576715,
+   "ball_pivot_L": 0.0,
+   "girdle_travel_R": 1.1380878770648408,
+   "girdle_lift_R": 0.9930019531834661,
+   "girdle_reach_R": 1.0086409556152813,
+   "forearm_twist_R": 22.954265000376232,
+   "elbow_bend_R": 131.0452661706719,
+   "wrist_bend_R": 29.22519100556898,
+   "knee_bend_R": 28.960920741297432,
+   "leg_raise_R": 34.06994663669657,
+   "arm_raise_R": 37.921831819125266,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 2.253133577656819,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 9.147948685299951,
+   "spine_twist_range": 8.605231197501787,
+   "trunk_lean": 11.399209210573284
+  },
+  "Punches/E14 - body cross left t2": {
+   "girdle_travel_L": 4.124735924971512,
+   "girdle_lift_L": 4.821966936056359,
+   "girdle_reach_L": 2.41833822738494,
+   "forearm_twist_L": 7.8029808249198,
+   "elbow_bend_L": 124.6857999778781,
+   "wrist_bend_L": 83.13211752043611,
+   "knee_bend_L": 48.26846192104904,
+   "leg_raise_L": 26.95504786132101,
+   "arm_raise_L": 80.39155875748186,
+   "on_ball_share_L": 12.977099236641221,
+   "heel_lift_L": 7.0330008083127415,
+   "ball_pivot_L": 18.82396891654464,
+   "girdle_travel_R": 2.15307198900803,
+   "girdle_lift_R": 2.287071722586334,
+   "girdle_reach_R": 2.1617269551735485,
+   "forearm_twist_R": 15.521690437421682,
+   "elbow_bend_R": 140.91906959711238,
+   "wrist_bend_R": 6.3630072189916405,
+   "knee_bend_R": 64.79440514621837,
+   "leg_raise_R": 79.92968087523809,
+   "arm_raise_R": 44.052240787913526,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 3.735913409736115,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 32.01600357440182,
+   "spine_twist_range": 29.409994881494427,
+   "trunk_lean": 33.98970898942185
+  },
+  "Punches/E14 - body cross right": {
+   "girdle_travel_L": 3.3744696603642956,
+   "girdle_lift_L": 3.556714455237628,
+   "girdle_reach_L": 1.4999977658077142,
+   "forearm_twist_L": 14.424979014113395,
+   "elbow_bend_L": 132.6551280976656,
+   "wrist_bend_L": 16.902503506943184,
+   "knee_bend_L": 49.92034658691121,
+   "leg_raise_L": 75.87982948990575,
+   "arm_raise_L": 36.18193333561831,
+   "on_ball_share_L": 0.0,
+   "heel_lift_L": 2.9021541983586214,
+   "ball_pivot_L": 0.0,
+   "girdle_travel_R": 5.625583479316792,
+   "girdle_lift_R": 3.139416248392996,
+   "girdle_reach_R": 3.9292854537404964,
+   "forearm_twist_R": 10.557139514045852,
+   "elbow_bend_R": 144.97844226614774,
+   "wrist_bend_R": 18.46949404406397,
+   "knee_bend_R": 37.91820498867599,
+   "leg_raise_R": 24.779294516308035,
+   "arm_raise_R": 72.6547780883658,
+   "on_ball_share_R": 20.408163265306122,
+   "heel_lift_R": 9.973097028787118,
+   "ball_pivot_R": 26.773747361894603,
+   "spine_twist": 27.51138080623646,
+   "spine_twist_range": 24.150709488395826,
+   "trunk_lean": 34.16755003993605
+  },
+  "Punches/E15 - body jab right": {
+   "girdle_travel_L": 1.8091874059857929,
+   "girdle_lift_L": 2.1918159372924615,
+   "girdle_reach_L": 1.088478221626231,
+   "forearm_twist_L": 16.87406577984868,
+   "elbow_bend_L": 119.75029162324856,
+   "wrist_bend_L": 12.122422937066439,
+   "knee_bend_L": 54.866568093253925,
+   "leg_raise_L": 33.77531276646973,
+   "arm_raise_L": 46.19493601734364,
+   "on_ball_share_L": 5.825242718446602,
+   "heel_lift_L": 7.283087107005438,
+   "ball_pivot_L": 19.13668497054188,
+   "girdle_travel_R": 4.2627984269797325,
+   "girdle_lift_R": 4.312108852129917,
+   "girdle_reach_R": 2.0448089519055683,
+   "forearm_twist_R": 5.679476560860718,
+   "elbow_bend_R": 147.54489950715836,
+   "wrist_bend_R": 22.108258541368045,
+   "knee_bend_R": 45.74206715461512,
+   "leg_raise_R": 63.296291944235286,
+   "arm_raise_R": 80.87605822625672,
+   "on_ball_share_R": 7.070707070707071,
+   "heel_lift_R": 7.410646573425301,
+   "ball_pivot_R": 19.173881010809552,
+   "spine_twist": 12.208959284262896,
+   "spine_twist_range": 13.962703010283054,
+   "trunk_lean": 24.972636681143584
+  },
+  "Punches/E16 - body jab left": {
+   "girdle_travel_L": 8.472479059062959,
+   "girdle_lift_L": 7.9469974405496,
+   "girdle_reach_L": 1.638644870491325,
+   "forearm_twist_L": 19.53799551729359,
+   "elbow_bend_L": 141.5294972636148,
+   "wrist_bend_L": 15.615642933346711,
+   "knee_bend_L": 47.641727177903256,
+   "leg_raise_L": 58.356951853481355,
+   "arm_raise_L": 82.33163984027813,
+   "on_ball_share_L": 2.0547945205479454,
+   "heel_lift_L": 4.434586689101161,
+   "ball_pivot_L": 11.259595079668566,
+   "girdle_travel_R": 2.3430401385129063,
+   "girdle_lift_R": 2.438030735460628,
+   "girdle_reach_R": 1.4063725386336603,
+   "forearm_twist_R": 17.69041828157184,
+   "elbow_bend_R": 134.64177058003384,
+   "wrist_bend_R": 20.561382911352943,
+   "knee_bend_R": 43.2384715596307,
+   "leg_raise_R": 24.238811402001172,
+   "arm_raise_R": 30.80367162842102,
+   "on_ball_share_R": 8.49673202614379,
+   "heel_lift_R": 5.781053079410486,
+   "ball_pivot_R": 14.623628952088744,
+   "spine_twist": 17.531985129401857,
+   "spine_twist_range": 16.98450056585975,
+   "trunk_lean": 25.876982755557247
+  },
+  "Punches/E2 -  Jab right": {
+   "girdle_travel_L": 3.482246798503351,
+   "girdle_lift_L": 3.968596424810594,
+   "girdle_reach_L": 2.3053419617595883,
+   "forearm_twist_L": 17.724833946600615,
+   "elbow_bend_L": 115.08771762785271,
+   "wrist_bend_L": 12.532210381605108,
+   "knee_bend_L": 48.285878903432575,
+   "leg_raise_L": 29.16740760519067,
+   "arm_raise_L": 48.17716961260265,
+   "on_ball_share_L": 2.4390243902439024,
+   "heel_lift_L": 5.712190479125332,
+   "ball_pivot_L": 14.749464773850528,
+   "girdle_travel_R": 4.212956525742733,
+   "girdle_lift_R": 5.717444150497042,
+   "girdle_reach_R": 2.645142692843122,
+   "forearm_twist_R": 24.13517033671434,
+   "elbow_bend_R": 138.70929849493817,
+   "wrist_bend_R": 14.995449803878508,
+   "knee_bend_R": 48.828028583896916,
+   "leg_raise_R": 44.2034645912322,
+   "arm_raise_R": 83.58240457165837,
+   "on_ball_share_R": 2.9940119760479043,
+   "heel_lift_R": 5.304246995165507,
+   "ball_pivot_R": 13.610198358872228,
+   "spine_twist": 10.051144661588626,
+   "spine_twist_range": 4.890123053831132,
+   "trunk_lean": 12.790738164331968
+  },
+  "Punches/E3 -  cross left": {
+   "girdle_travel_L": 2.6236107478395114,
+   "girdle_lift_L": 2.597876203220206,
+   "girdle_reach_L": 1.9230936643535717,
+   "forearm_twist_L": 9.563412867461658,
+   "elbow_bend_L": 139.77889245858384,
+   "wrist_bend_L": 25.520190748788703,
+   "knee_bend_L": 41.30289157149747,
+   "leg_raise_L": 29.140619603265883,
+   "arm_raise_L": 96.12404573695999,
+   "on_ball_share_L": 17.346938775510203,
+   "heel_lift_L": 8.853374467557783,
+   "ball_pivot_L": 23.388960435533793,
+   "girdle_travel_R": 2.0298678613316485,
+   "girdle_lift_R": 2.3789024724658434,
+   "girdle_reach_R": 2.157768860863133,
+   "forearm_twist_R": 15.540612220879261,
+   "elbow_bend_R": 139.417288583545,
+   "wrist_bend_R": 8.396016013653698,
+   "knee_bend_R": 56.50019224837007,
+   "leg_raise_R": 55.9528994354607,
+   "arm_raise_R": 42.818934020051834,
+   "on_ball_share_R": 3.061224489795918,
+   "heel_lift_R": 5.114911220877606,
+   "ball_pivot_R": 12.94083176332389,
+   "spine_twist": 35.83046355113193,
+   "spine_twist_range": 23.814037058045347,
+   "trunk_lean": 21.85329611738793
+  },
+  "Punches/E4 -  cross right": {
+   "girdle_travel_L": 2.497184296343502,
+   "girdle_lift_L": 3.695937191527497,
+   "girdle_reach_L": 1.718796720586241,
+   "forearm_twist_L": 22.515428109794048,
+   "elbow_bend_L": 129.81109196878563,
+   "wrist_bend_L": 15.753438584757134,
+   "knee_bend_L": 45.781159742329685,
+   "leg_raise_L": 66.32555597321681,
+   "arm_raise_L": 43.223329030240784,
+   "on_ball_share_L": 2.7210884353741496,
+   "heel_lift_L": 4.138084656056644,
+   "ball_pivot_L": 10.362368467869631,
+   "girdle_travel_R": 5.769583866639697,
+   "girdle_lift_R": 3.8818232073790533,
+   "girdle_reach_R": 2.990452808504953,
+   "forearm_twist_R": 11.26757542409937,
+   "elbow_bend_R": 138.9718646270118,
+   "wrist_bend_R": 15.562244514415552,
+   "knee_bend_R": 31.5142264530612,
+   "leg_raise_R": 22.85787692541882,
+   "arm_raise_R": 100.25497829792954,
+   "on_ball_share_R": 21.08843537414966,
+   "heel_lift_R": 8.894106682947712,
+   "ball_pivot_R": 23.54975059995028,
+   "spine_twist": 24.02867290882509,
+   "spine_twist_range": 21.609157778322704,
+   "trunk_lean": 34.327513070297755
+  },
+  "Punches/E5 -  hook left": {
+   "girdle_travel_L": 5.103633623445255,
+   "girdle_lift_L": 4.774807120762839,
+   "girdle_reach_L": 4.708669267154165,
+   "forearm_twist_L": 43.54263615484054,
+   "elbow_bend_L": 134.71292749080703,
+   "wrist_bend_L": 25.960068591715867,
+   "knee_bend_L": 38.00570995722761,
+   "leg_raise_L": 25.878031189594843,
+   "arm_raise_L": 81.54784831226249,
+   "on_ball_share_L": 26.21951219512195,
+   "heel_lift_L": 11.450290203266249,
+   "ball_pivot_L": 31.36174491650535,
+   "girdle_travel_R": 2.5405140502623254,
+   "girdle_lift_R": 2.880823897114203,
+   "girdle_reach_R": 3.321335383407198,
+   "forearm_twist_R": 36.91459182262053,
+   "elbow_bend_R": 146.3201099851917,
+   "wrist_bend_R": 17.20854891572582,
+   "knee_bend_R": 50.22637662776822,
+   "leg_raise_R": 50.59664118267461,
+   "arm_raise_R": 42.36249296838739,
+   "on_ball_share_R": 12.195121951219512,
+   "heel_lift_R": 6.2198388991669455,
+   "ball_pivot_R": 16.168974966614492,
+   "spine_twist": 36.74135305277112,
+   "spine_twist_range": 33.07880962732323,
+   "trunk_lean": 19.36737363688092
+  },
+  "Punches/E6 -  hook right": {
+   "girdle_travel_L": 3.6390084920035606,
+   "girdle_lift_L": 1.080144355626779,
+   "girdle_reach_L": 4.94038964278862,
+   "forearm_twist_L": 24.43593359422197,
+   "elbow_bend_L": 116.79604356192128,
+   "wrist_bend_L": 29.395354923456093,
+   "knee_bend_L": 43.93261343969534,
+   "leg_raise_L": 34.904530866475014,
+   "arm_raise_L": 59.86048822566543,
+   "on_ball_share_L": 16.3265306122449,
+   "heel_lift_L": 7.592805880168447,
+   "ball_pivot_L": 19.95273203197166,
+   "girdle_travel_R": 3.969594081187623,
+   "girdle_lift_R": 4.3213112031536065,
+   "girdle_reach_R": 2.3335193376714245,
+   "forearm_twist_R": 36.85367620895935,
+   "elbow_bend_R": 144.71695530396298,
+   "wrist_bend_R": 25.272826910260232,
+   "knee_bend_R": 54.98394147904601,
+   "leg_raise_R": 50.298230217836746,
+   "arm_raise_R": 70.79035501100577,
+   "on_ball_share_R": 53.91304347826087,
+   "heel_lift_R": 7.635159742969559,
+   "ball_pivot_R": 19.343002054757548,
+   "spine_twist": 24.121918993658745,
+   "spine_twist_range": 21.13787145005576,
+   "trunk_lean": 8.871746373307902
+  },
+  "Punches/E7 - uppercut left": {
+   "girdle_travel_L": 3.315643755964183,
+   "girdle_lift_L": 3.1231866437690026,
+   "girdle_reach_L": 2.3596237648828207,
+   "forearm_twist_L": 64.09394604561822,
+   "elbow_bend_L": 129.17399924376352,
+   "wrist_bend_L": 35.88694771064922,
+   "knee_bend_L": 52.96519369248412,
+   "leg_raise_L": 38.926043796940974,
+   "arm_raise_L": 73.59222155195006,
+   "on_ball_share_L": 33.333333333333336,
+   "heel_lift_L": 13.085410804312938,
+   "ball_pivot_L": 39.4799110788825,
+   "girdle_travel_R": 2.1221519053002265,
+   "girdle_lift_R": 1.46988174752537,
+   "girdle_reach_R": 2.6030057802150086,
+   "forearm_twist_R": 24.484276223409303,
+   "elbow_bend_R": 143.61789590423788,
+   "wrist_bend_R": 12.651142758075247,
+   "knee_bend_R": 58.62692191061528,
+   "leg_raise_R": 44.112660641311464,
+   "arm_raise_R": 42.723034749010274,
+   "on_ball_share_R": 19.58041958041958,
+   "heel_lift_R": 8.144827607373738,
+   "ball_pivot_R": 20.46600062547144,
+   "spine_twist": 34.93218676184341,
+   "spine_twist_range": 30.98017111386814,
+   "trunk_lean": 15.34243365899891
+  },
+  "Punches/E8 - uppercut right": {
+   "girdle_travel_L": 3.326536709601819,
+   "girdle_lift_L": 4.449063186781559,
+   "girdle_reach_L": 3.921438304627078,
+   "forearm_twist_L": 17.734818768428923,
+   "elbow_bend_L": 114.14082801264634,
+   "wrist_bend_L": 15.002483191176328,
+   "knee_bend_L": 56.06130819796714,
+   "leg_raise_L": 29.690774265437483,
+   "arm_raise_L": 69.73066482165663,
+   "on_ball_share_L": 28.571428571428573,
+   "heel_lift_L": 9.793206168349812,
+   "ball_pivot_L": 25.61095937822146,
+   "girdle_travel_R": 5.076051221285948,
+   "girdle_lift_R": 6.372884905251252,
+   "girdle_reach_R": 4.97927717758742,
+   "forearm_twist_R": 73.71372037403252,
+   "elbow_bend_R": 143.3777327926419,
+   "wrist_bend_R": 37.07769215469797,
+   "knee_bend_R": 55.10746545018569,
+   "leg_raise_R": 60.14390692527511,
+   "arm_raise_R": 85.96292357289376,
+   "on_ball_share_R": 2.380952380952381,
+   "heel_lift_R": 3.7875678062001135,
+   "ball_pivot_R": 9.366758831224812,
+   "spine_twist": 16.679945096956967,
+   "spine_twist_range": 14.18527056286591,
+   "trunk_lean": 9.92743236425612
+  },
+  "Punches/E9 - body hook left": {
+   "girdle_travel_L": 5.410731178181702,
+   "girdle_lift_L": 4.193660970286861,
+   "girdle_reach_L": 4.017339723756028,
+   "forearm_twist_L": 33.9120568759744,
+   "elbow_bend_L": 119.84693880000424,
+   "wrist_bend_L": 80.84057539351849,
+   "knee_bend_L": 40.90132425962491,
+   "leg_raise_L": 26.389865075428087,
+   "arm_raise_L": 69.01076288313729,
+   "on_ball_share_L": 21.52777777777778,
+   "heel_lift_L": 8.77075399907718,
+   "ball_pivot_L": 24.102348089529425,
+   "girdle_travel_R": 3.034264763735586,
+   "girdle_lift_R": 2.842131565062903,
+   "girdle_reach_R": 4.210232513707573,
+   "forearm_twist_R": 44.375838454572204,
+   "elbow_bend_R": 137.03523278974637,
+   "wrist_bend_R": 18.104526300858925,
+   "knee_bend_R": 70.14504556841213,
+   "leg_raise_R": 65.59700701520823,
+   "arm_raise_R": 38.27376073120476,
+   "on_ball_share_R": 23.770491803278688,
+   "heel_lift_R": 6.412805950562136,
+   "ball_pivot_R": 16.129526806156726,
+   "spine_twist": 40.63314038912923,
+   "spine_twist_range": 30.618964752716025,
+   "trunk_lean": 18.284846710041844
+  },
+  "Stances/D1 - stand to ready": {
+   "girdle_travel_L": 2.6434270911536153,
+   "girdle_lift_L": 3.845329827691069,
+   "girdle_reach_L": 1.572633684599518,
+   "forearm_twist_L": 7.874195183174333,
+   "elbow_bend_L": 108.36761061669306,
+   "wrist_bend_L": 14.586225849946363,
+   "knee_bend_L": 56.41806263869525,
+   "leg_raise_L": 34.13698152830566,
+   "arm_raise_L": 51.24336788952102,
+   "on_ball_share_L": 7.60233918128655,
+   "heel_lift_L": 5.583742536048746,
+   "ball_pivot_L": 14.038519396022194,
+   "girdle_travel_R": 0.860279434430598,
+   "girdle_lift_R": 0.710825273326272,
+   "girdle_reach_R": 0.8043454709859497,
+   "forearm_twist_R": 14.387035022646852,
+   "elbow_bend_R": 108.0044221377668,
+   "wrist_bend_R": 15.99495748890337,
+   "knee_bend_R": 46.719248658790505,
+   "leg_raise_R": 35.53448945890905,
+   "arm_raise_R": 42.7708153373491,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 3.18926773461323,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 5.206729710786613,
+   "spine_twist_range": 2.9759484864659,
+   "trunk_lean": 9.436568866722107
+  },
+  "Stances/D10 - victory 2": {
+   "girdle_travel_L": 4.509428130879745,
+   "girdle_lift_L": 5.204688020924313,
+   "girdle_reach_L": 5.673461807501439,
+   "forearm_twist_L": 93.22674122593558,
+   "elbow_bend_L": 121.0023336000036,
+   "wrist_bend_L": 32.834597642273046,
+   "knee_bend_L": 88.33309483753655,
+   "leg_raise_L": 55.99255892887638,
+   "arm_raise_L": 80.79790720177343,
+   "on_ball_share_L": 23.507462686567163,
+   "heel_lift_L": 18.092526588092905,
+   "ball_pivot_L": 51.97005799739221,
+   "girdle_travel_R": 5.199996620207437,
+   "girdle_lift_R": 4.640279034216603,
+   "girdle_reach_R": 5.529793966874717,
+   "forearm_twist_R": 68.55172487376002,
+   "elbow_bend_R": 139.7805590247413,
+   "wrist_bend_R": 55.25710123452233,
+   "knee_bend_R": 73.97810674948826,
+   "leg_raise_R": 59.88324641597991,
+   "arm_raise_R": 99.6835373512096,
+   "on_ball_share_R": 17.190388170055453,
+   "heel_lift_R": 21.013199738834405,
+   "ball_pivot_R": 66.73554362368199,
+   "spine_twist": 17.087119059464257,
+   "spine_twist_range": 13.138606540463954,
+   "trunk_lean": 11.55900660884761
+  },
+  "Stances/D11 - ready to taunt one to ready": {
+   "girdle_travel_L": 3.104472639558618,
+   "girdle_lift_L": 4.722811738742406,
+   "girdle_reach_L": 2.572632473393752,
+   "forearm_twist_L": 80.1321146099707,
+   "elbow_bend_L": 109.67446486153744,
+   "wrist_bend_L": 16.307720388734715,
+   "knee_bend_L": 61.38125716512545,
+   "leg_raise_L": 36.76384496233589,
+   "arm_raise_L": 64.99446821719721,
+   "on_ball_share_L": 0.0,
+   "heel_lift_L": 3.6616134197702563,
+   "ball_pivot_L": 0.0,
+   "girdle_travel_R": 3.8474252994796063,
+   "girdle_lift_R": 3.034729537749499,
+   "girdle_reach_R": 2.6388278844469455,
+   "forearm_twist_R": 66.57445913135314,
+   "elbow_bend_R": 99.53560228397629,
+   "wrist_bend_R": 43.52823550497932,
+   "knee_bend_R": 57.47710737516782,
+   "leg_raise_R": 49.80878227700822,
+   "arm_raise_R": 68.94738555782874,
+   "on_ball_share_R": 5.2631578947368425,
+   "heel_lift_R": 5.356848050206792,
+   "ball_pivot_R": 13.348662307951718,
+   "spine_twist": 6.8599381662853345,
+   "spine_twist_range": 5.873926146480598,
+   "trunk_lean": 8.131610853146041
+  },
+  "Stances/D12 - ready to taunt two to ready": {
+   "girdle_travel_L": 4.553694024568373,
+   "girdle_lift_L": 4.803139446739816,
+   "girdle_reach_L": 4.612434916992286,
+   "forearm_twist_L": 92.1017202494299,
+   "elbow_bend_L": 109.85819695021078,
+   "wrist_bend_L": 13.07609919898687,
+   "knee_bend_L": 58.709478407113224,
+   "leg_raise_L": 33.88666534050845,
+   "arm_raise_L": 64.4016077972401,
+   "on_ball_share_L": 2.8662420382165603,
+   "heel_lift_L": 5.812112329235014,
+   "ball_pivot_L": 15.015012267965986,
+   "girdle_travel_R": 4.853267629105049,
+   "girdle_lift_R": 3.1126097661215586,
+   "girdle_reach_R": 4.281080460608752,
+   "forearm_twist_R": 69.46636215606156,
+   "elbow_bend_R": 105.0499964915211,
+   "wrist_bend_R": 19.880918485101255,
+   "knee_bend_R": 55.1436791131651,
+   "leg_raise_R": 46.198969244048534,
+   "arm_raise_R": 60.88792626175377,
+   "on_ball_share_R": 3.75,
+   "heel_lift_R": 7.090372791966397,
+   "ball_pivot_R": 17.66054371823236,
+   "spine_twist": 6.860300034840086,
+   "spine_twist_range": 6.32186774475343,
+   "trunk_lean": 12.664779230753178
+  },
+  "Stances/D13 -crouch to ready": {
+   "girdle_travel_L": 3.0471898797471764,
+   "girdle_lift_L": 3.3100932867130153,
+   "girdle_reach_L": 3.4700526354927166,
+   "forearm_twist_L": 8.312387275794151,
+   "elbow_bend_L": 101.11009066125845,
+   "wrist_bend_L": 10.865712526013697,
+   "knee_bend_L": 130.86996253543438,
+   "leg_raise_L": 77.11015146510015,
+   "arm_raise_L": 50.228487156221746,
+   "on_ball_share_L": 44.97607655502392,
+   "heel_lift_L": 17.975323788400512,
+   "ball_pivot_L": 67.96630481413807,
+   "girdle_travel_R": 1.1405163938114635,
+   "girdle_lift_R": 1.7801920363746797,
+   "girdle_reach_R": 0.9886411626901753,
+   "forearm_twist_R": 13.60175254726277,
+   "elbow_bend_R": 113.03825789568785,
+   "wrist_bend_R": 31.561139607375434,
+   "knee_bend_R": 113.45377928403475,
+   "leg_raise_R": 145.75465228418466,
+   "arm_raise_R": 48.36909109809084,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 2.8771738434391207,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 33.40110409094085,
+   "spine_twist_range": 36.01220278805487,
+   "trunk_lean": 61.14586152557013
+  },
+  "Stances/D14 -ready to crouch": {
+   "girdle_travel_L": 2.779898631724525,
+   "girdle_lift_L": 2.14202618252231,
+   "girdle_reach_L": 3.87807551583869,
+   "forearm_twist_L": 9.464253103313702,
+   "elbow_bend_L": 106.80967178776983,
+   "wrist_bend_L": 12.846704734391054,
+   "knee_bend_L": 140.34929521654993,
+   "leg_raise_L": 88.63287184020841,
+   "arm_raise_L": 46.698566845983706,
+   "on_ball_share_L": 61.0,
+   "heel_lift_L": 19.55116451010989,
+   "ball_pivot_L": 66.66951173270134,
+   "girdle_travel_R": 1.0601426090698682,
+   "girdle_lift_R": 1.1810618826716988,
+   "girdle_reach_R": 1.2390115121485967,
+   "forearm_twist_R": 17.339364990025196,
+   "elbow_bend_R": 103.24843847528186,
+   "wrist_bend_R": 34.00822904735634,
+   "knee_bend_R": 125.05781306121203,
+   "leg_raise_R": 141.6056402124821,
+   "arm_raise_R": 44.99729308223317,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 3.4314915096956526,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 31.22543192466969,
+   "spine_twist_range": 32.119956952448035,
+   "trunk_lean": 52.72809392073088
+  },
+  "Stances/D15 - switch stance": {
+   "girdle_travel_L": 2.4737074876703726,
+   "girdle_lift_L": 4.144485606531417,
+   "girdle_reach_L": 2.14209507370198,
+   "forearm_twist_L": 21.12150730262612,
+   "elbow_bend_L": 102.92539101810776,
+   "wrist_bend_L": 11.43719530764231,
+   "knee_bend_L": 64.0918655485692,
+   "leg_raise_L": 41.61264065035755,
+   "arm_raise_L": 49.95673100461987,
+   "on_ball_share_L": 7.865168539325842,
+   "heel_lift_L": 12.192828916583414,
+   "ball_pivot_L": 33.59969344137489,
+   "girdle_travel_R": 2.1589665081629366,
+   "girdle_lift_R": 2.616675873034313,
+   "girdle_reach_R": 2.032528212173672,
+   "forearm_twist_R": 4.882639795742256,
+   "elbow_bend_R": 123.87299380626825,
+   "wrist_bend_R": 11.356884235834007,
+   "knee_bend_R": 50.520505063996474,
+   "leg_raise_R": 34.066825240245876,
+   "arm_raise_R": 40.55606502726993,
+   "on_ball_share_R": 6.395348837209302,
+   "heel_lift_R": 6.502213393665879,
+   "ball_pivot_R": 16.42766866514605,
+   "spine_twist": 16.56711344553828,
+   "spine_twist_range": 13.315950757188837,
+   "trunk_lean": 5.399677765339866
+  },
+  "Stances/D16 - switch stance and bounce": {
+   "girdle_travel_L": 3.2499136546096032,
+   "girdle_lift_L": 4.330976271305072,
+   "girdle_reach_L": 2.063944560964427,
+   "forearm_twist_L": 25.94643775649548,
+   "elbow_bend_L": 108.87405548327116,
+   "wrist_bend_L": 17.416586232560654,
+   "knee_bend_L": 74.78661673211019,
+   "leg_raise_L": 38.70727625292005,
+   "arm_raise_L": 51.76217881359143,
+   "on_ball_share_L": 7.553956834532374,
+   "heel_lift_L": 14.766964496052104,
+   "ball_pivot_L": 40.20272764024248,
+   "girdle_travel_R": 1.9280595564058858,
+   "girdle_lift_R": 2.3054774899990136,
+   "girdle_reach_R": 1.6808688076935976,
+   "forearm_twist_R": 10.325486418568694,
+   "elbow_bend_R": 127.98099742219408,
+   "wrist_bend_R": 14.633355862766743,
+   "knee_bend_R": 69.39617679762276,
+   "leg_raise_R": 40.72961330389079,
+   "arm_raise_R": 52.26262335898368,
+   "on_ball_share_R": 5.415162454873646,
+   "heel_lift_R": 9.292748157147365,
+   "ball_pivot_R": 23.138686174637087,
+   "spine_twist": 18.298838597165194,
+   "spine_twist_range": 12.774614073935556,
+   "trunk_lean": 8.241596535577111
+  },
+  "Stances/D2 - walk to ready": {
+   "girdle_travel_L": 2.42459074613727,
+   "girdle_lift_L": 2.77107679787134,
+   "girdle_reach_L": 2.767070932399805,
+   "forearm_twist_L": 14.069209202023629,
+   "elbow_bend_L": 101.78607448341462,
+   "wrist_bend_L": 18.40926714351009,
+   "knee_bend_L": 70.54291774794372,
+   "leg_raise_L": 37.22807242965415,
+   "arm_raise_L": 44.05521192020248,
+   "on_ball_share_L": 18.53932584269663,
+   "heel_lift_L": 22.215231446579168,
+   "ball_pivot_L": 83.85720626847258,
+   "girdle_travel_R": 1.1560267535073188,
+   "girdle_lift_R": 1.5383460225556091,
+   "girdle_reach_R": 1.3411602439327748,
+   "forearm_twist_R": 26.694895543158875,
+   "elbow_bend_R": 101.91187973773708,
+   "wrist_bend_R": 19.75258947588047,
+   "knee_bend_R": 70.13402164309173,
+   "leg_raise_R": 44.220359064144226,
+   "arm_raise_R": 41.57819600637317,
+   "on_ball_share_R": 20.11173184357542,
+   "heel_lift_R": 22.2932958050654,
+   "ball_pivot_R": 90.0,
+   "spine_twist": 15.334172558487165,
+   "spine_twist_range": 18.375076843435053,
+   "trunk_lean": 9.152530327445248
+  },
+  "Stances/D3 - run to ready": {
+   "girdle_travel_L": 3.2433787289484415,
+   "girdle_lift_L": 4.033990989318172,
+   "girdle_reach_L": 3.7246316038999185,
+   "forearm_twist_L": 8.831387349622124,
+   "elbow_bend_L": 114.04545125107627,
+   "wrist_bend_L": 36.85027759118781,
+   "knee_bend_L": 92.64517084548403,
+   "leg_raise_L": 61.05784770792535,
+   "arm_raise_L": 63.13634257425193,
+   "on_ball_share_L": 23.015873015873016,
+   "heel_lift_L": 21.264914959216732,
+   "ball_pivot_L": 69.17884549490724,
+   "girdle_travel_R": 1.566581616215233,
+   "girdle_lift_R": 2.0401171545227648,
+   "girdle_reach_R": 1.6483414210957255,
+   "forearm_twist_R": 38.30471143879543,
+   "elbow_bend_R": 125.0231976624984,
+   "wrist_bend_R": 91.27078652031572,
+   "knee_bend_R": 111.17112323322732,
+   "leg_raise_R": 57.781959208393,
+   "arm_raise_R": 63.581506983596675,
+   "on_ball_share_R": 16.666666666666668,
+   "heel_lift_R": 19.416360733996797,
+   "ball_pivot_R": 61.48948701483277,
+   "spine_twist": 51.79863604216229,
+   "spine_twist_range": 21.953642353773834,
+   "trunk_lean": 30.625987672257725
+  },
+  "Stances/D4 - ready to relax": {
+   "girdle_travel_L": 1.854927852854912,
+   "girdle_lift_L": 3.065891402229921,
+   "girdle_reach_L": 1.3709025917733226,
+   "forearm_twist_L": 14.54935669227562,
+   "elbow_bend_L": 101.90065773693075,
+   "wrist_bend_L": 17.67858375138588,
+   "knee_bend_L": 51.27828723165271,
+   "leg_raise_L": 29.3856048284159,
+   "arm_raise_L": 35.2932471774242,
+   "on_ball_share_L": 0.0,
+   "heel_lift_L": 1.3705607634711836,
+   "ball_pivot_L": 0.0,
+   "girdle_travel_R": 1.0960404100738341,
+   "girdle_lift_R": 0.6080549422368626,
+   "girdle_reach_R": 1.42479893135281,
+   "forearm_twist_R": 12.298350680890977,
+   "elbow_bend_R": 103.02983144070643,
+   "wrist_bend_R": 13.525813368092496,
+   "knee_bend_R": 41.92570237096508,
+   "leg_raise_R": 34.77347319668081,
+   "arm_raise_R": 31.633802574860617,
+   "on_ball_share_R": 9.502262443438914,
+   "heel_lift_R": 6.410581346481488,
+   "ball_pivot_R": 15.962418064155617,
+   "spine_twist": 8.611556261070708,
+   "spine_twist_range": 10.008707603520577,
+   "trunk_lean": 6.818889048917788
+  },
+  "Stances/D5 - ready to walk away": {
+   "girdle_travel_L": 2.1817786550006417,
+   "girdle_lift_L": 3.0811996419697087,
+   "girdle_reach_L": 2.569127833296611,
+   "forearm_twist_L": 19.26027278246833,
+   "elbow_bend_L": 104.21676122410373,
+   "wrist_bend_L": 18.098700149496903,
+   "knee_bend_L": 81.36581694069248,
+   "leg_raise_L": 39.61896990333335,
+   "arm_raise_L": 36.28814960740118,
+   "on_ball_share_L": 26.74418604651163,
+   "heel_lift_L": 22.222771058393903,
+   "ball_pivot_L": 73.90059917640706,
+   "girdle_travel_R": 1.3862607461204934,
+   "girdle_lift_R": 1.4972798193171826,
+   "girdle_reach_R": 1.4765472994854214,
+   "forearm_twist_R": 17.422032213198058,
+   "elbow_bend_R": 101.21869066906166,
+   "wrist_bend_R": 17.279651184985653,
+   "knee_bend_R": 86.77970491460056,
+   "leg_raise_R": 51.455107168886,
+   "arm_raise_R": 39.73916415725265,
+   "on_ball_share_R": 19.653179190751445,
+   "heel_lift_R": 22.171852409847887,
+   "ball_pivot_R": 78.07524821010693,
+   "spine_twist": 16.36335385678872,
+   "spine_twist_range": 20.7787187220775,
+   "trunk_lean": 7.8937162181281435
+  },
+  "Stances/D6 - ready to run": {
+   "girdle_travel_L": 45.60435346877988,
+   "girdle_lift_L": 5.0499509688498305,
+   "girdle_reach_L": 6.3322276183111015,
+   "forearm_twist_L": 49.44891558629057,
+   "elbow_bend_L": 116.34622096356259,
+   "wrist_bend_L": 104.1763196740281,
+   "knee_bend_L": 108.87703344574929,
+   "leg_raise_L": 65.35906371509249,
+   "arm_raise_L": 68.68887655812209,
+   "on_ball_share_L": 30.952380952380953,
+   "heel_lift_L": 21.478338051266213,
+   "ball_pivot_L": 69.73059393946411,
+   "girdle_travel_R": 44.20675762723747,
+   "girdle_lift_R": 4.326578408314688,
+   "girdle_reach_R": 26.835957916505734,
+   "forearm_twist_R": 45.094769237135765,
+   "elbow_bend_R": 134.35035372890607,
+   "wrist_bend_R": 24.95128892489271,
+   "knee_bend_R": 123.13108499824313,
+   "leg_raise_R": 73.2468871875142,
+   "arm_raise_R": 67.68056988189896,
+   "on_ball_share_R": 41.74757281553398,
+   "heel_lift_R": 21.991322652768805,
+   "ball_pivot_R": 70.83914356071809,
+   "spine_twist": 161.9703517874483,
+   "spine_twist_range": 142.93436894821974,
+   "trunk_lean": 30.728901547576893
+  },
+  "Stances/D7 - walk to bow": {
+   "girdle_travel_L": 6.378649869260901,
+   "girdle_lift_L": 4.6860609564538205,
+   "girdle_reach_L": 6.966546758703044,
+   "forearm_twist_L": 37.922557140647385,
+   "elbow_bend_L": 124.73735424573337,
+   "wrist_bend_L": 35.23086364463989,
+   "knee_bend_L": 73.77449881033019,
+   "leg_raise_L": 44.50183457493503,
+   "arm_raise_L": 65.65988573670737,
+   "on_ball_share_L": 19.817073170731707,
+   "heel_lift_L": 23.498714177885102,
+   "ball_pivot_L": 90.0,
+   "girdle_travel_R": 3.2717086214780364,
+   "girdle_lift_R": 2.689976388947731,
+   "girdle_reach_R": 2.977419607860142,
+   "forearm_twist_R": 166.1552567091695,
+   "elbow_bend_R": 137.00456524037304,
+   "wrist_bend_R": 45.39113203505986,
+   "knee_bend_R": 68.98844865511884,
+   "leg_raise_R": 44.539188879505836,
+   "arm_raise_R": 60.812104331777455,
+   "on_ball_share_R": 22.0,
+   "heel_lift_R": 24.087096831886807,
+   "ball_pivot_R": 90.0,
+   "spine_twist": 31.144113858226614,
+   "spine_twist_range": 27.514358921784897,
+   "trunk_lean": 38.680252609468894
+  },
+  "Stances/D8 - bow to ready": {
+   "girdle_travel_L": 2.6734865689333427,
+   "girdle_lift_L": 3.6600908358539286,
+   "girdle_reach_L": 1.744247220174692,
+   "forearm_twist_L": 28.26268672228412,
+   "elbow_bend_L": 119.78128702170207,
+   "wrist_bend_L": 22.484873464655255,
+   "knee_bend_L": 49.07011097864968,
+   "leg_raise_L": 50.80275580125808,
+   "arm_raise_L": 59.632353077197834,
+   "on_ball_share_L": 3.9840637450199203,
+   "heel_lift_L": 4.847939450328384,
+   "ball_pivot_L": 11.9915830787442,
+   "girdle_travel_R": 2.1238373875779324,
+   "girdle_lift_R": 1.4559057229132109,
+   "girdle_reach_R": 2.6297040307960935,
+   "forearm_twist_R": 31.15024687734401,
+   "elbow_bend_R": 131.48345012668491,
+   "wrist_bend_R": 35.87387472857781,
+   "knee_bend_R": 45.21039156924299,
+   "leg_raise_R": 57.0032595864036,
+   "arm_raise_R": 52.79266652914418,
+   "on_ball_share_R": 0.0,
+   "heel_lift_R": 3.4519036450592235,
+   "ball_pivot_R": 0.0,
+   "spine_twist": 8.36295325608137,
+   "spine_twist_range": 4.199318208320943,
+   "trunk_lean": 42.82773130370281
+  },
+  "Stances/D9 - t2 - male2 blanks": {
+   "girdle_travel_L": 3.1530228233660544,
+   "girdle_lift_L": 4.445331708035452,
+   "girdle_reach_L": 1.7603345175067617,
+   "forearm_twist_L": 84.54539320233383,
+   "elbow_bend_L": 125.67053567127553,
+   "wrist_bend_L": 42.686243935046,
+   "knee_bend_L": 73.21291382658256,
+   "leg_raise_L": 34.36089220477161,
+   "arm_raise_L": 60.087592015568354,
+   "on_ball_share_L": 12.681159420289855,
+   "heel_lift_L": 20.906838652800246,
+   "ball_pivot_L": 66.53908590670233,
+   "girdle_travel_R": 2.009350647340377,
+   "girdle_lift_R": 2.559493027984404,
+   "girdle_reach_R": 1.49242288805316,
+   "forearm_twist_R": 91.06375916810248,
+   "elbow_bend_R": 139.07760961574195,
+   "wrist_bend_R": 35.79667651548374,
+   "knee_bend_R": 69.40974838350358,
+   "leg_raise_R": 40.22975273967257,
+   "arm_raise_R": 65.82568174862026,
+   "on_ball_share_R": 10.309278350515465,
+   "heel_lift_R": 23.898311421963,
+   "ball_pivot_R": 90.0,
+   "spine_twist": 12.367016731800076,
+   "spine_twist_range": 11.080092541389654,
+   "trunk_lean": 9.425647394239256
+  },
+  "Stances/D9 - victory 1": {
+   "girdle_travel_L": 8.032956477101578,
+   "girdle_lift_L": 5.462041377045017,
+   "girdle_reach_L": 5.750312094454515,
+   "forearm_twist_L": 50.01637704702722,
+   "elbow_bend_L": 109.56265466482434,
+   "wrist_bend_L": 21.721297589035558,
+   "knee_bend_L": 139.15785067811126,
+   "leg_raise_L": 110.81711452854556,
+   "arm_raise_L": 122.11687020838794,
+   "on_ball_share_L": 9.778357235984355,
+   "heel_lift_L": 10.917509289539101,
+   "ball_pivot_L": 29.13283217135881,
+   "girdle_travel_R": 6.142485989898352,
+   "girdle_lift_R": 5.203017268360701,
+   "girdle_reach_R": 5.0255940069845355,
+   "forearm_twist_R": 52.364496845048386,
+   "elbow_bend_R": 123.12870809241197,
+   "wrist_bend_R": 30.715251414520623,
+   "knee_bend_R": 57.027213059822834,
+   "leg_raise_R": 90.90231830516105,
+   "arm_raise_R": 117.14741581358342,
+   "on_ball_share_R": 4.836601307189542,
+   "heel_lift_R": 10.655279901608324,
+   "ball_pivot_R": 28.022044420014517,
+   "spine_twist": 28.655452811033197,
+   "spine_twist_range": 25.478989946702015,
+   "trunk_lean": 34.238624988439206
+  },
+  "Stances/D9 - warm up to ready to warm up": {
+   "girdle_travel_L": 6.449518584052563,
+   "girdle_lift_L": 8.007477682383312,
+   "girdle_reach_L": 4.896513842328195,
+   "forearm_twist_L": 20.30525243804911,
+   "elbow_bend_L": 120.14485799122185,
+   "wrist_bend_L": 20.554380259906388,
+   "knee_bend_L": 68.53185050910349,
+   "leg_raise_L": 29.35703756221232,
+   "arm_raise_L": 85.67393826911051,
+   "on_ball_share_L": 9.563409563409563,
+   "heel_lift_L": 18.7275237410587,
+   "ball_pivot_L": 54.380772502633,
+   "girdle_travel_R": 6.0742895522905505,
+   "girdle_lift_R": 5.683244211388812,
+   "girdle_reach_R": 4.286356128964151,
+   "forearm_twist_R": 24.801446116636583,
+   "elbow_bend_R": 122.28854018298703,
+   "wrist_bend_R": 21.29666131324128,
+   "knee_bend_R": 61.85524497276766,
+   "leg_raise_R": 42.775350582957984,
+   "arm_raise_R": 87.85742680335852,
+   "on_ball_share_R": 11.34020618556701,
+   "heel_lift_R": 13.514677410766316,
+   "ball_pivot_R": 36.693776531135576,
+   "spine_twist": 12.554469784816698,
+   "spine_twist_range": 9.06344927402815,
+   "trunk_lean": 8.214010255293076
+  }
+ },
+ "mesh": {
+  "Extended/Extended 1": {
+   "neck": {
+    "thin": 0.9803309149390149,
+    "bend": 15.817934353542272,
+    "slide": 5.7938375980818675,
+    "frame": 1710
+   },
+   "shoulder_L": {
+    "thin": 0.9866831235128519,
+    "bend": 52.45182301408764,
+    "slide": 9.213974946042132,
+    "frame": 1674
+   },
+   "shoulder_R": {
+    "thin": 0.9999969024527602,
+    "bend": 4.18609999889577,
+    "slide": 7.934544039881182,
+    "frame": 1182
+   },
+   "elbow_L": {
+    "thin": 0.40386765472848823,
+    "bend": 104.19173028834294,
+    "slide": 0.0,
+    "frame": 618
+   },
+   "elbow_R": {
+    "thin": 0.17377798621801221,
+    "bend": 116.64065163566161,
+    "slide": 0.0,
+    "frame": 1260
+   },
+   "wrist_L": {
+    "thin": 0.7522092046492248,
+    "bend": 42.816394577062766,
+    "slide": 6.0234331217259856,
+    "frame": 2226
+   },
+   "wrist_R": {
+    "thin": 0.8280528367215749,
+    "bend": 42.743332043511145,
+    "slide": 6.274491315563951,
+    "frame": 1296
+   },
+   "waist": {
+    "thin": 0.8919798031372214,
+    "bend": 13.942046803660364,
+    "slide": 0.0,
+    "frame": 1284
+   },
+   "ribs": {
+    "thin": 0.999838812579024,
+    "bend": 12.299785874338744,
+    "slide": 7.792818547832403,
+    "frame": 1716
+   },
+   "hip_L": {
+    "thin": 0.5959436665242251,
+    "bend": 83.10892219801475,
+    "slide": 0.0,
+    "frame": 1704
+   },
+   "hip_R": {
+    "thin": 0.7814257790859843,
+    "bend": 57.434350390963544,
+    "slide": 0.0,
+    "frame": 1308
+   },
+   "knee_L": {
+    "thin": 0.2879153714965721,
+    "bend": 115.11826991778382,
+    "slide": 15.948937784659522,
+    "frame": 1692
+   },
+   "knee_R": {
+    "thin": 0.8762993091446171,
+    "bend": 54.198110285789475,
+    "slide": 8.582826544352226,
+    "frame": 1776
+   },
+   "ankle_L": {
+    "thin": 0.5632005179328535,
+    "bend": 45.35804318362574,
+    "slide": 15.382800592164433,
+    "frame": 624
+   },
+   "ankle_R": {
+    "thin": 0.5676259286844592,
+    "bend": 30.478544378644656,
+    "slide": 13.31658242323909,
+    "frame": 1302
+   },
+   "arm_in_torso": 10.477490540787846,
+   "boot_below_floor": 2.6795875281095505
+  },
+  "Extended/Extended 2": {
+   "neck": {
+    "thin": 0.9369678976202928,
+    "bend": 36.09784858429358,
+    "slide": 10.105276580940952,
+    "frame": 2124
+   },
+   "shoulder_L": {
+    "thin": 0.991121367787341,
+    "bend": 49.51456163322618,
+    "slide": 12.077279674234509,
+    "frame": 600
+   },
+   "shoulder_R": {
+    "thin": 0.9999962320359664,
+    "bend": 42.388181309855824,
+    "slide": 10.323552570501624,
+    "frame": 2070
+   },
+   "elbow_L": {
+    "thin": 0.48122204374151933,
+    "bend": 98.41908662827993,
+    "slide": 0.0,
+    "frame": 828
+   },
+   "elbow_R": {
+    "thin": 0.20038414990365083,
+    "bend": 112.93093001061757,
+    "slide": 0.0,
+    "frame": 480
+   },
+   "wrist_L": {
+    "thin": 0.39248622706097375,
+    "bend": 127.81525743917673,
+    "slide": 15.703776671987713,
+    "frame": 276
+   },
+   "wrist_R": {
+    "thin": 0.5373491286269697,
+    "bend": 97.63514451593744,
+    "slide": 12.18806653883192,
+    "frame": 792
+   },
+   "waist": {
+    "thin": 0.6623972351758002,
+    "bend": 35.28759519588601,
+    "slide": 0.0,
+    "frame": 2124
+   },
+   "ribs": {
+    "thin": 0.9994942729839775,
+    "bend": 34.3403265051807,
+    "slide": 10.152556296221391,
+    "frame": 2106
+   },
+   "hip_L": {
+    "thin": 0.8233785757428772,
+    "bend": 48.71713021743801,
+    "slide": 0.0,
+    "frame": 726
+   },
+   "hip_R": {
+    "thin": 0.8349812165650433,
+    "bend": 47.16311191709836,
+    "slide": 0.0,
+    "frame": 2016
+   },
+   "knee_L": {
+    "thin": 0.7239411931642508,
+    "bend": 77.84312040927536,
+    "slide": 12.361595328083027,
+    "frame": 708
+   },
+   "knee_R": {
+    "thin": 0.8132735809345303,
+    "bend": 69.8940625833972,
+    "slide": 10.707916644303433,
+    "frame": 2118
+   },
+   "ankle_L": {
+    "thin": 0.5607030724131431,
+    "bend": 40.52724162897249,
+    "slide": 14.714595440095046,
+    "frame": 774
+   },
+   "ankle_R": {
+    "thin": 0.4887581702137733,
+    "bend": 34.81064650123861,
+    "slide": 14.975417016876413,
+    "frame": 738
+   },
+   "arm_in_torso": 13.026044014275973,
+   "boot_below_floor": 2.444189041852951
+  },
+  "Extended/Extended 3": {
+   "neck": {
+    "thin": 0.9606836329037244,
+    "bend": 3.252335445953202,
+    "slide": 13.184055218807952,
+    "frame": 312
+   },
+   "shoulder_L": {
+    "thin": 0.909881210469847,
+    "bend": 71.20180560660735,
+    "slide": 11.067654120214897,
+    "frame": 5004
+   },
+   "shoulder_R": {
+    "thin": 0.9943682927666226,
+    "bend": 48.074949001484256,
+    "slide": 11.583182917309824,
+    "frame": 3084
+   },
+   "elbow_L": {
+    "thin": 0.4747168539305819,
+    "bend": 98.9693403281945,
+    "slide": 0.0,
+    "frame": 5406
+   },
+   "elbow_R": {
+    "thin": 0.18490376509052925,
+    "bend": 114.84877882766546,
+    "slide": 0.0,
+    "frame": 3804
+   },
+   "wrist_L": {
+    "thin": 0.49774868681061385,
+    "bend": 80.58341332846052,
+    "slide": 11.310948746770292,
+    "frame": 4662
+   },
+   "wrist_R": {
+    "thin": 0.5782946540316981,
+    "bend": 56.24128848507374,
+    "slide": 8.39625781645256,
+    "frame": 4290
+   },
+   "waist": {
+    "thin": 0.7799197228247796,
+    "bend": 23.94184331462548,
+    "slide": 0.0,
+    "frame": 2850
+   },
+   "ribs": {
+    "thin": 0.9996343374372022,
+    "bend": 18.462279656753143,
+    "slide": 15.168247077966596,
+    "frame": 726
+   },
+   "hip_L": {
+    "thin": 0.24178893213544528,
+    "bend": 118.71243071848679,
+    "slide": 0.0,
+    "frame": 4332
+   },
+   "hip_R": {
+    "thin": 0.5117505909501414,
+    "bend": 108.8672116337228,
+    "slide": 0.0,
+    "frame": 1326
+   },
+   "knee_L": {
+    "thin": 0.2801716734384765,
+    "bend": 115.6003036882683,
+    "slide": 15.997926995913902,
+    "frame": 5118
+   },
+   "knee_R": {
+    "thin": 0.24936476019890386,
+    "bend": 133.0872186711653,
+    "slide": 16.673010322318397,
+    "frame": 2796
+   },
+   "ankle_L": {
+    "thin": 0.49997743181892906,
+    "bend": 42.52002445140458,
+    "slide": 15.902035895271316,
+    "frame": 4656
+   },
+   "ankle_R": {
+    "thin": 0.512963582063868,
+    "bend": 29.23303889292532,
+    "slide": 16.2479075212991,
+    "frame": 3294
+   },
+   "arm_in_torso": 5.509058909848289,
+   "boot_below_floor": 6.705650687217712
+  },
+  "Extended/Form 1": {
+   "neck": {
+    "thin": 0.9888042496022414,
+    "bend": 9.133433118525895,
+    "slide": 8.538455492519613,
+    "frame": 1734
+   },
+   "shoulder_L": {
+    "thin": 0.9617872715903719,
+    "bend": 58.565921491137914,
+    "slide": 10.396176676340826,
+    "frame": 1182
+   },
+   "shoulder_R": {
+    "thin": 0.9999973039809924,
+    "bend": 33.91337821035239,
+    "slide": 3.939042337326166,
+    "frame": 2106
+   },
+   "elbow_L": {
+    "thin": 0.599978661293575,
+    "bend": 100.49494504158689,
+    "slide": 0.0,
+    "frame": 1326
+   },
+   "elbow_R": {
+    "thin": 0.26645505533909575,
+    "bend": 109.38436794446679,
+    "slide": 0.0,
+    "frame": 1014
+   },
+   "wrist_L": {
+    "thin": 0.42121144423707,
+    "bend": 89.55687487888825,
+    "slide": 16.51977308425251,
+    "frame": 1722
+   },
+   "wrist_R": {
+    "thin": 0.7766561700524378,
+    "bend": 47.60594861931832,
+    "slide": 6.621064531264732,
+    "frame": 1476
+   },
+   "waist": {
+    "thin": 0.6107790200816837,
+    "bend": 39.712304438341576,
+    "slide": 0.0,
+    "frame": 1512
+   },
+   "ribs": {
+    "thin": 0.9994493908212287,
+    "bend": 39.71228736286865,
+    "slide": 9.926053789204156,
+    "frame": 1512
+   },
+   "hip_L": {
+    "thin": 0.3059414690159559,
+    "bend": 105.8575775684159,
+    "slide": 0.0,
+    "frame": 786
+   },
+   "hip_R": {
+    "thin": 0.35751007696113724,
+    "bend": 144.66088628106633,
+    "slide": 0.0,
+    "frame": 1518
+   },
+   "knee_L": {
+    "thin": 0.29584108939539216,
+    "bend": 113.44287915589305,
+    "slide": 15.827890597132793,
+    "frame": 768
+   },
+   "knee_R": {
+    "thin": 0.26731771304435387,
+    "bend": 122.37223646730271,
+    "slide": 16.173498749318462,
+    "frame": 1488
+   },
+   "ankle_L": {
+    "thin": 0.5834496342449029,
+    "bend": 54.05200656302739,
+    "slide": 17.617980813021024,
+    "frame": 1740
+   },
+   "ankle_R": {
+    "thin": 0.5726098434263376,
+    "bend": 44.04595018368795,
+    "slide": 15.061606635941263,
+    "frame": 900
+   },
+   "arm_in_torso": 12.252510804319497,
+   "boot_below_floor": 7.135134935379028
+  },
+  "Kicks/G10-  roundhouse leading left": {
+   "neck": {
+    "thin": 0.9846004946662944,
+    "bend": 9.152057336845226,
+    "slide": 7.009645924086383,
+    "frame": 114
+   },
+   "shoulder_L": {
+    "thin": 0.9999973735678316,
+    "bend": 55.33634850436742,
+    "slide": 6.335875574703154,
+    "frame": 66
+   },
+   "shoulder_R": {
+    "thin": 0.9999984551268006,
+    "bend": 7.508276690433263,
+    "slide": 4.179629068911759,
+    "frame": 108
+   },
+   "elbow_L": {
+    "thin": 0.9999976055877772,
+    "bend": 49.66504606856718,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "elbow_R": {
+    "thin": 0.6571502783123822,
+    "bend": 104.11286892418596,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "wrist_L": {
+    "thin": 0.8194841474515986,
+    "bend": 37.64075726178308,
+    "slide": 5.124713370184346,
+    "frame": 108
+   },
+   "wrist_R": {
+    "thin": 0.9412170981011206,
+    "bend": 25.795892722018447,
+    "slide": 4.082227840913945,
+    "frame": 126
+   },
+   "waist": {
+    "thin": 0.860257847646451,
+    "bend": 17.162235110511258,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "ribs": {
+    "thin": 0.9998055692443562,
+    "bend": 17.16224535579501,
+    "slide": 8.008514809126027,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.7104036736734517,
+    "bend": 72.47106649025999,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "hip_R": {
+    "thin": 0.7664785978695339,
+    "bend": 60.925553773891366,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "knee_L": {
+    "thin": 0.39507176376109227,
+    "bend": 110.12193189840613,
+    "slide": 15.05922545574358,
+    "frame": 132
+   },
+   "knee_R": {
+    "thin": 0.8796677804567123,
+    "bend": 53.30946852382497,
+    "slide": 8.395481486033066,
+    "frame": 168
+   },
+   "ankle_L": {
+    "thin": 0.6439203538310838,
+    "bend": 35.46715062388189,
+    "slide": 11.295519104098902,
+    "frame": 192
+   },
+   "ankle_R": {
+    "thin": 0.6776522256657318,
+    "bend": 38.20541444327502,
+    "slide": 10.384740103502423,
+    "frame": 54
+   },
+   "arm_in_torso": 6.200682002232003,
+   "boot_below_floor": 2.5230087339878082
+  },
+  "Kicks/G13-  cresent right": {
+   "neck": {
+    "thin": 0.9883370247908926,
+    "bend": 5.6808459176180275,
+    "slide": 5.99755697765214,
+    "frame": 108
+   },
+   "shoulder_L": {
+    "thin": 0.9999982982855391,
+    "bend": 12.316866469905676,
+    "slide": 5.53264249403101,
+    "frame": 60
+   },
+   "shoulder_R": {
+    "thin": 0.999998237411261,
+    "bend": 34.886120091567264,
+    "slide": 9.07268874891618,
+    "frame": 78
+   },
+   "elbow_L": {
+    "thin": 0.7428832618043865,
+    "bend": 88.16430208012532,
+    "slide": 0.0,
+    "frame": 0
+   },
+   "elbow_R": {
+    "thin": 0.771384010117645,
+    "bend": 102.24809067698908,
+    "slide": 0.0,
+    "frame": 210
+   },
+   "wrist_L": {
+    "thin": 0.8108006883045891,
+    "bend": 44.01526353112926,
+    "slide": 6.041758267468956,
+    "frame": 84
+   },
+   "wrist_R": {
+    "thin": 0.6536827769866588,
+    "bend": 54.32082029047916,
+    "slide": 7.697257872038503,
+    "frame": 114
+   },
+   "waist": {
+    "thin": 0.8835038914992934,
+    "bend": 14.59513241662406,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "ribs": {
+    "thin": 0.9998346482374922,
+    "bend": 14.811623800104076,
+    "slide": 7.5130318820262705,
+    "frame": 126
+   },
+   "hip_L": {
+    "thin": 0.840459995034524,
+    "bend": 43.08274324655443,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "hip_R": {
+    "thin": 0.6183706894124703,
+    "bend": 96.41624122965312,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "knee_L": {
+    "thin": 0.8700388753713896,
+    "bend": 48.65458702898185,
+    "slide": 8.947560104118901,
+    "frame": 96
+   },
+   "knee_R": {
+    "thin": 0.658139921628641,
+    "bend": 85.52747766896428,
+    "slide": 12.697464103106377,
+    "frame": 84
+   },
+   "ankle_L": {
+    "thin": 0.6963041562731046,
+    "bend": 27.90940287329022,
+    "slide": 10.241600683286526,
+    "frame": 174
+   },
+   "ankle_R": {
+    "thin": 0.6234453072522891,
+    "bend": 41.85022195044726,
+    "slide": 12.476343884102766,
+    "frame": 306
+   },
+   "arm_in_torso": 5.88423957327831,
+   "boot_below_floor": 1.4107458293437958
+  },
+  "Kicks/G14-  roundhouse body left": {
+   "neck": {
+    "thin": 0.9855007324098086,
+    "bend": 8.928940669870299,
+    "slide": 6.752562923514146,
+    "frame": 36
+   },
+   "shoulder_L": {
+    "thin": 0.9844377332897895,
+    "bend": 51.33809919821452,
+    "slide": 8.801218927359086,
+    "frame": 30
+   },
+   "shoulder_R": {
+    "thin": 0.999998279984444,
+    "bend": 18.701891230573665,
+    "slide": 5.202310757486166,
+    "frame": 30
+   },
+   "elbow_L": {
+    "thin": 0.9999980413576491,
+    "bend": 15.457095459690496,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "elbow_R": {
+    "thin": 0.9999980441691475,
+    "bend": 44.39500870876874,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "wrist_L": {
+    "thin": 0.9654641039697188,
+    "bend": 15.261410219804516,
+    "slide": 2.1800454433775394,
+    "frame": 126
+   },
+   "wrist_R": {
+    "thin": 0.8686242972992919,
+    "bend": 38.2134344727428,
+    "slide": 5.618333388590814,
+    "frame": 126
+   },
+   "waist": {
+    "thin": 0.8631620598917413,
+    "bend": 16.95974219973518,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "ribs": {
+    "thin": 0.9997471030534768,
+    "bend": 16.959718294073085,
+    "slide": 11.114384780326564,
+    "frame": 72
+   },
+   "hip_L": {
+    "thin": 0.72460917086453,
+    "bend": 71.3872657331407,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "hip_R": {
+    "thin": 0.8461541672841731,
+    "bend": 43.80715310992596,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "knee_L": {
+    "thin": 0.34412903923492394,
+    "bend": 107.37377796509482,
+    "slide": 15.456171876924182,
+    "frame": 54
+   },
+   "knee_R": {
+    "thin": 0.9103211265461257,
+    "bend": 40.42401954136702,
+    "slide": 6.300020063684183,
+    "frame": 222
+   },
+   "ankle_L": {
+    "thin": 0.6553989199623897,
+    "bend": 25.907529069072837,
+    "slide": 11.395888841364778,
+    "frame": 156
+   },
+   "ankle_R": {
+    "thin": 0.6462514156989629,
+    "bend": 35.611171992720784,
+    "slide": 11.50852764689834,
+    "frame": 72
+   },
+   "arm_in_torso": 6.937632088594742,
+   "boot_below_floor": 1.9785918295383453
+  },
+  "Kicks/G15-  roundhouse body right": {
+   "neck": {
+    "thin": 0.9773958929896756,
+    "bend": 13.163835540196624,
+    "slide": 5.830484921484714,
+    "frame": 126
+   },
+   "shoulder_L": {
+    "thin": 0.9999983223538619,
+    "bend": 10.53584000231146,
+    "slide": 5.504891698970768,
+    "frame": 114
+   },
+   "shoulder_R": {
+    "thin": 0.9999980437378377,
+    "bend": 39.39979596305683,
+    "slide": 6.821737335248127,
+    "frame": 90
+   },
+   "elbow_L": {
+    "thin": 0.9999985471204426,
+    "bend": 37.370889977651814,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "elbow_R": {
+    "thin": 0.5398931388415369,
+    "bend": 99.18301596618917,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "wrist_L": {
+    "thin": 0.9753811880343524,
+    "bend": 9.752732026821356,
+    "slide": 1.5773927497002502,
+    "frame": 84
+   },
+   "wrist_R": {
+    "thin": 0.7062736477629321,
+    "bend": 50.8750649862886,
+    "slide": 6.997641575797017,
+    "frame": 108
+   },
+   "waist": {
+    "thin": 0.8799121028056344,
+    "bend": 15.21721238585048,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "ribs": {
+    "thin": 0.9998544430151395,
+    "bend": 7.473411989814947,
+    "slide": 8.386334594053725,
+    "frame": 60
+   },
+   "hip_L": {
+    "thin": 0.8546590152593259,
+    "bend": 40.538115290131145,
+    "slide": 0.0,
+    "frame": 54
+   },
+   "hip_R": {
+    "thin": 0.681646990031329,
+    "bend": 79.63178217458798,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "knee_L": {
+    "thin": 0.8898988588294372,
+    "bend": 47.49736173828493,
+    "slide": 8.053534984228456,
+    "frame": 60
+   },
+   "knee_R": {
+    "thin": 0.384521710136693,
+    "bend": 105.51386793522887,
+    "slide": 14.673084891700015,
+    "frame": 138
+   },
+   "ankle_L": {
+    "thin": 0.6360076024307331,
+    "bend": 21.77773031950551,
+    "slide": 11.547491699645787,
+    "frame": 174
+   },
+   "ankle_R": {
+    "thin": 0.5947579460649595,
+    "bend": 10.827495910060186,
+    "slide": 13.890076580475869,
+    "frame": 96
+   },
+   "arm_in_torso": 7.468451650228998,
+   "boot_below_floor": 1.4270815998315811
+  },
+  "Kicks/G16-  double kick": {
+   "neck": {
+    "thin": 0.9842951608958468,
+    "bend": 10.635226084924325,
+    "slide": 8.58696157894462,
+    "frame": 186
+   },
+   "shoulder_L": {
+    "thin": 0.9999977406967099,
+    "bend": 5.921610085860976,
+    "slide": 6.149145342656235,
+    "frame": 228
+   },
+   "shoulder_R": {
+    "thin": 0.9999980690950908,
+    "bend": 10.184577033676078,
+    "slide": 4.759645179510434,
+    "frame": 120
+   },
+   "elbow_L": {
+    "thin": 0.999997675043964,
+    "bend": 83.04083374972619,
+    "slide": 0.0,
+    "frame": 282
+   },
+   "elbow_R": {
+    "thin": 0.7210646760672907,
+    "bend": 93.28987410878882,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "wrist_L": {
+    "thin": 0.9609323134107848,
+    "bend": 15.866266159491458,
+    "slide": 2.3888202970671504,
+    "frame": 174
+   },
+   "wrist_R": {
+    "thin": 0.9398679939684385,
+    "bend": 22.373850127078875,
+    "slide": 3.073554964117944,
+    "frame": 156
+   },
+   "waist": {
+    "thin": 0.8765530956093868,
+    "bend": 15.71533125183034,
+    "slide": 0.0,
+    "frame": 156
+   },
+   "ribs": {
+    "thin": 0.9998568103087503,
+    "bend": 15.715343204661389,
+    "slide": 6.421589340185646,
+    "frame": 156
+   },
+   "hip_L": {
+    "thin": 0.7349021646406396,
+    "bend": 65.9066468110416,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "hip_R": {
+    "thin": 0.724357254050285,
+    "bend": 72.38898810700393,
+    "slide": 0.0,
+    "frame": 150
+   },
+   "knee_L": {
+    "thin": 0.8184630744719292,
+    "bend": 66.94176283353066,
+    "slide": 10.60506831330066,
+    "frame": 96
+   },
+   "knee_R": {
+    "thin": 0.2471758508710953,
+    "bend": 128.01607641999763,
+    "slide": 16.814343265931925,
+    "frame": 186
+   },
+   "ankle_L": {
+    "thin": 0.5135900430097682,
+    "bend": 44.628121357594,
+    "slide": 16.12280960275245,
+    "frame": 126
+   },
+   "ankle_R": {
+    "thin": 0.6843432854983086,
+    "bend": 38.45324102711976,
+    "slide": 9.462304900367293,
+    "frame": 264
+   },
+   "arm_in_torso": 7.370899948806778,
+   "boot_below_floor": 5.383768677711487
+  },
+  "Kicks/G17-  push kick left": {
+   "neck": {
+    "thin": 0.9919844870043947,
+    "bend": 6.190985916537107,
+    "slide": 5.357946195908141,
+    "frame": 354
+   },
+   "shoulder_L": {
+    "thin": 0.9999980288147516,
+    "bend": 24.558477915536116,
+    "slide": 4.516747098866326,
+    "frame": 312
+   },
+   "shoulder_R": {
+    "thin": 0.9999977597162049,
+    "bend": 4.57748349871585,
+    "slide": 2.5432793610032447,
+    "frame": 402
+   },
+   "elbow_L": {
+    "thin": 0.8881536612385761,
+    "bend": 81.92745144331157,
+    "slide": 0.0,
+    "frame": 42
+   },
+   "elbow_R": {
+    "thin": 0.8399545567817491,
+    "bend": 93.06018850737962,
+    "slide": 0.0,
+    "frame": 300
+   },
+   "wrist_L": {
+    "thin": 0.9613033017183165,
+    "bend": 17.060036377342534,
+    "slide": 2.4364467322018855,
+    "frame": 384
+   },
+   "wrist_R": {
+    "thin": 0.8782604942401354,
+    "bend": 36.78993767234751,
+    "slide": 5.413305198280613,
+    "frame": 324
+   },
+   "waist": {
+    "thin": 0.9260654481299404,
+    "bend": 10.007065539789298,
+    "slide": 0.0,
+    "frame": 318
+   },
+   "ribs": {
+    "thin": 0.9998859517803463,
+    "bend": 10.007045902995435,
+    "slide": 6.207222245751216,
+    "frame": 318
+   },
+   "hip_L": {
+    "thin": 0.41612310281200166,
+    "bend": 105.44993138818204,
+    "slide": 0.0,
+    "frame": 306
+   },
+   "hip_R": {
+    "thin": 0.9201210065182244,
+    "bend": 27.091030097506803,
+    "slide": 0.0,
+    "frame": 300
+   },
+   "knee_L": {
+    "thin": 0.5250481556491396,
+    "bend": 100.06851498736184,
+    "slide": 14.214930584268986,
+    "frame": 294
+   },
+   "knee_R": {
+    "thin": 0.8897422271467709,
+    "bend": 46.8996091953348,
+    "slide": 7.60721322615827,
+    "frame": 330
+   },
+   "ankle_L": {
+    "thin": 0.5496731437630038,
+    "bend": 44.834714089419364,
+    "slide": 15.451253455915841,
+    "frame": 306
+   },
+   "ankle_R": {
+    "thin": 0.6166106055093699,
+    "bend": 43.37489775811254,
+    "slide": 12.911805314837627,
+    "frame": 348
+   },
+   "arm_in_torso": 7.4352065406201024,
+   "boot_below_floor": 1.6003310680389404
+  },
+  "Kicks/G18-  push kick right": {
+   "neck": {
+    "thin": 0.9895801716601293,
+    "bend": 7.319230714585666,
+    "slide": 6.536176462913257,
+    "frame": 126
+   },
+   "shoulder_L": {
+    "thin": 0.9977929832061225,
+    "bend": 47.47635805281351,
+    "slide": 9.734784428798307,
+    "frame": 36
+   },
+   "shoulder_R": {
+    "thin": 0.9999981749827257,
+    "bend": 15.413264428239245,
+    "slide": 3.319635493475622,
+    "frame": 96
+   },
+   "elbow_L": {
+    "thin": 0.9533622875746036,
+    "bend": 89.19003939911032,
+    "slide": 0.0,
+    "frame": 30
+   },
+   "elbow_R": {
+    "thin": 0.4897111982157926,
+    "bend": 98.11917302182466,
+    "slide": 0.0,
+    "frame": 30
+   },
+   "wrist_L": {
+    "thin": 0.9533543410458211,
+    "bend": 21.545448926046586,
+    "slide": 3.46682244463856,
+    "frame": 42
+   },
+   "wrist_R": {
+    "thin": 0.7755572853838537,
+    "bend": 47.8562716373047,
+    "slide": 6.478921645079307,
+    "frame": 36
+   },
+   "waist": {
+    "thin": 0.8973004956156646,
+    "bend": 12.837362743153768,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "ribs": {
+    "thin": 0.9998538177379012,
+    "bend": 12.837347375228136,
+    "slide": 5.3483850484655076,
+    "frame": 72
+   },
+   "hip_L": {
+    "thin": 0.9030022672395208,
+    "bend": 31.303317041680373,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "hip_R": {
+    "thin": 0.6095963546616516,
+    "bend": 97.23299525060325,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "knee_L": {
+    "thin": 0.8551153788820571,
+    "bend": 52.628862371147996,
+    "slide": 9.578062205608932,
+    "frame": 18
+   },
+   "knee_R": {
+    "thin": 0.44299753326605457,
+    "bend": 102.2219489817145,
+    "slide": 14.300506331660912,
+    "frame": 54
+   },
+   "ankle_L": {
+    "thin": 0.6179028095855493,
+    "bend": 43.54889682721861,
+    "slide": 12.67621334797539,
+    "frame": 90
+   },
+   "ankle_R": {
+    "thin": 0.6324532401628555,
+    "bend": 52.79211669891599,
+    "slide": 13.226710363006106,
+    "frame": 90
+   },
+   "arm_in_torso": 7.188335450796053,
+   "boot_below_floor": 5.7819664478302
+  },
+  "Kicks/G19-  reverse spin cresent left t2": {
+   "neck": {
+    "thin": 0.9917375120116108,
+    "bend": 1.2230631916539654,
+    "slide": 8.804186028327413,
+    "frame": 216
+   },
+   "shoulder_L": {
+    "thin": 0.9694737415085283,
+    "bend": 54.464563649274496,
+    "slide": 9.217710200936718,
+    "frame": 186
+   },
+   "shoulder_R": {
+    "thin": 0.9999980125217511,
+    "bend": 13.545275992132474,
+    "slide": 6.345106053413842,
+    "frame": 60
+   },
+   "elbow_L": {
+    "thin": 0.9816416903820717,
+    "bend": 85.13380178690402,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "elbow_R": {
+    "thin": 0.8672803939745499,
+    "bend": 83.19217025116616,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "wrist_L": {
+    "thin": 0.7273459405051028,
+    "bend": 51.753485370160185,
+    "slide": 6.80705040382691,
+    "frame": 150
+   },
+   "wrist_R": {
+    "thin": 0.7138722563490539,
+    "bend": 55.306365361293224,
+    "slide": 7.978117787510176,
+    "frame": 144
+   },
+   "waist": {
+    "thin": 0.8467236173103094,
+    "bend": 18.13259496325309,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "ribs": {
+    "thin": 0.9996278486091034,
+    "bend": 10.646251717792017,
+    "slide": 15.366101563935308,
+    "frame": 150
+   },
+   "hip_L": {
+    "thin": 0.5786282572966722,
+    "bend": 90.4208924215127,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "hip_R": {
+    "thin": 0.8860573594921783,
+    "bend": 35.162592488791034,
+    "slide": 0.0,
+    "frame": 234
+   },
+   "knee_L": {
+    "thin": 0.8020302372335366,
+    "bend": 70.02988943277936,
+    "slide": 11.261272231597882,
+    "frame": 198
+   },
+   "knee_R": {
+    "thin": 0.811095489051422,
+    "bend": 62.22544720219787,
+    "slide": 9.999421795907573,
+    "frame": 126
+   },
+   "ankle_L": {
+    "thin": 0.6223167502600717,
+    "bend": 41.033946042739046,
+    "slide": 12.28630559705572,
+    "frame": 72
+   },
+   "ankle_R": {
+    "thin": 0.4898152950569597,
+    "bend": 40.88938508895572,
+    "slide": 17.758395388406655,
+    "frame": 108
+   },
+   "arm_in_torso": 7.727365356846021,
+   "boot_below_floor": 1.7983227968215942
+  },
+  "Kicks/G19-  reverse spin cresent left": {
+   "neck": {
+    "thin": 0.9902077571940683,
+    "bend": 1.560085215869906,
+    "slide": 10.810150513328479,
+    "frame": 168
+   },
+   "shoulder_L": {
+    "thin": 0.9931333346142754,
+    "bend": 52.28648462484914,
+    "slide": 8.48594804536702,
+    "frame": 138
+   },
+   "shoulder_R": {
+    "thin": 0.9999977497142299,
+    "bend": 36.749627923578515,
+    "slide": 7.097219590609513,
+    "frame": 96
+   },
+   "elbow_L": {
+    "thin": 0.9999974584009125,
+    "bend": 78.42628964457387,
+    "slide": 0.0,
+    "frame": 210
+   },
+   "elbow_R": {
+    "thin": 0.9999977904539169,
+    "bend": 79.39005665721935,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "wrist_L": {
+    "thin": 0.7063268720906253,
+    "bend": 49.19948980929024,
+    "slide": 6.850542156429479,
+    "frame": 114
+   },
+   "wrist_R": {
+    "thin": 0.7111386040985205,
+    "bend": 55.47983167564404,
+    "slide": 8.111158827137567,
+    "frame": 66
+   },
+   "waist": {
+    "thin": 0.8475425094246816,
+    "bend": 17.642583531818037,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "ribs": {
+    "thin": 0.9996200274318914,
+    "bend": 15.95464229732737,
+    "slide": 14.601074083161986,
+    "frame": 108
+   },
+   "hip_L": {
+    "thin": 0.603072964740822,
+    "bend": 81.5741786915129,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "hip_R": {
+    "thin": 0.8561178394743572,
+    "bend": 43.44630055569584,
+    "slide": 0.0,
+    "frame": 192
+   },
+   "knee_L": {
+    "thin": 0.8386320742440755,
+    "bend": 61.79954563385984,
+    "slide": 10.106385237394273,
+    "frame": 150
+   },
+   "knee_R": {
+    "thin": 0.8765143314611158,
+    "bend": 56.68075427549488,
+    "slide": 8.881383699477711,
+    "frame": 216
+   },
+   "ankle_L": {
+    "thin": 0.6037748715541287,
+    "bend": 37.32189532318803,
+    "slide": 13.352366580770884,
+    "frame": 42
+   },
+   "ankle_R": {
+    "thin": 0.5027253375145693,
+    "bend": 33.930296588926495,
+    "slide": 17.172558068332123,
+    "frame": 60
+   },
+   "arm_in_torso": 8.137228563176945,
+   "boot_below_floor": 1.5745099633932114
+  },
+  "Kicks/G2 - Sidekick leading left": {
+   "neck": {
+    "thin": 0.9870496478513129,
+    "bend": 4.22008189756386,
+    "slide": 7.834324333830263,
+    "frame": 126
+   },
+   "shoulder_L": {
+    "thin": 0.9999984026354863,
+    "bend": 12.63314520961228,
+    "slide": 2.943324363028755,
+    "frame": 240
+   },
+   "shoulder_R": {
+    "thin": 0.9999981113691458,
+    "bend": 30.806133911616826,
+    "slide": 7.428070739233012,
+    "frame": 114
+   },
+   "elbow_L": {
+    "thin": 0.7564357948933507,
+    "bend": 86.18368382460503,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "elbow_R": {
+    "thin": 0.610677669077652,
+    "bend": 104.49903415948015,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "wrist_L": {
+    "thin": 0.8061976771478815,
+    "bend": 34.624870158291024,
+    "slide": 5.16345186518825,
+    "frame": 138
+   },
+   "wrist_R": {
+    "thin": 0.9646352111969635,
+    "bend": 13.204458623893801,
+    "slide": 2.200343004558897,
+    "frame": 246
+   },
+   "waist": {
+    "thin": 0.8871983619815859,
+    "bend": 14.494066107475382,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "ribs": {
+    "thin": 0.9998350721061725,
+    "bend": 14.051319585096815,
+    "slide": 7.334940105488847,
+    "frame": 132
+   },
+   "hip_L": {
+    "thin": 0.7425528623147203,
+    "bend": 66.46671549279347,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "hip_R": {
+    "thin": 0.7861296560609444,
+    "bend": 57.53273243576841,
+    "slide": 0.0,
+    "frame": 150
+   },
+   "knee_L": {
+    "thin": 0.5305880287594068,
+    "bend": 99.33425599120713,
+    "slide": 14.020961132025208,
+    "frame": 174
+   },
+   "knee_R": {
+    "thin": 0.8687465072679934,
+    "bend": 58.68139864566166,
+    "slide": 9.14203217435308,
+    "frame": 96
+   },
+   "ankle_L": {
+    "thin": 0.6369717680809066,
+    "bend": 44.16660547537623,
+    "slide": 10.742091191597526,
+    "frame": 150
+   },
+   "ankle_R": {
+    "thin": 0.6527180261274862,
+    "bend": 40.27474319573544,
+    "slide": 11.135904839824033,
+    "frame": 96
+   },
+   "arm_in_torso": 5.76332329870368,
+   "boot_below_floor": 2.6233717799186707
+  },
+  "Kicks/G20 -  reverse spin cresent right": {
+   "neck": {
+    "thin": 0.9881500463575915,
+    "bend": 4.806002845324235,
+    "slide": 7.047584157350793,
+    "frame": 102
+   },
+   "shoulder_L": {
+    "thin": 0.9999981751918215,
+    "bend": 41.118312539367054,
+    "slide": 7.56949629496175,
+    "frame": 96
+   },
+   "shoulder_R": {
+    "thin": 0.9999986140256656,
+    "bend": 0.1980754859303886,
+    "slide": 7.379890249978799,
+    "frame": 0
+   },
+   "elbow_L": {
+    "thin": 0.9062525661103975,
+    "bend": 79.92889028084166,
+    "slide": 0.0,
+    "frame": 48
+   },
+   "elbow_R": {
+    "thin": 0.7282844210369521,
+    "bend": 102.54962986846681,
+    "slide": 0.0,
+    "frame": 216
+   },
+   "wrist_L": {
+    "thin": 0.9446144802291591,
+    "bend": 17.46411890637695,
+    "slide": 2.548992129558125,
+    "frame": 186
+   },
+   "wrist_R": {
+    "thin": 0.7765188262177399,
+    "bend": 42.081930675232954,
+    "slide": 5.90819528123447,
+    "frame": 114
+   },
+   "waist": {
+    "thin": 0.8773624714817133,
+    "bend": 14.816459574036445,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "ribs": {
+    "thin": 0.9998181475726261,
+    "bend": 13.536468463197716,
+    "slide": 9.634477237063113,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.8410438961472766,
+    "bend": 43.25909873092414,
+    "slide": 0.0,
+    "frame": 186
+   },
+   "hip_R": {
+    "thin": 0.5550121111570205,
+    "bend": 75.14369219172929,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "knee_L": {
+    "thin": 0.7526274393162079,
+    "bend": 70.97723667066012,
+    "slide": 11.877993195854488,
+    "frame": 54
+   },
+   "knee_R": {
+    "thin": 0.7339372626919672,
+    "bend": 77.78978858468862,
+    "slide": 11.750059397125929,
+    "frame": 138
+   },
+   "ankle_L": {
+    "thin": 0.4626691169365915,
+    "bend": 44.10249048963732,
+    "slide": 16.732976934017586,
+    "frame": 96
+   },
+   "ankle_R": {
+    "thin": 0.5306588288522609,
+    "bend": 22.929197760732094,
+    "slide": 14.451042368674832,
+    "frame": 66
+   },
+   "arm_in_torso": 4.813150307432567,
+   "boot_below_floor": 2.7081873267889023
+  },
+  "Kicks/G3 - front kick": {
+   "neck": {
+    "thin": 0.9917846374090207,
+    "bend": 7.66810653210616,
+    "slide": 8.16058784006986,
+    "frame": 102
+   },
+   "shoulder_L": {
+    "thin": 0.999996837612992,
+    "bend": 15.41748548514633,
+    "slide": 7.659797736214637,
+    "frame": 36
+   },
+   "shoulder_R": {
+    "thin": 0.9999983848857302,
+    "bend": 27.205203539672738,
+    "slide": 3.181377051020885,
+    "frame": 60
+   },
+   "elbow_L": {
+    "thin": 0.9999981299292623,
+    "bend": 76.0340636991011,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "elbow_R": {
+    "thin": 0.7706941167541357,
+    "bend": 85.46128886703862,
+    "slide": 0.0,
+    "frame": 192
+   },
+   "wrist_L": {
+    "thin": 0.9730640004899372,
+    "bend": 11.353900830548888,
+    "slide": 1.7305304401463975,
+    "frame": 54
+   },
+   "wrist_R": {
+    "thin": 0.9012729387905504,
+    "bend": 30.784148920060716,
+    "slide": 4.256074597841529,
+    "frame": 84
+   },
+   "waist": {
+    "thin": 0.9384003631254524,
+    "bend": 8.328810367315358,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "ribs": {
+    "thin": 0.9998947948899506,
+    "bend": 7.898340256196242,
+    "slide": 5.933874240041116,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.884785086194958,
+    "bend": 34.583474409443994,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "hip_R": {
+    "thin": 0.6741745729687577,
+    "bend": 79.9301316677233,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.8568432517906359,
+    "bend": 56.386579735489725,
+    "slide": 9.426757709180226,
+    "frame": 60
+   },
+   "knee_R": {
+    "thin": 0.44620129358815286,
+    "bend": 103.53113232106587,
+    "slide": 14.329663991676805,
+    "frame": 108
+   },
+   "ankle_L": {
+    "thin": 0.6411052025857504,
+    "bend": 35.74437434191438,
+    "slide": 11.584079027441575,
+    "frame": 42
+   },
+   "ankle_R": {
+    "thin": 0.6477734117889062,
+    "bend": 42.80695386824763,
+    "slide": 10.096529819247602,
+    "frame": 174
+   },
+   "arm_in_torso": 5.939485954649653,
+   "boot_below_floor": 1.4793578535318375
+  },
+  "Kicks/G3 - Sidekick leading right": {
+   "neck": {
+    "thin": 0.980644641056403,
+    "bend": 11.707005709104385,
+    "slide": 9.16107613762528,
+    "frame": 78
+   },
+   "shoulder_L": {
+    "thin": 0.9999969659100448,
+    "bend": 15.483109942691812,
+    "slide": 6.713557871494932,
+    "frame": 48
+   },
+   "shoulder_R": {
+    "thin": 0.9999983469115791,
+    "bend": 27.454314199081452,
+    "slide": 7.162965660468563,
+    "frame": 108
+   },
+   "elbow_L": {
+    "thin": 0.9999975070726981,
+    "bend": 41.61977990558749,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "elbow_R": {
+    "thin": 0.6324186567771024,
+    "bend": 91.69727890001694,
+    "slide": 0.0,
+    "frame": 210
+   },
+   "wrist_L": {
+    "thin": 0.9420832557939938,
+    "bend": 23.906503595694716,
+    "slide": 4.029985941487689,
+    "frame": 84
+   },
+   "wrist_R": {
+    "thin": 0.6192003032756868,
+    "bend": 52.24513604699604,
+    "slide": 8.067601081373912,
+    "frame": 84
+   },
+   "waist": {
+    "thin": 0.9242938504932179,
+    "bend": 10.546224451170827,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "ribs": {
+    "thin": 0.9999056690265772,
+    "bend": 10.1372924878257,
+    "slide": 5.1365241048714445,
+    "frame": 102
+   },
+   "hip_L": {
+    "thin": 0.7466991695709977,
+    "bend": 63.6319752513739,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "hip_R": {
+    "thin": 0.7395831660448753,
+    "bend": 69.3902208726665,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "knee_L": {
+    "thin": 0.8265133221269985,
+    "bend": 65.85891147270601,
+    "slide": 10.4657907197534,
+    "frame": 48
+   },
+   "knee_R": {
+    "thin": 0.3298856399851358,
+    "bend": 108.83992417421496,
+    "slide": 15.148754906495709,
+    "frame": 126
+   },
+   "ankle_L": {
+    "thin": 0.6179744539902885,
+    "bend": 30.851704933759137,
+    "slide": 12.320445587525418,
+    "frame": 132
+   },
+   "ankle_R": {
+    "thin": 0.5937169328594701,
+    "bend": 42.773622545097965,
+    "slide": 14.960642558986748,
+    "frame": 66
+   },
+   "arm_in_torso": 5.517797305444141,
+   "boot_below_floor": 2.1839316934347153
+  },
+  "Kicks/G4 -spinning back kick": {
+   "neck": {
+    "thin": 0.9923634682242927,
+    "bend": 3.209227560780315,
+    "slide": 8.584509087560631,
+    "frame": 144
+   },
+   "shoulder_L": {
+    "thin": 0.9999968098585621,
+    "bend": 17.456583820340256,
+    "slide": 6.699946491225174,
+    "frame": 252
+   },
+   "shoulder_R": {
+    "thin": 0.9999984710232542,
+    "bend": 8.80125882107339,
+    "slide": 7.2463137198136085,
+    "frame": 84
+   },
+   "elbow_L": {
+    "thin": 0.811316944026522,
+    "bend": 88.34595779129097,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "elbow_R": {
+    "thin": 0.8915754599159081,
+    "bend": 79.9521129240197,
+    "slide": 0.0,
+    "frame": 234
+   },
+   "wrist_L": {
+    "thin": 0.8962436869810474,
+    "bend": 31.320001166110313,
+    "slide": 4.412238328482525,
+    "frame": 144
+   },
+   "wrist_R": {
+    "thin": 0.7482562905550264,
+    "bend": 48.336949615238936,
+    "slide": 6.580181388300963,
+    "frame": 138
+   },
+   "waist": {
+    "thin": 0.8356120430258958,
+    "bend": 19.426275480735818,
+    "slide": 0.0,
+    "frame": 132
+   },
+   "ribs": {
+    "thin": 0.9997089893939659,
+    "bend": 17.503886295437173,
+    "slide": 11.860314158978538,
+    "frame": 126
+   },
+   "hip_L": {
+    "thin": 0.5643514260923751,
+    "bend": 83.98787875173619,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "hip_R": {
+    "thin": 0.8048854765690856,
+    "bend": 52.05576766487526,
+    "slide": 0.0,
+    "frame": 150
+   },
+   "knee_L": {
+    "thin": 0.2978666797208492,
+    "bend": 121.0087206806512,
+    "slide": 16.187831523130168,
+    "frame": 174
+   },
+   "knee_R": {
+    "thin": 0.8773036896878053,
+    "bend": 51.4036886510405,
+    "slide": 8.224512678888019,
+    "frame": 60
+   },
+   "ankle_L": {
+    "thin": 0.6222965110857502,
+    "bend": 40.719135793704,
+    "slide": 12.302178345262211,
+    "frame": 30
+   },
+   "ankle_R": {
+    "thin": 0.49098401688233556,
+    "bend": 42.39508663110669,
+    "slide": 18.083542907396076,
+    "frame": 84
+   },
+   "arm_in_torso": 6.323496817669786,
+   "boot_below_floor": 1.6263928264379501
+  },
+  "Kicks/G5 -  back kick": {
+   "neck": {
+    "thin": 0.9769917399007865,
+    "bend": 3.0733238717699844,
+    "slide": 13.833368945513214,
+    "frame": 120
+   },
+   "shoulder_L": {
+    "thin": 0.9999978512633743,
+    "bend": 1.1355735910279634,
+    "slide": 6.626285782575839,
+    "frame": 150
+   },
+   "shoulder_R": {
+    "thin": 0.9999972954535601,
+    "bend": 17.369130078207405,
+    "slide": 2.071400929847379,
+    "frame": 264
+   },
+   "elbow_L": {
+    "thin": 0.9999980739885065,
+    "bend": 80.15909497662776,
+    "slide": 0.0,
+    "frame": 186
+   },
+   "elbow_R": {
+    "thin": 0.5157870380269606,
+    "bend": 97.47354256034005,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "wrist_L": {
+    "thin": 0.960617822363954,
+    "bend": 15.0239638159509,
+    "slide": 2.2745728555704297,
+    "frame": 150
+   },
+   "wrist_R": {
+    "thin": 0.7531582102026745,
+    "bend": 44.83065151424538,
+    "slide": 6.273054802243736,
+    "frame": 138
+   },
+   "waist": {
+    "thin": 0.9129116650221896,
+    "bend": 10.87416915397982,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "ribs": {
+    "thin": 0.9996996934881385,
+    "bend": 10.874115366240105,
+    "slide": 13.0971685651838,
+    "frame": 108
+   },
+   "hip_L": {
+    "thin": 0.7173320209638996,
+    "bend": 72.12332106904712,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "hip_R": {
+    "thin": 0.70678770877643,
+    "bend": 74.3256745857827,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "knee_L": {
+    "thin": 0.831894149528801,
+    "bend": 65.36924838091862,
+    "slide": 10.584570099392378,
+    "frame": 54
+   },
+   "knee_R": {
+    "thin": 0.2963814356641553,
+    "bend": 115.35618418959558,
+    "slide": 15.679917780954455,
+    "frame": 84
+   },
+   "ankle_L": {
+    "thin": 0.551932693968214,
+    "bend": 35.7735460798595,
+    "slide": 13.915987909011484,
+    "frame": 156
+   },
+   "ankle_R": {
+    "thin": 0.6083828987860576,
+    "bend": 41.177543939849386,
+    "slide": 14.958206689369991,
+    "frame": 36
+   },
+   "arm_in_torso": 5.5447149703999,
+   "boot_below_floor": 5.080205574631691
+  },
+  "Kicks/G6 -  axe kick": {
+   "neck": {
+    "thin": 0.9901905784753064,
+    "bend": 8.25403089496112,
+    "slide": 7.899020189813144,
+    "frame": 234
+   },
+   "shoulder_L": {
+    "thin": 0.9999976282689408,
+    "bend": 29.263467385677743,
+    "slide": 6.59758764065623,
+    "frame": 216
+   },
+   "shoulder_R": {
+    "thin": 0.9999981298862084,
+    "bend": 14.72726754875984,
+    "slide": 7.202766495161497,
+    "frame": 168
+   },
+   "elbow_L": {
+    "thin": 0.8325827589457699,
+    "bend": 84.58972940818832,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "elbow_R": {
+    "thin": 0.6330105832634508,
+    "bend": 91.70406810805194,
+    "slide": 0.0,
+    "frame": 318
+   },
+   "wrist_L": {
+    "thin": 0.892262167752071,
+    "bend": 30.594180868675153,
+    "slide": 4.126664076899404,
+    "frame": 240
+   },
+   "wrist_R": {
+    "thin": 0.6709730287001546,
+    "bend": 57.090991338580004,
+    "slide": 7.551365801336455,
+    "frame": 204
+   },
+   "waist": {
+    "thin": 0.8205494455754679,
+    "bend": 20.346412952510548,
+    "slide": 0.0,
+    "frame": 210
+   },
+   "ribs": {
+    "thin": 0.9997668980080197,
+    "bend": 20.346402707226794,
+    "slide": 7.754748383071898,
+    "frame": 210
+   },
+   "hip_L": {
+    "thin": 0.8756416912949083,
+    "bend": 37.036550510232416,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "hip_R": {
+    "thin": 0.5587630431085046,
+    "bend": 103.82739946027799,
+    "slide": 0.0,
+    "frame": 210
+   },
+   "knee_L": {
+    "thin": 0.8532138884275278,
+    "bend": 53.20268705388828,
+    "slide": 9.279105993885882,
+    "frame": 138
+   },
+   "knee_R": {
+    "thin": 0.8767272717445647,
+    "bend": 55.32161493255404,
+    "slide": 8.673850054680472,
+    "frame": 174
+   },
+   "ankle_L": {
+    "thin": 0.6678948800290014,
+    "bend": 39.652041679294555,
+    "slide": 10.664150745412295,
+    "frame": 264
+   },
+   "ankle_R": {
+    "thin": 0.6306538571637178,
+    "bend": 44.771159179192395,
+    "slide": 12.848658513389207,
+    "frame": 162
+   },
+   "arm_in_torso": 5.9818321094243965,
+   "boot_below_floor": 3.561597317457199
+  },
+  "Kicks/G7 -  capoera": {
+   "neck": {
+    "thin": 0.9872355199174077,
+    "bend": 5.3987044633831385,
+    "slide": 8.299165859000409,
+    "frame": 96
+   },
+   "shoulder_L": {
+    "thin": 0.9999969819483966,
+    "bend": 9.62062197428645,
+    "slide": 6.954846903011419,
+    "frame": 138
+   },
+   "shoulder_R": {
+    "thin": 0.9999976815158012,
+    "bend": 32.421446329568155,
+    "slide": 3.7989623791295584,
+    "frame": 198
+   },
+   "elbow_L": {
+    "thin": 0.9999976576949627,
+    "bend": 75.41665557926696,
+    "slide": 0.0,
+    "frame": 258
+   },
+   "elbow_R": {
+    "thin": 0.6368741784364079,
+    "bend": 93.1964234605647,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "wrist_L": {
+    "thin": 0.7892355426027223,
+    "bend": 35.229878069687,
+    "slide": 5.428535590768627,
+    "frame": 108
+   },
+   "wrist_R": {
+    "thin": 0.6929731672354288,
+    "bend": 58.513036723776665,
+    "slide": 7.596938205294109,
+    "frame": 90
+   },
+   "waist": {
+    "thin": 0.8603212082973023,
+    "bend": 16.849931540901594,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "ribs": {
+    "thin": 0.999744262063507,
+    "bend": 15.976282044165263,
+    "slide": 10.34598871477267,
+    "frame": 66
+   },
+   "hip_L": {
+    "thin": 0.7387460277793625,
+    "bend": 64.72107623528912,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "hip_R": {
+    "thin": 0.5878305345171135,
+    "bend": 95.86464198247207,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "knee_L": {
+    "thin": 0.8693778203768233,
+    "bend": 49.822525471391934,
+    "slide": 8.733036803765762,
+    "frame": 42
+   },
+   "knee_R": {
+    "thin": 0.8846732268921572,
+    "bend": 51.04819096511967,
+    "slide": 8.123369206300424,
+    "frame": 54
+   },
+   "ankle_L": {
+    "thin": 0.624769201436131,
+    "bend": 40.07389465300206,
+    "slide": 12.239008625347182,
+    "frame": 0
+   },
+   "ankle_R": {
+    "thin": 0.5392525114960323,
+    "bend": 41.401580974814976,
+    "slide": 16.400331015934487,
+    "frame": 36
+   },
+   "arm_in_torso": 3.960641672533174,
+   "boot_below_floor": 1.6243010759353638
+  },
+  "Kicks/G8 -  roundhouse left": {
+   "neck": {
+    "thin": 0.981756069266836,
+    "bend": 8.946359359801123,
+    "slide": 7.809547139447417,
+    "frame": 48
+   },
+   "shoulder_L": {
+    "thin": 0.96692702704772,
+    "bend": 55.09212143021527,
+    "slide": 9.320806913793701,
+    "frame": 42
+   },
+   "shoulder_R": {
+    "thin": 0.9999984972003879,
+    "bend": 1.7000340844161883,
+    "slide": 5.6341024694005215,
+    "frame": 90
+   },
+   "elbow_L": {
+    "thin": 0.23142272834764716,
+    "bend": 110.37673978935626,
+    "slide": 0.0,
+    "frame": 156
+   },
+   "elbow_R": {
+    "thin": 0.9999976062906968,
+    "bend": 68.92645273556994,
+    "slide": 0.0,
+    "frame": 186
+   },
+   "wrist_L": {
+    "thin": 0.9153914706723584,
+    "bend": 26.701150626686303,
+    "slide": 3.621124168028991,
+    "frame": 90
+   },
+   "wrist_R": {
+    "thin": 0.8897612411136299,
+    "bend": 35.73203357746633,
+    "slide": 5.403641609229283,
+    "frame": 156
+   },
+   "waist": {
+    "thin": 0.8579588291603341,
+    "bend": 17.505363323845188,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "ribs": {
+    "thin": 0.9997572787101577,
+    "bend": 17.505373569128942,
+    "slide": 10.858388614299786,
+    "frame": 90
+   },
+   "hip_L": {
+    "thin": 0.699940819196033,
+    "bend": 75.20610646036486,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "hip_R": {
+    "thin": 0.7708612505667435,
+    "bend": 61.08472450230934,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "knee_L": {
+    "thin": 0.46260162002245697,
+    "bend": 102.10199207686887,
+    "slide": 14.870650071822752,
+    "frame": 66
+   },
+   "knee_R": {
+    "thin": 0.8990851151180339,
+    "bend": 44.5034012495759,
+    "slide": 6.857268968418323,
+    "frame": 228
+   },
+   "ankle_L": {
+    "thin": 0.6573451293230972,
+    "bend": 32.39600387490985,
+    "slide": 11.640843735281978,
+    "frame": 42
+   },
+   "ankle_R": {
+    "thin": 0.6242844040473856,
+    "bend": 44.21783189415132,
+    "slide": 13.048872409970016,
+    "frame": 168
+   },
+   "arm_in_torso": 6.39401744998092,
+   "boot_below_floor": 2.3300955072045326
+  },
+  "Kicks/G9 -  roundhouse right": {
+   "neck": {
+    "thin": 0.9775759645711898,
+    "bend": 12.072287641011252,
+    "slide": 6.559266782605479,
+    "frame": 84
+   },
+   "shoulder_L": {
+    "thin": 0.9999977565794138,
+    "bend": 26.79447694412319,
+    "slide": 3.5073649781803864,
+    "frame": 132
+   },
+   "shoulder_R": {
+    "thin": 0.9999982028011095,
+    "bend": 42.80620254743894,
+    "slide": 8.078331012156175,
+    "frame": 48
+   },
+   "elbow_L": {
+    "thin": 0.999997953473283,
+    "bend": 30.033439733455143,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "elbow_R": {
+    "thin": 0.48452380124072425,
+    "bend": 102.05553398390808,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "wrist_L": {
+    "thin": 0.9709794269105001,
+    "bend": 11.733587631415311,
+    "slide": 1.8283499428476153,
+    "frame": 42
+   },
+   "wrist_R": {
+    "thin": 0.7947622285423412,
+    "bend": 42.227826930999015,
+    "slide": 5.659294407055617,
+    "frame": 18
+   },
+   "waist": {
+    "thin": 0.8678380589453643,
+    "bend": 16.341765466652646,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "ribs": {
+    "thin": 0.999827185868201,
+    "bend": 8.97134846065326,
+    "slide": 9.008313871436805,
+    "frame": 6
+   },
+   "hip_L": {
+    "thin": 0.8049476511520206,
+    "bend": 52.968021390800516,
+    "slide": 0.0,
+    "frame": 54
+   },
+   "hip_R": {
+    "thin": 0.6604691042542061,
+    "bend": 84.95230146254198,
+    "slide": 0.0,
+    "frame": 54
+   },
+   "knee_L": {
+    "thin": 0.8851218190241519,
+    "bend": 49.65221470443767,
+    "slide": 8.347168496714982,
+    "frame": 156
+   },
+   "knee_R": {
+    "thin": 0.4428675378738192,
+    "bend": 101.04863176533304,
+    "slide": 14.355495649068795,
+    "frame": 24
+   },
+   "ankle_L": {
+    "thin": 0.57497067860488,
+    "bend": 26.888173479157416,
+    "slide": 13.125710735874218,
+    "frame": 126
+   },
+   "ankle_R": {
+    "thin": 0.6098401169064211,
+    "bend": 28.61024516893064,
+    "slide": 13.264023589264578,
+    "frame": 42
+   },
+   "arm_in_torso": 7.181580545204127,
+   "boot_below_floor": 1.804593950510025
+  },
+  "Punches/E1 -  Jab left": {
+   "neck": {
+    "thin": 0.9934383980290102,
+    "bend": 2.444017562401692,
+    "slide": 3.253918807348693,
+    "frame": 186
+   },
+   "shoulder_L": {
+    "thin": 0.999998141546801,
+    "bend": 44.13375226546847,
+    "slide": 5.333926265572689,
+    "frame": 144
+   },
+   "shoulder_R": {
+    "thin": 0.9999983035755442,
+    "bend": 3.1661478501377758,
+    "slide": 3.8781190875945946,
+    "frame": 306
+   },
+   "elbow_L": {
+    "thin": 0.3784982106721328,
+    "bend": 102.7625951667878,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "elbow_R": {
+    "thin": 0.6488289714504106,
+    "bend": 102.47449778759666,
+    "slide": 0.0,
+    "frame": 234
+   },
+   "wrist_L": {
+    "thin": 0.9636572366804773,
+    "bend": 14.122057826618226,
+    "slide": 1.9977546062995053,
+    "frame": 132
+   },
+   "wrist_R": {
+    "thin": 0.9767024592434018,
+    "bend": 9.079660426572557,
+    "slide": 1.3559060459339274,
+    "frame": 354
+   },
+   "waist": {
+    "thin": 0.9698593487017025,
+    "bend": 3.9782795405670694,
+    "slide": 0.0,
+    "frame": 372
+   },
+   "ribs": {
+    "thin": 0.9999193827174918,
+    "bend": 3.11671520979343,
+    "slide": 6.552155443719887,
+    "frame": 156
+   },
+   "hip_L": {
+    "thin": 0.8736788286777744,
+    "bend": 35.87386106819949,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "hip_R": {
+    "thin": 0.9311940913973668,
+    "bend": 23.95627379679442,
+    "slide": 0.0,
+    "frame": 186
+   },
+   "knee_L": {
+    "thin": 0.8826113381662642,
+    "bend": 47.42832901634361,
+    "slide": 8.13668390840276,
+    "frame": 120
+   },
+   "knee_R": {
+    "thin": 0.9533198166239786,
+    "bend": 26.01793480813786,
+    "slide": 4.228305068020845,
+    "frame": 24
+   },
+   "ankle_L": {
+    "thin": 0.7203723169738243,
+    "bend": 26.903527744411605,
+    "slide": 9.489656704341371,
+    "frame": 150
+   },
+   "ankle_R": {
+    "thin": 0.6519738820145247,
+    "bend": 41.0448197038977,
+    "slide": 11.108431859233153,
+    "frame": 114
+   },
+   "arm_in_torso": 3.959020019559784,
+   "boot_below_floor": 1.4393934048712254
+  },
+  "Punches/E10 - body hook right": {
+   "neck": {
+    "thin": 0.9870141070061862,
+    "bend": 9.916200118166037,
+    "slide": 5.724490199370484,
+    "frame": 144
+   },
+   "shoulder_L": {
+    "thin": 0.9999977640370531,
+    "bend": 4.125543541714421,
+    "slide": 3.8155339546084575,
+    "frame": 78
+   },
+   "shoulder_R": {
+    "thin": 0.9999988582633353,
+    "bend": 10.716307260561564,
+    "slide": 5.234123802112952,
+    "frame": 252
+   },
+   "elbow_L": {
+    "thin": 0.9999983916509525,
+    "bend": 63.97978385183657,
+    "slide": 0.0,
+    "frame": 288
+   },
+   "elbow_R": {
+    "thin": 0.6870333914588258,
+    "bend": 97.7575828071642,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "wrist_L": {
+    "thin": 0.689567570430588,
+    "bend": 62.64110743548399,
+    "slide": 8.066087918387776,
+    "frame": 228
+   },
+   "wrist_R": {
+    "thin": 0.8689104118885508,
+    "bend": 32.73559543763589,
+    "slide": 4.4345514350082444,
+    "frame": 210
+   },
+   "waist": {
+    "thin": 0.9629298008868457,
+    "bend": 5.081260322649395,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "ribs": {
+    "thin": 0.999939063783836,
+    "bend": 5.081260322649395,
+    "slide": 3.5776690993732285,
+    "frame": 60
+   },
+   "hip_L": {
+    "thin": 0.9121114408953633,
+    "bend": 28.371034868723882,
+    "slide": 0.0,
+    "frame": 198
+   },
+   "hip_R": {
+    "thin": 0.9262327148334785,
+    "bend": 25.745510151770958,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.883825707551111,
+    "bend": 46.74281366520069,
+    "slide": 8.267121328044157,
+    "frame": 186
+   },
+   "knee_R": {
+    "thin": 0.9173889764666603,
+    "bend": 38.9245471317391,
+    "slide": 6.367028173020181,
+    "frame": 240
+   },
+   "ankle_L": {
+    "thin": 0.6833563530458286,
+    "bend": 36.914071558035744,
+    "slide": 10.249192196304717,
+    "frame": 192
+   },
+   "ankle_R": {
+    "thin": 0.6249706254894842,
+    "bend": 42.640891478957116,
+    "slide": 12.22183281943078,
+    "frame": 192
+   },
+   "arm_in_torso": 5.953136972551467,
+   "boot_below_floor": 1.716582477092743
+  },
+  "Punches/E11 - backfist left": {
+   "neck": {
+    "thin": 0.9959996163795909,
+    "bend": 5.879937394187435,
+    "slide": 6.308387043557856,
+    "frame": 30
+   },
+   "shoulder_L": {
+    "thin": 0.9999975427354139,
+    "bend": 25.276767929411335,
+    "slide": 4.286251544190003,
+    "frame": 114
+   },
+   "shoulder_R": {
+    "thin": 0.9999980656356996,
+    "bend": 10.990389091575821,
+    "slide": 4.4611136699534635,
+    "frame": 270
+   },
+   "elbow_L": {
+    "thin": 0.9252207675232004,
+    "bend": 85.79983402343947,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "elbow_R": {
+    "thin": 0.37890352702229824,
+    "bend": 108.3963674206461,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "wrist_L": {
+    "thin": 0.6141631610060561,
+    "bend": 68.64200918741965,
+    "slide": 9.226292720819867,
+    "frame": 78
+   },
+   "wrist_R": {
+    "thin": 0.9567320166882975,
+    "bend": 18.74782051748229,
+    "slide": 2.9281683885325975,
+    "frame": 78
+   },
+   "waist": {
+    "thin": 0.9589374984647763,
+    "bend": 5.7724110067443934,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "ribs": {
+    "thin": 0.9999177480725633,
+    "bend": 4.997947382700872,
+    "slide": 5.838603659040326,
+    "frame": 84
+   },
+   "hip_L": {
+    "thin": 0.8146092615269013,
+    "bend": 52.02712185149623,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "hip_R": {
+    "thin": 0.910875357787961,
+    "bend": 30.09759740787638,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "knee_L": {
+    "thin": 0.8459469223901814,
+    "bend": 59.18000416261987,
+    "slide": 9.81385207694744,
+    "frame": 54
+   },
+   "knee_R": {
+    "thin": 0.8912755352143925,
+    "bend": 50.20407179125989,
+    "slide": 7.893452867607049,
+    "frame": 36
+   },
+   "ankle_L": {
+    "thin": 0.6555619505052669,
+    "bend": 34.191571815247,
+    "slide": 11.235333753185802,
+    "frame": 126
+   },
+   "ankle_R": {
+    "thin": 0.6219351726089447,
+    "bend": 52.05384155152932,
+    "slide": 12.842402737071554,
+    "frame": 24
+   },
+   "arm_in_torso": 3.9116650812244207,
+   "boot_below_floor": 2.0331356674432755
+  },
+  "Punches/E11 - body hook right t2": {
+   "neck": {
+    "thin": 0.9885678887170498,
+    "bend": 8.804272642044639,
+    "slide": 6.8737167373241315,
+    "frame": 174
+   },
+   "shoulder_L": {
+    "thin": 0.999997640317244,
+    "bend": 13.928750132893668,
+    "slide": 5.781603767830242,
+    "frame": 198
+   },
+   "shoulder_R": {
+    "thin": 0.9999980855646057,
+    "bend": 21.28959035990303,
+    "slide": 8.463040434111715,
+    "frame": 78
+   },
+   "elbow_L": {
+    "thin": 0.7308206373822561,
+    "bend": 92.38689577975644,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "elbow_R": {
+    "thin": 0.21913053296920132,
+    "bend": 114.04455137365312,
+    "slide": 0.0,
+    "frame": 198
+   },
+   "wrist_L": {
+    "thin": 0.9627211586262566,
+    "bend": 15.852001309409884,
+    "slide": 2.3934826021753937,
+    "frame": 108
+   },
+   "wrist_R": {
+    "thin": 0.7703376086762989,
+    "bend": 39.25168128319268,
+    "slide": 5.618369009793846,
+    "frame": 102
+   },
+   "waist": {
+    "thin": 0.9613234732244521,
+    "bend": 5.533817984883862,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "ribs": {
+    "thin": 0.9999217961244774,
+    "bend": 4.808519770033384,
+    "slide": 6.163283644468539,
+    "frame": 102
+   },
+   "hip_L": {
+    "thin": 0.884774513958497,
+    "bend": 35.169081168502544,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "hip_R": {
+    "thin": 0.8333198112719482,
+    "bend": 47.776626829105595,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "knee_L": {
+    "thin": 0.9137440835237328,
+    "bend": 34.75990246457364,
+    "slide": 6.621582750229329,
+    "frame": 96
+   },
+   "knee_R": {
+    "thin": 0.8901116228757023,
+    "bend": 51.45373344708918,
+    "slide": 8.077394777874483,
+    "frame": 120
+   },
+   "ankle_L": {
+    "thin": 0.6141038006678232,
+    "bend": 43.30809167784065,
+    "slide": 12.989294942907026,
+    "frame": 72
+   },
+   "ankle_R": {
+    "thin": 0.6324495332401001,
+    "bend": 44.082792224071,
+    "slide": 11.601405417148404,
+    "frame": 138
+   },
+   "arm_in_torso": 5.60617345069558,
+   "boot_below_floor": 1.7088478431105614
+  },
+  "Punches/E12 - backfist right": {
+   "neck": {
+    "thin": 0.9965181766711846,
+    "bend": 8.350533783970583,
+    "slide": 7.927475584023017,
+    "frame": 102
+   },
+   "shoulder_L": {
+    "thin": 0.992473809955196,
+    "bend": 50.92688765923391,
+    "slide": 8.429517837140569,
+    "frame": 126
+   },
+   "shoulder_R": {
+    "thin": 0.9999977696586234,
+    "bend": 30.894639502881844,
+    "slide": 4.531749085039456,
+    "frame": 192
+   },
+   "elbow_L": {
+    "thin": 0.9999974706004092,
+    "bend": 77.94682402521731,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "elbow_R": {
+    "thin": 0.7723162065000923,
+    "bend": 93.10664745411405,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "wrist_L": {
+    "thin": 0.9654317997034347,
+    "bend": 14.423834367169606,
+    "slide": 2.1791730819119883,
+    "frame": 102
+   },
+   "wrist_R": {
+    "thin": 0.7282093558597335,
+    "bend": 42.014014689220936,
+    "slide": 6.365791763751891,
+    "frame": 120
+   },
+   "waist": {
+    "thin": 0.9561355359798033,
+    "bend": 6.054887994022256,
+    "slide": 0.0,
+    "frame": 234
+   },
+   "ribs": {
+    "thin": 0.9999325772216798,
+    "bend": 6.054887994022256,
+    "slide": 4.528686159049186,
+    "frame": 234
+   },
+   "hip_L": {
+    "thin": 0.9108248125216191,
+    "bend": 28.185199081786152,
+    "slide": 0.0,
+    "frame": 222
+   },
+   "hip_R": {
+    "thin": 0.8119021658169266,
+    "bend": 53.65547993076228,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.895281445635999,
+    "bend": 43.049713305501875,
+    "slide": 7.5938289778514525,
+    "frame": 12
+   },
+   "knee_R": {
+    "thin": 0.8845091690457378,
+    "bend": 54.32603972894381,
+    "slide": 8.49910183933453,
+    "frame": 96
+   },
+   "ankle_L": {
+    "thin": 0.6212122104986483,
+    "bend": 41.050324836368745,
+    "slide": 12.30788632658182,
+    "frame": 288
+   },
+   "ankle_R": {
+    "thin": 0.6640046702212997,
+    "bend": 39.70600700392683,
+    "slide": 10.77029216861459,
+    "frame": 180
+   },
+   "arm_in_torso": 4.328408277418467,
+   "boot_below_floor": 2.466190420091152
+  },
+  "Punches/E13 - body cross left": {
+   "neck": {
+    "thin": 0.9906824106541099,
+    "bend": 8.323879824508255,
+    "slide": 6.580595402191905,
+    "frame": 228
+   },
+   "shoulder_L": {
+    "thin": 0.9999979188156746,
+    "bend": 14.337250086773764,
+    "slide": 2.96839542830355,
+    "frame": 120
+   },
+   "shoulder_R": {
+    "thin": 0.9999990252866751,
+    "bend": 9.239142248762903,
+    "slide": 2.77264888985096,
+    "frame": 36
+   },
+   "elbow_L": {
+    "thin": 0.8616325141948722,
+    "bend": 97.17727627490157,
+    "slide": 0.0,
+    "frame": 216
+   },
+   "elbow_R": {
+    "thin": 0.33274404125040186,
+    "bend": 105.42649188649784,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "wrist_L": {
+    "thin": 0.9756687018442476,
+    "bend": 7.485733330912533,
+    "slide": 1.2967042072462065,
+    "frame": 48
+   },
+   "wrist_R": {
+    "thin": 0.8780386611877227,
+    "bend": 26.99331879862277,
+    "slide": 4.000867724484056,
+    "frame": 84
+   },
+   "waist": {
+    "thin": 0.963839495169678,
+    "bend": 4.995908571233623,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "ribs": {
+    "thin": 0.9999225183849701,
+    "bend": 4.991749839802732,
+    "slide": 5.401011535383937,
+    "frame": 36
+   },
+   "hip_L": {
+    "thin": 0.9540101070260547,
+    "bend": 15.635450481939756,
+    "slide": 0.0,
+    "frame": 228
+   },
+   "hip_R": {
+    "thin": 0.9097201337858278,
+    "bend": 29.663333980446964,
+    "slide": 0.0,
+    "frame": 0
+   },
+   "knee_L": {
+    "thin": 0.9411933689653506,
+    "bend": 25.286587180116868,
+    "slide": 5.042894794076984,
+    "frame": 120
+   },
+   "knee_R": {
+    "thin": 0.9596976563607766,
+    "bend": 22.356666545065885,
+    "slide": 3.5434911787133467,
+    "frame": 0
+   },
+   "ankle_L": {
+    "thin": 0.685679761342107,
+    "bend": 34.744905930477245,
+    "slide": 10.125636647159517,
+    "frame": 0
+   },
+   "ankle_R": {
+    "thin": 0.783921670015729,
+    "bend": 24.55394266992721,
+    "slide": 7.183506730493925,
+    "frame": 54
+   },
+   "arm_in_torso": 8.256111937172118,
+   "boot_below_floor": 1.5287627466022968
+  },
+  "Punches/E14 - body cross left t2": {
+   "neck": {
+    "thin": 0.9881206928314844,
+    "bend": 8.48925065714531,
+    "slide": 6.303952079678382,
+    "frame": 84
+   },
+   "shoulder_L": {
+    "thin": 0.9999977825033153,
+    "bend": 7.5626723169832815,
+    "slide": 4.952421990285661,
+    "frame": 174
+   },
+   "shoulder_R": {
+    "thin": 0.9999986572587913,
+    "bend": 14.779750722342214,
+    "slide": 1.852786381475494,
+    "frame": 156
+   },
+   "elbow_L": {
+    "thin": 0.6080396795550753,
+    "bend": 98.89644854937212,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "elbow_R": {
+    "thin": 0.24163770277185975,
+    "bend": 110.50848047806747,
+    "slide": 0.0,
+    "frame": 30
+   },
+   "wrist_L": {
+    "thin": 0.6561672385427497,
+    "bend": 76.42106872749807,
+    "slide": 10.370429449134107,
+    "frame": 72
+   },
+   "wrist_R": {
+    "thin": 0.9871745675673154,
+    "bend": 4.737191357479,
+    "slide": 0.7129899938187053,
+    "frame": 78
+   },
+   "waist": {
+    "thin": 0.9477351066263887,
+    "bend": 7.605064739840588,
+    "slide": 0.0,
+    "frame": 48
+   },
+   "ribs": {
+    "thin": 0.9999210794888521,
+    "bend": 6.833370757505508,
+    "slide": 5.38294161256789,
+    "frame": 114
+   },
+   "hip_L": {
+    "thin": 0.9368253617815663,
+    "bend": 20.913506483823795,
+    "slide": 0.0,
+    "frame": 174
+   },
+   "hip_R": {
+    "thin": 0.7608098003593576,
+    "bend": 63.07336823010441,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "knee_L": {
+    "thin": 0.9002094457537773,
+    "bend": 41.42147816964088,
+    "slide": 7.285843908188176,
+    "frame": 48
+   },
+   "knee_R": {
+    "thin": 0.8656787761920234,
+    "bend": 57.66601589345839,
+    "slide": 9.09694382159918,
+    "frame": 54
+   },
+   "ankle_L": {
+    "thin": 0.6207508039732398,
+    "bend": 51.25143775802539,
+    "slide": 14.37307615371522,
+    "frame": 60
+   },
+   "ankle_R": {
+    "thin": 0.6790452155185048,
+    "bend": 30.5404190623358,
+    "slide": 11.117287025480623,
+    "frame": 48
+   },
+   "arm_in_torso": 7.552383060040644,
+   "boot_below_floor": 1.4965742826461792
+  },
+  "Punches/E14 - body cross right": {
+   "neck": {
+    "thin": 0.9833976550474384,
+    "bend": 13.331960646616485,
+    "slide": 3.8628360326692137,
+    "frame": 192
+   },
+   "shoulder_L": {
+    "thin": 0.9999978257695249,
+    "bend": 0.33394160890026114,
+    "slide": 2.1584514434986435,
+    "frame": 204
+   },
+   "shoulder_R": {
+    "thin": 0.9999986525430035,
+    "bend": 2.7025692507906456,
+    "slide": 2.8541574481367284,
+    "frame": 270
+   },
+   "elbow_L": {
+    "thin": 0.33679691397839606,
+    "bend": 107.25707820670962,
+    "slide": 0.0,
+    "frame": 222
+   },
+   "elbow_R": {
+    "thin": 0.17573602127255125,
+    "bend": 118.63599577903244,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "wrist_L": {
+    "thin": 0.9618678724640359,
+    "bend": 15.318346676725742,
+    "slide": 2.388595240229629,
+    "frame": 114
+   },
+   "wrist_R": {
+    "thin": 0.9369601346047617,
+    "bend": 15.142558098057124,
+    "slide": 2.49098817595195,
+    "frame": 114
+   },
+   "waist": {
+    "thin": 0.954846837975031,
+    "bend": 6.744186416191712,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "ribs": {
+    "thin": 0.9998155775367172,
+    "bend": 6.744186416191712,
+    "slide": 10.633823206038544,
+    "frame": 126
+   },
+   "hip_L": {
+    "thin": 0.7431856885082507,
+    "bend": 62.22375416905736,
+    "slide": 0.0,
+    "frame": 138
+   },
+   "hip_R": {
+    "thin": 0.9392250464782385,
+    "bend": 21.5306687168478,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "knee_L": {
+    "thin": 0.8897747205226757,
+    "bend": 43.47722850603132,
+    "slide": 7.847942206940139,
+    "frame": 162
+   },
+   "knee_R": {
+    "thin": 0.9406004038333509,
+    "bend": 30.459176523479442,
+    "slide": 4.838896211591789,
+    "frame": 168
+   },
+   "ankle_L": {
+    "thin": 0.731293792679504,
+    "bend": 29.471883778011502,
+    "slide": 9.041013132040163,
+    "frame": 90
+   },
+   "ankle_R": {
+    "thin": 0.6272670808165447,
+    "bend": 41.086354084240554,
+    "slide": 12.193332626324938,
+    "frame": 234
+   },
+   "arm_in_torso": 4.888474815237193,
+   "boot_below_floor": 1.5445329248905182
+  },
+  "Punches/E15 - body jab right": {
+   "neck": {
+    "thin": 0.9827667711518825,
+    "bend": 12.948136458660327,
+    "slide": 5.079086055797202,
+    "frame": 204
+   },
+   "shoulder_L": {
+    "thin": 0.9999980850928466,
+    "bend": 5.795292567350771,
+    "slide": 5.687852651107335,
+    "frame": 30
+   },
+   "shoulder_R": {
+    "thin": 0.9999974641743443,
+    "bend": 32.56212090571374,
+    "slide": 5.326589590698019,
+    "frame": 90
+   },
+   "elbow_L": {
+    "thin": 0.7835295068662458,
+    "bend": 93.74598048118392,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "elbow_R": {
+    "thin": 0.1844907951995831,
+    "bend": 115.47044898554165,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "wrist_L": {
+    "thin": 0.9694422200145765,
+    "bend": 11.259147323740592,
+    "slide": 1.6618294183722921,
+    "frame": 198
+   },
+   "wrist_R": {
+    "thin": 0.9345652516758255,
+    "bend": 15.511176577373542,
+    "slide": 2.535367599953354,
+    "frame": 90
+   },
+   "waist": {
+    "thin": 0.9630786091202026,
+    "bend": 5.306478553454572,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "ribs": {
+    "thin": 0.9999110053454601,
+    "bend": 0.6841413625418314,
+    "slide": 8.049014259030134,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.8942389307010907,
+    "bend": 30.886129087176016,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "hip_R": {
+    "thin": 0.8439915940446052,
+    "bend": 44.87904201713275,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.8771055594603361,
+    "bend": 48.17471842846427,
+    "slide": 8.497437479538277,
+    "frame": 90
+   },
+   "knee_R": {
+    "thin": 0.9224937686698246,
+    "bend": 39.13778563762689,
+    "slide": 6.183560671038299,
+    "frame": 114
+   },
+   "ankle_L": {
+    "thin": 0.650563449683788,
+    "bend": 35.91448703338271,
+    "slide": 11.34437756977577,
+    "frame": 60
+   },
+   "ankle_R": {
+    "thin": 0.6925578680002538,
+    "bend": 34.05132754101912,
+    "slide": 9.96469368816574,
+    "frame": 132
+   },
+   "arm_in_torso": 5.17087849257452,
+   "boot_below_floor": 1.4356973581016064
+  },
+  "Punches/E16 - body jab left": {
+   "neck": {
+    "thin": 0.9826400850883131,
+    "bend": 10.229396735009677,
+    "slide": 3.662447962010426,
+    "frame": 156
+   },
+   "shoulder_L": {
+    "thin": 0.999998721985817,
+    "bend": 0.5928057784437613,
+    "slide": 1.4042597029370472,
+    "frame": 126
+   },
+   "shoulder_R": {
+    "thin": 0.9999987190814768,
+    "bend": 3.293394274375089,
+    "slide": 3.591483464471311,
+    "frame": 48
+   },
+   "elbow_L": {
+    "thin": 0.1819766763155367,
+    "bend": 115.86877195755847,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "elbow_R": {
+    "thin": 0.4402096233015362,
+    "bend": 109.24372068907789,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "wrist_L": {
+    "thin": 0.9624090979105316,
+    "bend": 10.696114339888931,
+    "slide": 1.8130217545272043,
+    "frame": 90
+   },
+   "wrist_R": {
+    "thin": 0.9598193765260892,
+    "bend": 17.496067116219685,
+    "slide": 2.589327117781234,
+    "frame": 72
+   },
+   "waist": {
+    "thin": 0.9542512510677308,
+    "bend": 6.423823223361434,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "ribs": {
+    "thin": 0.9998990464181295,
+    "bend": 6.423823223361434,
+    "slide": 6.676781593317449,
+    "frame": 108
+   },
+   "hip_L": {
+    "thin": 0.8531432551624385,
+    "bend": 43.28706152538618,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "hip_R": {
+    "thin": 0.9376375894593639,
+    "bend": 22.361410965218113,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.8995404741983313,
+    "bend": 41.31957174722429,
+    "slide": 7.2879081823824565,
+    "frame": 60
+   },
+   "knee_R": {
+    "thin": 0.9329132790802807,
+    "bend": 34.81124670411192,
+    "slide": 5.601970277028533,
+    "frame": 84
+   },
+   "ankle_L": {
+    "thin": 0.7011893593563568,
+    "bend": 28.569909486787125,
+    "slide": 9.960199520018557,
+    "frame": 108
+   },
+   "ankle_R": {
+    "thin": 0.6251162379714678,
+    "bend": 40.50581532554615,
+    "slide": 12.196918040884821,
+    "frame": 72
+   },
+   "arm_in_torso": 4.6787574587486915,
+   "boot_below_floor": 1.8569594249129295
+  },
+  "Punches/E2 -  Jab right": {
+   "neck": {
+    "thin": 0.9928215437537578,
+    "bend": 1.868557049355191,
+    "slide": 6.337049488793767,
+    "frame": 120
+   },
+   "shoulder_L": {
+    "thin": 0.9999974149144236,
+    "bend": 21.05755517341936,
+    "slide": 5.86750393122032,
+    "frame": 216
+   },
+   "shoulder_R": {
+    "thin": 0.9999985367367535,
+    "bend": 9.924592713108694,
+    "slide": 2.771223171136187,
+    "frame": 156
+   },
+   "elbow_L": {
+    "thin": 0.9240679502400861,
+    "bend": 89.6896813972751,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "elbow_R": {
+    "thin": 0.20002703079646011,
+    "bend": 113.27403773338398,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "wrist_L": {
+    "thin": 0.9721305959894686,
+    "bend": 11.893694949523226,
+    "slide": 1.7811035639277482,
+    "frame": 132
+   },
+   "wrist_R": {
+    "thin": 0.9408605146681495,
+    "bend": 14.358098919050112,
+    "slide": 2.376724931981845,
+    "frame": 96
+   },
+   "waist": {
+    "thin": 0.9622074736859029,
+    "bend": 5.185913334885976,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "ribs": {
+    "thin": 0.9999200272451704,
+    "bend": 3.6857301586975524,
+    "slide": 6.342422842563988,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.9189340402887161,
+    "bend": 26.45005782503611,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "hip_R": {
+    "thin": 0.890103601087608,
+    "bend": 34.1172047155639,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "knee_L": {
+    "thin": 0.8985362472865698,
+    "bend": 41.96382592559115,
+    "slide": 7.365374509492524,
+    "frame": 96
+   },
+   "knee_R": {
+    "thin": 0.913992196368517,
+    "bend": 42.07520411283926,
+    "slide": 6.668002568628404,
+    "frame": 84
+   },
+   "ankle_L": {
+    "thin": 0.659588664630057,
+    "bend": 36.12270535023055,
+    "slide": 11.091349998729413,
+    "frame": 66
+   },
+   "ankle_R": {
+    "thin": 0.6423711845390341,
+    "bend": 41.51023562413154,
+    "slide": 11.416938549284916,
+    "frame": 150
+   },
+   "arm_in_torso": 4.280413032393979,
+   "boot_below_floor": 1.5030560083687305
+  },
+  "Punches/E3 -  cross left": {
+   "neck": {
+    "thin": 0.9900711748726371,
+    "bend": 8.358235676033418,
+    "slide": 5.945903033534387,
+    "frame": 264
+   },
+   "shoulder_L": {
+    "thin": 0.9999977514601815,
+    "bend": 10.255802246340949,
+    "slide": 5.184468844551518,
+    "frame": 390
+   },
+   "shoulder_R": {
+    "thin": 0.9999984157540558,
+    "bend": 10.523094869320232,
+    "slide": 3.077845566605038,
+    "frame": 12
+   },
+   "elbow_L": {
+    "thin": 0.18840501429534076,
+    "bend": 113.80262607325128,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "elbow_R": {
+    "thin": 0.21791099549740156,
+    "bend": 113.25593773208345,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "wrist_L": {
+    "thin": 0.9669023250156126,
+    "bend": 12.666703316386712,
+    "slide": 1.8732842526731612,
+    "frame": 198
+   },
+   "wrist_R": {
+    "thin": 0.9822280501431674,
+    "bend": 7.694712360079182,
+    "slide": 1.1186312742620819,
+    "frame": 72
+   },
+   "waist": {
+    "thin": 0.9263091014211091,
+    "bend": 9.799361194676504,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "ribs": {
+    "thin": 0.9999024927231377,
+    "bend": 9.799361194676504,
+    "slide": 4.341397696394673,
+    "frame": 96
+   },
+   "hip_L": {
+    "thin": 0.9284040912551405,
+    "bend": 23.75311665012157,
+    "slide": 0.0,
+    "frame": 276
+   },
+   "hip_R": {
+    "thin": 0.8130069732112892,
+    "bend": 51.76521141758292,
+    "slide": 0.0,
+    "frame": 150
+   },
+   "knee_L": {
+    "thin": 0.9192849080574679,
+    "bend": 34.78966842897656,
+    "slide": 6.511356649041909,
+    "frame": 252
+   },
+   "knee_R": {
+    "thin": 0.8836520534101557,
+    "bend": 49.41414333827499,
+    "slide": 8.207276005523841,
+    "frame": 138
+   },
+   "ankle_L": {
+    "thin": 0.6247159919288348,
+    "bend": 40.7350091533351,
+    "slide": 12.214422836078317,
+    "frame": 144
+   },
+   "ankle_R": {
+    "thin": 0.5768202146151827,
+    "bend": 34.03095991691414,
+    "slide": 13.284384306306984,
+    "frame": 132
+   },
+   "arm_in_torso": 5.437270228277562,
+   "boot_below_floor": 1.5073180198669434
+  },
+  "Punches/E4 -  cross right": {
+   "neck": {
+    "thin": 0.9899310186703715,
+    "bend": 7.234684925491953,
+    "slide": 2.1749166075281154,
+    "frame": 216
+   },
+   "shoulder_L": {
+    "thin": 0.99999825562995,
+    "bend": 13.65756430208748,
+    "slide": 4.588050115600611,
+    "frame": 138
+   },
+   "shoulder_R": {
+    "thin": 0.999998076011674,
+    "bend": 1.7891680530848646,
+    "slide": 3.246541109576469,
+    "frame": 222
+   },
+   "elbow_L": {
+    "thin": 0.3577634998075187,
+    "bend": 104.15999722945904,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "elbow_R": {
+    "thin": 0.23314404474125078,
+    "bend": 110.6928819252795,
+    "slide": 0.0,
+    "frame": 138
+   },
+   "wrist_L": {
+    "thin": 0.9670768667686824,
+    "bend": 13.243545235192846,
+    "slide": 2.1100697782014466,
+    "frame": 198
+   },
+   "wrist_R": {
+    "thin": 0.9668650098673242,
+    "bend": 9.66524242619537,
+    "slide": 1.6296777264187312,
+    "frame": 78
+   },
+   "waist": {
+    "thin": 0.9298272468405956,
+    "bend": 9.285248586981412,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "ribs": {
+    "thin": 0.9997981409284259,
+    "bend": 9.285248586981412,
+    "slide": 10.455508429714957,
+    "frame": 84
+   },
+   "hip_L": {
+    "thin": 0.7936738895705138,
+    "bend": 55.10322048761654,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "hip_R": {
+    "thin": 0.9492317489210267,
+    "bend": 18.534578916665026,
+    "slide": 0.0,
+    "frame": 54
+   },
+   "knee_L": {
+    "thin": 0.9060060607481276,
+    "bend": 39.05043264078431,
+    "slide": 6.970956619822749,
+    "frame": 48
+   },
+   "knee_R": {
+    "thin": 0.9569716534417475,
+    "bend": 24.832896987140646,
+    "slide": 4.080095331862605,
+    "frame": 234
+   },
+   "ankle_L": {
+    "thin": 0.7275909646119118,
+    "bend": 27.665100667057203,
+    "slide": 9.042843454799264,
+    "frame": 60
+   },
+   "ankle_R": {
+    "thin": 0.632099528481581,
+    "bend": 38.51874254126018,
+    "slide": 12.1972635405216,
+    "frame": 54
+   },
+   "arm_in_torso": 3.9062393951098193,
+   "boot_below_floor": 1.4786021783947945
+  },
+  "Punches/E5 -  hook left": {
+   "neck": {
+    "thin": 0.988168319411369,
+    "bend": 6.1669556034897095,
+    "slide": 5.500655161120921,
+    "frame": 174
+   },
+   "shoulder_L": {
+    "thin": 0.9999976600469307,
+    "bend": 23.741068196425687,
+    "slide": 6.590363097640475,
+    "frame": 102
+   },
+   "shoulder_R": {
+    "thin": 0.9999984369429629,
+    "bend": 4.935440052737874,
+    "slide": 3.028919517403229,
+    "frame": 114
+   },
+   "elbow_L": {
+    "thin": 0.26734474258118296,
+    "bend": 109.24510038729022,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "elbow_R": {
+    "thin": 0.17326835850351233,
+    "bend": 117.93419384181365,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "wrist_L": {
+    "thin": 0.894946711907227,
+    "bend": 25.19465678259161,
+    "slide": 3.5726900302987095,
+    "frame": 138
+   },
+   "wrist_R": {
+    "thin": 0.956899615117376,
+    "bend": 15.549651032968223,
+    "slide": 2.191128760097593,
+    "frame": 138
+   },
+   "waist": {
+    "thin": 0.9075948762893483,
+    "bend": 11.979673690960464,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "ribs": {
+    "thin": 0.9998745006016623,
+    "bend": 11.979673690960464,
+    "slide": 5.925123688755125,
+    "frame": 120
+   },
+   "hip_L": {
+    "thin": 0.9277412495405906,
+    "bend": 24.151043471166503,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "hip_R": {
+    "thin": 0.8102005033176619,
+    "bend": 48.421109818809654,
+    "slide": 0.0,
+    "frame": 138
+   },
+   "knee_L": {
+    "thin": 0.9268041027287588,
+    "bend": 31.68343841333274,
+    "slide": 5.928902667257385,
+    "frame": 84
+   },
+   "knee_R": {
+    "thin": 0.9015315036385099,
+    "bend": 43.20871840183248,
+    "slide": 7.131382768223131,
+    "frame": 168
+   },
+   "ankle_L": {
+    "thin": 0.6256054649266443,
+    "bend": 32.35370451337997,
+    "slide": 12.175029829581831,
+    "frame": 132
+   },
+   "ankle_R": {
+    "thin": 0.5617088455881695,
+    "bend": 29.834805879560122,
+    "slide": 13.394951466814131,
+    "frame": 144
+   },
+   "arm_in_torso": 4.644489179021403,
+   "boot_below_floor": 1.5944002196192741
+  },
+  "Punches/E6 -  hook right": {
+   "neck": {
+    "thin": 0.9898970470999999,
+    "bend": 6.573104264748055,
+    "slide": 6.052040585774529,
+    "frame": 180
+   },
+   "shoulder_L": {
+    "thin": 0.9999976218907162,
+    "bend": 4.287569289205464,
+    "slide": 7.206851247454874,
+    "frame": 48
+   },
+   "shoulder_R": {
+    "thin": 0.9999978873364769,
+    "bend": 6.5174894494312525,
+    "slide": 0.8548501020340769,
+    "frame": 216
+   },
+   "elbow_L": {
+    "thin": 0.7114161314171452,
+    "bend": 91.30045856961755,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "elbow_R": {
+    "thin": 0.18477199049041262,
+    "bend": 116.32146323536858,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "wrist_L": {
+    "thin": 0.9258569331494177,
+    "bend": 28.75799037824936,
+    "slide": 4.242778624634925,
+    "frame": 0
+   },
+   "wrist_R": {
+    "thin": 0.9398649480454435,
+    "bend": 17.53883434570772,
+    "slide": 2.5443897767865704,
+    "frame": 144
+   },
+   "waist": {
+    "thin": 0.9578161691863107,
+    "bend": 6.193623650217202,
+    "slide": 0.0,
+    "frame": 138
+   },
+   "ribs": {
+    "thin": 0.9998821130004061,
+    "bend": 6.193623650217202,
+    "slide": 7.882038242804806,
+    "frame": 138
+   },
+   "hip_L": {
+    "thin": 0.9064921691622585,
+    "bend": 29.30342399232231,
+    "slide": 0.0,
+    "frame": 156
+   },
+   "hip_R": {
+    "thin": 0.8365962380292743,
+    "bend": 46.24950581371746,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.9129081875607316,
+    "bend": 36.769808571254956,
+    "slide": 6.674989716364117,
+    "frame": 36
+   },
+   "knee_R": {
+    "thin": 0.8964514566969451,
+    "bend": 48.08774109202603,
+    "slide": 7.537358839720593,
+    "frame": 162
+   },
+   "ankle_L": {
+    "thin": 0.615010952731968,
+    "bend": 43.17113955479272,
+    "slide": 13.619736557770256,
+    "frame": 84
+   },
+   "ankle_R": {
+    "thin": 0.6221838514470256,
+    "bend": 52.512557056187376,
+    "slide": 13.412692358200697,
+    "frame": 192
+   },
+   "arm_in_torso": 6.663183243250964,
+   "boot_below_floor": 1.7086237668991089
+  },
+  "Punches/E7 - uppercut left": {
+   "neck": {
+    "thin": 0.9951592290074976,
+    "bend": 3.1356203196423795,
+    "slide": 4.648260628404563,
+    "frame": 192
+   },
+   "shoulder_L": {
+    "thin": 0.9999976513503575,
+    "bend": 1.976752368450093,
+    "slide": 7.7865234240228105,
+    "frame": 48
+   },
+   "shoulder_R": {
+    "thin": 0.9999984963216179,
+    "bend": 13.83102378624912,
+    "slide": 2.9007155307203103,
+    "frame": 192
+   },
+   "elbow_L": {
+    "thin": 0.3716290923929449,
+    "bend": 103.59296858494292,
+    "slide": 0.0,
+    "frame": 132
+   },
+   "elbow_R": {
+    "thin": 0.1827547030235601,
+    "bend": 114.8888993588501,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "wrist_L": {
+    "thin": 0.9367325002274127,
+    "bend": 24.531044140569634,
+    "slide": 3.5142515591363317,
+    "frame": 90
+   },
+   "wrist_R": {
+    "thin": 0.9724612609784485,
+    "bend": 11.93265434854898,
+    "slide": 1.7179612575320062,
+    "frame": 78
+   },
+   "waist": {
+    "thin": 0.9259642389976982,
+    "bend": 9.880653252404349,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "ribs": {
+    "thin": 0.9998974643094014,
+    "bend": 9.880653252404349,
+    "slide": 4.7537095182234115,
+    "frame": 90
+   },
+   "hip_L": {
+    "thin": 0.895875754593527,
+    "bend": 31.722089600072195,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "hip_R": {
+    "thin": 0.8517099966123897,
+    "bend": 42.30949753061725,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "knee_L": {
+    "thin": 0.8815279010151961,
+    "bend": 46.02029917932382,
+    "slide": 8.21706481411953,
+    "frame": 78
+   },
+   "knee_R": {
+    "thin": 0.8832774533332952,
+    "bend": 51.79980547195539,
+    "slide": 8.242222223320889,
+    "frame": 66
+   },
+   "ankle_L": {
+    "thin": 0.6373212676318059,
+    "bend": 41.58852325239823,
+    "slide": 11.746763076002429,
+    "frame": 84
+   },
+   "ankle_R": {
+    "thin": 0.6326693568751649,
+    "bend": 20.303652553211677,
+    "slide": 11.712565953860105,
+    "frame": 126
+   },
+   "arm_in_torso": 8.16254694038136,
+   "boot_below_floor": 2.425013855099678
+  },
+  "Punches/E8 - uppercut right": {
+   "neck": {
+    "thin": 0.9842269857558882,
+    "bend": 3.750152929835936,
+    "slide": 6.113197834353112,
+    "frame": 72
+   },
+   "shoulder_L": {
+    "thin": 0.9999973472600004,
+    "bend": 34.84538484335731,
+    "slide": 7.127370540572412,
+    "frame": 60
+   },
+   "shoulder_R": {
+    "thin": 0.99999863529597,
+    "bend": 53.09139509777846,
+    "slide": 7.25543619291186,
+    "frame": 90
+   },
+   "elbow_L": {
+    "thin": 0.7357208007314416,
+    "bend": 88.50728685948668,
+    "slide": 0.0,
+    "frame": 66
+   },
+   "elbow_R": {
+    "thin": 0.21181577043116404,
+    "bend": 113.95366887655695,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "wrist_L": {
+    "thin": 0.9637672906793366,
+    "bend": 13.110633169038984,
+    "slide": 1.9892614575129888,
+    "frame": 126
+   },
+   "wrist_R": {
+    "thin": 0.9704074924495608,
+    "bend": 12.902385823887172,
+    "slide": 1.9078555280464167,
+    "frame": 78
+   },
+   "waist": {
+    "thin": 0.9289751610661354,
+    "bend": 9.65626360892286,
+    "slide": 0.0,
+    "frame": 72
+   },
+   "ribs": {
+    "thin": 0.9998990245075663,
+    "bend": 9.65626360892286,
+    "slide": 6.232153782813423,
+    "frame": 72
+   },
+   "hip_L": {
+    "thin": 0.9257002043347645,
+    "bend": 24.401615791057594,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "hip_R": {
+    "thin": 0.8140260914796357,
+    "bend": 52.44066248498382,
+    "slide": 0.0,
+    "frame": 60
+   },
+   "knee_L": {
+    "thin": 0.8812843911571866,
+    "bend": 49.73938840881454,
+    "slide": 8.57061698700901,
+    "frame": 60
+   },
+   "knee_R": {
+    "thin": 0.8997413358105041,
+    "bend": 48.50319417848122,
+    "slide": 7.589512511981093,
+    "frame": 192
+   },
+   "ankle_L": {
+    "thin": 0.6059276382326391,
+    "bend": 50.15056152798108,
+    "slide": 14.970111499559152,
+    "frame": 54
+   },
+   "ankle_R": {
+    "thin": 0.7136989244864824,
+    "bend": 27.924149251708272,
+    "slide": 9.553666967591328,
+    "frame": 66
+   },
+   "arm_in_torso": 7.563774246456677,
+   "boot_below_floor": 2.1732253953814507
+  },
+  "Punches/E9 - body hook left": {
+   "neck": {
+    "thin": 0.9876437923696084,
+    "bend": 4.229248011430018,
+    "slide": 6.098879890943118,
+    "frame": 198
+   },
+   "shoulder_L": {
+    "thin": 0.9999972229893057,
+    "bend": 9.24819907960233,
+    "slide": 3.555622243403652,
+    "frame": 228
+   },
+   "shoulder_R": {
+    "thin": 0.9999981668360213,
+    "bend": 20.020882721573173,
+    "slide": 4.599829814828733,
+    "frame": 132
+   },
+   "elbow_L": {
+    "thin": 0.7292941501319219,
+    "bend": 94.02078631225022,
+    "slide": 0.0,
+    "frame": 216
+   },
+   "elbow_R": {
+    "thin": 0.2404641676065908,
+    "bend": 110.53932561235925,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "wrist_L": {
+    "thin": 0.7594473504072724,
+    "bend": 45.1330103284235,
+    "slide": 6.0265171219572835,
+    "frame": 144
+   },
+   "wrist_R": {
+    "thin": 0.9474261593495102,
+    "bend": 17.271379505735652,
+    "slide": 2.4209175958145557,
+    "frame": 162
+   },
+   "waist": {
+    "thin": 0.942166748378646,
+    "bend": 8.089443826531323,
+    "slide": 0.0,
+    "frame": 216
+   },
+   "ribs": {
+    "thin": 0.9999219009219775,
+    "bend": 6.2946647730433165,
+    "slide": 4.839962979914308,
+    "frame": 66
+   },
+   "hip_L": {
+    "thin": 0.9223127611826899,
+    "bend": 25.063201574443383,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "hip_R": {
+    "thin": 0.7406959994160336,
+    "bend": 60.89826716815716,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "knee_L": {
+    "thin": 0.9194996991308698,
+    "bend": 34.41091394893184,
+    "slide": 6.3955898471876615,
+    "frame": 108
+   },
+   "knee_R": {
+    "thin": 0.8397369125731583,
+    "bend": 63.22975821775654,
+    "slide": 9.875796803659359,
+    "frame": 180
+   },
+   "ankle_L": {
+    "thin": 0.5859685184010839,
+    "bend": 41.86952406504173,
+    "slide": 13.993180465020231,
+    "frame": 162
+   },
+   "ankle_R": {
+    "thin": 0.6322013328795517,
+    "bend": 44.081426186236996,
+    "slide": 12.062870577874035,
+    "frame": 198
+   },
+   "arm_in_torso": 8.330046612653645,
+   "boot_below_floor": 2.828522026538849
+  },
+  "Stances/D1 - stand to ready": {
+   "neck": {
+    "thin": 0.99659939237568,
+    "bend": 2.827529269203323,
+    "slide": 5.7748162634267795,
+    "frame": 204
+   },
+   "shoulder_L": {
+    "thin": 0.9999977412085227,
+    "bend": 25.02286247720528,
+    "slide": 6.495564202445708,
+    "frame": 150
+   },
+   "shoulder_R": {
+    "thin": 0.9999985716459389,
+    "bend": 14.009127799046354,
+    "slide": 1.7864388782607414,
+    "frame": 228
+   },
+   "elbow_L": {
+    "thin": 0.9999982550295209,
+    "bend": 73.33043576898909,
+    "slide": 0.0,
+    "frame": 138
+   },
+   "elbow_R": {
+    "thin": 0.8341199898180194,
+    "bend": 82.59515707619369,
+    "slide": 0.0,
+    "frame": 180
+   },
+   "wrist_L": {
+    "thin": 0.94739681920318,
+    "bend": 13.948874965117968,
+    "slide": 2.2812389488267066,
+    "frame": 90
+   },
+   "wrist_R": {
+    "thin": 0.9364277277578346,
+    "bend": 15.357606604074975,
+    "slide": 2.5283456748397857,
+    "frame": 90
+   },
+   "waist": {
+    "thin": 0.9571638889102135,
+    "bend": 5.79183478408344,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "ribs": {
+    "thin": 0.9999223575698292,
+    "bend": 5.5383493885113415,
+    "slide": 5.063791021474886,
+    "frame": 30
+   },
+   "hip_L": {
+    "thin": 0.902911839898159,
+    "bend": 30.694719865875584,
+    "slide": 0.0,
+    "frame": 192
+   },
+   "hip_R": {
+    "thin": 0.9042897271689387,
+    "bend": 30.273884590354385,
+    "slide": 0.0,
+    "frame": 348
+   },
+   "knee_L": {
+    "thin": 0.8732683887562815,
+    "bend": 50.0393464114994,
+    "slide": 8.506978805608476,
+    "frame": 348
+   },
+   "knee_R": {
+    "thin": 0.9150224300851795,
+    "bend": 40.10808572621349,
+    "slide": 6.292585064155279,
+    "frame": 252
+   },
+   "ankle_L": {
+    "thin": 0.6207850791686405,
+    "bend": 42.71887174871115,
+    "slide": 12.466122208359547,
+    "frame": 294
+   },
+   "ankle_R": {
+    "thin": 0.7257235939179892,
+    "bend": 32.39523206353364,
+    "slide": 8.545148009864791,
+    "frame": 252
+   },
+   "arm_in_torso": 4.40419186380624,
+   "boot_below_floor": 1.5550829470157623
+  },
+  "Stances/D10 - victory 2": {
+   "neck": {
+    "thin": 0.9915274587025789,
+    "bend": 2.415723503764914,
+    "slide": 10.925791213091095,
+    "frame": 180
+   },
+   "shoulder_L": {
+    "thin": 0.9999967864143848,
+    "bend": 16.132456027084913,
+    "slide": 3.4638172662062825,
+    "frame": 1134
+   },
+   "shoulder_R": {
+    "thin": 0.9999974592372306,
+    "bend": 20.303543270184974,
+    "slide": 6.124643565601101,
+    "frame": 738
+   },
+   "elbow_L": {
+    "thin": 0.6579518315225678,
+    "bend": 95.10012012565231,
+    "slide": 0.0,
+    "frame": 384
+   },
+   "elbow_R": {
+    "thin": 0.24979283421305445,
+    "bend": 114.31327833635811,
+    "slide": 0.0,
+    "frame": 252
+   },
+   "wrist_L": {
+    "thin": 0.8148869437667091,
+    "bend": 31.930408342045183,
+    "slide": 4.76866959439366,
+    "frame": 1092
+   },
+   "wrist_R": {
+    "thin": 0.6389062628871605,
+    "bend": 50.51267905458982,
+    "slide": 7.614458807326854,
+    "frame": 228
+   },
+   "waist": {
+    "thin": 0.9316214076179528,
+    "bend": 9.517872877281,
+    "slide": 0.0,
+    "frame": 1098
+   },
+   "ribs": {
+    "thin": 0.9998883886503371,
+    "bend": 6.730505120397353,
+    "slide": 8.503918689328032,
+    "frame": 150
+   },
+   "hip_L": {
+    "thin": 0.7914463912591628,
+    "bend": 56.01179957176831,
+    "slide": 0.0,
+    "frame": 1158
+   },
+   "hip_R": {
+    "thin": 0.7871807274891559,
+    "bend": 55.91104062113227,
+    "slide": 0.0,
+    "frame": 948
+   },
+   "knee_L": {
+    "thin": 0.7029431413263383,
+    "bend": 81.98334885770531,
+    "slide": 12.335752136754726,
+    "frame": 1182
+   },
+   "knee_R": {
+    "thin": 0.8223248217151978,
+    "bend": 66.17461476897505,
+    "slide": 10.25191512286603,
+    "frame": 960
+   },
+   "ankle_L": {
+    "thin": 0.5923901883509678,
+    "bend": 49.56627982562151,
+    "slide": 15.014870770744587,
+    "frame": 1146
+   },
+   "ankle_R": {
+    "thin": 0.6156474178136911,
+    "bend": 43.911497909876246,
+    "slide": 13.065855454955926,
+    "frame": 990
+   },
+   "arm_in_torso": 6.947982837824797,
+   "boot_below_floor": 6.401051580905914
+  },
+  "Stances/D11 - ready to taunt one to ready": {
+   "neck": {
+    "thin": 0.992630453119536,
+    "bend": 5.944937743197507,
+    "slide": 11.863788415791577,
+    "frame": 378
+   },
+   "shoulder_L": {
+    "thin": 0.9999982043555322,
+    "bend": 3.7986643484159686,
+    "slide": 6.876575397127229,
+    "frame": 150
+   },
+   "shoulder_R": {
+    "thin": 0.9999980051653257,
+    "bend": 44.65311984995624,
+    "slide": 5.33356302646224,
+    "frame": 300
+   },
+   "elbow_L": {
+    "thin": 0.9713315028038896,
+    "bend": 84.17503447273099,
+    "slide": 0.0,
+    "frame": 444
+   },
+   "elbow_R": {
+    "thin": 0.9937211863306297,
+    "bend": 74.10048495639467,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "wrist_L": {
+    "thin": 0.9611359708926054,
+    "bend": 9.661652308012881,
+    "slide": 2.133999528025674,
+    "frame": 228
+   },
+   "wrist_R": {
+    "thin": 0.842790634990374,
+    "bend": 41.863600263318915,
+    "slide": 6.220580709464135,
+    "frame": 366
+   },
+   "waist": {
+    "thin": 0.9308701329720732,
+    "bend": 9.685842596897245,
+    "slide": 0.0,
+    "frame": 450
+   },
+   "ribs": {
+    "thin": 0.9999002665124306,
+    "bend": 9.685842596897245,
+    "slide": 5.792117953635334,
+    "frame": 450
+   },
+   "hip_L": {
+    "thin": 0.8855699630539584,
+    "bend": 35.469800737279854,
+    "slide": 0.0,
+    "frame": 492
+   },
+   "hip_R": {
+    "thin": 0.8670448687791018,
+    "bend": 38.723880442792336,
+    "slide": 0.0,
+    "frame": 456
+   },
+   "knee_L": {
+    "thin": 0.8603499056017515,
+    "bend": 54.9928386542136,
+    "slide": 9.204869478866367,
+    "frame": 528
+   },
+   "knee_R": {
+    "thin": 0.8918029922161249,
+    "bend": 50.741986754438834,
+    "slide": 7.88965170511366,
+    "frame": 468
+   },
+   "ankle_L": {
+    "thin": 0.6348942718870717,
+    "bend": 41.67196767348828,
+    "slide": 11.8217089705537,
+    "frame": 528
+   },
+   "ankle_R": {
+    "thin": 0.6982535311441581,
+    "bend": 37.105248552904385,
+    "slide": 8.74134796285307,
+    "frame": 528
+   },
+   "arm_in_torso": 4.877554862203916,
+   "boot_below_floor": 1.484847068786621
+  },
+  "Stances/D12 - ready to taunt two to ready": {
+   "neck": {
+    "thin": 0.9935517336709487,
+    "bend": 9.097590847082603,
+    "slide": 11.348871553933508,
+    "frame": 216
+   },
+   "shoulder_L": {
+    "thin": 0.9999975586240942,
+    "bend": 21.650811744348346,
+    "slide": 7.489940890860379,
+    "frame": 342
+   },
+   "shoulder_R": {
+    "thin": 0.9999975063859804,
+    "bend": 25.53665662733033,
+    "slide": 3.240303843720392,
+    "frame": 528
+   },
+   "elbow_L": {
+    "thin": 0.9991988472559716,
+    "bend": 84.46014022906566,
+    "slide": 0.0,
+    "frame": 468
+   },
+   "elbow_R": {
+    "thin": 0.9028092680694768,
+    "bend": 79.51941360991022,
+    "slide": 0.0,
+    "frame": 498
+   },
+   "wrist_L": {
+    "thin": 0.9681032213964734,
+    "bend": 11.322134474492804,
+    "slide": 1.686067263792056,
+    "frame": 522
+   },
+   "wrist_R": {
+    "thin": 0.9325831160719152,
+    "bend": 18.12861435034915,
+    "slide": 2.711462827137933,
+    "frame": 384
+   },
+   "waist": {
+    "thin": 0.9354296350920906,
+    "bend": 9.078570477791413,
+    "slide": 0.0,
+    "frame": 414
+   },
+   "ribs": {
+    "thin": 0.9999023484215035,
+    "bend": 9.07854827967661,
+    "slide": 5.784943100546673,
+    "frame": 414
+   },
+   "hip_L": {
+    "thin": 0.8960674968121656,
+    "bend": 32.5038184109585,
+    "slide": 0.0,
+    "frame": 534
+   },
+   "hip_R": {
+    "thin": 0.8807106078041697,
+    "bend": 36.1623682587408,
+    "slide": 0.0,
+    "frame": 240
+   },
+   "knee_L": {
+    "thin": 0.8701046384153655,
+    "bend": 52.21562909617306,
+    "slide": 8.840367617623848,
+    "frame": 540
+   },
+   "knee_R": {
+    "thin": 0.9002764058162349,
+    "bend": 48.539397596176876,
+    "slide": 7.593545090390655,
+    "frame": 234
+   },
+   "ankle_L": {
+    "thin": 0.6308208925770515,
+    "bend": 41.603098876087046,
+    "slide": 12.083255241641284,
+    "frame": 516
+   },
+   "ankle_R": {
+    "thin": 0.6911474105464378,
+    "bend": 35.703803018244486,
+    "slide": 9.792890089034834,
+    "frame": 342
+   },
+   "arm_in_torso": 5.158489926865293,
+   "boot_below_floor": 1.4667905867099762
+  },
+  "Stances/D13 -crouch to ready": {
+   "neck": {
+    "thin": 0.9714361420486264,
+    "bend": 8.52501950405502,
+    "slide": 11.381204579795407,
+    "frame": 78
+   },
+   "shoulder_L": {
+    "thin": 0.9999980832745865,
+    "bend": 0.2910616812908984,
+    "slide": 6.659716427164525,
+    "frame": 186
+   },
+   "shoulder_R": {
+    "thin": 0.9999981779092765,
+    "bend": 22.701677329289822,
+    "slide": 3.486789282606445,
+    "frame": 114
+   },
+   "elbow_L": {
+    "thin": 0.9999982642649408,
+    "bend": 72.1628627416996,
+    "slide": 0.0,
+    "frame": 444
+   },
+   "elbow_R": {
+    "thin": 0.7265647108991837,
+    "bend": 87.64023532548858,
+    "slide": 0.0,
+    "frame": 324
+   },
+   "wrist_L": {
+    "thin": 0.9729360047544918,
+    "bend": 9.551039101951817,
+    "slide": 1.444354645875852,
+    "frame": 324
+   },
+   "wrist_R": {
+    "thin": 0.8863912959307029,
+    "bend": 30.074147340743306,
+    "slide": 4.150711073477926,
+    "frame": 84
+   },
+   "waist": {
+    "thin": 0.6999412675754073,
+    "bend": 31.162686861764403,
+    "slide": 0.0,
+    "frame": 84
+   },
+   "ribs": {
+    "thin": 0.9995609719265711,
+    "bend": 31.16269369195357,
+    "slide": 11.899585275718124,
+    "frame": 84
+   },
+   "hip_L": {
+    "thin": 0.8773287921677231,
+    "bend": 37.10452455285238,
+    "slide": 0.0,
+    "frame": 108
+   },
+   "hip_R": {
+    "thin": 0.6828329873758405,
+    "bend": 79.44096717974533,
+    "slide": 0.0,
+    "frame": 144
+   },
+   "knee_L": {
+    "thin": 0.25329245647673104,
+    "bend": 122.19724189812513,
+    "slide": 16.794519315717558,
+    "frame": 102
+   },
+   "knee_R": {
+    "thin": 0.41652269631884653,
+    "bend": 106.77785591284226,
+    "slide": 14.62611277945983,
+    "frame": 102
+   },
+   "ankle_L": {
+    "thin": 0.627474621135877,
+    "bend": 39.62165416767718,
+    "slide": 12.229940768352435,
+    "frame": 372
+   },
+   "ankle_R": {
+    "thin": 0.6253056664837472,
+    "bend": 52.66261631225255,
+    "slide": 12.56289564040661,
+    "frame": 150
+   },
+   "arm_in_torso": 4.248470626309281,
+   "boot_below_floor": 6.953557580709457
+  },
+  "Stances/D14 -ready to crouch": {
+   "neck": {
+    "thin": 0.9793991640974988,
+    "bend": 10.5711994647578,
+    "slide": 12.225679288998254,
+    "frame": 294
+   },
+   "shoulder_L": {
+    "thin": 0.9999979572519643,
+    "bend": 8.370178261797207,
+    "slide": 5.841471116662554,
+    "frame": 192
+   },
+   "shoulder_R": {
+    "thin": 0.9999981472599587,
+    "bend": 16.70866444584553,
+    "slide": 4.049890457878959,
+    "frame": 132
+   },
+   "elbow_L": {
+    "thin": 0.999998273932611,
+    "bend": 51.10575836076548,
+    "slide": 0.0,
+    "frame": 150
+   },
+   "elbow_R": {
+    "thin": 0.9377107938317646,
+    "bend": 77.70250132841679,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "wrist_L": {
+    "thin": 0.9553807919984952,
+    "bend": 11.103595741809077,
+    "slide": 1.885721160123927,
+    "frame": 270
+   },
+   "wrist_R": {
+    "thin": 0.8357849403731816,
+    "bend": 33.33807617903896,
+    "slide": 4.753372715976718,
+    "frame": 324
+   },
+   "waist": {
+    "thin": 0.7022979630960718,
+    "bend": 30.384386805841448,
+    "slide": 0.0,
+    "frame": 354
+   },
+   "ribs": {
+    "thin": 0.9995504141394991,
+    "bend": 30.384386805841448,
+    "slide": 12.056075071750032,
+    "frame": 354
+   },
+   "hip_L": {
+    "thin": 0.8389525277589638,
+    "bend": 45.57783867111675,
+    "slide": 0.0,
+    "frame": 276
+   },
+   "hip_R": {
+    "thin": 0.6652098581862319,
+    "bend": 82.31653829202322,
+    "slide": 0.0,
+    "frame": 222
+   },
+   "knee_L": {
+    "thin": 0.2585403609531773,
+    "bend": 130.13842963853213,
+    "slide": 17.529579433278364,
+    "frame": 276
+   },
+   "knee_R": {
+    "thin": 0.2820074530398204,
+    "bend": 117.9114399203674,
+    "slide": 15.75265391973244,
+    "frame": 312
+   },
+   "ankle_L": {
+    "thin": 0.5865580013133427,
+    "bend": 39.187759570462944,
+    "slide": 13.893475194579489,
+    "frame": 378
+   },
+   "ankle_R": {
+    "thin": 0.6256009790827879,
+    "bend": 52.38450466962797,
+    "slide": 12.118426758479442,
+    "frame": 216
+   },
+   "arm_in_torso": 4.29363125758441,
+   "boot_below_floor": 7.014196366071701
+  },
+  "Stances/D15 - switch stance": {
+   "neck": {
+    "thin": 0.9929036885522055,
+    "bend": 3.7487015146373093,
+    "slide": 5.292053325922881,
+    "frame": 192
+   },
+   "shoulder_L": {
+    "thin": 0.9999973413609139,
+    "bend": 2.4401807036354626,
+    "slide": 4.539210123778679,
+    "frame": 72
+   },
+   "shoulder_R": {
+    "thin": 0.9999985573324551,
+    "bend": 13.752176082470498,
+    "slide": 4.5991839974519655,
+    "frame": 144
+   },
+   "elbow_L": {
+    "thin": 0.9999978378195096,
+    "bend": 67.21666514101898,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "elbow_R": {
+    "thin": 0.8431453668161135,
+    "bend": 97.74513820249643,
+    "slide": 0.0,
+    "frame": 198
+   },
+   "wrist_L": {
+    "thin": 0.9588205813569731,
+    "bend": 10.799844422813916,
+    "slide": 1.829673754528538,
+    "frame": 0
+   },
+   "wrist_R": {
+    "thin": 0.9666649683582593,
+    "bend": 10.063313534986529,
+    "slide": 1.6558647558830086,
+    "frame": 180
+   },
+   "waist": {
+    "thin": 0.9523176342533861,
+    "bend": 6.222992609874611,
+    "slide": 0.0,
+    "frame": 0
+   },
+   "ribs": {
+    "thin": 0.9999202801991175,
+    "bend": 6.222992609874611,
+    "slide": 4.81447393890247,
+    "frame": 0
+   },
+   "hip_L": {
+    "thin": 0.885226274228893,
+    "bend": 35.02175398810536,
+    "slide": 0.0,
+    "frame": 288
+   },
+   "hip_R": {
+    "thin": 0.9038624753551763,
+    "bend": 31.517511774051968,
+    "slide": 0.0,
+    "frame": 258
+   },
+   "knee_L": {
+    "thin": 0.8654689196588147,
+    "bend": 57.19577273702865,
+    "slide": 9.178411360752504,
+    "frame": 204
+   },
+   "knee_R": {
+    "thin": 0.9024780606554501,
+    "bend": 42.636532964493,
+    "slide": 6.95210793443478,
+    "frame": 264
+   },
+   "ankle_L": {
+    "thin": 0.6070902085031953,
+    "bend": 30.279519496419667,
+    "slide": 12.423588611473631,
+    "frame": 192
+   },
+   "ankle_R": {
+    "thin": 0.5857174263748648,
+    "bend": 35.81794913965375,
+    "slide": 13.436920393455654,
+    "frame": 240
+   },
+   "arm_in_torso": 5.650072651875294,
+   "boot_below_floor": 1.6621315851807594
+  },
+  "Stances/D16 - switch stance and bounce": {
+   "neck": {
+    "thin": 0.9910018562925303,
+    "bend": 5.826395541283704,
+    "slide": 8.309324099655168,
+    "frame": 108
+   },
+   "shoulder_L": {
+    "thin": 0.9999974530458875,
+    "bend": 17.29753603532734,
+    "slide": 6.325729274864876,
+    "frame": 564
+   },
+   "shoulder_R": {
+    "thin": 0.9999981523507908,
+    "bend": 19.234400099024555,
+    "slide": 4.391950364450394,
+    "frame": 54
+   },
+   "elbow_L": {
+    "thin": 0.9999974948279896,
+    "bend": 66.9640437643769,
+    "slide": 0.0,
+    "frame": 204
+   },
+   "elbow_R": {
+    "thin": 0.6453889190994461,
+    "bend": 100.33999537007598,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "wrist_L": {
+    "thin": 0.9289504186014264,
+    "bend": 16.779259253394358,
+    "slide": 2.678951515433801,
+    "frame": 78
+   },
+   "wrist_R": {
+    "thin": 0.9596841504205103,
+    "bend": 13.088226733466756,
+    "slide": 2.0268948615483,
+    "frame": 318
+   },
+   "waist": {
+    "thin": 0.9522126483630275,
+    "bend": 6.875776840741178,
+    "slide": 0.0,
+    "frame": 354
+   },
+   "ribs": {
+    "thin": 0.9999276858764002,
+    "bend": 6.875748239324029,
+    "slide": 4.569944767664276,
+    "frame": 354
+   },
+   "hip_L": {
+    "thin": 0.8824810648201251,
+    "bend": 36.05962855324549,
+    "slide": 0.0,
+    "frame": 126
+   },
+   "hip_R": {
+    "thin": 0.8899517549823386,
+    "bend": 34.372093715010436,
+    "slide": 0.0,
+    "frame": 312
+   },
+   "knee_L": {
+    "thin": 0.8125915446061226,
+    "bend": 67.80304968786928,
+    "slide": 10.526782491554794,
+    "frame": 114
+   },
+   "knee_R": {
+    "thin": 0.8402581271064823,
+    "bend": 62.79184746931034,
+    "slide": 9.815226995250105,
+    "frame": 306
+   },
+   "ankle_L": {
+    "thin": 0.5860360087683507,
+    "bend": 33.00335112609656,
+    "slide": 13.063899365925058,
+    "frame": 96
+   },
+   "ankle_R": {
+    "thin": 0.603044595060112,
+    "bend": 42.22237163756458,
+    "slide": 13.229396919386046,
+    "frame": 156
+   },
+   "arm_in_torso": 5.5953466344381555,
+   "boot_below_floor": 1.7247680574655533
+  },
+  "Stances/D2 - walk to ready": {
+   "neck": {
+    "thin": 0.9950795372299168,
+    "bend": 10.144819356291055,
+    "slide": 6.900794188822845,
+    "frame": 60
+   },
+   "shoulder_L": {
+    "thin": 0.9999959311158758,
+    "bend": 7.456913667874801,
+    "slide": 4.974769249631248,
+    "frame": 492
+   },
+   "shoulder_R": {
+    "thin": 0.999996314886139,
+    "bend": 7.012910390688916,
+    "slide": 3.7034004167366534,
+    "frame": 324
+   },
+   "elbow_L": {
+    "thin": 0.9999956497314039,
+    "bend": 66.77889099635618,
+    "slide": 0.0,
+    "frame": 378
+   },
+   "elbow_R": {
+    "thin": 0.9613589576611724,
+    "bend": 76.51385716753781,
+    "slide": 0.0,
+    "frame": 426
+   },
+   "wrist_L": {
+    "thin": 0.9295439270181911,
+    "bend": 17.107898927951396,
+    "slide": 2.7380958790242254,
+    "frame": 354
+   },
+   "wrist_R": {
+    "thin": 0.9241425407883825,
+    "bend": 17.019751921617797,
+    "slide": 2.778560899466458,
+    "frame": 354
+   },
+   "waist": {
+    "thin": 0.9553675984586779,
+    "bend": 5.917119236481692,
+    "slide": 0.0,
+    "frame": 0
+   },
+   "ribs": {
+    "thin": 0.9998916140869675,
+    "bend": 5.287167901123653,
+    "slide": 7.095568493928804,
+    "frame": 288
+   },
+   "hip_L": {
+    "thin": 0.8801092790773891,
+    "bend": 35.856922199057834,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "hip_R": {
+    "thin": 0.8555977144843975,
+    "bend": 40.78077825096335,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "knee_L": {
+    "thin": 0.815445104423258,
+    "bend": 63.585667422574865,
+    "slide": 10.716195243235122,
+    "frame": 246
+   },
+   "knee_R": {
+    "thin": 0.8345039512514661,
+    "bend": 63.529705975157654,
+    "slide": 9.909536683408014,
+    "frame": 186
+   },
+   "ankle_L": {
+    "thin": 0.6432868741517739,
+    "bend": 40.26291330809299,
+    "slide": 11.763139479374313,
+    "frame": 492
+   },
+   "ankle_R": {
+    "thin": 0.6270671120063968,
+    "bend": 40.40366301631944,
+    "slide": 12.313407605753797,
+    "frame": 282
+   },
+   "arm_in_torso": 6.300758458781434,
+   "boot_below_floor": 1.6880840063095093
+  },
+  "Stances/D3 - run to ready": {
+   "neck": {
+    "thin": 0.9898366827432116,
+    "bend": 8.426561473395642,
+    "slide": 9.802851989218283,
+    "frame": 0
+   },
+   "shoulder_L": {
+    "thin": 0.9999953653156747,
+    "bend": 16.4852079769594,
+    "slide": 6.174958889634421,
+    "frame": 312
+   },
+   "shoulder_R": {
+    "thin": 0.9999966135527202,
+    "bend": 15.788487700483074,
+    "slide": 1.8800185157419789,
+    "frame": 258
+   },
+   "elbow_L": {
+    "thin": 0.9345318383098038,
+    "bend": 87.78215982625227,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "elbow_R": {
+    "thin": 0.6231359282752004,
+    "bend": 99.62517509229912,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "wrist_L": {
+    "thin": 0.7976517792458641,
+    "bend": 36.21293353654859,
+    "slide": 5.372794643187439,
+    "frame": 0
+   },
+   "wrist_R": {
+    "thin": 0.6036178538143979,
+    "bend": 90.63343563548733,
+    "slide": 11.314431866136546,
+    "frame": 0
+   },
+   "waist": {
+    "thin": 0.7854177029280985,
+    "bend": 23.74006415861767,
+    "slide": 0.0,
+    "frame": 24
+   },
+   "ribs": {
+    "thin": 0.9997056941210165,
+    "bend": 23.74006415861767,
+    "slide": 7.620332424783466,
+    "frame": 24
+   },
+   "hip_L": {
+    "thin": 0.8096137200799057,
+    "bend": 49.4809366119422,
+    "slide": 0.0,
+    "frame": 186
+   },
+   "hip_R": {
+    "thin": 0.8314048584210723,
+    "bend": 47.04750413520672,
+    "slide": 0.0,
+    "frame": 36
+   },
+   "knee_L": {
+    "thin": 0.5998681971125536,
+    "bend": 86.32387260354588,
+    "slide": 13.604910570444833,
+    "frame": 54
+   },
+   "knee_R": {
+    "thin": 0.39490932195070183,
+    "bend": 104.56678707472574,
+    "slide": 14.71223545535169,
+    "frame": 0
+   },
+   "ankle_L": {
+    "thin": 0.626549573091781,
+    "bend": 43.33880703853819,
+    "slide": 12.88871825359394,
+    "frame": 228
+   },
+   "ankle_R": {
+    "thin": 0.5937713341295223,
+    "bend": 80.52066299317343,
+    "slide": 18.317650643879244,
+    "frame": 0
+   },
+   "arm_in_torso": 6.34105436108877,
+   "boot_below_floor": 2.9465273022651672
+  },
+  "Stances/D4 - ready to relax": {
+   "neck": {
+    "thin": 0.9404538351772186,
+    "bend": 4.213953510331068,
+    "slide": 8.23861411023658,
+    "frame": 486
+   },
+   "shoulder_L": {
+    "thin": 0.9999973109159731,
+    "bend": 9.598259934943826,
+    "slide": 5.295786615262089,
+    "frame": 102
+   },
+   "shoulder_R": {
+    "thin": 0.9999977312749713,
+    "bend": 0.8444162870886771,
+    "slide": 4.279590171071583,
+    "frame": 342
+   },
+   "elbow_L": {
+    "thin": 0.999998132991221,
+    "bend": 76.27665152785244,
+    "slide": 0.0,
+    "frame": 90
+   },
+   "elbow_R": {
+    "thin": 0.9462588149433062,
+    "bend": 77.58412731991129,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "wrist_L": {
+    "thin": 0.9242478194233709,
+    "bend": 17.04125506467229,
+    "slide": 2.7676633131794253,
+    "frame": 342
+   },
+   "wrist_R": {
+    "thin": 0.952527942148656,
+    "bend": 12.4689334814217,
+    "slide": 2.100196783166239,
+    "frame": 474
+   },
+   "waist": {
+    "thin": 0.9542147840695419,
+    "bend": 6.047858448705845,
+    "slide": 0.0,
+    "frame": 378
+   },
+   "ribs": {
+    "thin": 0.999917688500131,
+    "bend": 4.44629178645916,
+    "slide": 5.904237867201626,
+    "frame": 264
+   },
+   "hip_L": {
+    "thin": 0.9213356235848117,
+    "bend": 25.597076480728248,
+    "slide": 0.0,
+    "frame": 132
+   },
+   "hip_R": {
+    "thin": 0.9066086371983606,
+    "bend": 30.102556125213795,
+    "slide": 0.0,
+    "frame": 102
+   },
+   "knee_L": {
+    "thin": 0.8890269659563591,
+    "bend": 44.95633670664884,
+    "slide": 7.812569588954181,
+    "frame": 0
+   },
+   "knee_R": {
+    "thin": 0.92789334605625,
+    "bend": 35.25247350940016,
+    "slide": 5.680641153589277,
+    "frame": 72
+   },
+   "ankle_L": {
+    "thin": 0.6543795011298226,
+    "bend": 38.988775669372956,
+    "slide": 11.490028503266252,
+    "frame": 6
+   },
+   "ankle_R": {
+    "thin": 0.6569763798690867,
+    "bend": 32.773002996337866,
+    "slide": 11.694875227569955,
+    "frame": 402
+   },
+   "arm_in_torso": 6.26600296129185,
+   "boot_below_floor": 1.5469856560230255
+  },
+  "Stances/D5 - ready to walk away": {
+   "neck": {
+    "thin": 0.9939685763643662,
+    "bend": 12.288969842901206,
+    "slide": 4.161939418149303,
+    "frame": 318
+   },
+   "shoulder_L": {
+    "thin": 0.9999960157332591,
+    "bend": 5.019656285204121,
+    "slide": 5.081489134545268,
+    "frame": 504
+   },
+   "shoulder_R": {
+    "thin": 0.9999966156079335,
+    "bend": 8.682905303135385,
+    "slide": 3.777557599832694,
+    "frame": 498
+   },
+   "elbow_L": {
+    "thin": 0.999996048662129,
+    "bend": 1.4815295026782955,
+    "slide": 0.0,
+    "frame": 504
+   },
+   "elbow_R": {
+    "thin": 0.9767726674778694,
+    "bend": 75.81008813583803,
+    "slide": 0.0,
+    "frame": 114
+   },
+   "wrist_L": {
+    "thin": 0.9294388216902584,
+    "bend": 17.040029045716274,
+    "slide": 2.748167013243432,
+    "frame": 252
+   },
+   "wrist_R": {
+    "thin": 0.9304693435733851,
+    "bend": 16.28164923650766,
+    "slide": 2.6715179452791915,
+    "frame": 462
+   },
+   "waist": {
+    "thin": 0.9588952654126277,
+    "bend": 5.942572363310567,
+    "slide": 0.0,
+    "frame": 456
+   },
+   "ribs": {
+    "thin": 0.9998829559242355,
+    "bend": 5.007229182896096,
+    "slide": 7.899283013848246,
+    "frame": 516
+   },
+   "hip_L": {
+    "thin": 0.8682939467802182,
+    "bend": 37.02411956594298,
+    "slide": 0.0,
+    "frame": 492
+   },
+   "hip_R": {
+    "thin": 0.8183504546683826,
+    "bend": 49.496714348924925,
+    "slide": 0.0,
+    "frame": 432
+   },
+   "knee_L": {
+    "thin": 0.7510192452004026,
+    "bend": 74.78396747248586,
+    "slide": 11.992489114518223,
+    "frame": 474
+   },
+   "knee_R": {
+    "thin": 0.7043712059867275,
+    "bend": 80.17536875609898,
+    "slide": 12.055974821696507,
+    "frame": 414
+   },
+   "ankle_L": {
+    "thin": 0.6631618370777652,
+    "bend": 36.151480937203814,
+    "slide": 10.91780572435127,
+    "frame": 66
+   },
+   "ankle_R": {
+    "thin": 0.630528841224895,
+    "bend": 33.23189608591434,
+    "slide": 12.26574065295137,
+    "frame": 258
+   },
+   "arm_in_torso": 5.8866714410986125,
+   "boot_below_floor": 2.5772612541913986
+  },
+  "Stances/D6 - ready to run": {
+   "neck": {
+    "thin": 0.5126879598447094,
+    "bend": 54.20330720597421,
+    "slide": 21.627899063231883,
+    "frame": 342
+   },
+   "shoulder_L": {
+    "thin": 0.999993659615265,
+    "bend": 18.314906372579088,
+    "slide": 8.228886234223264,
+    "frame": 300
+   },
+   "shoulder_R": {
+    "thin": 0.9999933185172334,
+    "bend": 2.0412976561066785,
+    "slide": 8.390300802191668,
+    "frame": 300
+   },
+   "elbow_L": {
+    "thin": 0.8805824863079758,
+    "bend": 90.9481983933633,
+    "slide": 0.0,
+    "frame": 270
+   },
+   "elbow_R": {
+    "thin": 0.3720849635519302,
+    "bend": 108.95230383795013,
+    "slide": 0.0,
+    "frame": 318
+   },
+   "wrist_L": {
+    "thin": 0.4882546369446235,
+    "bend": 101.09708053827175,
+    "slide": 13.216611177190376,
+    "frame": 336
+   },
+   "wrist_R": {
+    "thin": 0.9392925974539382,
+    "bend": 24.16474792557102,
+    "slide": 3.399369732038198,
+    "frame": 294
+   },
+   "waist": {
+    "thin": 0.48258153942386567,
+    "bend": 76.42959824638925,
+    "slide": 0.0,
+    "frame": 354
+   },
+   "ribs": {
+    "thin": 0.7910788440980662,
+    "bend": 76.42954360487589,
+    "slide": 17.969643045707034,
+    "frame": 354
+   },
+   "hip_L": {
+    "thin": 0.41058948271229245,
+    "bend": 161.32595875208153,
+    "slide": 0.0,
+    "frame": 348
+   },
+   "hip_R": {
+    "thin": 0.34943518925637246,
+    "bend": 143.04068003257467,
+    "slide": 0.0,
+    "frame": 354
+   },
+   "knee_L": {
+    "thin": 0.49168932138110716,
+    "bend": 100.71866703407701,
+    "slide": 14.739587806957532,
+    "frame": 294
+   },
+   "knee_R": {
+    "thin": 0.28515484092251636,
+    "bend": 115.79887607046079,
+    "slide": 15.70923597673205,
+    "frame": 252
+   },
+   "ankle_L": {
+    "thin": 0.2860351586424338,
+    "bend": 28.97311604406049,
+    "slide": 28.59285123627316,
+    "frame": 336
+   },
+   "ankle_R": {
+    "thin": 0.605217153300533,
+    "bend": 50.628080543424176,
+    "slide": 14.228339493123249,
+    "frame": 216
+   },
+   "arm_in_torso": 9.131079433957908,
+   "boot_below_floor": 6.3678450882434845
+  },
+  "Stances/D7 - walk to bow": {
+   "neck": {
+    "thin": 0.9957624247123938,
+    "bend": 8.868872144327796,
+    "slide": 3.66636372805547,
+    "frame": 48
+   },
+   "shoulder_L": {
+    "thin": 0.999995757508694,
+    "bend": 7.484534952878306,
+    "slide": 2.4520575042448574,
+    "frame": 810
+   },
+   "shoulder_R": {
+    "thin": 0.9999966516450751,
+    "bend": 29.191709418257588,
+    "slide": 4.244071681450831,
+    "frame": 630
+   },
+   "elbow_L": {
+    "thin": 0.8273712131416379,
+    "bend": 98.46934316019289,
+    "slide": 0.0,
+    "frame": 516
+   },
+   "elbow_R": {
+    "thin": 0.4935967894287201,
+    "bend": 111.60652900979542,
+    "slide": 0.0,
+    "frame": 516
+   },
+   "wrist_L": {
+    "thin": 0.9022266851671902,
+    "bend": 31.929305266494225,
+    "slide": 4.670277048130286,
+    "frame": 522
+   },
+   "wrist_R": {
+    "thin": 0.8363135518325749,
+    "bend": 41.63650671869975,
+    "slide": 6.132716894174972,
+    "frame": 522
+   },
+   "waist": {
+    "thin": 0.9451199470127291,
+    "bend": 7.334731828907008,
+    "slide": 0.0,
+    "frame": 78
+   },
+   "ribs": {
+    "thin": 0.9998821638865112,
+    "bend": 7.334731828907008,
+    "slide": 7.156137080068678,
+    "frame": 78
+   },
+   "hip_L": {
+    "thin": 0.8751918168207191,
+    "bend": 37.01081435743981,
+    "slide": 0.0,
+    "frame": 192
+   },
+   "hip_R": {
+    "thin": 0.8527255591652046,
+    "bend": 41.752154094344235,
+    "slide": 0.0,
+    "frame": 120
+   },
+   "knee_L": {
+    "thin": 0.8037724669614347,
+    "bend": 67.42715022689762,
+    "slide": 11.20830211269165,
+    "frame": 276
+   },
+   "knee_R": {
+    "thin": 0.8454655633592635,
+    "bend": 62.232789655555635,
+    "slide": 9.732814616873139,
+    "frame": 336
+   },
+   "ankle_L": {
+    "thin": 0.6430583334494285,
+    "bend": 41.92018357811571,
+    "slide": 11.39754451689409,
+    "frame": 84
+   },
+   "ankle_R": {
+    "thin": 0.6306212469834951,
+    "bend": 39.1707523994296,
+    "slide": 12.149372331313407,
+    "frame": 186
+   },
+   "arm_in_torso": 6.359588000979962,
+   "boot_below_floor": 1.6736889258027077
+  },
+  "Stances/D8 - bow to ready": {
+   "neck": {
+    "thin": 0.9951031297950563,
+    "bend": 1.076448058477764,
+    "slide": 7.910334692541951,
+    "frame": 324
+   },
+   "shoulder_L": {
+    "thin": 0.9999978867912361,
+    "bend": 14.243362306442776,
+    "slide": 5.469575406558151,
+    "frame": 324
+   },
+   "shoulder_R": {
+    "thin": 0.9999986857742528,
+    "bend": 14.098302748850045,
+    "slide": 1.8778609786699718,
+    "frame": 300
+   },
+   "elbow_L": {
+    "thin": 0.9530205296384496,
+    "bend": 93.62572817065669,
+    "slide": 0.0,
+    "frame": 96
+   },
+   "elbow_R": {
+    "thin": 0.44762553744650146,
+    "bend": 103.63282956893912,
+    "slide": 0.0,
+    "frame": 246
+   },
+   "wrist_L": {
+    "thin": 0.9140771604390975,
+    "bend": 18.938377672683767,
+    "slide": 3.2880572208962318,
+    "frame": 0
+   },
+   "wrist_R": {
+    "thin": 0.919987575638272,
+    "bend": 31.83289373126491,
+    "slide": 4.8106453069011135,
+    "frame": 204
+   },
+   "waist": {
+    "thin": 0.9550594330107212,
+    "bend": 6.12938273286547,
+    "slide": 0.0,
+    "frame": 0
+   },
+   "ribs": {
+    "thin": 0.9999129474885541,
+    "bend": 6.12938273286547,
+    "slide": 5.811535649842621,
+    "frame": 0
+   },
+   "hip_L": {
+    "thin": 0.8885600718446927,
+    "bend": 32.443658104749034,
+    "slide": 0.0,
+    "frame": 162
+   },
+   "hip_R": {
+    "thin": 0.8731072280227651,
+    "bend": 37.919516384996626,
+    "slide": 0.0,
+    "frame": 168
+   },
+   "knee_L": {
+    "thin": 0.8987367851412909,
+    "bend": 42.748211680064585,
+    "slide": 7.622253231758787,
+    "frame": 390
+   },
+   "knee_R": {
+    "thin": 0.9200813678217947,
+    "bend": 38.59767135353521,
+    "slide": 6.02752577842734,
+    "frame": 390
+   },
+   "ankle_L": {
+    "thin": 0.6656974117209125,
+    "bend": 38.67341900520431,
+    "slide": 10.9031633979043,
+    "frame": 390
+   },
+   "ankle_R": {
+    "thin": 0.7274140081162692,
+    "bend": 31.114674046993798,
+    "slide": 8.968101741538796,
+    "frame": 270
+   },
+   "arm_in_torso": 4.897098681514497,
+   "boot_below_floor": 1.5772942453622818
+  },
+  "Stances/D9 - t2 - male2 blanks": {
+   "neck": {
+    "thin": 0.9831315968602455,
+    "bend": 11.274113442150854,
+    "slide": 8.168834258176885,
+    "frame": 234
+   },
+   "shoulder_L": {
+    "thin": 0.9999969438428528,
+    "bend": 12.165318232601408,
+    "slide": 2.7684923179845127,
+    "frame": 630
+   },
+   "shoulder_R": {
+    "thin": 0.9999975093272511,
+    "bend": 12.283480505242636,
+    "slide": 6.770836781708059,
+    "frame": 648
+   },
+   "elbow_L": {
+    "thin": 0.5638089813291325,
+    "bend": 100.27247211994123,
+    "slide": 0.0,
+    "frame": 468
+   },
+   "elbow_R": {
+    "thin": 0.21759910712898745,
+    "bend": 113.45113087818407,
+    "slide": 0.0,
+    "frame": 426
+   },
+   "wrist_L": {
+    "thin": 0.8010611035274071,
+    "bend": 40.76743344870732,
+    "slide": 5.68398819102936,
+    "frame": 450
+   },
+   "wrist_R": {
+    "thin": 0.8368214733584121,
+    "bend": 35.15799032867261,
+    "slide": 4.761994970496537,
+    "frame": 450
+   },
+   "waist": {
+    "thin": 0.956099424910814,
+    "bend": 6.089046196948313,
+    "slide": 0.0,
+    "frame": 612
+   },
+   "ribs": {
+    "thin": 0.999902817109408,
+    "bend": 6.089046196948313,
+    "slide": 6.355608423258165,
+    "frame": 612
+   },
+   "hip_L": {
+    "thin": 0.8904645480920744,
+    "bend": 32.92876546036001,
+    "slide": 0.0,
+    "frame": 480
+   },
+   "hip_R": {
+    "thin": 0.8787733315951112,
+    "bend": 36.14346229511821,
+    "slide": 0.0,
+    "frame": 546
+   },
+   "knee_L": {
+    "thin": 0.8088235091610055,
+    "bend": 65.109052324487,
+    "slide": 10.995054799220947,
+    "frame": 684
+   },
+   "knee_R": {
+    "thin": 0.8448108845218403,
+    "bend": 61.76265407460532,
+    "slide": 9.704839478645672,
+    "frame": 624
+   },
+   "ankle_L": {
+    "thin": 0.6919463382932964,
+    "bend": 27.160131121339816,
+    "slide": 10.337269920603484,
+    "frame": 402
+   },
+   "ankle_R": {
+    "thin": 0.6235479003589146,
+    "bend": 41.20942043270584,
+    "slide": 12.624641299424164,
+    "frame": 474
+   },
+   "arm_in_torso": 5.184856011580472,
+   "boot_below_floor": 1.6905717551708221
+  },
+  "Stances/D9 - victory 1": {
+   "neck": {
+    "thin": 0.974635635098998,
+    "bend": 1.0881106064855608,
+    "slide": 14.427774859423092,
+    "frame": 234
+   },
+   "shoulder_L": {
+    "thin": 0.8770305622202509,
+    "bend": 88.03495708026551,
+    "slide": 12.348329869779588,
+    "frame": 246
+   },
+   "shoulder_R": {
+    "thin": 0.8982810105168197,
+    "bend": 85.76824952117006,
+    "slide": 13.037952821049853,
+    "frame": 276
+   },
+   "elbow_L": {
+    "thin": 0.840031727143815,
+    "bend": 83.90434724573421,
+    "slide": 0.0,
+    "frame": 540
+   },
+   "elbow_R": {
+    "thin": 0.4813642947906474,
+    "bend": 97.62086974073722,
+    "slide": 0.0,
+    "frame": 780
+   },
+   "wrist_L": {
+    "thin": 0.9288275495692613,
+    "bend": 16.32638356047666,
+    "slide": 2.9528202052497563,
+    "frame": 186
+   },
+   "wrist_R": {
+    "thin": 0.8320947679982792,
+    "bend": 29.7221535418667,
+    "slide": 4.613101283025604,
+    "frame": 270
+   },
+   "waist": {
+    "thin": 0.8803628663332431,
+    "bend": 15.266355596928722,
+    "slide": 0.0,
+    "frame": 336
+   },
+   "ribs": {
+    "thin": 0.999823131414437,
+    "bend": 13.337079019625765,
+    "slide": 8.88186876758428,
+    "frame": 234
+   },
+   "hip_L": {
+    "thin": 0.5058593490576774,
+    "bend": 104.66307993541822,
+    "slide": 0.0,
+    "frame": 426
+   },
+   "hip_R": {
+    "thin": 0.7165104990148136,
+    "bend": 73.77367918762978,
+    "slide": 0.0,
+    "frame": 462
+   },
+   "knee_L": {
+    "thin": 0.258047268902772,
+    "bend": 129.7035378336991,
+    "slide": 16.332586211822726,
+    "frame": 390
+   },
+   "knee_R": {
+    "thin": 0.8901422316685073,
+    "bend": 49.19355896393485,
+    "slide": 7.602564118190462,
+    "frame": 510
+   },
+   "ankle_L": {
+    "thin": 0.5001267791363051,
+    "bend": 45.18304690690084,
+    "slide": 16.350768383927207,
+    "frame": 468
+   },
+   "ankle_R": {
+    "thin": 0.6354010103072474,
+    "bend": 32.38700851577293,
+    "slide": 12.070363943171342,
+    "frame": 204
+   },
+   "arm_in_torso": 6.374882997104645,
+   "boot_below_floor": 1.6613366082310677
+  },
+  "Stances/D9 - warm up to ready to warm up": {
+   "neck": {
+    "thin": 0.893306732131348,
+    "bend": 6.866366974499018,
+    "slide": 10.898455970042779,
+    "frame": 474
+   },
+   "shoulder_L": {
+    "thin": 0.956773390151267,
+    "bend": 57.82145136217403,
+    "slide": 9.534331792536017,
+    "frame": 594
+   },
+   "shoulder_R": {
+    "thin": 0.9999971550668301,
+    "bend": 26.497951111496263,
+    "slide": 8.914651436018154,
+    "frame": 534
+   },
+   "elbow_L": {
+    "thin": 0.6379507108832392,
+    "bend": 94.7468081002659,
+    "slide": 0.0,
+    "frame": 570
+   },
+   "elbow_R": {
+    "thin": 0.5234157412963611,
+    "bend": 96.89051761278776,
+    "slide": 0.0,
+    "frame": 576
+   },
+   "wrist_L": {
+    "thin": 0.9150594219327601,
+    "bend": 19.687914094464503,
+    "slide": 3.0733573298483257,
+    "frame": 306
+   },
+   "wrist_R": {
+    "thin": 0.9346611561099645,
+    "bend": 19.07836239972318,
+    "slide": 2.78017439646021,
+    "frame": 492
+   },
+   "waist": {
+    "thin": 0.948225878006333,
+    "bend": 7.494963797967276,
+    "slide": 0.0,
+    "frame": 732
+   },
+   "ribs": {
+    "thin": 0.9999108887504535,
+    "bend": 6.051260736686157,
+    "slide": 6.258113123156492,
+    "frame": 78
+   },
+   "hip_L": {
+    "thin": 0.9128901185209513,
+    "bend": 28.008160578499428,
+    "slide": 0.0,
+    "frame": 714
+   },
+   "hip_R": {
+    "thin": 0.8849409633320254,
+    "bend": 35.49422549375183,
+    "slide": 0.0,
+    "frame": 660
+   },
+   "knee_L": {
+    "thin": 0.8214927281900961,
+    "bend": 60.19166446172549,
+    "slide": 10.489715340308594,
+    "frame": 210
+   },
+   "knee_R": {
+    "thin": 0.8799380194243613,
+    "bend": 53.97285747715162,
+    "slide": 8.334167301596992,
+    "frame": 576
+   },
+   "ankle_L": {
+    "thin": 0.6681484006318523,
+    "bend": 35.95140420584663,
+    "slide": 10.712559629385634,
+    "frame": 888
+   },
+   "ankle_R": {
+    "thin": 0.6662805671534747,
+    "bend": 39.71565123103488,
+    "slide": 10.683834143154856,
+    "frame": 264
+   },
+   "arm_in_torso": 6.843197008686213,
+   "boot_below_floor": 1.7010517418384552
+  }
+ },
+ "proportions": {
+  "performer": {
+   "upper arm": 28.908690640753864,
+   "forearm": 26.550481340684676,
+   "hand (wrist to knuckles)": 9.80828433274879,
+   "thigh": 41.59882277400878,
+   "shin": 40.78785940426676,
+   "shoulder width": 38.306385065473236,
+   "hip width": 15.756593353470075,
+   "hips to neck": 49.334692392391815
+  },
+  "rig": {
+   "upper arm": 29.89670640949492,
+   "forearm": 23.63259980651811,
+   "hand (wrist to knuckles)": 8.558619402728818,
+   "thigh": 49.32732319625774,
+   "shin": 33.00000160390677,
+   "shoulder width": 28.999998812017747,
+   "hip width": 22.8473188665912,
+   "hips to neck": 48.00023085813436
+  }
+ },
+ "joints": {
+  "neck": {
+   "blend_vertices": 0,
+   "loops": 1
+  },
+  "shoulder_L": {
+   "blend_vertices": 0,
+   "loops": 1
+  },
+  "shoulder_R": {
+   "blend_vertices": 0,
+   "loops": 1
+  },
+  "elbow_L": {
+   "blend_vertices": 0,
+   "loops": 0
+  },
+  "elbow_R": {
+   "blend_vertices": 0,
+   "loops": 0
+  },
+  "wrist_L": {
+   "blend_vertices": 0,
+   "loops": 3
+  },
+  "wrist_R": {
+   "blend_vertices": 0,
+   "loops": 3
+  },
+  "waist": {
+   "blend_vertices": 0,
+   "loops": 1
+  },
+  "ribs": {
+   "blend_vertices": 0,
+   "loops": 1
+  },
+  "hip_L": {
+   "blend_vertices": 32,
+   "loops": 2
+  },
+  "hip_R": {
+   "blend_vertices": 32,
+   "loops": 2
+  },
+  "knee_L": {
+   "blend_vertices": 64,
+   "loops": 2
+  },
+  "knee_R": {
+   "blend_vertices": 64,
+   "loops": 2
+  },
+  "ankle_L": {
+   "blend_vertices": 32,
+   "loops": 1
+  },
+  "ankle_R": {
+   "blend_vertices": 32,
+   "loops": 1
+  }
+ }
+}

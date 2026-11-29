@@ -150,3 +150,25 @@ func test_mocap_roundhouse_keeps_the_support_foot_planted_and_kicks_high_forward
 	ap.seek(length * 0.38, true)
 	assert_gt(best.y, skeleton.get_bone_global_pose(hips).origin.y, "Kick rises above the hips")
 	assert_gt(best.z, 0.5, "Kick extends in front of the body")
+
+
+func test_mocap_cross_is_a_review_clip_that_punches_forward() -> void:
+	# T-045: the captured rear cross is in the GLB for review only, not in any style.
+	var player: PlayerController = PLAYER.instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skeleton: Skeleton3D = player.animator._skeleton
+	assert_true(ap.has_animation(&"mocap_cross_r"), "Cross capture is in the GLB")
+	for path: String in ["wind_step", "wing_chun", "gentle_palm"]:
+		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
+		for move: TaijutsuMove in style.moves:
+			assert_ne(move.animation, &"mocap_cross_r", "Review-only clip stays out of %s" % path)
+	ap.play(&"mocap_cross_r")
+	var length: float = ap.get_animation(&"mocap_cross_r").length
+	var hand: int = skeleton.find_bone("Hand_R")
+	var reach: float = 0.0
+	for i: int in range(0, 101, 4):
+		ap.seek(length * float(i) / 100.0, true)
+		reach = maxf(reach, skeleton.get_bone_global_pose(hand).origin.z)
+	assert_gt(reach, 0.4, "The rear hand drives out in front of the body")

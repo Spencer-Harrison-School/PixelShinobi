@@ -104,17 +104,25 @@ def kick_beats(frames, side="R"):
 
 
 class MocapClip:
-    def __init__(self, path, rig, beats_to=None, side="R"):
-        data = json.loads(Path(path).read_text())
+    """`source` is a joints JSON path or its parsed dict. With `retime` off (non-kick captures,
+    T-045) the clip plays the capture at its own pace, from `span` (first, last capture frame)."""
+
+    def __init__(self, source, rig, beats_to=None, side="R", retime=True, span=None):
+        data = source if isinstance(source, dict) else json.loads(Path(source).read_text())
         self.frames = data["frames"]
         self.rate = data["rate"]
         self.attribution = data.get("attribution", "")
-        self.beats = kick_beats(self.frames, side)
-        # Where each capture beat lands in the output clip (0..1). Defaults follow light_1:
-        # contact at 0.34, a short hold, a fast retraction and a soft landing.
-        self.beats_to = beats_to or {"start": 0.0, "chamber": 0.2, "extend": 0.34, "hold_end": 0.43,
-                                     "retract": 0.6, "down": 0.86, "end": 1.0}
-        self.warp = sorted((self.beats_to[k], self.beats[k]) for k in self.beats_to)
+        if not retime:
+            first, last = span or (0, len(self.frames) - 1)
+            self.beats, self.beats_to = {}, {}
+            self.warp = [(0.0, float(first)), (1.0, float(last))]
+        else:
+            self.beats = kick_beats(self.frames, side)
+            # Where each capture beat lands in the output clip (0..1). Defaults follow light_1:
+            # contact at 0.34, a short hold, a fast retraction and a soft landing.
+            self.beats_to = beats_to or {"start": 0.0, "chamber": 0.2, "extend": 0.34, "hold_end": 0.43,
+                                         "retract": 0.6, "down": 0.86, "end": 1.0}
+            self.warp = sorted((self.beats_to[k], self.beats[k]) for k in self.beats_to)
         bones = rig.data.bones
         self.rest = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in bones}
         lat_hips = (bones["Thigh_L"].head_local - bones["Thigh_R"].head_local)
@@ -167,14 +175,18 @@ class MocapClip:
         return (loc + hips_head + world["Hips"] @ (thigh_h - hips_head) + world["Thigh_" + side] @ (thigh_t - thigh_h)
                 + world["Shin_" + side] @ (shin_t - shin_h))
 
-    def sample(self, t):
-        frame = self.capture_frame(t)
+    def solve_frame(self, frame):
+        """(joints, world rotations, parent-relative rotations, Root offset) at a capture frame."""
         j = self.joints(frame)
         world, pose = self.solve(j)
         p0 = _v(self.frames[0]["pelvis"])
         loc = Vector((j["pelvis"].x - p0.x, j["pelvis"].y - p0.y, 0.0))
         low = min(self.ankle(world, loc, "L").z, self.ankle(world, loc, "R").z)
         loc.z = self.ankle_rest_z - low
+        return j, world, pose, loc
+
+    def sample(self, t):
+        _j, _world, pose, loc = self.solve_frame(self.capture_frame(t))
         euler = {name: tuple(math.degrees(a) for a in q.to_euler("XYZ")) for name, q in pose.items()}
         return euler, tuple(loc)
 

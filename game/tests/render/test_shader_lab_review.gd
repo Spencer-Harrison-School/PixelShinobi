@@ -9,6 +9,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	if not DirAccess.dir_exists_absolute(_folder):
+		return
 	for f: String in DirAccess.get_files_at(_folder):
 		DirAccess.remove_absolute(_folder.path_join(f))
 	DirAccess.remove_absolute(_folder)
@@ -65,3 +67,36 @@ func test_review_mode_steps_frames_shows_ghosts_and_pins_notes() -> void:
 
 	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
 	assert_false(review.active, "Leaving the Shinobi model ends review mode")
+
+
+func test_mocap_overlay_lines_the_captured_skeleton_up_with_the_model() -> void:
+	# T-045: mocap clips draw the captured fighter over the model; other clips don't.
+	var inst: Node = (load("res://render/shader_lab.tscn") as PackedScene).instantiate()
+	add_child_autofree(inst)
+	var lab: ShaderLabController = inst.get_node("WorldViewport/LabWorld") as ShaderLabController
+	var review: ShaderLabReview = lab.review()
+	review.note_book = AnimationNoteBook.new(_folder)
+	lab.set_review_active(true)
+	var overlay: MocapReferenceOverlay = review.mocap_overlay
+	assert_not_null(overlay.model_skeleton, "Overlay finds the model's skeleton for the gap lines")
+
+	review.select_clip(&"mocap_light_1")
+	assert_true(overlay.visible, "Mocap clip shows the captured skeleton")
+	assert_eq(overlay.frame_count(), review.frame_count() + 1, "One capture pose per clip frame")
+	for frame: int in [0, 15, 30]:
+		review.set_frame(frame)
+		var captured: Dictionary = overlay.joints(frame)
+		var model: Dictionary = overlay.model_joints()
+		assert_lt((captured["hip_mid"] as Vector3).distance_to(model["hip_mid"]), 0.03,
+			"Capture is placed on the model's hips at frame %d" % frame)
+		assert_lt((captured["ankle_L"] as Vector3).distance_to(model["ankle_L"]), 0.12,
+			"Support ankle lines up at frame %d" % frame)
+	assert_true(ShaderLabReview.mocap_readout(overlay.gaps(15)).contains("Shoulder moved on ribcage"), "Per-frame readout")
+
+	review.set_mocap(false)
+	assert_false(overlay.visible, "M toggle hides it")
+	review.set_mocap(true)
+	review.select_clip(&"light_1")
+	assert_false(overlay.visible, "Hand-keyed clips have no capture to show")
+	lab.set_review_active(false)
+	assert_false(overlay.visible, "Leaving review hides it")

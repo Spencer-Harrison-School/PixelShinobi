@@ -72,6 +72,9 @@ def joints(clip, aim=None):
             frame["shoulder_" + s] = _add(m[s + "SHO"], [0.0, 0.0, -0.04])
             frame["elbow_" + s] = m[s + "ELB"]
             frame["wrist_" + s] = _mid(m[s + "WRA"], m[s + "WRB"])
+            # Wrist bar ends (thumb side, little-finger side): forearm twist (T-045).
+            frame["wrist_thumb_" + s] = m[s + "WRA"]
+            frame["wrist_pinky_" + s] = m[s + "WRB"]
             frame["hand_" + s] = m[s + "FIN"]
         frame["chest_front"] = _mid(m["CLAV"], m["STRN"])
         frame["chest_back"] = _mid(m["C7"], m["T10"])

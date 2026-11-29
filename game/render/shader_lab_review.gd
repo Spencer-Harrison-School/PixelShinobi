@@ -4,7 +4,8 @@ extends Node
 ## frame by frame or scrub, show onion-skin ghosts of nearby frames, and pin notes to frames.
 ## Notes are saved by AnimationNoteBook to docs/animation_notes/<clip>.md for the agent to read.
 ##
-## Keys while active: Space play/pause, Left/Right step a frame, O onion skins.
+## Keys while active: Space play/pause, Left/Right step a frame, O onion skins, M the captured
+## skeleton over mocap clips (T-045: MocapReferenceOverlay).
 
 signal activated_changed(active: bool)
 
@@ -24,6 +25,8 @@ var time: float = 0.0
 var playing: bool = false
 var speed: float = 0.25
 var onion_enabled: bool = true
+var mocap_enabled: bool = true
+var mocap_overlay: MocapReferenceOverlay
 var notes: Array[Dictionary] = []
 var note_book: AnimationNoteBook = AnimationNoteBook.new()
 
@@ -42,6 +45,8 @@ var _play_button: Button
 var _scrub: HSlider
 var _speed_option: OptionButton
 var _onion_check: CheckBox
+var _mocap_check: CheckBox
+var _mocap_label: Label
 var _note_edit: LineEdit
 var _note_list: ItemList
 var _syncing: bool = false
@@ -53,6 +58,15 @@ func setup(player: AnimationPlayer, model_scene: PackedScene, ghost_parent: Node
 	_player = player
 	_model_scene = model_scene
 	_ghost_parent = ghost_parent
+	mocap_overlay = MocapReferenceOverlay.new()
+	mocap_overlay.visible = false
+	if ghost_parent != null:
+		ghost_parent.add_child(mocap_overlay)
+	if player != null:
+		var root: Node = player.get_node_or_null(player.root_node)
+		var found: Array[Node] = root.find_children("*", "Skeleton3D", true, false) if root != null else []
+		if not found.is_empty():
+			mocap_overlay.model_skeleton = found[0] as Skeleton3D
 	if ui_root != null:
 		_build_panel(ui_root)
 
@@ -70,6 +84,7 @@ func set_active(value: bool) -> void:
 		playing = false
 		_player.speed_scale = _saved_speed_scale
 		_set_ghosts_visible(false)
+		mocap_overlay.visible = false
 	if _panel != null:
 		_panel.visible = active
 	activated_changed.emit(active)
@@ -90,6 +105,9 @@ func select_clip(clip_name: StringName) -> void:
 	for gp: AnimationPlayer in _ghost_players:
 		gp.play(clip, 0.0)
 		gp.speed_scale = 0.0
+	mocap_overlay.load_clip(clip)
+	if _mocap_check != null:
+		_mocap_check.disabled = not mocap_overlay.has_data()
 	notes = note_book.load_notes(clip)
 	if _clip_option != null:
 		var list: PackedStringArray = _clip_names()
@@ -130,6 +148,14 @@ func toggle_play() -> void:
 	if playing and current_frame() >= frame_count():
 		time = 0.0
 	_update_labels()
+
+
+## Shows or hides the captured skeleton (only mocap clips have one).
+func set_mocap(enabled: bool) -> void:
+	mocap_enabled = enabled
+	if _mocap_check != null and _mocap_check.button_pressed != enabled:
+		_mocap_check.button_pressed = enabled
+	apply_pose()
 
 
 func set_onion(enabled: bool) -> void:
@@ -177,6 +203,8 @@ func apply_pose() -> void:
 		_ghosts[i].visible = shown
 		if shown:
 			_ghost_players[i].seek(t, true)
+	mocap_overlay.visible = active and mocap_enabled and mocap_overlay.has_data()
+	mocap_overlay.show_frame(current_frame())
 	_update_labels()
 
 
@@ -199,6 +227,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key.echo:
 				return
 			set_onion(not onion_enabled)
+		KEY_M:
+			if key.echo:
+				return
+			set_mocap(not mocap_enabled)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -321,12 +353,22 @@ func _build_panel(ui_root: Control) -> void:
 	_speed_option.select(SPEEDS.find(speed))
 	_speed_option.item_selected.connect(func(i: int) -> void: speed = SPEEDS[i])
 	options.add_child(_speed_option)
+	var overlays := HBoxContainer.new()
+	overlays.add_theme_constant_override("separation", 6)
+	box.add_child(overlays)
 	_onion_check = CheckBox.new()
 	_onion_check.text = "Onion skins"
 	_onion_check.focus_mode = Control.FOCUS_NONE
 	_onion_check.button_pressed = onion_enabled
 	_onion_check.toggled.connect(set_onion)
-	options.add_child(_onion_check)
+	overlays.add_child(_onion_check)
+	_mocap_check = CheckBox.new()
+	_mocap_check.text = "Mocap skeleton"
+	_mocap_check.tooltip_text = "Green: the captured fighter. Red: from the model's joint to the real one."
+	_mocap_check.focus_mode = Control.FOCUS_NONE
+	_mocap_check.button_pressed = mocap_enabled
+	_mocap_check.toggled.connect(set_mocap)
+	overlays.add_child(_mocap_check)
 
 	_scrub = HSlider.new()
 	_scrub.min_value = 0
@@ -337,6 +379,12 @@ func _build_panel(ui_root: Control) -> void:
 			playing = false
 			set_frame(int(v)))
 	box.add_child(_scrub)
+	_mocap_label = Label.new()
+	_mocap_label.add_theme_font_size_override("font_size", 12)
+	_mocap_label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.7))
+	_mocap_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mocap_label.visible = false
+	box.add_child(_mocap_label)
 
 	var note_row := HBoxContainer.new()
 	box.add_child(note_row)
@@ -365,7 +413,7 @@ func _build_panel(ui_root: Control) -> void:
 	box.add_child(_note_list)
 
 	var hint := Label.new()
-	hint.text = "Space play · ←/→ step · O onion skins\nNotes save to docs/animation_notes/<clip>.md"
+	hint.text = "Space play · ←/→ step · O onion skins · M mocap skeleton\nNotes save to docs/animation_notes/<clip>.md"
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
 	box.add_child(hint)
@@ -412,3 +460,23 @@ func _update_labels() -> void:
 		_syncing = true
 		_scrub.value = current_frame()
 		_syncing = false
+	if _mocap_label != null:
+		_mocap_label.visible = mocap_overlay.visible
+		if mocap_overlay.visible:
+			_mocap_label.text = mocap_readout(mocap_overlay.gaps(current_frame()))
+
+
+## What the captured body is doing at this frame that the model can't (T-045).
+static func mocap_readout(g: Dictionary) -> String:
+	if g.is_empty():
+		return ""
+	var twist := func(v: Variant) -> String: return "arm straight" if v == null else "%+d°" % int(v)
+	var heel := func(v: Variant) -> String: return "foot up" if v == null else "%.1f cm" % float(v)
+	return "\n".join([
+		"Green: captured fighter. Red: model joint → real joint.",
+		"What the real body does here that the model can't:",
+		"• Shoulder moved on ribcage: L %.1f · R %.1f cm (no collarbone)" % [g["girdle_L"], g["girdle_R"]],
+		"• Forearm twist: L %s · R %s (no twist bone)" % [twist.call(g["twist_L"]), twist.call(g["twist_R"])],
+		"• Heel up on the ball: L %s · R %s (rigid foot)" % [heel.call(g["heel_L"]), heel.call(g["heel_R"])],
+		"• Hips-to-ribs twist: %+d°" % int(g["spine_twist"]),
+	])

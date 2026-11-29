@@ -114,6 +114,11 @@
       "loop": false
     },
     {
+      "name": "mocap_cross_r",
+      "duration": 1.25,
+      "loop": false
+    },
+    {
       "name": "ws_l01",
       "duration": 0.4,
       "loop": false
