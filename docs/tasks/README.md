@@ -22,7 +22,6 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 |---|---|---|---|
 | T-073 | [Stepped lighting, edge highlights, and fireflies](todo/T-073-pixel-lighting-fireflies.md) | gemini | T-009, T-010, T-012, T-025 |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
-| T-061 | [Eased hit stop and one time-dilation system](todo/T-061-eased-hit-stop-and-time-dilation.md) | claude | T-038 |
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-064 | [Layered impact feedback: flash, shake classes, rumble, per-style VFX, settings](todo/T-064-layered-impact-feedback.md) | gemini | T-062 |
 | T-065 | [Melee aim assist and forgiving player hitboxes](todo/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 |
@@ -35,6 +34,8 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-062 | [Enemy hit reactions and hit states](in-progress/T-062-enemy-hit-reactions.md) | codex | T-038 | in-progress |
+
+| T-061 | [Eased hit stop and one time-dilation system](in-progress/T-061-eased-hit-stop-and-time-dilation.md) | codex | T-038 | review |
 
 ## Cancelled
 

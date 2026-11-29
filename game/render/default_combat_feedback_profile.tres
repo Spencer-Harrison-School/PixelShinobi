@@ -1,4 +1,36 @@
-[gd_resource type="Resource" script_class="CombatFeedbackProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CombatFeedbackProfile" load_steps=8 format=3]
+
 [ext_resource type="Script" path="res://render/combat_feedback_profile.gd" id="1"]
+
+[sub_resource type="Curve" id="Curve_light_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.35, 0.2), 0.0, 0.0, 0, 0, Vector2(0.55, 0.2), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_heavy_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.24, 0.02), 0.0, 0.0, 0, 0, Vector2(0.62, 0.02), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_finisher_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.25, 0.12), 0.0, 0.0, 0, 0, Vector2(0.55, 0.12), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_jutsu_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.24, 0.08), 0.0, 0.0, 0, 0, Vector2(0.6, 0.08), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_elite_kill_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.24, 0.03), 0.0, 0.0, 0, 0, Vector2(0.62, 0.03), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_heavy_anticipation_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.3, 0.55), 0.0, 0.0, 0, 0, Vector2(0.65, 0.55), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
 [resource]
 script = ExtResource("1")
+light_curve = SubResource("Curve_light_curve")
+heavy_curve = SubResource("Curve_heavy_curve")
+finisher_curve = SubResource("Curve_finisher_curve")
+jutsu_curve = SubResource("Curve_jutsu_curve")
+elite_kill_curve = SubResource("Curve_elite_kill_curve")
+heavy_anticipation_curve = SubResource("Curve_heavy_anticipation_curve")

@@ -1,8 +1,8 @@
 # T-061: Eased hit stop and one time-dilation system
 
-- **Owner:** claude
-- **Status:** todo
-- **Branch:** `claude/T-061-eased-hit-stop-and-time`
+- **Owner:** codex
+- **Status:** review
+- **Branch:** `codex/T-061-eased-hit-stop-and-time`
 - **Depends on:** T-038
 
 ## Goal
@@ -26,20 +26,33 @@ while the camera, VFX and polish kept running.
   autoloads need a decision-log entry, so prefer a component or a node owned by the arena)
 - `game/actors/player/`, `game/actors/enemies/`
 - `game/render/combat_feedback_profile.gd`, `impact_feedback.gd`, `default_combat_feedback_profile.tres`
+- `game/render/shader_lab_combat_preview.gd` (approved during implementation to remove the duplicate clock and timer)
 - `game/tests/`
 - `docs/tasks/todo/T-061-eased-hit-stop-and-time-dilation.md`, `docs/tasks/README.md`
 
 ## Done when
 
-- [ ] Each actor has a local time scale that its movement, AI timers, move timer and animation
+- [x] Each actor has a local time scale that its movement, AI timers, move timer and animation
       sampling all read. Hit stop sets it on the attacker and target only.
 - [ ] Hit stop follows a `Curve` per strength (light, heavy, finisher, jutsu), with starting
       durations tuned with the human. The talk's reference is 115 ms for a strong hit. Keep
       lights short so fast chains don't stutter.
-- [ ] Camera shake, VFX and UI keep running during hit stop.
-- [ ] The twin weave's slow-down goes through the same system. It no longer uses
+- [x] Camera shake, VFX and UI keep running during hit stop.
+- [x] The twin weave's slow-down goes through the same system. It no longer uses
       `Engine.time_scale` unless the human wants a true global slow-down.
-- [ ] Heavy-charge anticipation can request a short slow-down (data, off by default) to test.
-- [ ] Every hook is exported data with an off switch, kept with the existing feedback toggles.
-- [ ] Headless import and the full GUT suite pass, with tests for the curve and for stacking two
+- [x] Heavy-charge anticipation can request a short slow-down (data, off by default) to test.
+- [x] Every hook is exported data with an off switch, kept with the existing feedback toggles.
+- [x] Headless import and the full GUT suite pass, with tests for the curve and for stacking two
       requests at once.
+
+
+## Review outcome
+
+- Implemented local actor clocks. Overlapping requests use the slowest rate, and impact
+  clocks expire even at zero local speed. Camera, effects and UI keep their existing clocks.
+- Starting curve durations are 55 ms light, 80 ms finisher, and 115 ms each for heavy,
+  direct jutsu contact, and elite kills. Human feel tuning is pending Shader Lab review.
+- Twin weave runs the caster and enemies targeting them at 40%. Heavy anticipation uses
+  the existing heavy startup on press and is disabled by default. A future perfect dodge
+  can submit a request to the same clock.
+- Godot 4.7.2 headless import passed. The full GUT suite passed 206/206 tests.

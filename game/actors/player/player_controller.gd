@@ -46,7 +46,6 @@ signal died
 @export var max_health: float = 100.0
 @export var hit_stun_duration: float = 0.24
 @export var knockback_drag: float = 22.0
-@export var twin_weave_time_scale: float = 0.4
 @export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
 @export var nature: Nature = preload("res://data/natures/ember.tres")
 @export var carried_jutsu: Array[JutsuDef] = [
@@ -78,7 +77,7 @@ var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
 var _hit_stun_remaining: float = 0.0
-var _hit_stop_remaining: float = 0.0
+var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
 var _mouse_aim_active: bool = true
 var _await_aim_neutral: bool = false
@@ -137,11 +136,6 @@ func _ready() -> void:
 		animator.play_locomotion(false)
 
 
-func _exit_tree() -> void:
-	if not is_equal_approx(Engine.time_scale, 1.0):
-		Engine.time_scale = 1.0
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not enable_player_input:
 		return
@@ -161,19 +155,19 @@ func _physics_process(delta: float) -> void:
 ## Advances one physics step. Lab fast-forward substeps pass poll_actions = false after substep 0
 ## so single button presses are never consumed or double-buffered across substeps.
 func step_simulation(delta: float, poll_actions: bool = true) -> void:
-	if _hit_stop_remaining > 0.0:
-		if not _tick_hit_stop(delta, poll_actions):
-			return
-		poll_actions = false
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
-	if animator != null:
-		animator.tick(delta)
-
 	if state == State.DEAD:
-		_apply_gravity_and_slide(delta, Vector3.ZERO)
+		if animator != null:
+			animator.tick(delta)
+		_apply_gravity_and_slide(delta, Vector3.ZERO, 1.0)
 		return
 
+	var frame_delta: float = delta
+	var rate: float = time_scale_channel.advance(delta)
+	delta *= rate
+	if animator != null:
+		animator.tick(delta)
 	_cooldown_remaining = maxf(0.0, _cooldown_remaining - delta)
 	chakra_bar.advance(delta)
 	infusion.advance(delta)
@@ -185,9 +179,16 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		if state != State.WEAVE and state != State.TWIN_WEAVE:
 			_update_aim()
 		if poll_actions:
+			var was_dashing: bool = is_dashing
 			_poll_combat_inputs()
+			if is_dashing and not was_dashing:
+				rate = 1.0
+				delta = frame_delta
 	else:
 		heading = Vector3.ZERO
+
+	if delta <= 0.0:
+		return
 
 	_update_attack_context()
 	taijutsu.advance(delta)
@@ -233,7 +234,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			if _hit_stun_remaining <= 0.0:
 				_set_state(State.MOVE)
 
-	_apply_gravity_and_slide(delta, desired)
+	_apply_gravity_and_slide(delta, desired, rate)
 
 	if state == State.DASH and _dash_remaining <= 0.0:
 		is_dashing = false
@@ -284,7 +285,7 @@ func start_dash() -> bool:
 		return false
 
 	# T-060: Dash cancels attack startup, active frames, recovery, hit-stop, or active weaves for free.
-	_hit_stop_remaining = 0.0
+	clear_impact_slowdown()
 	_hit_targets_this_swing.clear()
 	_slash_timer = 0.0
 	if _slash_mesh != null:
@@ -320,7 +321,7 @@ func is_invulnerable() -> bool:
 func take_hit(hit: Dictionary) -> void:
 	if state == State.DEAD or is_invulnerable():
 		return
-	_hit_stop_remaining = 0.0
+	clear_impact_slowdown()
 	var dmg: float = Hit.damage_of(hit)
 	if is_finite(dmg) and dmg > 0.0:
 		health = maxf(0.0, health - dmg)
@@ -478,7 +479,7 @@ func _poll_combat_inputs() -> void:
 		trigger_heavy_release()
 
 
-func _apply_gravity_and_slide(delta: float, desired: Vector3) -> void:
+func _apply_gravity_and_slide(delta: float, desired: Vector3, rate: float) -> void:
 	_impulse = _impulse.move_toward(Vector3.ZERO, knockback_drag * delta)
 	if state == State.DASH or state == State.ATTACK:
 		velocity.x = desired.x
@@ -488,34 +489,27 @@ func _apply_gravity_and_slide(delta: float, desired: Vector3) -> void:
 		velocity.x = horizontal.x + _impulse.x * delta * 6.0
 		velocity.z = horizontal.y + _impulse.z * delta * 6.0
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+	# CharacterBody3D integrates with the engine physics delta.
+	velocity *= rate
 	move_and_slide()
+	velocity /= rate
 
 
-## Hit stop: the move timer, travel, trails and pose freeze; dash cancels hit-stop immediately
-## and attack presses still buffer (respecting LIGHT > HEAVY priority). Returns true if hit-stop
-## was broken early by a defensive dash.
-func _tick_hit_stop(delta: float, poll_actions: bool = true) -> bool:
-	_hit_stop_remaining = maxf(0.0, _hit_stop_remaining - delta)
-	if animator != null:
-		animator.tick(delta)
-	if enable_player_input:
-		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, control_yaw)
-		if poll_actions and Input.is_action_just_pressed(GameInput.DASH):
-			if start_dash():
-				return true
-		if poll_actions and state == State.ATTACK:
-			if Input.is_action_just_pressed(GameInput.LIGHT):
-				trigger_light_attack()
-			elif Input.is_action_just_pressed(GameInput.HEAVY):
-				trigger_heavy_press()
-			elif Input.is_action_just_released(GameInput.HEAVY):
-				trigger_heavy_release()
-	return false
+func clear_impact_slowdown() -> void:
+	CombatFeedbackProfile.clear_impacts(time_scale_channel)
+	time_scale_channel.clear(&"anticipation")
 
 
 func is_in_hit_stop() -> bool:
-	return _hit_stop_remaining > 0.0
+	return CombatFeedbackProfile.has_impact(time_scale_channel)
+
+
+func twin_weave_rate() -> float:
+	return time_scale_channel.held_rate(&"twin_weave")
+
+
+func apply_impact_slowdown(strength: CombatFeedbackProfile.Impact) -> void:
+	feedback_profile.request_impact(time_scale_channel, strength)
 
 
 func _check_melee_hits() -> void:
@@ -537,17 +531,25 @@ func _check_melee_hits() -> void:
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
 		_feedback.contact(position, _strike_aim, finisher, color, move.hit_sound if first_contact else null)
-		if feedback_profile.enabled and feedback_profile.presentation_hold_enabled:
-			# Light finishers keep the short hold so spin momentum carries through the hit.
-			var hold: float = feedback_profile.heavy_hold if heavy else feedback_profile.light_hold
-			_hit_stop_remaining = maxf(_hit_stop_remaining, hold)
-			if animator != null:
-				animator.hold_contact(hold)
-			if target.has_method(&"apply_hit_stop"):
-				target.call(&"apply_hit_stop", hold)
+		var strength: CombatFeedbackProfile.Impact = CombatFeedbackProfile.Impact.LIGHT
+		if heavy:
+			strength = CombatFeedbackProfile.Impact.HEAVY
+		elif finisher:
+			strength = CombatFeedbackProfile.Impact.FINISHER
+		_apply_contact_slowdown(target, strength)
 		confirmed_contact.emit({"position": position, "direction": _strike_aim, "heavy": heavy, "move": move, "target": target})
 		var gain: float = chakra_bar.flow(move.chakra_flow, tid)
 		move_hit.emit(move, target, gain)
+
+
+func _apply_contact_slowdown(target: Node3D, strength: CombatFeedbackProfile.Impact) -> void:
+	apply_impact_slowdown(strength)
+	if target is Grunt and (target as Grunt).state != Grunt.State.DEAD:
+		feedback_profile.request_impact((target as Grunt).time_scale_channel, strength)
+
+
+func apply_jutsu_contact_slowdown(target: Node3D) -> void:
+	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.JUTSU)
 
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
@@ -565,10 +567,13 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	_set_state(State.ATTACK)
 	if animator != null:
 		animator.play_move(move)
+	if feedback_profile.enabled and feedback_profile.heavy_anticipation_enabled and move.input == TaijutsuStyle.ComboInput.HEAVY:
+		time_scale_channel.play(&"anticipation", feedback_profile.heavy_anticipation_duration, feedback_profile.heavy_anticipation_curve)
 	move_started.emit(move)
 
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
+	time_scale_channel.clear(&"anticipation")
 	if animator != null:
 		animator.sync_move(move, move.startup, 0.0)
 	_hit_targets_this_swing.clear()
@@ -596,7 +601,10 @@ func _on_weave_started(mode: int) -> void:
 	var is_twin: bool = (mode == WeaveResult.Mode.TWIN)
 	chakra_bar.set_weaving(true)
 	_set_state(State.TWIN_WEAVE if is_twin else State.WEAVE)
-	Engine.time_scale = twin_weave_time_scale if is_twin else 1.0
+	time_scale_channel.clear(&"anticipation")
+	time_scale_channel.clear(&"twin_weave")
+	if is_twin and feedback_profile.enabled and feedback_profile.twin_weave_slow_enabled:
+		time_scale_channel.set_rate(&"twin_weave", feedback_profile.twin_weave_rate)
 	if animator != null:
 		animator.play_weave(is_twin)
 	if overhead_weave != null:
@@ -626,8 +634,7 @@ func _end_weave_state(clear_display: bool) -> void:
 	if state == State.WEAVE or state == State.TWIN_WEAVE:
 		_await_aim_neutral = true
 	chakra_bar.set_weaving(false)
-	if not is_equal_approx(Engine.time_scale, 1.0):
-		Engine.time_scale = 1.0
+	time_scale_channel.clear(&"twin_weave")
 	if clear_display and overhead_weave != null:
 		overhead_weave.cancel_weave()
 	if state == State.WEAVE or state == State.TWIN_WEAVE:
@@ -745,6 +752,7 @@ func set_taijutsu_style(style: TaijutsuStyle) -> void:
 		return
 	taijutsu_style = style
 	taijutsu.set_style(style)
+	time_scale_channel.clear(&"anticipation")
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
 

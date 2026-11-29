@@ -37,7 +37,9 @@ static func resolve(nature: Nature, jutsu: JutsuDef = null, scale: float = 1.0) 
 
 
 static func for_cast(cast: JutsuCast) -> VerbProfile:
-	return resolve(cast.nature, cast.jutsu)
+	var p: VerbProfile = resolve(cast.nature, cast.jutsu)
+	p.is_jutsu = true
+	return p
 
 
 static func for_finisher(nature: Nature) -> VerbProfile:
@@ -129,6 +131,10 @@ static func deliver(p: VerbProfile, base_damage: float, target: Node3D, directio
 	var primary_hit: Dictionary = make_hit(p, base_damage, direction, source, at, extra_knockback)
 	primary_hit.merge(metadata, true)
 	target.take_hit(primary_hit)
+	# Melee's contact feedback owns infused strikes. Periodic patches and
+	# secondary nature effects do not pass through this primary-contact hook.
+	if p.is_jutsu and Hit.damage_of(primary_hit) > 0.0 and is_instance_valid(source) and source.has_method(&"apply_jutsu_contact_slowdown"):
+		source.call(&"apply_jutsu_contact_slowdown", target)
 	if p.on_hit != Nature.OnHit.SPREAD and p.on_hit != Nature.OnHit.CHAIN:
 		return
 	var pool: Array[Node3D] = others.duplicate()
