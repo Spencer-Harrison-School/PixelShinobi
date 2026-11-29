@@ -16,7 +16,13 @@ extends Resource
 ## One recorded impact, played at original pitch on confirmed contact only.
 @export var hit_sound: AudioStream
 @export var damage: float = 5.0
+## Legacy impulse and impact feedback for moves without an authored reaction.
 @export var knockback: float = 0.0
+## -1 preserves legacy hit behavior for existing move resources.
+@export_enum("Legacy:-1", "Stun:0", "Stagger:1", "Flyback:2", "Pop-up:3", "Knockdown:4")
+var reaction: int = -1
+## Positive pushes away from the attacker; negative pulls toward them.
+@export var hit_translation: float = 0.0
 @export var hitbox_size: Vector3 = Vector3(0.45, 0.45, 0.45)
 @export var hitbox_offset: Vector3 = Vector3(0.0, 0.8, -0.9)
 @export var chakra_flow: float = 2.0

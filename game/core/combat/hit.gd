@@ -10,6 +10,12 @@ extends RefCounted
 ##   element    Element.Kind     the attacker's element (for reactions)
 ##   position   Vector3          where it landed (for on-hit spread/chain and VFX)
 
+enum Reaction { STUN, STAGGER, FLYBACK, POP_UP, KNOCKDOWN }
+
+## Authored melee reaction and signed horizontal travel in meters.
+const REACTION := "reaction"
+const TRANSLATION := "translation"
+
 const DAMAGE := "damage"
 const KNOCKBACK := "knockback"
 const STATUS := "status"

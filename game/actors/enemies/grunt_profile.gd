@@ -4,6 +4,16 @@ extends Resource
 
 @export var lunge_distance: float = 2.4
 @export var hit_stun_time: float = 0.18
+@export var stagger_time: float = 0.3
+@export var flyback_time: float = 0.33
+@export var pop_up_time: float = 0.42
+@export var knockdown_time: float = 0.58
+## Normalized starting phases in Hit.Reaction order.
+@export var reaction_start_offsets: PackedFloat32Array = PackedFloat32Array([0.22, 0.3, 0.23, 0.18, 0.4])
+@export var pop_up_height: float = 0.48
+@export var resisted_shake_time: float = 0.16
+@export var resisted_shake_distance: float = 0.11
+@export var resisted_shake_degrees: float = 12.0
 @export var knockback_drag: float = 18.0
 @export var gravity: float = 24.0
 @export var separation_radius: float = 1.0
