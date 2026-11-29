@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-071**). Agents update the status in
+to make a new one, using the next unused number (next: **T-074**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -18,6 +18,7 @@ Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/d
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
+| T-073 | [Stepped lighting, edge highlights, and fireflies](todo/T-073-pixel-lighting-fireflies.md) | gemini | T-009, T-010, T-012, T-025 |
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
 | T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
