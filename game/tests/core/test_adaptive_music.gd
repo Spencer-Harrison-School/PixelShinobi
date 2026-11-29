@@ -118,6 +118,7 @@ func test_regular_weave_plays_recorded_cues_and_restores_mix_on_release_and_canc
 	music.bind_player(player)
 
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.LEFT)
 	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.UP)
 	player.weave_input.sign_added.emit(WeaveInput.Hand.RIGHT, Sign.RIGHT)
 	music._process(0.5)
@@ -126,10 +127,11 @@ func test_regular_weave_plays_recorded_cues_and_restores_mix_on_release_and_canc
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.UP, Sign.RIGHT]
+	result.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
 	player._on_weave_released(result)
 	assert_eq(music.cues, [
 		AdaptiveMusicPlayer.WEAVE_CLAP,
+		SHIBUKI_TRACK.sound_for_sign(Sign.LEFT),
 		SHIBUKI_TRACK.sound_for_sign(Sign.UP),
 		SHIBUKI_TRACK.sound_for_sign(Sign.RIGHT),
 		SHIBUKI_TRACK.weave_match_sound,
@@ -143,7 +145,7 @@ func test_regular_weave_plays_recorded_cues_and_restores_mix_on_release_and_canc
 	music._process(0.5)
 	player._on_weave_cancelled()
 	music._process(0.8)
-	assert_eq(music.cues.size(), 5, "Cancellation adds no cue after the second entry clap")
+	assert_eq(music.cues.size(), 6, "Cancellation adds no cue after the second entry clap")
 	assert_eq(music.cues.back(), AdaptiveMusicPlayer.WEAVE_CLAP)
 	assert_gt(music.current_cutoff_hz(), 19000.0)
 	assert_almost_eq(music._music_player.volume_db, SHIBUKI_TRACK.base_volume_db, 0.1)

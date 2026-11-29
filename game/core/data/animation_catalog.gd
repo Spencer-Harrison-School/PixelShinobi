@@ -6,7 +6,9 @@ extends RefCounted
 ## Add a style by adding its path here; its moves' clips join the list automatically.
 
 const BASE_CLIPS: Array[StringName] = [
-	&"idle", &"run", &"dash", &"weave", &"twin_weave", &"cast_release", &"hit", &"death",
+	&"idle", &"run", &"dash",
+	&"weave", &"weave_up", &"weave_right", &"weave_down", &"weave_left",
+	&"twin_weave", &"cast_release", &"hit", &"death",
 ]
 const STYLE_PATHS: Array[String] = [
 	"res://data/taijutsu/wind_step.tres",

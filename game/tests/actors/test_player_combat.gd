@@ -57,26 +57,35 @@ func test_basic_attack_transitions_state_and_plays_animation() -> void:
 	assert_eq(player.animator.current_animation_name(), &"dash")
 
 
-func test_weave_pauses_chakra_updates_overhead_display_and_casts_bullet() -> void:
+func test_weave_pauses_chakra_updates_overhead_display_and_casts_wall() -> void:
+	# T-071: Bullet is removed from the default player loadout (Wall and Infusion remain until T-072).
+	for j: JutsuDef in player.carried_jutsu:
+		assert_ne(j.id, &"bullet", "Bullet is dropped from default carried_jutsu")
+
 	player.chakra_bar.spend(30.0) # current = 70
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
 	assert_eq(player.state, PlayerController.State.WEAVE)
 	assert_true(player.chakra_bar.weaving)
 	assert_eq(player.animator.current_animation_name(), &"weave")
+	assert_true(player.animator.is_weave_layered())
 	assert_true(player.overhead_weave.visible)
 
 	# Chakra recharge is paused while weaving.
 	player.chakra_bar.advance(1.0)
 	assert_almost_eq(player.chakra_bar.current, 70.0, 0.001)
 
-	# Flick UP -> RIGHT (Bullet recipe) and confirm overhead glyphs appear.
-	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
-	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.RIGHT)
-	assert_eq(player.overhead_weave.glyph_count(), 2)
+	# Flick DOWN -> DOWN -> LEFT (Wall recipe) and confirm directional animations & overhead glyphs.
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.DOWN)
+	assert_eq(player.animator.current_animation_name(), &"weave_down")
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.DOWN)
+	assert_eq(player.animator.current_animation_name(), &"weave_down")
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.LEFT)
+	assert_eq(player.animator.current_animation_name(), &"weave_left")
+	assert_eq(player.overhead_weave.glyph_count(), 3)
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.UP, Sign.RIGHT]
+	result.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
 	var cast_count: Array[int] = [0]
 	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, _c: JutsuCast) -> void: cast_count[0] += 1)
 
@@ -89,7 +98,115 @@ func test_weave_pauses_chakra_updates_overhead_display_and_casts_bullet() -> voi
 	assert_false(player.chakra_bar.weaving)
 	assert_eq(player.state, PlayerController.State.MOVE)
 	assert_eq(player.animator.current_animation_name(), &"cast_release")
+	assert_false(player.animator.is_weave_layered())
 	assert_lt(player.chakra_bar.current, 70.0)
+
+
+func test_weave_entry_and_four_directional_signs_pull_apart_and_snap_into_distinct_poses() -> void:
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skel: Skeleton3D = player.animator._skeleton
+	var hl: int = skel.find_bone("Hand_L")
+	var hr: int = skel.find_bone("Hand_R")
+	var seal_bones: Array[int] = [
+		hl, hr,
+		skel.find_bone("Index1_L"), skel.find_bone("Index1_R"),
+		skel.find_bone("Ring1_L"), skel.find_bone("Ring1_R"),
+	]
+
+	# 1. Prayer clap (`weave`): starts apart, claps flat together at chest center.
+	ap.play(&"weave", 0.0)
+	var weave_len: float = ap.get_animation(&"weave").length
+	ap.seek(0.0, true)
+	var open_dist: float = skel.get_bone_global_pose(hl).origin.distance_to(skel.get_bone_global_pose(hr).origin)
+	ap.seek(weave_len * 0.5, true)
+	var prayer_dist: float = skel.get_bone_global_pose(hl).origin.distance_to(skel.get_bone_global_pose(hr).origin)
+	assert_gt(open_dist, prayer_dist + 0.25, "Entry clap sweeps hands inward from open to prayer pose")
+	assert_lt(prayer_dist, 0.12, "Prayer pose brings palms close together at chest center")
+
+	# 2. Each directional sign pulls apart with a slight directional nudge, then rejoins centered
+	#    in front of the chest into a distinct hand/finger seal.
+	var sign_clips: Dictionary = {
+		Sign.UP: &"weave_up",
+		Sign.RIGHT: &"weave_right",
+		Sign.DOWN: &"weave_down",
+		Sign.LEFT: &"weave_left",
+	}
+	var pull_centers: Dictionary = {}
+	var held_signatures: Dictionary = {}
+	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	for sign_dir: int in sign_clips:
+		var clip: StringName = sign_clips[sign_dir]
+		player._on_weave_sign_added(WeaveInput.Hand.RIGHT, sign_dir)
+		assert_eq(player.animator.current_animation_name(), clip)
+
+		ap.play(clip, 0.0)
+		var length: float = ap.get_animation(clip).length
+		ap.seek(length * 0.22, true)
+		var pull_l: Vector3 = skel.get_bone_global_pose(hl).origin
+		var pull_r: Vector3 = skel.get_bone_global_pose(hr).origin
+		var pull_dist: float = pull_l.distance_to(pull_r)
+		pull_centers[sign_dir] = (pull_l + pull_r) * 0.5
+
+		ap.seek(length * 0.72, true)
+		var hold_l: Vector3 = skel.get_bone_global_pose(hl).origin
+		var hold_r: Vector3 = skel.get_bone_global_pose(hr).origin
+		var hold_dist: float = hold_l.distance_to(hold_r)
+		var hold_center: Vector3 = (hold_l + hold_r) * 0.5
+		assert_gt(pull_dist, hold_dist + 0.20, "%s pulls hands apart before snapping back together" % clip)
+		assert_lt(hold_dist, 0.15, "%s rejoins hands tightly at chest center" % clip)
+		assert_lt(absf(hold_center.x), 0.10, "%s finishes centered in front of the chest" % clip)
+
+		var sig: Array[Quaternion] = []
+		for b: int in seal_bones:
+			sig.append(skel.get_bone_pose_rotation(b))
+		held_signatures[sign_dir] = sig
+
+	# Slight directional nudge during the pull-apart anticipation beat.
+	assert_gt((pull_centers[Sign.UP] as Vector3).y, (pull_centers[Sign.DOWN] as Vector3).y + 0.05,
+		"UP pull-apart nudges slightly higher than DOWN")
+	assert_gt(absf((pull_centers[Sign.RIGHT] as Vector3).x - (pull_centers[Sign.LEFT] as Vector3).x), 0.05,
+		"RIGHT and LEFT pull-aparts nudge slightly toward their respective sides")
+
+	# Every pair of directional signs has a distinct hand/finger seal pose.
+	var dirs: Array = [Sign.UP, Sign.RIGHT, Sign.DOWN, Sign.LEFT]
+	for i: int in dirs.size():
+		for j: int in range(i + 1, dirs.size()):
+			var a: Array[Quaternion] = held_signatures[dirs[i]]
+			var b: Array[Quaternion] = held_signatures[dirs[j]]
+			var total_diff: float = 0.0
+			for k: int in a.size():
+				total_diff += a[k].angle_to(b[k])
+			assert_gt(total_diff, 0.5, "Signs %d and %d form distinct hand/finger seals" % [dirs[i], dirs[j]])
+	player._on_weave_cancelled()
+
+
+func test_weave_layers_upper_body_while_legs_keep_running() -> void:
+	player.set_physics_process(false)
+	player.enable_player_input = true
+	var skel: Skeleton3D = player.animator._skeleton
+	var foot_r: int = skel.find_bone("Foot_R")
+	var hand_r: int = skel.find_bone("Hand_R")
+	var chest: int = skel.find_bone("Chest")
+
+	player._on_weave_started(WeaveResult.Mode.SINGLE)
+	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
+	Input.action_press(&"move_right")
+	var foot_samples: Array[float] = []
+	for _i: int in 18:
+		player._physics_process(1.0 / 60.0)
+		foot_samples.append(skel.get_bone_global_pose(foot_r).origin.z)
+	Input.action_release(&"move_right")
+
+	var min_z: float = foot_samples.min()
+	var max_z: float = foot_samples.max()
+	assert_gt(max_z - min_z, 0.25, "Legs keep striding through the run cycle while weaving")
+
+	# Meanwhile, the upper body holds the weave seal in front of the chest (+Z in Godot model space)
+	# rather than sweeping arms behind the back like ninja-run.
+	var hand_z: float = skel.get_bone_global_pose(hand_r).origin.z
+	var chest_z: float = skel.get_bone_global_pose(chest).origin.z
+	assert_gt(hand_z, chest_z + 0.15, "Weaving upper body keeps hands in front of chest while running")
+	player._on_weave_cancelled()
 
 
 func test_wrong_weave_fizzles_and_charges_fizzle_cost() -> void:
@@ -164,7 +281,7 @@ func test_prepared_jutsu_casts_along_aim_independent_of_movement_facing() -> voi
 	player.aim = Vector3.LEFT
 	var weave := WeaveResult.new()
 	weave.mode = WeaveResult.Mode.SINGLE
-	weave.right = [Sign.UP, Sign.RIGHT]
+	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
 	assert_true(player.resolve_weave_result(weave).is_match())
 
 	var cast_aims: Array[Vector3] = []
@@ -350,7 +467,7 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 
 	# 2. DASH beats CAST_PREPARED and LIGHT on the same frame.
 	var weave := WeaveResult.new()
-	weave.right = [Sign.UP, Sign.RIGHT]
+	weave.right = [Sign.DOWN, Sign.DOWN, Sign.LEFT]
 	assert_true(player.resolve_weave_result(weave).is_match())
 	Input.action_press(GameInput.DASH)
 	Input.action_press(GameInput.CAST_PREPARED)

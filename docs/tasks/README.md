@@ -12,13 +12,14 @@ both their task file and this board.
 When a task becomes `done`, move its file to `completed/` and move its row on this board.
 
 Design: `docs/design/` **v0.3** (decisions #23–33). Later decisions in `docs/decisions.md`
-(#34–38) are marked proposed.
+(#34–39) are marked proposed.
 
 ## To Do
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-073 | [Stepped lighting, edge highlights, and fireflies](todo/T-073-pixel-lighting-fireflies.md) | gemini | T-009, T-010, T-012, T-025 |
+| T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](todo/T-072-chakra-words-and-static-jutsu.md) | unassigned | T-071 |
 | T-059 | [Ninja-run locomotion for the Ronin Shinobi](todo/T-059-ninja-run-locomotion.md) (**top priority**; first pass in review) | claude | T-056, T-040 |
 | T-069 | [Soft, floaty cloth on the coat and scarf (bone-chain physics)](todo/T-069-soft-cloth-chains.md) (review) | claude | T-056, T-059 |
 | T-060 | [Snappy attack startup, defensive cancels and input priority](todo/T-060-snappy-startup-and-cancels.md) (review) | gemini | T-038 |
@@ -50,6 +51,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | ID | Task | Owner |
 |---|---|---|
 | T-074 | [Systems design philosophy](completed/T-074-systems-design-philosophy.md) | codex |
+| T-071 | [Hand-sign weaving animations (prayer clap + 4 directional seals) and upper-body weave layer](completed/T-071-weave-sign-animations.md) | gemini |
 | T-070 | [Recorded weave sound effects](completed/T-070-weave-audio.md) | codex |
 | T-058 | [Spark (lightning) becomes violet, VFX included](completed/T-058-spark-violet.md) | claude |
 | T-057 | [v3 Tranquil Mountain Rain Drum, Flute & Taiko Soundtrack](completed/T-057-v3-mountain-rain-soundtrack.md) | gemini |

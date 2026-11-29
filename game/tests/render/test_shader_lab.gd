@@ -330,7 +330,7 @@ func test_live_lab_weave_uses_gameplay_audio() -> void:
 
 	var result := WeaveResult.new()
 	result.mode = WeaveResult.Mode.SINGLE
-	result.right = [Sign.UP, Sign.RIGHT]
+	result.right = [Sign.LEFT, Sign.UP, Sign.RIGHT]
 	preview.player._on_weave_released(result)
 	assert_not_null(preview.player.prepared_jutsu)
 	music._process(0.8)

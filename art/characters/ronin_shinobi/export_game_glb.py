@@ -47,6 +47,7 @@ import studio as ronin_studio  # noqa: E402
 import fabric as ronin_fabric  # noqa: E402
 import locomotion as ronin_locomotion  # noqa: E402
 import rig as ronin_rig  # noqa: E402
+import weave_signs as ronin_weave_signs  # noqa: E402
 
 
 # Old Shinobi arm rest bone directions (from art/characters/shinobi/rig_and_animate.py lines 96-105).
@@ -278,8 +279,8 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
         ("light_3", 1.15, False, rig_and_animate.ushiro_mawashi_geri, False),
         ("charged_heavy", 1.2, False, rig_and_animate.charged_heavy_mae_geri, False),
-        ("weave", 1.2, True, rig_and_animate.weave, False),
-        ("twin_weave", 1.4, True, lambda t: rig_and_animate.weave(t, True), False),
+        # T-071: Ronin-native prayer clap, 4 directional hand-sign seals, and twin weave.
+        *ronin_weave_signs.build_clips(rig),
         ("cast_release", 0.5, False, rig_and_animate.cast_release, False),
         ("hit", 0.4, False, rig_and_animate.hit, False),
         ("death", 1.0, False, rig_and_animate.death, False),
@@ -336,10 +337,29 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         rig.animation_data.action = action
         frames = round(duration * FPS)
         prev_quats = {}
+        is_native_quats = getattr(sampler, "native_quats", False)
 
         for frame in range(frames + 1):
             t = frame / frames
             pose, location = sampler(t)
+            if is_native_quats:
+                for pb in bones_ordered:
+                    bname = pb.name
+                    q = pose.get(bname, identity).copy()
+                    prev_q = prev_quats.get(bname)
+                    if prev_q is not None and prev_q.dot(q) < 0.0:
+                        q = -q
+                    prev_quats[bname] = q.copy()
+
+                    pb.rotation_mode = "QUATERNION"
+                    pb.rotation_quaternion = q
+                    pb.location = (0.0, 0.0, 0.0)
+                    if bname == "Root":
+                        pb.location = rest_quats[bname].inverted() @ Vector(location)
+                        pb.keyframe_insert(data_path="location", frame=frame)
+                    pb.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+                continue
+
             # Tune Mawashi Geri (light_1 / light_2) for Ronin's symmetric legs and longer tabi boots:
             # 1) Neutralize the old mesh's asymmetric left-leg boost on light_2.
             # 2) Point the kicking foot along the instep (plantarflex) when positive X is authored.
