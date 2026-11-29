@@ -15,6 +15,7 @@ Clean and integrate the recorded clap, hand signs, and success cue. Muffle and l
 - `game/audio/weave/`, `game/core/audio/adaptive_music_player.gd`, `game/core/data/music_track_def.gd`
 - `game/tests/core/test_adaptive_music.gd`
 - `game/render/shader_lab_combat_preview.gd`, `game/tests/render/test_shader_lab.gd`
+- `game/render/combat_feedback_profile.gd` (hit sound gain adjustment requested during audio playtest)
 - This ticket and `docs/tasks/README.md`
 
 ## Done when
@@ -33,3 +34,5 @@ Clean and integrate the recorded clap, hand signs, and success cue. Muffle and l
 - The Shader Lab binds the same adaptive player and Shibuki track to Fluid Combat / Live Controls. Switching to a model inspection mode mutes the lab soundtrack and cues. The Shader Lab regression test verifies music playback, weave filtering, recovery, and mute on mode change.
 - After the Shader Lab hookup, all 202 GUT tests passed.
 - Silent-lab report traced to checkout mismatch. The original PixelMages checkout remains on main without T-070. Launched the T-070 Shader Lab through the real WASAPI audio driver and verified live Music and Weave bus output. The entry clap peaked at -8.4 dBFS. This checkout is the playtest target until human merge.
+- Playtest feedback clarified that hit effects work but are too quiet. Increase the default hit sound gain from 0.2 to 0.4 (+6 dB).
+- All eight combat feedback tests pass after the gain adjustment. Reopened Shader Lab with the updated hit volume.
