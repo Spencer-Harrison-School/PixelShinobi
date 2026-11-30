@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-078**). Agents update the status in
+to make a new one, using the next unused number (next: **T-079**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -31,6 +31,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
+| T-078 | [Dash rework: powerful lunge, skid stop, purple smoke and ghost trail](in-progress/T-078-dash-lunge-smoke-ghost-trail.md) | claude | T-059, T-060 | review |
 
 ## Cancelled
 

@@ -61,10 +61,17 @@ const FEEL_TOGGLES: Array[Dictionary] = [
 	{"prop": "damage_numbers_enabled", "label": "Damage Numbers"},
 ]
 const SLIDER_MAX := 2.0
+## T-078: dash smoke and ghost trail, written to the shared default DashVfxProfile.
+const DASH_TOGGLES: Array[Dictionary] = [
+	{"prop": "smoke_enabled", "label": "Dash Smoke Puff"},
+	{"prop": "ghost_trail_enabled", "label": "Dash Ghost Trail"},
+]
 
 var _profile: VisualStyleProfile
 ## Shared with the player and sparring partner through the preload cache, so changes apply live.
 var _feel: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+var _dash_vfx: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
+var _dash_checkboxes: Dictionary = {} # prop_name -> CheckBox
 var _sliders: Dictionary = {} # prop_name -> HSlider
 var _slider_values: Dictionary = {} # prop_name -> Label
 var _feel_checkboxes: Dictionary = {} # prop_name -> CheckBox
@@ -300,6 +307,20 @@ func _build_feel_section(list_vbox: VBoxContainer) -> void:
 		cb.toggled.connect(func(pressed: bool) -> void: _on_feel_toggled(prop_name, pressed))
 		list_vbox.add_child(cb)
 		_feel_checkboxes[prop_name] = cb
+	_dash_checkboxes.clear()
+	for item: Dictionary in DASH_TOGGLES:
+		var prop_name: String = String(item["prop"])
+		var cb := CheckBox.new()
+		cb.name = "Dash_%s" % prop_name
+		cb.text = String(item["label"])
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_font_size_override("font_size", 13)
+		cb.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98, 1.0))
+		cb.toggled.connect(func(pressed: bool) -> void:
+			if not _syncing_ui and _dash_vfx != null:
+				_dash_vfx.set(prop_name, pressed))
+		list_vbox.add_child(cb)
+		_dash_checkboxes[prop_name] = cb
 
 
 ## Bind a different combat-feel profile (defaults to the shared default profile).
@@ -352,6 +373,10 @@ func _refresh_feel() -> void:
 		for prop_name: Variant in _feel_checkboxes.keys():
 			var key: String = String(prop_name)
 			(_feel_checkboxes[key] as CheckBox).button_pressed = bool(_feel.get(key))
+	if _dash_vfx != null:
+		for prop_name: Variant in _dash_checkboxes.keys():
+			var key: String = String(prop_name)
+			(_dash_checkboxes[key] as CheckBox).button_pressed = bool(_dash_vfx.get(key))
 	_syncing_ui = was_syncing
 
 

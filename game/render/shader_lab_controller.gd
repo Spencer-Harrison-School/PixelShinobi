@@ -1884,6 +1884,20 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	target_ai.focus_mode = Control.FOCUS_NONE
 	target_ai.toggled.connect(func(value: bool) -> void: _combat_preview.target_attacks = value)
 	_combat_controls.add_child(target_ai)
+	# T-078: dash smoke and ghost trail (the shared default DashVfxProfile, as in the arena's F2).
+	var dash_vfx: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
+	var dash_row := HBoxContainer.new()
+	dash_row.add_theme_constant_override("separation", 8)
+	_combat_controls.add_child(dash_row)
+	for item: Array in [["smoke_enabled", "Dash Smoke"], ["ghost_trail_enabled", "Dash Ghost Trail"]]:
+		var prop: String = item[0]
+		var dash_cb := CheckBox.new()
+		dash_cb.text = item[1]
+		dash_cb.button_pressed = bool(dash_vfx.get(prop))
+		dash_cb.focus_mode = Control.FOCUS_NONE
+		dash_cb.add_theme_font_size_override("font_size", 12)
+		dash_cb.toggled.connect(func(on: bool) -> void: dash_vfx.set(prop, on))
+		dash_row.add_child(dash_cb)
 	var distance: Dictionary = _make_labeled_slider(_combat_controls, "Place target at range", 0.7, 3.5, 0.05, 1.0, "1.00 m")
 	(distance["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
 		_combat_preview.set_distance(value)

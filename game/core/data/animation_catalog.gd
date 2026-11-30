@@ -6,7 +6,7 @@ extends RefCounted
 ## Add a style by adding its path here; its moves' clips join the list automatically.
 
 const BASE_CLIPS: Array[StringName] = [
-	&"idle", &"run", &"dash",
+	&"idle", &"run", &"run_launch", &"dash", &"dash_land",
 	&"weave", &"weave_up", &"weave_right", &"weave_down", &"weave_left",
 	&"twin_weave", &"cast_release", &"hit", &"death",
 ]

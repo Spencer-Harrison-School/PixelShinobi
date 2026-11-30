@@ -13,6 +13,10 @@ const MAX_ACTIVE_JUTSU_SLOTS := 2
 signal state_changed(new_state: State, previous_state: State)
 signal dash_started
 signal dash_finished
+## T-078: a skid stop began (after a standing dash, or letting go of a full run).
+signal skid_started(from_dash: bool)
+## T-078: the run started from a standstill (the launch).
+signal run_launched
 signal health_changed(current: float, maximum: float)
 signal chakra_changed(current: float, maximum: float)
 signal chakra_spent(amount: float)
@@ -44,6 +48,29 @@ signal died
 @export var dash_duration: float = 0.16
 @export var dash_cooldown: float = 0.5
 @export var dash_invulnerability_window: float = 0.12
+## T-078: a dash that ends with no stick input skids on to a stop (the `dash_land` clip). Speed
+## falls linearly to zero over the duration. Any stick input, attack, weave or dash ends it.
+@export var dash_slide_distance: float = 0.9
+@export var dash_slide_duration: float = 0.24
+## T-078: letting go of the stick at full run skids to a stop the same way (bounding off, then
+## braking hard). Only after a real run: at least this fast, for at least this long.
+@export var run_skid_enabled: bool = true
+@export var run_slide_distance: float = 0.6
+@export var run_slide_duration: float = 0.2
+@export var run_skid_min_speed: float = 4.5
+@export var run_skid_min_time: float = 0.18
+## An analog stick springs back to centre over a few frames when let go. Below this tilt it counts
+## as released; a grace window remembers the run through those frames.
+@export_range(0.05, 0.9, 0.01) var run_release_threshold: float = 0.4
+@export var run_release_grace: float = 0.12
+## During a skid, only a push harder than this cancels it (stick overshoot and drift don't).
+@export_range(0.05, 1.0, 0.01) var skid_cancel_threshold: float = 0.55
+## T-078: starting to run from (nearly) a standstill plays the launch: load low, explode off the
+## back foot, with a smoke kick. Visual only; movement already reaches full speed in ~2 frames.
+@export var run_launch_enabled: bool = true
+@export var run_launch_max_speed: float = 1.5
+## T-078: purple smoke puff and ghost trail. Shared through the preload cache (lab and F2 edits apply live).
+@export var dash_vfx_profile: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
 
 @export_group("Combat")
 ## Torus melee slash effect. Off until a better slash design lands (T-038).
@@ -101,6 +128,15 @@ var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
+var _slide_remaining: float = 0.0
+var _slide_duration: float = 0.0
+var _slide_peak: float = 0.0
+var _slide_direction: Vector3 = Vector3.ZERO
+var _run_time: float = 0.0
+var _since_run: float = 0.0
+var _run_direction: Vector3 = Vector3.ZERO
+var _was_moving: bool = false
+var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
@@ -158,6 +194,10 @@ func _ready() -> void:
 	add_child(_feedback)
 	_build_slash_vfx()
 	_build_buff_aura_vfx()
+	dash_vfx = DashVfx.new()
+	dash_vfx.name = "DashVfx"
+	add_child(dash_vfx)
+	dash_vfx.setup(self, shinobi_model, dash_vfx_profile)
 	set_nature(nature)
 	health_changed.emit(health, max_health)
 	chakra_changed.emit(chakra_bar.current, chakra_bar.maximum)
@@ -230,11 +270,17 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	var speed_mult: float = chakra_word.move_speed_multiplier()
 	match state:
 		State.MOVE:
-			if not heading.is_zero_approx():
+			_check_run_skid(delta)
+			_check_run_launch()
+			var slide: Vector3 = _slide_velocity(delta)
+			# T-078: while skidding, a stick drifting back to centre (or overshooting past it)
+			# neither steers, turns nor cancels; only a deliberate push does (_slide_velocity).
+			var steering: bool = not heading.is_zero_approx() and slide.is_zero_approx()
+			if steering:
 				facing = heading.normalized()
-			desired = heading * move_speed * speed_mult
+			desired = slide if not slide.is_zero_approx() else heading * move_speed * speed_mult
 			if animator != null:
-				animator.play_locomotion(not heading.is_zero_approx())
+				animator.play_locomotion(steering)
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
 				animator.set_locomotion_speed(Vector2(velocity.x, velocity.z).length())
 		State.DASH:
@@ -275,6 +321,12 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_set_state(State.MOVE)
+		# A stick springing back to centre still counts as let go (analog release).
+		var holding: bool = heading.length() >= run_release_threshold
+		if animator != null and holding:
+			animator.play_dash_exit(true)
+		if not holding:
+			start_skid(_dash_direction, dash_slide_distance, dash_slide_duration, true)
 		dash_finished.emit()
 
 	var display_facing: Vector3 = _visual_facing()
@@ -721,6 +773,11 @@ func _set_state(new_state: State) -> void:
 		return
 	var prev: State = state
 	state = new_state
+	if new_state != State.MOVE:
+		_slide_remaining = 0.0
+		_run_time = 0.0
+		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
+		_was_moving = true
 	_sync_weave_lock()
 	state_changed.emit(new_state, prev)
 
@@ -954,3 +1011,74 @@ func _update_buff_aura_vfx(delta: float) -> void:
 func _sync_weave_lock() -> void:
 	if weave_input != null:
 		weave_input.set_input_locked(state in [State.DASH, State.HIT_STUN, State.DEAD])
+
+
+## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling
+## linearly to zero. Plays the skid-stop clip and tells the VFX (skid puff). Stick input, attack,
+## weave, dash or hit ends it at once, so control never waits.
+func start_skid(direction: Vector3, distance: float, duration: float, from_dash: bool) -> void:
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.is_zero_approx() or duration <= 0.0:
+		return
+	_slide_direction = flat.normalized()
+	_slide_duration = duration
+	_slide_peak = 2.0 * distance / duration
+	_slide_remaining = duration
+	facing = _slide_direction
+	# Carry straight into the skid so it doesn't stall for a frame at zero.
+	velocity.x = _slide_direction.x * _slide_peak
+	velocity.z = _slide_direction.z * _slide_peak
+	if animator != null:
+		animator.play_skid_stop()
+	skid_started.emit(from_dash)
+
+
+## A run released at speed skids to a stop instead of halting dead. Tracks the run while the stick
+## is pushed, then fires as soon as the stick falls below the release tilt, using the remembered
+## run (an analog stick decelerates the body on its way back to centre).
+func _check_run_skid(delta: float) -> void:
+	var ground_speed: float = Vector2(velocity.x, velocity.z).length()
+	var pushed: bool = heading.length() >= run_release_threshold
+	if pushed and ground_speed >= run_skid_min_speed and not is_sliding():
+		_run_time += delta
+		_since_run = 0.0
+		_run_direction = Vector3(velocity.x, 0.0, velocity.z)
+	else:
+		_since_run += delta
+		if _since_run > run_release_grace:
+			_run_time = 0.0
+	if pushed:
+		return
+	var ran: bool = _run_time >= run_skid_min_time and _since_run <= run_release_grace
+	_run_time = 0.0
+	if run_skid_enabled and ran and not is_sliding():
+		start_skid(_run_direction, run_slide_distance, run_slide_duration, false)
+
+
+func _slide_velocity(delta: float) -> Vector3:
+	if _slide_remaining <= 0.0 or _slide_duration <= 0.0:
+		return Vector3.ZERO
+	if heading.length() > skid_cancel_threshold:
+		_slide_remaining = 0.0
+		return Vector3.ZERO
+	var speed: float = _slide_peak * _slide_remaining / _slide_duration
+	_slide_remaining = maxf(0.0, _slide_remaining - delta)
+	return _slide_direction * speed
+
+
+func is_sliding() -> bool:
+	return _slide_remaining > 0.0
+
+
+## Pressing off from a standstill launches the run (pose + smoke); never delays movement.
+func _check_run_launch() -> void:
+	var moving: bool = heading.length() >= run_release_threshold
+	var starting: bool = moving and not _was_moving
+	_was_moving = moving
+	if not starting or not run_launch_enabled or is_sliding():
+		return
+	if Vector2(velocity.x, velocity.z).length() > run_launch_max_speed:
+		return
+	if animator != null:
+		animator.play_run_launch()
+	run_launched.emit()

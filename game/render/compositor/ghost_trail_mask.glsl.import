@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://875hyha7d4et"
+path="res://.godot/imported/ghost_trail_mask.glsl-58dc35a35c41d8ebb3cb09b08d22057d.res"
+
+[deps]
+
+source_file="res://render/compositor/ghost_trail_mask.glsl"
+dest_files=["res://.godot/imported/ghost_trail_mask.glsl-58dc35a35c41d8ebb3cb09b08d22057d.res"]
+
+[params]
+
