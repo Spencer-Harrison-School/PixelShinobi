@@ -46,7 +46,8 @@ style and tool in the Shader Lab and the arena, so every later round 1 ticket ca
 - [ ] **Light chain:**
   - An explicit chain position advances on X.
   - It is held through tool-move hooks and the dash.
-  - It resets after an idle time (exported, default 0.8 s) or after light 3.
+  - It resets after an idle time (exported, default 0.8 s, counted only in Move; see
+    `docs/tech/combat-model.md` §5) or after light 3.
   - Covered by unit tests.
 - [ ] **Run picker:** choose nature (shown as Fire, Water and Lightning; code names stay), style
   and tool, in both the Shader Lab and the arena.
