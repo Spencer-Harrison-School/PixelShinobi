@@ -1,7 +1,7 @@
 # T-079: Combat model spec: enemy states, hit resolution and crowd control
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** done
 - **Branch:** `claude/T-079-combat-model-spec`
 - **Depends on:** none (design v0.5, decision 43)
 
@@ -56,3 +56,49 @@ invents its own "stunned" flag.
 
 Keep it short: one diagram and tables. The round 1 prototypes will find gaps; they go back into
 this doc, not into each feature.
+
+### 2026-11-30 (claude)
+
+Drafted `docs/tech/combat-model.md`:
+- **Enemy state:** one control state (Free, Reacting, Stunned, Trapped, Dead) plus overlays:
+  stacks, statuses, stuck items, the crowd-control immunity window. Includes a Mermaid chart
+  and a per-state table.
+- **Hit resolution:** an 8-step order per hit class (direct, jutsu, after-effect), plus attack
+  instance ids.
+- **Crowd control:** combining rules and resistance by tier.
+- **Stacks:** the shared stack rules and each nature's rules, including Fire's end-of-frame
+  spread with same-frame exclusion.
+- **Player states:** attack states, cancels and invulnerability.
+- **For T-081:** the components to build.
+
+Design §6 links the spec. Design §11 points at the spec's proposed rules.
+
+Proposed rules waiting for the human:
+- trapped enemies can be hit;
+- no base chakra flow on jutsu hits;
+- a 0.25 s per-attack-instance stack interval;
+- elites take crowd control at ×0.5 then are immune for 4 s, and bosses are immune;
+- hit-stun ends a weave or a channel;
+- jutsu can cancel attack recovery.
+
+Status: review.
+
+### 2026-11-30 (claude): review and sign-off
+
+The human approved all six proposed rules, with one change: trapped enemies play their normal
+hit reaction, flash and feedback in place, without knockback or travel. Recorded as decision 44.
+
+Fixes from self-review:
+- **Re-hit interval (new):** a damage interval for attacks that stay in contact (spin, giant
+  shuriken, stream, ground patches). Before, nothing said how often they hit.
+- **Enhancement hits:** the 0.25 s interval now gates all of steps 3–4. Before, only stacks were
+  throttled, so Water's bonus and the spread would still fire on every tick.
+- **Spread exclusion:** enemies are skipped for the same-frame spread only if they *gained* that
+  frame, not if they were merely hit.
+- **Chain idle timer:** counts only in Move, so long casts don't reset the chain.
+- **Storm Rush:** needs an enemy in range to start; otherwise the press spends nothing.
+- **Hit results:** enemies call `on_hit_resolved` on the hit's source instead of a group signal,
+  so enemies spawned mid-room need no wiring.
+- **The trap** no longer cuts a reaction in the state chart.
+
+Merged to `main` at the human's request (2026-11-30). Status: done.
