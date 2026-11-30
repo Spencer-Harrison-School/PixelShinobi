@@ -1,7 +1,7 @@
 # T-084: Weaving v0.5: three word slots, enhancement words and power words
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-084-weaving-word-slots`
 - **Depends on:** T-080
 

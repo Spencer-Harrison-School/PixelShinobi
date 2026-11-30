@@ -45,7 +45,6 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-084 | [Weaving v0.5: three word slots, enhancement words and power words](in-progress/T-084-weaving-word-slots.md) | gemini | T-080 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
@@ -66,6 +65,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-084 | [Weaving v0.5: three word slots, enhancement words and power words](completed/T-084-weaving-word-slots.md) | gemini |
 | T-087 | [Pixel-art resolution & advanced rendering experiments](completed/T-087-pixel-render-experiments.md) | gemini |
 | T-079 | [Combat model spec: enemy states, hit resolution and crowd control](completed/T-079-combat-model-spec.md) | claude |
 | T-077 | [Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation](completed/T-077-docs-v04-and-lab-cleanup.md) | claude |
