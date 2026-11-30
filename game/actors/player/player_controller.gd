@@ -48,6 +48,8 @@ signal died
 ## falls linearly to zero over the duration. Any stick input, attack, weave or dash ends it.
 @export var dash_slide_distance: float = 0.9
 @export var dash_slide_duration: float = 0.24
+## T-078: purple smoke puff and ghost trail. Shared through the preload cache (lab and F2 edits apply live).
+@export var dash_vfx_profile: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
 
 @export_group("Combat")
 ## Torus melee slash effect. Off until a better slash design lands (T-038).
@@ -106,6 +108,7 @@ var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
 var _slide_remaining: float = 0.0
+var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
@@ -163,6 +166,10 @@ func _ready() -> void:
 	add_child(_feedback)
 	_build_slash_vfx()
 	_build_buff_aura_vfx()
+	dash_vfx = DashVfx.new()
+	dash_vfx.name = "DashVfx"
+	add_child(dash_vfx)
+	dash_vfx.setup(self, shinobi_model, dash_vfx_profile)
 	set_nature(nature)
 	health_changed.emit(health, max_health)
 	chakra_changed.emit(chakra_bar.current, chakra_bar.maximum)

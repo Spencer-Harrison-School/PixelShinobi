@@ -1,7 +1,7 @@
 # T-078: Dash rework: powerful lunge, purple smoke puff and ghost trail
 
 - **Owner:** claude
-- **Status:** in-progress
+- **Status:** review
 - **Branch:** `claude/T-078-dash-lunge-smoke-trail`
 - **Depends on:** T-059 (ninja run), T-060 (dash cancels)
 
@@ -150,34 +150,81 @@ Points the implementation has to settle:
 
 ## Done when
 
-- [ ] `dash` (burst + lunge) and `dash_land` are built by script for the Ronin rig, with arms
+- [x] `dash` (burst + lunge) and `dash_land` are built by script for the Ronin rig, with arms
       swept back as in the run. The lunge reads as a strong held pose at game zoom
       (side-by-side captures in `review/`).
-- [ ] The landing plants without foot sliding and blends into `run` (with stick input) or
+- [x] The landing plants without foot sliding and blends into `run` (with stick input) or
       `idle` (without). It is fully interruptible by movement, attack, weave and dash. A test
-      shows that `dash_land` never delays the state machine or input.
-- [ ] Dash movement, duration, i-frames, cooldown and T-060 cancels are unchanged (the existing
-      dash tests still pass untouched).
-- [ ] A purple smoke puff spawns at the dash origin on the first frame. It uses the ported
+      shows that `dash_land` never delays the state machine or input. *(Changed by the human
+      mid-task: the landing is now a skid stop, see Notes.)*
+- [x] Dash movement, duration, i-frames, cooldown and T-060 cancels are unchanged (the existing
+      dash tests still pass untouched). *(The skid adds a short slide after a standing dash.)*
+- [x] A purple smoke puff spawns at the dash origin on the first frame. It uses the ported
       shader, dissolves through alpha scissor, and is tuned from a `DashVfxProfile` `.tres`.
-- [ ] A violet ghost trail follows the model during the dash and fades shortly after. Enemies,
+- [x] A violet ghost trail follows the model during the dash and fades shortly after. Enemies,
       jutsu and the room never ghost, including while the camera moves and snaps.
-- [ ] The trail renders at internal resolution (pixelated like the model), can be turned off
+- [x] The trail renders at internal resolution (pixelated like the model), can be turned off
       in the visual settings, and does nothing safely without `RenderingDevice`.
 - [ ] Checked against the T-067 combat animation checklist (readability, overlap, no sliding).
 - [ ] Verified in the Shader Lab (review mode at F1 game zoom and close-up) and in the arena
-      with a controller. Headless import and the full GUT suite pass.
-- [ ] The decision-log row for the scoped motion-trail exception is filed as `PROPOSED`.
+      with a controller. Headless import and the full GUT suite pass. *(Lab captures and the
+      suite done; arena with a controller still to do.)*
+- [x] The decision-log row for the scoped motion-trail exception is filed as `PROPOSED` (#42).
 - [ ] The human signs off on the feel.
 
 ## Open questions for the human
 
-- Should the dash also leave a smoke puff where it **lands**, or only where it starts?
 - Should the ghost trail colour follow the **equipped nature** (as the model colours do), or is
   it always shinobi purple?
-- If the landing tail and the run blend make the dash feel slower even though control is free,
-  is a shorter or no landing in the arena acceptable, keeping the full landing for the lab?
+- After the skid stop's braced crouch, the game blends to `idle` (0.1 s). Should the crouch
+  hold longer, or should idle itself become a lower ready stance?
+- (Answered: the skid stop kicks up a smaller puff where the lead heel digs in.)
 
 ## Notes
 
-Agent appends here: what was done, open questions, follow-ups.
+**2026-11-30, claude.**
+
+- **Animation** (`art/characters/ronin_shinobi/dash.py`, baked by `export_game_glb.py`):
+  - `dash` (0.3 s authored, stretched to `dash_duration`) is BURST → held LUNGE → REACH. It uses
+    the run's IK and leg geometry. The hips drop 21 cm, the stride is about 1.5 m and the torso
+    is pitched around 58°. The last beat is the run's own REACH pose (`RUN_ENTRY` = 0.85, within
+    1.8 cm). With the stick held, `PlayerAnimator.play_dash_exit` starts `run` at that phase, so
+    the lunge's front foot lands as the run's next touchdown.
+  - `dash_land` (22 frames) became a **skid stop** at the human's request ("over-exaggerate…
+    sliding to a stop, legs angled forward… no gentle rise to standing"). The lead heel slams
+    down far in front with the toes up and braced. The back knee drops, the torso is thrown back,
+    the arms fling forward and the coat and scarf overshoot. It ends in a low braced crouch.
+  - To make it a real slide, `PlayerController` carries a standing dash on by
+    `dash_slide_distance` (0.9 m) over `dash_slide_duration` (0.24 s), decelerating linearly.
+    Any stick input, attack, weave, dash or hit ends it. The feet are pinned in skeleton space
+    while the body slides, so they skid with it.
+  - `check_dash.py` measures reach, hip height, the hand-over to the run and planted-foot shift
+    (0.5 cm). `review/T-078_strip_*.png` are the capsule strips.
+- **Smoke** (`game/render/vfx/`): the human's shader is ported as `dash_smoke.gdshader`. Names
+  are cleaned up and the unused Fresnel power is now implemented, so edges erode first. The
+  particle colour's alpha is its age, which drives both the gradient and the alpha-scissor
+  dissolve. Low-poly sphere puffs, violet, thrown back along the floor on `dash_started`, plus a
+  smaller skid puff. All tuning is in `DashVfxProfile` (`default_dash_vfx_profile.tres`).
+- **Ghost trail** (`game/render/compositor/`): the human's `CompositorEffectGhostTrail`, with the
+  `.glsl` written here, plus a mask and ping-pong history.
+  - **Player only, via stencil:** while the trail feeds, `DashVfx` puts an invisible overlay
+    material on the model that writes stencil `0x5A`. A raster pass inside the effect turns
+    that stencil into a mask (Godot 4.7's depth buffer has stencil, verified in the lab), and
+    only masked pixels stamp the history.
+  - **No camera ghosting:** the history is reprojected with the velocity buffer, so camera
+    motion and pixel snaps move it with the room. Godot's velocity is (previous − current); with
+    the other sign the trail ran ahead of the player.
+  - Attached by `DashVfx` to the active camera's `Compositor` (lab and arena alike, no scene
+    edits). Feeding starts one frame into the dash, so the pre-dash pose isn't printed. Defaults:
+    `length` 0.6 (0.82 lingered far too long for a 0.16 s dash), `gain` 2.2, 4 alpha bands.
+  - Toggles: F2 panel ("Dash Smoke Puff", "Dash Ghost Trail") and the Shader Lab combat
+    controls.
+- **Files outside the original list:** `game/ui/visual_settings_panel.gd` and
+  `game/render/shader_lab_controller.gd` (the toggles), `art/characters/ronin_shinobi/check_run.py`
+  (a `__main__` guard so `check_dash.py` can import it), and
+  `art/characters/ronin_shinobi/capture_dash.gd` (lab capture helper:
+  `godot --path game -s <repo>/art/characters/ronin_shinobi/capture_dash.gd -- --out=<dir> [--moving]`).
+- **Tests:** `tests/actors/test_dash_animation.gd` and `tests/render/test_dash_vfx.gd`. The full
+  suite passes (257).
+- **Still open:** the arena check with a controller, the T-067 checklist pass, and the human's
+  sign-off on the feel.
