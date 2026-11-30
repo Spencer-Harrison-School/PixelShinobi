@@ -34,6 +34,7 @@ var _active_word: ChakraWordDef
 var _active_word_empowered: bool = false
 var _active_word_remaining: float = 0.0
 var _active_word_duration: float = 0.0
+var _power_words: Array[ChakraWordDef] = []
 var _infusion_remaining: float = 0.0
 var _woven_glyphs: PackedStringArray = PackedStringArray()
 
@@ -50,6 +51,8 @@ var _chakra_fill_style: StyleBoxFlat
 var _chakra_label: Label
 var _nature_label: Label
 var _infusion_label: Label
+var _enhancement_slot_label: Label
+var _power_slot_labels: Array[Label] = []
 var _wave_label: Label
 var _trail_panel: PanelContainer
 var _trail_label: Label
@@ -72,6 +75,7 @@ func _ready() -> void:
 	_build_layout()
 	_refresh_bars()
 	_refresh_scroll()
+	_refresh_word_slots()
 	_refresh_trail()
 
 
@@ -120,6 +124,8 @@ func bind_player(player: PlayerController) -> void:
 		player.chakra_word_changed.connect(on_chakra_word_changed)
 	if not player.available_chakra_words_changed.is_connected(on_available_chakra_words_changed):
 		player.available_chakra_words_changed.connect(on_available_chakra_words_changed)
+	if not player.power_words_changed.is_connected(on_power_words_changed):
+		player.power_words_changed.connect(on_power_words_changed)
 
 	if player.weave_input != null:
 		if not player.weave_input.weave_started.is_connected(on_weave_started):
@@ -139,6 +145,7 @@ func bind_player(player: PlayerController) -> void:
 	on_carried_jutsu_changed(player.carried_jutsu)
 	on_available_chakra_words_changed(player.available_chakra_words())
 	on_chakra_word_changed(player.chakra_word.active_word, player.chakra_word.empowered, player.chakra_word.remaining, player.chakra_word.duration)
+	on_power_words_changed(player.chakra_word.power_words())
 	on_infusion_changed(player.infusion.remaining)
 
 
@@ -197,6 +204,7 @@ func on_available_chakra_words_changed(words: Array[ChakraWordDef]) -> void:
 	_available_words = words.duplicate()
 	if _sage_scroll != null:
 		_sage_scroll.set_available_words(_available_words)
+	_refresh_word_slots()
 
 
 func on_chakra_word_changed(word: ChakraWordDef, empowered: bool, remaining: float, duration: float) -> void:
@@ -211,6 +219,17 @@ func on_chakra_word_changed(word: ChakraWordDef, empowered: bool, remaining: flo
 		_refresh_trail()
 	if _sage_scroll != null:
 		_sage_scroll.set_active_word(word, empowered, remaining, duration)
+	_refresh_word_slots()
+
+
+func on_power_words_changed(words: Array[ChakraWordDef]) -> void:
+	_power_words = words.duplicate()
+	if _is_weaving and not words.is_empty():
+		_is_weaving = false
+		_woven_glyphs.clear()
+		_refresh_bars()
+		_refresh_trail()
+	_refresh_word_slots()
 
 
 func on_infusion_changed(remaining: float) -> void:
@@ -306,6 +325,22 @@ func is_active_chakra_word_empowered() -> bool:
 	return _active_word != null and _active_word_empowered
 
 
+func enhancement_slot_text() -> String:
+	return _enhancement_slot_label.text if _enhancement_slot_label != null else ""
+
+
+func power_word_slot_names() -> Array[String]:
+	var names: Array[String] = []
+	for w: ChakraWordDef in _power_words:
+		if w != null:
+			names.append(w.display_name)
+	return names
+
+
+func stored_power_words() -> Array[ChakraWordDef]:
+	return _power_words.duplicate()
+
+
 func trail_text() -> String:
 	return _trail_label.text if _trail_label != null else ""
 
@@ -379,6 +414,26 @@ func _build_layout() -> void:
 	_chakra_fill_style = _bar_fill_style(_nature_color)
 	_chakra_bar.add_theme_stylebox_override("fill", _chakra_fill_style)
 	vbox.add_child(_chakra_bar)
+
+	# T-084: Three word slots (1 enhancement + timer, 2 stored power words).
+	var word_row := HBoxContainer.new()
+	word_row.name = "WordSlotsRow"
+	word_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(word_row)
+
+	_enhancement_slot_label = Label.new()
+	_enhancement_slot_label.name = "EnhancementSlotLabel"
+	_enhancement_slot_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_enhancement_slot_label.add_theme_font_size_override("font_size", 12)
+	word_row.add_child(_enhancement_slot_label)
+
+	_power_slot_labels.clear()
+	for i: int in range(ChakraWordState.MAX_POWER_WORDS):
+		var slot_lbl := Label.new()
+		slot_lbl.name = "PowerSlotLabel%d" % (i + 1)
+		slot_lbl.add_theme_font_size_override("font_size", 12)
+		word_row.add_child(slot_lbl)
+		_power_slot_labels.append(slot_lbl)
 
 	# Top-center: Encounter wave banner
 	var wave_panel := PanelContainer.new()
@@ -473,6 +528,36 @@ func _refresh_infusion() -> void:
 	if _infusion_label == null:
 		return
 	_infusion_label.text = "INFUSED %.1fs  " % _infusion_remaining if _infusion_remaining > 0.0 else ""
+
+
+func _refresh_word_slots() -> void:
+	if _enhancement_slot_label != null:
+		if _active_word != null and _active_word_remaining > 0.0:
+			_enhancement_slot_label.text = "ENHANCE: %s %.1fs" % [_active_word.display_name.to_upper(), _active_word_remaining]
+			_enhancement_slot_label.add_theme_color_override("font_color", _nature_color.lightened(0.22))
+		else:
+			var hint: String = ""
+			for w: ChakraWordDef in _available_words:
+				if w != null and w.is_enhancement():
+					hint = " (%s)" % _format_recipe(w.recipe)
+					break
+			_enhancement_slot_label.text = "ENHANCE: —%s" % hint
+			_enhancement_slot_label.add_theme_color_override("font_color", Color(0.64, 0.67, 0.74, 0.85))
+	for i: int in range(_power_slot_labels.size()):
+		var lbl: Label = _power_slot_labels[i]
+		if i < _power_words.size() and _power_words[i] != null:
+			lbl.text = "[P%d: %s]" % [i + 1, _power_words[i].display_name.to_upper()]
+			lbl.add_theme_color_override("font_color", Color(0.98, 0.84, 0.45, 1.0))
+		else:
+			lbl.text = "[P%d: —]" % (i + 1)
+			lbl.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66, 0.78))
+
+
+func _format_recipe(signs: Array[int]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for s: int in signs:
+		parts.append(SIGN_GLYPHS[s] if s >= 0 and s < SIGN_GLYPHS.size() else "?")
+	return " ".join(parts)
 
 
 func _refresh_scroll() -> void:

@@ -355,7 +355,7 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 		assert_true(extra.visible)
 		assert_true(extra.is_in_group(&"enemies"))
 
-	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Empowered Abyssal Cleave, and trigger demo strike.
+	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Tide enhancement, and confirm old buff no longer heals.
 	lab._apply_nature_index(1)
 	assert_eq(preview.player.nature.id, &"tide")
 	preview.damage_player_for_test(30.0)
@@ -365,9 +365,10 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 	assert_eq(preview.player.state, PlayerController.State.MOVE)
 	assert_true(preview.weave_chakra_word(true))
 	assert_false(preview.player.chakra_word.empowered)
+	assert_true(preview.player.chakra_word.is_active())
 	var summary: Dictionary = preview.trigger_active_word_demo()
-	assert_true(summary["triggered"])
-	assert_gt(preview.player.health, hp_after_hit, "Tide Abyssal Cleave heals player in Shader Lab mode")
+	assert_false(summary["triggered"], "Old v0.4 Abyssal Cleave buff is retired in T-084")
+	assert_almost_eq(preview.player.health, hp_after_hit, 0.001)
 
 	# Leaving CHAKRA_JUTSU hides the sage scroll and cluster targets.
 	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)

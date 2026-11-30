@@ -1,61 +1,42 @@
 extends GutTest
-## Comprehensive unit + integration tests for T-072 nature-bound Chakra Words:
-## - Pure ChakraWordMatcher (nature filtering, single vs Empowered twin weave, recipe uniqueness)
-## - Pure ChakraWordState (durations, scaling, expiry, stat modifiers)
-## - Stacking BLEEDING status in StatusSet
-## - All 5 nature buff effects (Fire AoE, Water morphing cleave + heal, Lightning speed + arc,
-##   Earth durability/poise + knockback, Wind rapid gust + stacking bleed)
+## Unit + integration tests for T-084 Weaving v0.5:
+## - Enhancement words (Fire/Water/Lightning, 30 s) and generic power words (Might, Reach)
+## - Pure ChakraWordMatcher (nature filtering + generic power words, recipe uniqueness, no twin weave)
+## - Pure 3-slot ChakraWordState (1 enhancement + 2 power words, FIFO replacement, consume, clear, doubling + cap)
+## - Player integration (0 chakra weave cost, exported fizzle cost, cast consumption, death/nature clear, old buffs gone)
+## - CombatHUD enhancement timer + power-word slot display
 
-const WORD_PATHS: Array[String] = [
+const ENHANCEMENT_PATHS: Array[String] = [
 	"res://data/chakra_words/ember_detonation.tres",
 	"res://data/chakra_words/tide_abyssal_cleave.tres",
 	"res://data/chakra_words/spark_volt_velocity.tres",
-	"res://data/chakra_words/stone_iron_bastion.tres",
-	"res://data/chakra_words/gale_rending_squall.tres",
 ]
+const POWER_WORD_PATHS: Array[String] = [
+	"res://data/chakra_words/power_might.tres",
+	"res://data/chakra_words/power_reach.tres",
+]
+const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
+const HUD_SCENE: PackedScene = preload("res://ui/combat_hud.tscn")
 
 var library: Array[ChakraWordDef] = []
+var might: ChakraWordDef
+var reach: ChakraWordDef
 var ember: Nature
 var tide: Nature
 var spark: Nature
-var stone: Nature
-var gale: Nature
-
-
-class FakeEnemy:
-	extends Node3D
-	var hits: Array[Dictionary] = []
-	var statuses := StatusSet.new()
-	var total_damage: float = 0.0
-	var last_knockback: Vector3 = Vector3.ZERO
-
-	func take_hit(hit: Dictionary) -> void:
-		hits.append(hit)
-		total_damage += Hit.damage_of(hit)
-		last_knockback = Hit.knockback_of(hit)
-		statuses.apply_hit(hit)
-
-
-class FakeCaster:
-	extends Node3D
-	var healed_total: float = 0.0
-
-	func heal(amount: float) -> float:
-		healed_total += amount
-		return amount
 
 
 func before_all() -> void:
 	library.clear()
-	for path: String in WORD_PATHS:
+	for path: String in ENHANCEMENT_PATHS + POWER_WORD_PATHS:
 		var w: ChakraWordDef = load(path) as ChakraWordDef
 		if w != null:
 			library.append(w)
+	might = load("res://data/chakra_words/power_might.tres") as ChakraWordDef
+	reach = load("res://data/chakra_words/power_reach.tres") as ChakraWordDef
 	ember = load("res://data/natures/ember.tres") as Nature
 	tide = load("res://data/natures/tide.tres") as Nature
 	spark = load("res://data/natures/spark.tres") as Nature
-	stone = load("res://data/natures/stone.tres") as Nature
-	gale = load("res://data/natures/gale.tres") as Nature
 
 
 func _single(signs: Array[int]) -> WeaveResult:
@@ -73,182 +54,232 @@ func _twin(left: Array[int], right: Array[int]) -> WeaveResult:
 	return r
 
 
-func test_all_five_nature_chakra_words_load_with_unique_recipes() -> void:
+func test_enhancement_and_power_word_resources_load_with_unique_recipes() -> void:
 	assert_eq(library.size(), 5)
-	var single_keys: Dictionary[String, StringName] = {}
-	var twin_keys: Dictionary[String, StringName] = {}
+	var keys: Dictionary[String, StringName] = {}
 	for w: ChakraWordDef in library:
 		assert_true(w.is_valid(), "Word %s must be valid" % w.id)
-		assert_true(w.has_twin_recipe(), "Word %s must define twin_recipe for Empowered tier" % w.id)
-		assert_false(w.ink_title.is_empty(), "Word %s must have Japanese sumi-e ink_title" % w.id)
-		var sk: String = ChakraWordMatcher.recipe_key(w, false)
-		var tk: String = ChakraWordMatcher.recipe_key(w, true)
-		assert_false(single_keys.has(sk), "Duplicate single recipe %s on %s" % [sk, w.id])
-		assert_false(twin_keys.has(tk), "Duplicate twin recipe %s on %s" % [tk, w.id])
-		single_keys[sk] = w.id
-		twin_keys[tk] = w.id
+		var k: String = ChakraWordMatcher.recipe_key(w)
+		assert_false(keys.has(k), "Duplicate recipe %s on %s" % [k, w.id])
+		keys[k] = w.id
+
+	# Enhancement recipes match v0.5 spec and last 30 s.
+	var fire_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, library)[0]
+	var water_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(tide, library)[0]
+	var lightning_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(spark, library)[0]
+	assert_eq(fire_word.recipe, [Sign.UP, Sign.RIGHT, Sign.UP])
+	assert_eq(water_word.recipe, [Sign.LEFT, Sign.DOWN, Sign.RIGHT])
+	assert_eq(lightning_word.recipe, [Sign.RIGHT, Sign.UP, Sign.RIGHT])
+	assert_almost_eq(fire_word.duration, 30.0, 0.001)
+	assert_almost_eq(water_word.duration, 30.0, 0.001)
+	assert_almost_eq(lightning_word.duration, 30.0, 0.001)
+
+	# Generic power words Might (↓ ↓ ↑) and Reach (← → ←).
+	assert_true(might.is_power_word())
+	assert_eq(might.recipe, [Sign.DOWN, Sign.DOWN, Sign.UP])
+	assert_gt(might.damage_multiplier, 1.0)
+	assert_almost_eq(might.range_multiplier, 1.0, 0.001)
+
+	assert_true(reach.is_power_word())
+	assert_eq(reach.recipe, [Sign.LEFT, Sign.RIGHT, Sign.LEFT])
+	assert_almost_eq(reach.damage_multiplier, 1.0, 0.001)
+	assert_gt(reach.range_multiplier, 1.0)
 
 
-func test_matcher_filters_by_nature_and_distinguishes_standard_vs_empowered() -> void:
+func test_matcher_exposes_nature_enhancement_plus_generic_power_words_and_rejects_twin() -> void:
 	var ember_words: Array[ChakraWordDef] = ChakraWordMatcher.words_for_nature(ember, library)
-	assert_eq(ember_words.size(), 1)
-	var ew: ChakraWordDef = ember_words[0]
+	assert_eq(ember_words.size(), 3, "1 enhancement + 2 generic power words")
+	assert_true(ember_words[0].is_enhancement())
 
 	# Empty weave -> NONE.
 	assert_eq(ChakraWordMatcher.match_weave(WeaveResult.new(), ember_words).outcome, ChakraWordMatcher.Outcome.NONE)
 
-	# Standard single weave -> MATCH, empowered = false.
-	var r_std: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(_single(ew.recipe), ember_words)
-	assert_true(r_std.is_match())
-	assert_eq(r_std.word, ew)
-	assert_false(r_std.empowered)
+	# Matching enhancement and power words.
+	var r_enh: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(_single(ember_words[0].recipe), ember_words)
+	assert_true(r_enh.is_match())
+	assert_eq(r_enh.word, ember_words[0])
+	assert_false(r_enh.empowered)
 
-	# Twin weave with matching left + right -> MATCH, empowered = true.
-	var r_emp: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(_twin(ew.twin_recipe, ew.recipe), ember_words)
-	assert_true(r_emp.is_match())
-	assert_eq(r_emp.word, ew)
-	assert_true(r_emp.empowered)
+	var r_might: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(_single(might.recipe), ember_words)
+	assert_true(r_might.is_match())
+	assert_eq(r_might.word, might)
 
-	# Another nature's recipe fizzles when Ember is active.
+	var r_reach: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(_single(reach.recipe), ember_words)
+	assert_true(r_reach.is_match())
+	assert_eq(r_reach.word, reach)
+
+	# Twin weave is retired and never matches.
+	assert_false(ChakraWordMatcher.match_weave(_twin([Sign.DOWN, Sign.LEFT], ember_words[0].recipe), ember_words).is_match())
+
+	# Another nature's enhancement recipe fizzles.
 	var tide_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(tide, library)[0]
 	assert_true(ChakraWordMatcher.match_weave(_single(tide_word.recipe), ember_words).is_fizzle())
 
 
-func test_stacking_bleed_in_status_set() -> void:
-	var statuses := StatusSet.new()
-	statuses.apply(StatusSet.bleeding(4.0, 2.0, 4, 1))
-	assert_true(statuses.has(StatusSet.BLEEDING))
-	assert_eq(statuses.stacks(StatusSet.BLEEDING), 1)
-	assert_almost_eq(statuses.dps(StatusSet.BLEEDING), 2.0, 0.001)
-
-	for _i: int in 5:
-		statuses.apply(StatusSet.bleeding(4.0, 2.0, 4, 1))
-	assert_eq(statuses.stacks(StatusSet.BLEEDING), 4, "Capped at max_stacks")
-	assert_almost_eq(statuses.dps(StatusSet.BLEEDING), 8.0, 0.001)
-
-	var dmg: float = statuses.tick(1.0)
-	assert_almost_eq(dmg, 8.0, 0.001)
-
-
-func test_fire_chakra_word_deals_aoe_damage_and_burn_on_impact() -> void:
-	var world: Node3D = add_child_autofree(Node3D.new())
-	var caster := FakeCaster.new()
-	world.add_child(caster)
-	var a := FakeEnemy.new()
-	var b := FakeEnemy.new()
-	var far := FakeEnemy.new()
-	for e: FakeEnemy in [a, b, far]:
-		e.add_to_group(&"enemies")
-		world.add_child(e)
-	a.global_position = Vector3(1.0, 0.0, 0.0)
-	b.global_position = Vector3(2.2, 0.0, 0.5)
-	far.global_position = Vector3(15.0, 0.0, 0.0)
-
+func test_three_word_slots_enhancement_timer_refresh_and_power_word_fifo() -> void:
 	var state := ChakraWordState.new()
-	var w: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, library)[0]
-	assert_true(state.activate(w, ember, false))
+	var fire_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, library)[0]
 
-	var res: Dictionary = ChakraWordEffects.on_attack_hit(state, 10.0, a, a.global_position, Vector3.RIGHT, caster, world)
-	assert_true(res["triggered"])
-	assert_gt(a.total_damage, 0.0)
-	assert_gt(b.total_damage, 0.0, "Nearby enemy caught in Fire AoE")
-	assert_true(b.statuses.has(StatusSet.BURNING))
-	assert_eq(far.hits.size(), 0, "Far enemy untouched")
+	# Enhancement activates for 30 s and refreshes on re-weave.
+	assert_true(state.activate(fire_word, ember))
+	assert_true(state.is_active())
+	assert_almost_eq(state.remaining, 30.0, 0.001)
+	state.advance(12.0)
+	assert_almost_eq(state.remaining, 18.0, 0.001)
+	assert_true(state.activate(fire_word, ember))
+	assert_almost_eq(state.remaining, 30.0, 0.001, "Re-weaving enhancement refreshes the 30 s timer")
+
+	# Two power-word slots; third replaces the oldest (FIFO).
+	assert_true(state.activate(might, ember))
+	assert_true(state.activate(reach, ember))
+	assert_eq(state.power_words(), [might, reach])
+
+	assert_true(state.activate(might, ember))
+	assert_eq(state.power_words(), [reach, might], "New power word replaces oldest when both slots are full")
+
+	# Power words persist when the enhancement expires.
+	var expired_words: Array[ChakraWordDef] = []
+	state.expired.connect(func(w: ChakraWordDef) -> void: expired_words.append(w))
+	state.advance(31.0)
+	assert_false(state.is_active())
+	assert_eq(expired_words, [fire_word])
+	assert_eq(state.power_words(), [reach, might], "Power words do not expire on a timer")
+
+	# Re-activate enhancement, then consume power words: enhancement remains active.
+	assert_true(state.activate(fire_word, ember))
+	var consumed: Array[ChakraWordDef] = state.consume_power_words()
+	assert_eq(consumed, [reach, might])
+	assert_eq(state.power_word_count(), 0)
+	assert_true(state.is_active(), "Consuming power words keeps the enhancement active")
+
+	# clear() wipes both enhancement and power words.
+	assert_true(state.activate(might, ember))
+	state.clear()
+	assert_false(state.is_active())
+	assert_eq(state.power_word_count(), 0)
 
 
-func test_water_chakra_word_spawns_morphing_cleave_and_heals_caster() -> void:
-	var world: Node3D = add_child_autofree(Node3D.new())
-	var caster := FakeCaster.new()
-	world.add_child(caster)
-	var front_a := FakeEnemy.new()
-	var front_b := FakeEnemy.new()
-	var behind := FakeEnemy.new()
-	for e: FakeEnemy in [front_a, front_b, behind]:
-		e.add_to_group(&"enemies")
-		world.add_child(e)
-	front_a.global_position = Vector3(1.5, 0.0, 0.0)
-	front_b.global_position = Vector3(3.0, 0.0, 0.4)
-	behind.global_position = Vector3(-3.0, 0.0, 0.0)
-
+func test_power_word_doubling_and_exported_cap() -> void:
 	var state := ChakraWordState.new()
-	var w: ChakraWordDef = ChakraWordMatcher.words_for_nature(tide, library)[0]
-	assert_true(state.activate(w, tide, true)) # Empowered
 
-	var res: Dictionary = ChakraWordEffects.on_attack_hit(state, 12.0, front_a, front_a.global_position, Vector3.RIGHT, caster, world)
-	assert_true(res["triggered"])
-	assert_gt(front_a.total_damage, 0.0)
-	assert_gt(front_b.total_damage, 0.0, "Water cylinder cleave hits enemies along forward sweep")
-	assert_true(front_b.statuses.has(StatusSet.SOAKED))
-	assert_eq(behind.hits.size(), 0)
-	assert_gt(caster.healed_total, 0.0, "Water cleave heals caster based on damage dealt")
+	# Empty slots -> 1.0x.
+	assert_almost_eq(state.power_damage_multiplier(), 1.0, 0.001)
+	assert_almost_eq(state.power_range_multiplier(), 1.0, 0.001)
 
-	var vfx_nodes: Array = world.get_children().filter(func(n: Node) -> bool: return n is WaterCleaveVFX)
-	assert_eq(vfx_nodes.size(), 1, "Spawns morphing WaterCleaveVFX")
+	# 1x Might -> 1.25x damage, 1.0x range.
+	state.activate(might, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.25, 0.001)
+	assert_almost_eq(state.power_range_multiplier(), 1.0, 0.001)
+
+	# 2x Might -> doubled bonus (+0.50 = 1.50x).
+	state.activate(might, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.50, 0.001)
+
+	# 1x Might + 1x Reach -> both apply.
+	state.activate(reach, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.25, 0.001)
+	assert_almost_eq(state.power_range_multiplier(), 1.25, 0.001)
+
+	# 2x Reach -> doubled bonus (+0.50 = 1.50x).
+	state.activate(reach, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.0, 0.001)
+	assert_almost_eq(state.power_range_multiplier(), 1.50, 0.001)
+
+	# Custom word cap clamps doubled strength.
+	var strong := ChakraWordDef.new()
+	strong.id = &"test_strong"
+	strong.word_kind = ChakraWordDef.WordKind.POWER
+	strong.recipe = [Sign.UP]
+	strong.damage_multiplier = 1.4
+	strong.max_damage_multiplier = 1.6
+	state.clear()
+	state.activate(strong, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.4, 0.001)
+	state.activate(strong, ember)
+	assert_almost_eq(state.power_damage_multiplier(), 1.6, 0.001, "Word max_damage_multiplier caps doubled strength")
+
+	# State-level exported cap also clamps.
+	state.max_power_word_multiplier = 1.35
+	assert_almost_eq(state.power_damage_multiplier(), 1.35, 0.001, "State max_power_word_multiplier caps strength")
 
 
-func test_lightning_chakra_word_boosts_speed_and_chains_arc() -> void:
+func test_player_weaving_costs_no_chakra_fizzle_uses_export_cast_consumes_and_clear_on_death_or_nature() -> void:
 	var world: Node3D = add_child_autofree(Node3D.new())
-	var caster := FakeCaster.new()
-	world.add_child(caster)
-	var primary := FakeEnemy.new()
-	var arc_target := FakeEnemy.new()
-	for e: FakeEnemy in [primary, arc_target]:
-		e.add_to_group(&"enemies")
-		world.add_child(e)
-	primary.global_position = Vector3(1.5, 0.0, 0.0)
-	arc_target.global_position = Vector3(4.0, 0.0, 0.5)
-
-	var state := ChakraWordState.new()
-	var w: ChakraWordDef = ChakraWordMatcher.words_for_nature(spark, library)[0]
-	assert_true(state.activate(w, spark, false))
-	assert_gt(state.move_speed_multiplier(), 1.1)
-	assert_gt(state.attack_speed_multiplier(), 1.1)
-
-	ChakraWordEffects.on_attack_hit(state, 10.0, primary, primary.global_position, Vector3.RIGHT, caster, world)
-	assert_gt(arc_target.total_damage, 0.0, "Lightning arcs to nearby enemy")
-	assert_true(arc_target.statuses.has(StatusSet.STUNNED))
-
-
-func test_earth_chakra_word_grants_durability_poise_and_knockback() -> void:
-	var world: Node3D = add_child_autofree(Node3D.new())
-	var player: PlayerController = preload("res://actors/player/player.tscn").instantiate() as PlayerController
+	var player: PlayerController = PLAYER_SCENE.instantiate() as PlayerController
 	player.enable_player_input = false
 	world.add_child(player)
-	player.set_nature(stone)
+	player.set_nature(ember)
 
-	var w: ChakraWordDef = player.available_chakra_words()[0]
-	assert_true(player.resolve_weave_result(_single(w.recipe)).is_match())
-	assert_lt(player.chakra_word.damage_taken_multiplier(), 0.8)
-	assert_true(player.chakra_word.has_poise_armor())
+	# Weaving enhancement and power words costs 0 chakra.
+	var chakra_before: float = player.chakra_bar.current
+	var fire_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, player.chakra_word_library)[0]
+	assert_true(player.resolve_weave_result(_single(fire_word.recipe)).is_match())
+	assert_true(player.resolve_weave_result(_single(might.recipe)).is_match())
+	assert_true(player.resolve_weave_result(_single(reach.recipe)).is_match())
+	assert_almost_eq(player.chakra_bar.current, chakra_before, 0.001, "Weaving costs no chakra")
+	assert_true(player.chakra_word.is_active())
+	assert_eq(player.chakra_word.power_words(), [might, reach])
 
-	var before_hp: float = player.health
-	player.take_hit(Hit.make(20.0))
-	assert_lt(before_hp - player.health, 15.0, "Earth durability reduces incoming damage")
-	assert_eq(player.state, PlayerController.State.MOVE, "Earth poise resists hit-stun")
+	# Exported weave_fizzle_cost = 0 makes fizzles free.
+	player.weave_fizzle_cost = 0.0
+	assert_true(player.resolve_weave_result(_single([Sign.LEFT])).is_fizzle())
+	assert_almost_eq(player.chakra_bar.current, chakra_before, 0.001, "Zero fizzle cost spends nothing")
 
-	var target := FakeEnemy.new()
-	target.add_to_group(&"enemies")
-	world.add_child(target)
-	ChakraWordEffects.on_attack_hit(player.chakra_word, 10.0, target, target.global_position, Vector3.RIGHT, player, world)
-	assert_gt(target.last_knockback.x, 5.0, "Earth adds heavy bonus knockback")
+	# Casting a jutsu attaches and consumes both power words while keeping enhancement active.
+	var captured_casts: Array[JutsuCast] = []
+	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, c: JutsuCast) -> void: captured_casts.append(c))
+	assert_true(player.cast_jutsu_slot(0))
+	assert_eq(captured_casts.size(), 1)
+	assert_eq(captured_casts[0].power_words, [might, reach])
+	assert_almost_eq(captured_casts[0].power_damage_multiplier, 1.25, 0.001)
+	assert_almost_eq(captured_casts[0].power_range_multiplier, 1.25, 0.001)
+	assert_eq(player.chakra_word.power_word_count(), 0, "Jutsu cast consumes both power words")
+	assert_true(player.chakra_word.is_active(), "Enhancement stays active after jutsu cast")
+
+	# Failed cast (insufficient chakra) preserves stored power words.
+	assert_true(player.resolve_weave_result(_single(might.recipe)).is_match())
+	player.chakra_bar.spend(player.chakra_bar.current)
+	assert_false(player.cast_jutsu_slot(0))
+	assert_eq(player.chakra_word.power_words(), [might], "Failed cast does not consume power words")
+
+	# Nature change clears enhancement and power words.
+	player.set_nature(tide)
+	assert_false(player.chakra_word.is_active())
+	assert_eq(player.chakra_word.power_word_count(), 0)
+
+	# Death clears enhancement and power words.
+	var water_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(tide, player.chakra_word_library)[0]
+	assert_true(player.resolve_weave_result(_single(water_word.recipe)).is_match())
+	assert_true(player.resolve_weave_result(_single(reach.recipe)).is_match())
+	player.take_hit(Hit.make(999.0))
+	assert_eq(player.state, PlayerController.State.DEAD)
+	assert_false(player.chakra_word.is_active())
+	assert_eq(player.chakra_word.power_word_count(), 0)
 
 
-func test_wind_chakra_word_triggers_rapid_gust_and_stacks_bleed() -> void:
-	var world: Node3D = add_child_autofree(Node3D.new())
-	var caster := FakeCaster.new()
-	world.add_child(caster)
-	var target := FakeEnemy.new()
-	target.add_to_group(&"enemies")
-	world.add_child(target)
-	target.global_position = Vector3(1.5, 0.0, 0.0)
-
+func test_old_chakra_word_effects_are_retired() -> void:
 	var state := ChakraWordState.new()
-	var w: ChakraWordDef = ChakraWordMatcher.words_for_nature(gale, library)[0]
-	assert_true(state.activate(w, gale, false))
+	var fire_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, library)[0]
+	state.activate(fire_word, ember)
+	var res: Dictionary = ChakraWordEffects.on_attack_hit(state, 10.0, null, Vector3.ZERO, Vector3.RIGHT, null, null)
+	assert_false(res["triggered"], "Old v0.4 ChakraWordEffects no longer apply")
 
-	ChakraWordEffects.on_attack_hit(state, 10.0, target, target.global_position, Vector3.RIGHT, caster, world)
-	assert_eq(target.statuses.stacks(StatusSet.BLEEDING), 1)
-	# Advance physics frames so the spawned WindGustVFX delivers its rapid stacking ticks.
-	await wait_physics_frames(35)
-	assert_gt(target.statuses.stacks(StatusSet.BLEEDING), 1, "Rapid wind gust stacks bleed")
-	assert_gt(target.hits.size(), 1)
+
+func test_combat_hud_displays_enhancement_timer_and_two_power_words() -> void:
+	var hud: CombatHUD = HUD_SCENE.instantiate() as CombatHUD
+	add_child_autofree(hud)
+	var fire_word: ChakraWordDef = ChakraWordMatcher.words_for_nature(ember, library)[0]
+	hud.on_nature_changed(ember)
+	hud.on_available_chakra_words_changed(ChakraWordMatcher.words_for_nature(ember, library))
+
+	assert_true(hud.enhancement_slot_text().contains("—"))
+	assert_eq(hud.power_word_slot_names().size(), 0)
+
+	hud.on_chakra_word_changed(fire_word, false, 24.5, 30.0)
+	hud.on_power_words_changed([might, reach])
+	assert_true(hud.enhancement_slot_text().contains("COMBUSTION"))
+	assert_true(hud.enhancement_slot_text().contains("24.5s"))
+	assert_eq(hud.power_word_slot_names(), ["Might", "Reach"])
+
+	hud.on_power_words_changed([])
+	assert_eq(hud.power_word_slot_names().size(), 0)

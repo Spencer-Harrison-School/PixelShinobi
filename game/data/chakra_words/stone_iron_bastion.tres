@@ -5,16 +5,10 @@
 [resource]
 script = ExtResource("1_word")
 id = &"stone_iron_bastion"
-display_name = "Iron Bastion"
+display_name = "Stone Enhancement"
 ink_title = "土遁・磐"
-description = "Hardens your stance with damage reduction and poise while adding crushing knockback to every hit."
+description = "Earth enhancement stub (30 s). Not yet active in v0.5."
+word_kind = 0
 nature_element = 4
-buff_kind = 3
 recipe = Array[int]([2, 3, 2])
-twin_recipe = Array[int]([0, 1])
-duration = 9.0
-empowered_duration = 13.0
-empowered_multiplier = 1.6
-damage_reduction = 0.35
-poise_armor = true
-knockback_bonus = 7.0
+duration = 30.0

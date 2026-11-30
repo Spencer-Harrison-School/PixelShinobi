@@ -1,13 +1,13 @@
 class_name ChakraWordMatcher
 extends RefCounted
-## Pure logic: resolves a finished WeaveResult against the chakra words available to the
-## player's active chakra nature. No nodes, no scene tree.
+## Pure logic: resolves a finished WeaveResult against the words available to the
+## player's active chakra nature (its enhancement word + generic power words).
+## No nodes, no scene tree.
 ##
-## Rules:
+## Rules (v0.5 / T-084):
 ## - Empty weave -> Outcome.NONE (no fizzle, no cost).
-## - Single weave (RT) -> matches an available word whose `recipe` equals `weave.right` (empowered = false).
-## - Twin weave (LT + RT) -> matches an available word with a `twin_recipe` whose `recipe` equals
-##   `weave.right` and `twin_recipe` equals `weave.left` (empowered = true).
+## - Single weave (RT) -> matches an available word whose `recipe` equals `weave.right`.
+## - Twin weave is retired; non-single weaves never match.
 ## - Anything else -> Outcome.FIZZLE.
 
 enum Outcome { NONE, MATCH, FIZZLE }
@@ -31,36 +31,40 @@ class Result:
 		return outcome == Outcome.FIZZLE
 
 
+## Returns available words for `nature`: matching enhancement words first,
+## followed by generic power words (Element.Kind.NONE) and any nature-specific power words.
 static func words_for_nature(nature: Nature, library: Array[ChakraWordDef]) -> Array[ChakraWordDef]:
-	var out: Array[ChakraWordDef] = []
-	if nature == null:
-		return out
+	var enhancements: Array[ChakraWordDef] = []
+	var powers: Array[ChakraWordDef] = []
 	for w: ChakraWordDef in library:
-		if w != null and w.is_valid() and w.matches_nature(nature):
-			out.append(w)
+		if w == null or not w.is_valid():
+			continue
+		if not w.matches_nature(nature):
+			continue
+		if w.is_enhancement():
+			enhancements.append(w)
+		else:
+			powers.append(w)
+	var out: Array[ChakraWordDef] = []
+	out.append_array(enhancements)
+	out.append_array(powers)
 	return out
 
 
 static func match_weave(weave: WeaveResult, available: Array[ChakraWordDef]) -> Result:
 	if weave == null or weave.is_empty():
 		return Result.new(Outcome.NONE)
-	var twin: bool = weave.mode == WeaveResult.Mode.TWIN
+	if weave.mode != WeaveResult.Mode.SINGLE:
+		return Result.new(Outcome.FIZZLE)
 	for w: ChakraWordDef in available:
 		if w == null or not w.is_valid():
 			continue
-		if w.recipe != weave.right:
-			continue
-		if twin:
-			if not w.has_twin_recipe() or w.twin_recipe != weave.left:
-				continue
-			return Result.new(Outcome.MATCH, w, true)
-		return Result.new(Outcome.MATCH, w, false)
+		if w.recipe == weave.right:
+			return Result.new(Outcome.MATCH, w, false)
 	return Result.new(Outcome.FIZZLE)
 
 
-static func recipe_key(w: ChakraWordDef, twin: bool = false) -> String:
+static func recipe_key(w: ChakraWordDef, _twin: bool = false) -> String:
 	if w == null:
 		return ""
-	if twin:
-		return "%s|%s" % [Sign.sequence_to_string(w.recipe), Sign.sequence_to_string(w.twin_recipe)]
-	return "%s|" % Sign.sequence_to_string(w.recipe)
+	return Sign.sequence_to_string(w.recipe)

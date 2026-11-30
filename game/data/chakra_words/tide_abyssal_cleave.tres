@@ -5,17 +5,10 @@
 [resource]
 script = ExtResource("1_word")
 id = &"tide_abyssal_cleave"
-display_name = "Abyssal Cleave"
-ink_title = "水遁・斬"
-description = "Attacks unleash a morphing water mass that extends into a surging cylinder cleave and heals you for damage dealt."
+display_name = "Chakra Flow"
+ink_title = "水遁・流"
+description = "Water enhancement (30 s). Hits apply Saturated and build toward Chakra Flow bursts."
+word_kind = 0
 nature_element = 2
-buff_kind = 1
 recipe = Array[int]([3, 2, 1])
-twin_recipe = Array[int]([1, 0])
-duration = 8.0
-empowered_duration = 12.0
-empowered_multiplier = 1.6
-cleave_length = 3.8
-cleave_radius = 1.35
-cleave_damage_ratio = 0.8
-heal_per_damage = 0.35
+duration = 30.0
