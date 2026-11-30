@@ -66,12 +66,14 @@ static func make_hit(p: VerbProfile, base_damage: float, direction: Vector3,
 		extra_knockback: float = 0.0) -> Dictionary:
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	var push := flat.normalized() * (p.knockback + extra_knockback) if flat.length_squared() > 0.0 else Vector3.ZERO
-	return Hit.make(base_damage * p.damage_multiplier, push, p.statuses(), source, p.element, position)
+	var hit_class: Hit.HitClass = Hit.HitClass.JUTSU if p.is_jutsu else Hit.HitClass.DIRECT
+	return Hit.make(base_damage * p.damage_multiplier, push, p.statuses(), source, p.element, position, hit_class)
 
 
 ## The hit an on-hit effect passes to a secondary target.
 ## SPREAD passes the burn only (no direct damage); CHAIN passes the full hit, minus knockback.
 ## SOAK has no secondary targets (it soaks the primary through statuses()).
+## Secondary hits are after-effects: they never add stacks or trigger enhancements.
 static func make_secondary_hit(p: VerbProfile, base_damage: float, source: Node = null,
 		position: Vector3 = Vector3.ZERO) -> Dictionary:
 	match p.on_hit:
@@ -79,10 +81,10 @@ static func make_secondary_hit(p: VerbProfile, base_damage: float, source: Node 
 			var burn: Array[Dictionary] = []
 			if p.burn_dps > 0.0 and p.burn_duration > 0.0:
 				burn.append(StatusSet.burning(p.burn_duration, p.burn_dps))
-			return Hit.make(0.0, Vector3.ZERO, burn, source, p.element, position)
+			return Hit.make(0.0, Vector3.ZERO, burn, source, p.element, position, Hit.HitClass.AFTER_EFFECT)
 		Nature.OnHit.CHAIN:
 			return Hit.make(base_damage * p.damage_multiplier, Vector3.ZERO, p.statuses(), source,
-					p.element, position)
+					p.element, position, Hit.HitClass.AFTER_EFFECT)
 	return {}
 
 

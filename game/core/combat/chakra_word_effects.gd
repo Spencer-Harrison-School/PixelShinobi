@@ -56,7 +56,7 @@ static func _apply_fire_aoe(word: ChakraWordDef, nature: Nature, scale: float, e
 		var statuses: Array[Dictionary] = []
 		if burn_dps > 0.0 and word.aoe_burn_duration > 0.0:
 			statuses.append(StatusSet.burning(word.aoe_burn_duration, burn_dps))
-		var h: Dictionary = Hit.make(dmg, push_dir * 3.5, statuses, caster, nature.element, enemy.global_position)
+		var h: Dictionary = Hit.make(dmg, push_dir * 3.5, statuses, caster, nature.element, enemy.global_position, Hit.HitClass.AFTER_EFFECT)
 		enemy.call("take_hit", h)
 		hits += 1
 	if world_parent != null:
@@ -83,7 +83,7 @@ static func _apply_water_cleave(word: ChakraWordDef, nature: Nature, scale: floa
 		if lateral.length() > radius:
 			continue
 		var statuses: Array[Dictionary] = [StatusSet.soaked(3.5)]
-		var h: Dictionary = Hit.make(cleave_damage, dir * 4.0, statuses, caster, nature.element, enemy.global_position)
+		var h: Dictionary = Hit.make(cleave_damage, dir * 4.0, statuses, caster, nature.element, enemy.global_position, Hit.HitClass.AFTER_EFFECT)
 		enemy.call("take_hit", h)
 		total_dealt += cleave_damage
 		hits += 1
@@ -125,7 +125,7 @@ static func _apply_lightning_arc(word: ChakraWordDef, nature: Nature, scale: flo
 		visited[best.get_instance_id()] = true
 		var to_pos: Vector3 = best.global_position + Vector3.UP * 0.9
 		var statuses: Array[Dictionary] = [StatusSet.stunned(0.28 if empowered else 0.18)]
-		var h: Dictionary = Hit.make(arc_damage, Vector3.ZERO, statuses, caster, nature.element, to_pos)
+		var h: Dictionary = Hit.make(arc_damage, Vector3.ZERO, statuses, caster, nature.element, to_pos, Hit.HitClass.AFTER_EFFECT)
 		best.call("take_hit", h)
 		if world_parent != null:
 			_spawn_lightning_arc_vfx(world_parent, from_pos, to_pos, nature.effect_color)
@@ -140,7 +140,7 @@ static func _apply_earth_knockback(word: ChakraWordDef, nature: Nature, scale: f
 	var bonus_kb: float = word.knockback_bonus * scale
 	var hits: int = 0
 	if primary_target != null and primary_target.has_method("take_hit"):
-		var h: Dictionary = Hit.make(0.0, dir * bonus_kb, [], caster, nature.element, hit_pos)
+		var h: Dictionary = Hit.make(0.0, dir * bonus_kb, [], caster, nature.element, hit_pos, Hit.HitClass.AFTER_EFFECT)
 		primary_target.call("take_hit", h)
 		hits = 1
 	if world_parent != null:
@@ -177,7 +177,7 @@ static func _deliver_gust_tick(center: Vector3, radius: float, damage: float, bl
 		if offset.length() > radius:
 			continue
 		var bleed: Dictionary = StatusSet.bleeding(bleed_duration, bleed_dps, bleed_max_stacks, 1)
-		var h: Dictionary = Hit.make(damage, Vector3.ZERO, [bleed], caster, element, enemy.global_position)
+		var h: Dictionary = Hit.make(damage, Vector3.ZERO, [bleed], caster, element, enemy.global_position, Hit.HitClass.AFTER_EFFECT)
 		enemy.call("take_hit", h)
 		hits += 1
 	return hits

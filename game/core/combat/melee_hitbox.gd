@@ -63,7 +63,8 @@ static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector
 
 
 static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D, aim: Vector3,
-		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF, infusion: InfusionState = null) -> void:
+		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF, infusion: InfusionState = null,
+		attack_id: int = 0) -> void:
 	if move == null or target == null or not target.has_method("take_hit"):
 		return
 	var flat_dir: Vector3 = Vector3(aim.x, 0.0, aim.z)
@@ -75,7 +76,8 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 	var statuses: Array[Dictionary] = []
 	var push: Vector3 = dir * move.knockback if move.reaction < 0 else Vector3.ZERO
 	var at: Vector3 = contact_position if contact_position.is_finite() else target.global_position + Vector3.UP * 0.9
-	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, at)
+	var hit: Dictionary = Hit.make(move.damage, push, statuses, source, Element.Kind.NONE, at,
+		Hit.HitClass.DIRECT, attack_id)
 	hit[Hit.DIRECTION] = dir
 	hit[Hit.STRENGTH] = 1.0 if move.input == TaijutsuStyle.ComboInput.HEAVY else 0.0
 	hit[Hit.CONTACT_FAMILY] = move.contact_family
@@ -84,7 +86,8 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 		hit[Hit.TRANSLATION] = move.hit_translation
 	if infusion != null and infusion.is_active():
 		var verbs: VerbProfile = NatureVerbs.for_infusion(infusion.nature, infusion.definition.effect_strength)
-		var metadata: Dictionary = {Hit.DIRECTION: dir, Hit.STRENGTH: hit[Hit.STRENGTH], Hit.CONTACT_FAMILY: move.contact_family, Hit.POSITION: at}
+		var metadata: Dictionary = {Hit.DIRECTION: dir, Hit.STRENGTH: hit[Hit.STRENGTH], Hit.CONTACT_FAMILY: move.contact_family, Hit.POSITION: at,
+			Hit.HIT_CLASS: Hit.HitClass.DIRECT, Hit.ATTACK_ID: attack_id}
 		if hit.has(Hit.REACTION):
 			metadata[Hit.REACTION] = move.reaction
 			metadata[Hit.TRANSLATION] = move.hit_translation

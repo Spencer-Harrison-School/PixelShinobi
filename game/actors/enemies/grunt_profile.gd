@@ -29,3 +29,5 @@ extends Resource
 @export var attack_color: Color = Color("f28b60")
 @export var burn_color: Color = Color("da663a")
 @export var soaked_color: Color = Color("629ec0")
+## T-081: height of the debug enhancement-stack pips above the enemy origin.
+@export var pip_height: float = 2.0

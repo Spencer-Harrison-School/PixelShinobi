@@ -109,7 +109,8 @@ func try_contact(body: Node3D) -> bool:
 		return false
 	_cooldowns[id] = contact_interval
 	var push := push_direction(global_position, normal, body.global_position)
-	NatureVerbs.deliver(verbs, stats.damage, body, push, cast.caster)
+	NatureVerbs.deliver(verbs, stats.damage, body, push, cast.caster, 0.0, [], 1.0,
+		{Hit.ATTACK_ID: cast.attack_id if cast != null else 0})
 	if cast != null and cast.chakra_word != null:
 		var word_state := ChakraWordState.new()
 		word_state.activate(cast.chakra_word, cast.nature, cast.chakra_word_empowered)

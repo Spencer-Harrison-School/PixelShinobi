@@ -1,8 +1,9 @@
 class_name Grunt
 extends CharacterBody3D
-## Takes hits in the shared Hit format (core/combat/hit.gd) and tracks statuses with a
-## StatusSet (burning, soaked, slowed, stunned), so jutsu, taijutsu and ground patches all
-## reach it through take_hit(). Authored reactions suspend attacks until recovery.
+## Takes hits in the shared Hit format (core/combat/hit.gd) and resolves them in the order of
+## docs/tech/combat-model.md §2: damage, enhancement stacks, hit reaction and knockback, then
+## crowd control (EnemyControl) and statuses (StatusSet), and reports the result to the hit's
+## source. Authored reactions suspend attacks until recovery; crowd control holds hit-stun.
 
 signal died(position: Vector3)
 signal health_changed(current: float, maximum: float)
@@ -17,6 +18,8 @@ const REACTION_STATES: Array[State] = [
 
 @export var definition: EnemyDef
 @export var profile: GruntProfile = preload("res://data/enemies/grunt_profile.tres")
+@export var crowd_control: CrowdControlProfile = preload("res://data/combat/crowd_control.tres")
+@export var stack_profile: EnhancementStackProfile = preload("res://data/combat/enhancement_stacks.tres")
 @export var target: Node3D
 
 var ai_enabled: bool = true
@@ -27,6 +30,9 @@ var _direction: Vector3 = Vector3.ZERO
 var _impulse: Vector3 = Vector3.ZERO
 var _attack_hit: bool = false
 var statuses := StatusSet.new()
+var control := EnemyControl.new()
+var stacks := EnhancementStacks.new()
+var _pips: StackPips
 var _material: StylizedMaterial
 var time_scale_channel := TimeScaleChannel.new()
 var _reaction: int = -1
@@ -48,6 +54,14 @@ func _ready() -> void:
 	health = maxf(0.0, definition.max_health)
 	statuses.status_added.connect(func(id: StringName) -> void: status_changed.emit(id, true))
 	statuses.status_expired.connect(func(id: StringName) -> void: status_changed.emit(id, false))
+	control.profile = crowd_control if crowd_control != null else CrowdControlProfile.new()
+	control.tier = definition.reaction_resistance
+	control.changed.connect(_on_control_changed)
+	stacks.profile = stack_profile if stack_profile != null else EnhancementStackProfile.new()
+	stacks.gained.connect(func(_id: StringName, _count: int) -> void: _update_pips())
+	stacks.paid_off.connect(func(_id: StringName) -> void: _update_pips())
+	stacks.decayed.connect(func(_id: StringName) -> void: _update_pips())
+	_pips = StackPips.attach(self, profile.pip_height, stacks.profile.max_stacks)
 	var body_shape: CapsuleShape3D = $CollisionShape3D.shape.duplicate() as CapsuleShape3D
 	body_shape.radius = profile.body_radius
 	$CollisionShape3D.shape = body_shape
@@ -117,10 +131,12 @@ func _step_ai(delta: float, rate: float) -> void:
 				state = State.RECOVER
 				_remaining = maxf(0.0, definition.attack_recovery)
 		State.RECOVER, State.HIT_STUN:
-			if _reaction < 0 and _remaining <= 0.0:
+			if _reaction < 0 and _remaining <= 0.0 and control.can_act():
 				state = State.APPROACH
 	if _reaction >= 0:
 		_step_reaction(delta)
+	if not control.takes_knockback():
+		_impulse = Vector3.ZERO
 	_impulse = _impulse.move_toward(Vector3.ZERO, profile.knockback_drag * delta)
 	velocity.x = desired.x + _impulse.x
 	velocity.z = desired.z + _impulse.z
@@ -133,46 +149,79 @@ func _step_ai(delta: float, rate: float) -> void:
 	_update_visual()
 
 
+## Resolves a hit in the order of docs/tech/combat-model.md §2 and reports the result to the
+## hit's source (HitResolution.report).
 func take_hit(hit: Dictionary) -> void:
+	# 1. Gate.
 	if state == State.DEAD:
 		return
+	var result: Dictionary = { HitResolution.HIT_CLASS: Hit.class_of(hit), HitResolution.KILLED: false }
+	# 2. Damage. A killing hit still runs the stack step and is still reported.
 	var damage: float = Hit.damage_of(hit)
 	if is_finite(damage) and damage > 0.0:
 		_damage(damage, hit.get(Hit.SOURCE) as Node)
+	# 3. Enhancement stacks (enhancement hits only). Step 4 is the attacker's, on report.
+	result.merge(stacks.register_hit(hit), true)
+	result[HitResolution.STACK_ID] = stacks.stack_id
 	if state == State.DEAD:
+		result[HitResolution.KILLED] = true
+		stacks.clear()
+		_finish_hit(hit, result)
 		return
+	# 6. Hit reaction and knockback, if the control state allows.
 	var knockback: Vector3 = Hit.knockback_of(hit)
 	if not knockback.is_finite():
 		knockback = Vector3.ZERO
-	var resisted_stun: bool = false
-	if definition.reaction_resistance == EnemyDef.ReactionResistance.WEAK:
-		statuses.apply_hit(hit)
-	else:
-		for status: Dictionary in Hit.statuses_of(hit):
-			if status.get(StatusSet.ID) == StatusSet.STUNNED:
-				resisted_stun = true
-			else:
-				statuses.apply(status)
 	var incoming: int = int(hit.get(Hit.REACTION, -1))
-	if incoming >= 0 and incoming < REACTION_STATES.size():
+	var has_reaction: bool = incoming >= 0 and incoming < REACTION_STATES.size()
+	if has_reaction:
 		_start_reaction(hit, incoming)
-		_update_visual()
+	# 7. Crowd control and statuses.
+	var resisted_control: bool = HitResolution.apply_statuses(hit, statuses, control)
+	if not control.reaction_travels():
+		_impulse = Vector3.ZERO
+		_reaction_travel = Vector3.ZERO
+	if has_reaction:
+		if resisted_control:
+			_shake_remaining = profile.resisted_shake_time
+		_hold_for_control()
+		_finish_hit(hit, result)
 		return
 	if definition.reaction_resistance != EnemyDef.ReactionResistance.WEAK:
-		if damage > 0.0 or not knockback.is_zero_approx() or resisted_stun:
+		if damage > 0.0 or not knockback.is_zero_approx() or resisted_control:
 			_shake_remaining = profile.resisted_shake_time
-		_update_visual()
+		_hold_for_control()
+		_finish_hit(hit, result)
 		return
-	_impulse += knockback * (1.0 - definition.knockback_resistance)
-	_impulse.y = 0.0
+	if control.takes_knockback():
+		_impulse += knockback * (1.0 - definition.knockback_resistance)
+		_impulse.y = 0.0
 	var hold: float = profile.hit_stun_time if damage > 0.0 or not knockback.is_zero_approx() else 0.0
-	if statuses.is_stunned():
-		hold = maxf(hold, statuses.remaining(StatusSet.STUNNED))
+	if not control.can_act():
+		hold = maxf(hold, control.remaining())
 	if hold > 0.0 and _reaction < 0:
 		var hit_remaining: float = _remaining if state == State.HIT_STUN else 0.0
 		state = State.HIT_STUN
 		_remaining = maxf(hit_remaining, hold)
-	_update_visual()
+	_finish_hit(hit, result)
+
+
+## Crowd control without a reaction holds the enemy in hit-stun (cancelling a wind-up).
+func _hold_for_control() -> void:
+	if _reaction >= 0 or control.can_act():
+		return
+	var hit_remaining: float = _remaining if state == State.HIT_STUN else 0.0
+	state = State.HIT_STUN
+	_remaining = maxf(hit_remaining, control.remaining())
+
+
+## 8. Stuck items would return here (T-082). Then report to the attacker.
+func _finish_hit(hit: Dictionary, result: Dictionary) -> void:
+	result[HitResolution.CONTROL] = control.control_state()
+	if state != State.DEAD:
+		_update_visual()
+	_update_pips()
+	HitResolution.report(self, hit, result)
 
 
 func _start_reaction(hit: Dictionary, incoming: int) -> bool:
@@ -217,6 +266,10 @@ func _start_reaction(hit: Dictionary, incoming: int) -> bool:
 	if not _impulse.is_finite():
 		_impulse = Vector3.ZERO
 	_impulse.y = 0.0
+	# Inside a trap the reaction plays in place (combat-model §1).
+	if not control.reaction_travels():
+		_reaction_travel = Vector3.ZERO
+		_impulse = Vector3.ZERO
 	return true
 
 
@@ -233,12 +286,29 @@ func _step_reaction(delta: float) -> void:
 			_reaction_travel = _reaction_travel.slide(collision.get_normal())
 	if after >= 1.0:
 		_reaction = -1
-		_remaining = statuses.remaining(StatusSet.STUNNED) if definition.reaction_resistance == EnemyDef.ReactionResistance.WEAK else 0.0
-		state = State.HIT_STUN if _remaining > 0.0 else State.RECOVER
+		_remaining = control.remaining()
+		state = State.HIT_STUN if not control.can_act() else State.RECOVER
 
 
+## Burning, soaked, slowed and bleeding come from the StatusSet; stunned and trapped from
+## EnemyControl.
 func has_status(status: StringName) -> bool:
+	match status:
+		StatusSet.STUNNED:
+			return control.is_stunned()
+		StatusSet.TRAPPED:
+			return control.is_trapped()
 	return statuses.has(status)
+
+
+func _on_control_changed(new_state: EnemyControl.ControlState) -> void:
+	status_changed.emit(StatusSet.STUNNED, new_state == EnemyControl.ControlState.STUNNED)
+	status_changed.emit(StatusSet.TRAPPED, new_state == EnemyControl.ControlState.TRAPPED)
+
+
+func _update_pips() -> void:
+	if _pips != null and is_instance_valid(_pips):
+		_pips.show_stacks(stacks.count, stacks.color)
 
 
 func _damage(amount: float, source: Node = null) -> void:
@@ -256,6 +326,8 @@ func _damage(amount: float, source: Node = null) -> void:
 
 
 func _update_statuses(delta: float) -> void:
+	control.tick(delta)
+	stacks.tick(delta)
 	var dot: float = statuses.tick(delta)
 	if dot > 0.0:
 		_damage(dot)

@@ -137,4 +137,4 @@ func tick_hit(body: Node3D = null) -> Dictionary:
 		at = body.global_position
 	elif is_inside_tree():
 		at = global_position
-	return Hit.make(dps * tick_interval, Vector3.ZERO, statuses, source, element, at)
+	return Hit.make(dps * tick_interval, Vector3.ZERO, statuses, source, element, at, Hit.HitClass.AFTER_EFFECT)
