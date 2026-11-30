@@ -44,6 +44,10 @@ signal died
 @export var dash_duration: float = 0.16
 @export var dash_cooldown: float = 0.5
 @export var dash_invulnerability_window: float = 0.12
+## T-078: a dash that ends with no stick input skids on to a stop (the `dash_land` clip). Speed
+## falls linearly to zero over the duration. Any stick input, attack, weave or dash ends it.
+@export var dash_slide_distance: float = 0.9
+@export var dash_slide_duration: float = 0.24
 
 @export_group("Combat")
 ## Torus melee slash effect. Off until a better slash design lands (T-038).
@@ -101,6 +105,7 @@ var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
+var _slide_remaining: float = 0.0
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
@@ -233,6 +238,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
 			desired = heading * move_speed * speed_mult
+			desired += _slide_velocity(delta)
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
@@ -275,6 +281,14 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_set_state(State.MOVE)
+		if animator != null:
+			animator.play_dash_exit(not heading.is_zero_approx())
+		_slide_remaining = dash_slide_duration if heading.is_zero_approx() else 0.0
+		if _slide_remaining > 0.0:
+			# Carry straight into the skid so it doesn't stall for a frame at zero.
+			var carry: Vector3 = _dash_direction * 2.0 * dash_slide_distance / dash_slide_duration
+			velocity.x = carry.x
+			velocity.z = carry.z
 		dash_finished.emit()
 
 	var display_facing: Vector3 = _visual_facing()
@@ -721,6 +735,8 @@ func _set_state(new_state: State) -> void:
 		return
 	var prev: State = state
 	state = new_state
+	if new_state != State.MOVE:
+		_slide_remaining = 0.0
 	_sync_weave_lock()
 	state_changed.emit(new_state, prev)
 
@@ -954,3 +970,20 @@ func _update_buff_aura_vfx(delta: float) -> void:
 func _sync_weave_lock() -> void:
 	if weave_input != null:
 		weave_input.set_input_locked(state in [State.DASH, State.HIT_STUN, State.DEAD])
+
+
+## T-078: the skid after a standing dash. Stick input ends it at once (control never waits).
+func _slide_velocity(delta: float) -> Vector3:
+	if _slide_remaining <= 0.0 or dash_slide_duration <= 0.0:
+		return Vector3.ZERO
+	if not heading.is_zero_approx():
+		_slide_remaining = 0.0
+		return Vector3.ZERO
+	var peak: float = 2.0 * dash_slide_distance / dash_slide_duration
+	var speed: float = peak * _slide_remaining / dash_slide_duration
+	_slide_remaining = maxf(0.0, _slide_remaining - delta)
+	return _dash_direction * speed
+
+
+func is_sliding() -> bool:
+	return _slide_remaining > 0.0

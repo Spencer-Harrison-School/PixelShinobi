@@ -13,6 +13,11 @@ signal animation_changed(clip_name: StringName)
 @export var run_cycle_speed: float = 6.0
 @export var run_rate_range: Vector2 = Vector2(0.55, 1.3)
 @export var weave_sign_blend: float = 0.045
+## T-078: the dash clip ends on the run's REACH beat (art/characters/ronin_shinobi/dash.py
+## RUN_ENTRY). With the stick held, the run starts at that phase, so the lunge's front foot lands
+## as the run's next touchdown.
+@export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.85
+@export var dash_exit_blend: float = 0.05
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
@@ -74,8 +79,29 @@ func has_clip(clip: StringName) -> bool:
 	return _anim_player != null and _anim_player.has_animation(clip)
 
 func play_locomotion(moving: bool) -> void:
-	if not is_cast_releasing():
-		_play(&"run" if moving else &"idle", locomotion_blend, false)
+	if is_cast_releasing():
+		return
+	# T-078: the landing plays out while standing still; any stick input takes over at once.
+	if not moving and is_landing():
+		return
+	_play(&"run" if moving else &"idle", locomotion_blend, false)
+
+## T-078: the dash is over. Moving: hand straight to the run at its REACH beat (the lunge's front
+## foot becomes the run's next touchdown). Standing: play `dash_land`, which locomotion, attacks,
+## weaves and dashes all interrupt. Never holds the state machine.
+func play_dash_exit(moving: bool) -> void:
+	if moving and has_clip(&"run"):
+		_play(&"run", dash_exit_blend, true)
+		_anim_player.seek(_anim_player.get_animation(&"run").length * dash_run_entry_phase, true)
+		return
+	if has_clip(&"dash_land"):
+		_play(&"dash_land", dash_exit_blend, true)
+	else:
+		_play(&"idle", locomotion_blend, false)
+
+func is_landing() -> bool:
+	return _current_clip == &"dash_land" and not _combat and _anim_player != null \
+		and _anim_player.is_playing() and _anim_player.current_animation == &"dash_land"
 
 ## Match the run cycle to the actual ground speed. No effect on any other clip.
 func set_locomotion_speed(speed: float) -> void:

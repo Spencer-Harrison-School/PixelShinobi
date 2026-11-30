@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-078**). Agents update the status in
+to make a new one, using the next unused number (next: **T-079**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -23,6 +23,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
+| T-078 | [Dash rework: powerful lunge, purple smoke puff and ghost trail](todo/T-078-dash-lunge-smoke-ghost-trail.md) | claude | T-059, T-060 |
 
 ## In Progress
 

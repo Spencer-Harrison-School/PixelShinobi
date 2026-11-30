@@ -157,8 +157,9 @@ def render_strip(rig, frames, path):
     print(f"T-059: wrote {path} (frames {frames})")
 
 
-main()
-if "--render" in sys.argv:
+if __name__ == "__main__":
+    main()
+if __name__ == "__main__" and "--render" in sys.argv:
     target = sys.argv[sys.argv.index("--render") + 1]
     rig_obj = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     # The sheet's eight beats: GATHER, DRIVE, STRETCH, FLIGHT for each foot.

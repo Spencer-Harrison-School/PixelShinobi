@@ -48,6 +48,7 @@ import fabric as ronin_fabric  # noqa: E402
 import locomotion as ronin_locomotion  # noqa: E402
 import rig as ronin_rig  # noqa: E402
 import weave_signs as ronin_weave_signs  # noqa: E402
+import dash as ronin_dash  # noqa: E402
 
 
 # Old Shinobi arm rest bone directions (from art/characters/shinobi/rig_and_animate.py lines 96-105).
@@ -224,7 +225,7 @@ def finger_preset_for_clip(clip_name, t):
         return FINGER_PRESETS["cast"] if t > 0.25 else FINGER_PRESETS["seal"]
     if clip_name.startswith(("light_", "mocap_")) or clip_name == "charged_heavy":
         return FINGER_PRESETS["fist"]
-    if clip_name == "run":
+    if clip_name in ("run", "dash", "dash_land"):
         return FINGER_PRESETS["trail"]
     return FINGER_PRESETS["relaxed"]
 
@@ -274,7 +275,9 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         ("idle", 2.0, True, rig_and_animate.idle, False),
         # T-059: the ninja run, IK-planted on the Ronin's own legs (locomotion.py).
         ("run", ronin_locomotion.CYCLE, True, ronin_locomotion.make_ninja_run(ronin_rig), False),
-        ("dash", 0.3, False, rig_and_animate.dash, False),
+        # T-078: Ronin-native burst + lunge (stretched to dash_duration in game) and its landing.
+        ("dash", ronin_dash.DASH_CLIP, False, ronin_dash.make_dash(ronin_rig), False),
+        ("dash_land", ronin_dash.LAND_CLIP, False, ronin_dash.make_dash_land(ronin_rig), False),
         ("light_1", 0.75, False, rig_and_animate.mawashi_geri("R", chain_entry=False), False),
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
         ("light_3", 1.15, False, rig_and_animate.ushiro_mawashi_geri, False),

@@ -1,0 +1,183 @@
+# T-078: Dash rework: powerful lunge, purple smoke puff and ghost trail
+
+- **Owner:** claude
+- **Status:** in-progress
+- **Branch:** `claude/T-078-dash-lunge-smoke-trail`
+- **Depends on:** T-059 (ninja run), T-060 (dash cancels)
+
+## Goal
+
+Rebuild the dash so it matches the T-059 ninja run. It should start with a burst of purple
+smoke, become a strong forward lunge pose, and end with a landing that leads back into the run.
+A ghost-trail post effect leaves afterimages of the model behind it during the dash.
+
+## Where things are today
+
+- **Clip:** `dash` is still the old Shinobi `rig_and_animate.dash(t)`
+  (`art/characters/shinobi/rig_and_animate.py:1204`). It is a single `sin(pi*t)` bump with no
+  lunge or landing. `export_game_glb.py` bakes it onto the Ronin rig at 0.3 s. It was never
+  rebuilt for the Ronin, while the run was (`art/characters/ronin_shinobi/locomotion.py`).
+- **Playback:** `PlayerAnimator.play_dash(duration)` squeezes the whole clip into
+  `dash_duration` (0.16 s) through `speed_scale`. A landing tail would get squeezed the same
+  way, so it needs its own handling (see below).
+- **Movement:** `PlayerController` State.DASH moves 4.0 m over 0.16 s, with a 0.12 s i-frame
+  window and a 0.5 s cooldown. Dash cancels anything (T-060). **None of this changes:** the
+  rework is visual only, and control never waits on the animation.
+
+## The animation
+
+Author the clip for the Ronin's rig and proportions, next to the run in
+`art/characters/ronin_shinobi/` (a new `dash.py` module, or a section of `locomotion.py`). Don't
+tune it on the old Shinobi.
+
+Phases:
+
+1. **Burst (frame 0):** a hard push-off from the back foot. No wind-up, because the dash must
+   read on its first frame. The smoke puff covers this frame.
+2. **Lunge (most of `dash_duration`):** a long, low, held power pose. Front knee driving, back
+   leg fully extended, torso pitched hard forward, arms swept back as in the run (the same
+   silhouette family). It should read as one strong pose at game zoom, not a motion.
+3. **Land (after `dash_finished`):** the front foot plants, the hips drop and absorb, then the
+   body rises into the run's contact pose (or idle if there is no stick input). Cloth and scarf
+   overshoot on the plant.
+
+Split it into two clips so the timing stays honest:
+
+- `dash`: burst + lunge. It is still stretched to `dash_duration` the way it is now.
+- `dash_land`: a short (about 0.15–0.2 s) tail at its natural rate. It plays when the dash
+  ends and is **fully interruptible**: moving blends it straight into `run`, and attacks,
+  weaves and dashes cancel it. It never extends State.DASH and never delays input.
+
+Add `dash_land` to `AnimationCatalog` and to the Shader Lab review-mode clip list.
+
+## The purple smoke puff
+
+Use the human's smoke shader (pasted in the T-078 conversation, kept below) as a new
+`game/render/vfx/dash_smoke.gdshader`. Spawn a short `GPUParticles3D` burst at the dash
+origin on `dash_started`:
+
+- **Colour:** violet, matching the Spark nature's violet (T-058) and the shinobi palette. A
+  gradient texture goes from bright violet at birth to deep purple-black as it fades.
+- **Dissolve:** the shader drives `ALPHA_SCISSOR_THRESHOLD` from particle `COLOR.a`, so the
+  particle colour ramp's alpha *is* the dissolve over lifetime. Use that, not fading
+  translucency, because a hard-edged dissolve suits the pixel look.
+- **Textures:** a tiling Voronoi noise and an alpha-curve texture, both made in Godot
+  (`NoiseTexture2D` cellular, `CurveTexture`). No imported binaries.
+- **Shape:** a fast outward puff that hugs the ground, mostly behind the dash direction, and
+  lasts about 0.35–0.5 s. Optionally add a smaller puff at the landing spot.
+- Shader fixes when porting: name things consistently (`Fresnel`, `Gradient`, `Emission`), and
+  remove the unused `Fernal_Power` or implement it.
+- All tuning (colour, count, lifetime, size, emission) goes in a `DashVfxProfile` resource
+  (`.tres`), not in constants.
+
+```glsl
+shader_type spatial;
+render_mode depth_prepass_alpha;
+uniform vec4 Color:source_color;
+uniform sampler2D Color_Gradiant:source_color;
+uniform sampler2D Vor_Noise:source_color;
+uniform sampler2D Alpha_Curve:source_color;
+uniform float Fernal_Power;
+uniform float Vor_Scale = 3.0;
+uniform float Vor_Speed = 1.0;
+uniform float Emmision_Power = 1.0;
+uniform float Alpha_Clip:hint_range(0.0, 1.0, 0.02) = 1.0;
+void fragment() {
+	vec2 Move_UV = fract(UV + TIME * Vor_Speed);
+	vec4 Sample_Vor_Noise = texture(Vor_Noise,Move_UV * Vor_Scale);
+	vec4 Gradiant_Color = texture(Color_Gradiant,vec2(COLOR.a,COLOR.a));
+	ALBEDO = Color.rgb * Gradiant_Color.rgb;
+	ALPHA_SCISSOR_THRESHOLD = COLOR.a;
+	ALPHA = texture(Alpha_Curve,vec2(Sample_Vor_Noise.r,0.0)).r * clamp(Color.a,0.01,0.99);
+	EMISSION = Emmision_Power * Color.rgb * Gradiant_Color.rgb;
+}
+void light(){}
+```
+
+## The ghost trail
+
+Use the human's `CompositorEffectGhostTrail` (pasted in the T-078 conversation) as
+`game/render/compositor/ghost_trail_effect.gd`, and write the compute shader it loads. Only
+the GDScript was provided, so the `.glsl` is ours to write. The effect keeps a persistent
+`prev_frame` texture, reprojects it with motion vectors, decays it by `length`, tints it with
+`glow_color` and composites it over the colour buffer.
+
+Points the implementation has to settle:
+
+1. **Write the GLSL** (`ghost_trail.glsl`, compute, 8×8 local size, bindings 0 = colour,
+   1 = prev_frame, 2 = velocity, push constant = 8 floats). It reads the colour, samples
+   `prev_frame` at `uv - velocity`, decays and tints it, writes `max(colour, trail)` (or an
+   additive blend) back to colour, and stores the result in `prev_frame` for the next frame.
+   The pasted GDScript never writes `prev_frame` itself, so the shader must.
+2. **Limit it to the player.** A full-screen trail would also smear enemies, jutsu and the
+   whole room whenever the camera moves. Options, in order of preference:
+   - a **mask**: render the player into a separate layer or stencil (or use a
+     dash-only material flag) and only accumulate masked pixels;
+   - **gate it in time**: turn the effect on for `dash_started` → `dash_finished` + fade, and
+     zero out the camera's own motion so the background doesn't ghost.
+   Pick one, explain the choice in Notes, and make sure enemies never ghost.
+3. **Pixel camera snapping** (rendering spec): the snapped render camera produces whole-pixel
+   jumps in the velocity buffer. Check that this doesn't make the room ghost. Subtract camera
+   motion, or rely on the mask.
+4. **Place it in the low-res world.** Attach the `Compositor` to the `WorldViewport` camera at
+   640×360, so the trail is pixelated the same way the model is. The rendering spec disables
+   motion blur, and this is a deliberate, scoped exception. Record it in Notes and add a
+   one-line `PROPOSED` row to `docs/decisions.md` for the human.
+5. **Defaults:** `glow_color` violet, to match the smoke (not the pasted blue). `gain` and
+   `length` go in the `DashVfxProfile` and are pushed into the effect.
+6. **Fallback:** if `RenderingDevice` is null (the Compatibility renderer or headless tests),
+   the effect does nothing, and tests must still pass headless.
+7. Add a visual settings toggle (F2 panel and Shader Lab) to turn the ghost trail off.
+
+## May touch
+
+- `art/characters/ronin_shinobi/` (new dash module, `export_game_glb.py` clip list, `review/`
+  captures)
+- `art/characters/shinobi/rig_and_animate.py` (only to retire the old `dash`)
+- `game/actors/player/model/shinobi_mage.glb` (re-export only)
+- `game/actors/player/player_animator.gd`, `player_controller.gd` (the dash/land clip handoff
+  and the VFX hooks only; no changes to dash movement, timing or i-frames)
+- `game/core/data/animation_catalog.gd` (add `dash_land`)
+- `game/render/vfx/` (new: smoke shader, puff scene, `DashVfxProfile`)
+- `game/render/compositor/` (new: ghost trail effect + `.glsl`)
+- `game/render/pixel_render_controller.gd` (attach the compositor / mask layer)
+- `game/render/shader_lab_*.gd`, `game/render/shader_lab.tscn` (review clip list, toggle, a
+  dash preview hotkey if missing)
+- `game/rooms/arena_main.tscn` (only if the compositor must be wired there)
+- `game/tests/actors/`, `game/tests/render/`
+- `docs/decisions.md` (the `PROPOSED` row only), `docs/tasks/todo/T-078-*.md`,
+  `docs/tasks/README.md`
+
+## Done when
+
+- [ ] `dash` (burst + lunge) and `dash_land` are built by script for the Ronin rig, with arms
+      swept back as in the run. The lunge reads as a strong held pose at game zoom
+      (side-by-side captures in `review/`).
+- [ ] The landing plants without foot sliding and blends into `run` (with stick input) or
+      `idle` (without). It is fully interruptible by movement, attack, weave and dash. A test
+      shows that `dash_land` never delays the state machine or input.
+- [ ] Dash movement, duration, i-frames, cooldown and T-060 cancels are unchanged (the existing
+      dash tests still pass untouched).
+- [ ] A purple smoke puff spawns at the dash origin on the first frame. It uses the ported
+      shader, dissolves through alpha scissor, and is tuned from a `DashVfxProfile` `.tres`.
+- [ ] A violet ghost trail follows the model during the dash and fades shortly after. Enemies,
+      jutsu and the room never ghost, including while the camera moves and snaps.
+- [ ] The trail renders at internal resolution (pixelated like the model), can be turned off
+      in the visual settings, and does nothing safely without `RenderingDevice`.
+- [ ] Checked against the T-067 combat animation checklist (readability, overlap, no sliding).
+- [ ] Verified in the Shader Lab (review mode at F1 game zoom and close-up) and in the arena
+      with a controller. Headless import and the full GUT suite pass.
+- [ ] The decision-log row for the scoped motion-trail exception is filed as `PROPOSED`.
+- [ ] The human signs off on the feel.
+
+## Open questions for the human
+
+- Should the dash also leave a smoke puff where it **lands**, or only where it starts?
+- Should the ghost trail colour follow the **equipped nature** (as the model colours do), or is
+  it always shinobi purple?
+- If the landing tail and the run blend make the dash feel slower even though control is free,
+  is a shorter or no landing in the arena acceptable, keeping the full landing for the lab?
+
+## Notes
+
+Agent appends here: what was done, open questions, follow-ups.
