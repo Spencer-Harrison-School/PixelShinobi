@@ -56,8 +56,13 @@ uniform bool emissions_enabled = true;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_intensity : hint_range(0.0, 16.0) = 0.0;
 
+group_uniforms TexelSnapping;
+uniform bool texel_snapping_enabled = false;
+uniform float texel_snap_density : hint_range(4.0, 64.0) = 16.0;
+
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
+varying vec3 v_local_pos;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -130,6 +135,7 @@ float quantize_penumbra(float atten) {
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	v_local_pos = VERTEX;
 }
 
 void fragment() {
@@ -137,7 +143,28 @@ void fragment() {
 	if (use_albedo_texture) {
 		col *= texture(albedo_texture, UV).rgb;
 	}
-	float wet_mask = compute_wet_mask(v_world_pos, normalize(v_world_normal));
+	vec3 wpos_used = v_world_pos;
+	if (texel_snapping_enabled && texel_snap_density > 0.5) {
+		float dens = max(texel_snap_density, 1.0);
+		wpos_used = floor(v_world_pos * dens + 0.5) / dens;
+		vec3 cell_center = floor(v_local_pos * dens + 0.5) / dens;
+		vec3 dp = cell_center - v_local_pos;
+		vec3 dpdx = dFdx(v_local_pos);
+		vec3 dpdy = dFdy(v_local_pos);
+		float len_x = dot(dpdx, dpdx);
+		float len_y = dot(dpdy, dpdy);
+		vec3 dndx = dFdx(NORMAL);
+		vec3 dndy = dFdy(NORMAL);
+		if (len_x > 1e-7 && len_y > 1e-7) {
+			float sx = clamp(dot(dp, dpdx) / len_x, -1.5, 1.5);
+			float sy = clamp(dot(dp, dpdy) / len_y, -1.5, 1.5);
+			vec3 dn = dndx * sx + dndy * sy;
+			if (length(dn) < 0.45) {
+				NORMAL = normalize(NORMAL + dn);
+			}
+		}
+	}
+	float wet_mask = compute_wet_mask(wpos_used, normalize(v_world_normal));
 	col *= mix(1.0, 1.0 - wetness_darken, wet_mask);
 
 	ALBEDO = col;
@@ -152,7 +179,8 @@ void light() {
 	float ndotl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	vec3 light_energy = LIGHT_COLOR / PI;
 	float light_luma = max(dot(light_energy, vec3(0.2126, 0.7152, 0.0722)), 0.001);
-	float wet_mask = compute_wet_mask(v_world_pos, normalize(v_world_normal));
+	vec3 light_wpos = texel_snapping_enabled ? (floor(v_world_pos * max(texel_snap_density, 1.0) + 0.5) / max(texel_snap_density, 1.0)) : v_world_pos;
+	float wet_mask = compute_wet_mask(light_wpos, normalize(v_world_normal));
 
 	float atten_used = LIGHT_IS_DIRECTIONAL ? quantize_penumbra(ATTENUATION) : clamp(ATTENUATION, 0.0, 1.0);
 	if (!LIGHT_IS_DIRECTIONAL && local_light_falloff_bands > 0) {

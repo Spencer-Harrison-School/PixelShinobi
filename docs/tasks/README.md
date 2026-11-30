@@ -55,6 +55,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-087 | [Pixel-art resolution & advanced rendering experiments](completed/T-087-pixel-render-experiments.md) | gemini |
 | T-079 | [Combat model spec: enemy states, hit resolution and crowd control](completed/T-079-combat-model-spec.md) | claude |
 | T-077 | [Design v0.4 reconciliation, ticket cleanup and Shader Lab consolidation](completed/T-077-docs-v04-and-lab-cleanup.md) | claude |
 | T-072 | [Static-button chakra jutsu and 4-sign chakra-word weaving buffs](completed/T-072-chakra-words-and-static-jutsu.md) | gemini |

@@ -7,7 +7,22 @@ extends Control
 signal panel_toggled(is_open: bool)
 signal freeze_enemies_toggled(frozen: bool)
 
+const RESOLUTION_PRESETS: Array[Vector2i] = [
+	Vector2i(640, 360),
+	Vector2i(480, 270),
+	Vector2i(320, 180),
+]
+
 const TOGGLE_SECTIONS: Array[Dictionary] = [
+	{
+		"header": "PIXEL-ART EXPERIMENTS (T-087)",
+		"items": [
+			{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
+			{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
+			{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
+			{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
+		],
+	},
 	{
 		"header": "T3SSEL8R GEOMETRY & LIGHTING",
 		"items": [
@@ -390,8 +405,13 @@ func _on_checkbox_toggled(prop_name: String, pressed: bool) -> void:
 func _on_toggle_resolution_pressed() -> void:
 	if _profile == null:
 		return
-	var is_low: bool = _profile.internal_resolution.x <= 320
-	_profile.internal_resolution = Vector2i(640, 360) if is_low else Vector2i(320, 180)
+	var cur: Vector2i = _profile.internal_resolution
+	var next_idx: int = 0
+	for i: int in range(RESOLUTION_PRESETS.size()):
+		if RESOLUTION_PRESETS[i] == cur:
+			next_idx = (i + 1) % RESOLUTION_PRESETS.size()
+			break
+	_profile.internal_resolution = RESOLUTION_PRESETS[next_idx]
 	_refresh_from_profile()
 
 

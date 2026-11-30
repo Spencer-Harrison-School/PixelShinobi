@@ -6,6 +6,13 @@
 script = ExtResource("1_profile_script")
 internal_resolution = Vector2i(640, 360)
 integer_scaling = true
+sharp_bilinear_enabled = true
+supersample_2x_enabled = true
+texel_snapping_enabled = true
+texel_snap_density = 16.0
+hybrid_bloom_enabled = true
+hybrid_bloom_threshold = 0.72
+hybrid_bloom_strength = 0.42
 camera_snap_enabled = true
 camera_subpixel_enabled = true
 camera_pitch_degrees = 35.0

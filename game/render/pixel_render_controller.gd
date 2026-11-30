@@ -126,7 +126,8 @@ func get_world_viewport() -> SubViewport:
 ## Read the centered logical frame for pixel comparisons and screenshot exports.
 func capture_world_frame() -> Image:
 	var image: Image = world_viewport.get_texture().get_image()
-	var frame: Vector2i = get_internal_resolution()
+	var ss: int = _get_supersample_factor()
+	var frame: Vector2i = get_internal_resolution() * ss
 	var size_with_padding: Vector2i = image.get_size()
 	if size_with_padding == frame:
 		return image
@@ -145,7 +146,14 @@ func screen_to_world_viewport_pos(screen_pos: Vector2) -> Vector2:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return screen_pos
 	var norm: Vector2 = (screen_pos - rect.position) / rect.size
-	return norm * Vector2(get_internal_resolution()) + _sample_origin
+	var ss: float = float(_get_supersample_factor())
+	return (norm * Vector2(get_internal_resolution()) + _sample_origin) * ss
+
+
+func _get_supersample_factor() -> int:
+	if style_profile != null and style_profile.supersample_2x_enabled:
+		return 2
+	return 1
 
 
 func apply_profile() -> void:
@@ -156,7 +164,8 @@ func apply_profile() -> void:
 		backdrop_rect.color = backdrop_color
 
 	var padding: int = PRESENTATION_PADDING if is_instance_valid(_presentation_camera) else 0
-	var res_changed: bool = world_viewport != null and world_viewport.size - Vector2i.ONE * (2 * padding) != target_res
+	var ss: int = _get_supersample_factor()
+	var res_changed: bool = world_viewport != null and (world_viewport.size / ss) - Vector2i.ONE * (2 * padding) != target_res
 	if world_viewport != null:
 		world_viewport.msaa_3d = Viewport.MSAA_DISABLED
 		world_viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
@@ -192,7 +201,8 @@ func update_display_layout() -> void:
 		return
 
 	var internal: Vector2i = get_internal_resolution()
-	var use_integer: bool = style_profile.integer_scaling if style_profile != null else true
+	var sharp_bilinear: bool = style_profile != null and style_profile.sharp_bilinear_enabled
+	var use_integer: bool = (style_profile.integer_scaling if style_profile != null else true) and not sharp_bilinear
 
 	var new_scale: int = 1
 	var target_size: Vector2
@@ -224,10 +234,19 @@ func _update_world_presentation() -> void:
 	if display_rect == null or world_viewport == null:
 		return
 	var frame: Vector2i = get_internal_resolution()
+	var ss: int = _get_supersample_factor()
+	var sharp_bilinear: bool = style_profile != null and style_profile.sharp_bilinear_enabled
+	var hybrid_bloom: bool = style_profile != null and style_profile.hybrid_bloom_enabled and style_profile.bloom_enabled
 	var camera: PixelCameraController = world_viewport.get_camera_3d() as PixelCameraController
-	var profile_enabled: bool = style_profile == null or style_profile.camera_subpixel_enabled
+	var profile_subpixel: bool = style_profile == null or style_profile.camera_subpixel_enabled
 	var integer_fit: bool = current_integer_scale > 1 and current_display_size == Vector2(frame * current_integer_scale)
-	if not profile_enabled or not integer_fit or camera == null or not camera.is_snap_enabled():
+	var continuous_fit: bool = sharp_bilinear and current_display_size.y > float(frame.y)
+	var subpixel_active: bool = profile_subpixel and (integer_fit or continuous_fit) and camera != null and camera.is_snap_enabled()
+	var needs_shader: bool = subpixel_active or sharp_bilinear or ss > 1 or hybrid_bloom
+
+	display_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if hybrid_bloom else CanvasItem.TEXTURE_FILTER_NEAREST
+
+	if not needs_shader:
 		if world_viewport.size != frame:
 			world_viewport.size = frame
 		if is_instance_valid(_presentation_camera):
@@ -238,19 +257,27 @@ func _update_world_presentation() -> void:
 			display_rect.material = _original_display_material
 		return
 
-	if _presentation_camera != camera:
+	var padding: int = PRESENTATION_PADDING if subpixel_active else 0
+	var padded_logical: Vector2i = frame + Vector2i.ONE * (2 * padding)
+	var target_vp_size: Vector2i = padded_logical * ss
+	if world_viewport.size != target_vp_size:
+		world_viewport.size = target_vp_size
+
+	if subpixel_active:
+		if _presentation_camera != camera:
+			if is_instance_valid(_presentation_camera):
+				_presentation_camera.set_presentation_frame(0, 0)
+			_presentation_camera = camera
+		camera.set_presentation_frame(frame.y, padding)
+		var shift: Vector2 = camera.snap_residual_pixels * Vector2(1.0, -1.0)
+		var display_scale: float = current_display_size.y / maxf(float(frame.y), 1.0)
+		# Half-up rounding keeps the sampling phase consistent across snap boundaries.
+		_sample_origin = Vector2.ONE * padding + (shift * display_scale + Vector2.ONE * 0.5).floor() / display_scale
+	else:
 		if is_instance_valid(_presentation_camera):
 			_presentation_camera.set_presentation_frame(0, 0)
-		_presentation_camera = camera
-
-	var padded_size: Vector2i = frame + Vector2i.ONE * (2 * PRESENTATION_PADDING)
-	if world_viewport.size != padded_size:
-		world_viewport.size = padded_size
-	camera.set_presentation_frame(frame.y, PRESENTATION_PADDING)
-	var shift: Vector2 = camera.snap_residual_pixels * Vector2(1.0, -1.0)
-	var display_scale: float = float(current_integer_scale)
-	# Half-up rounding keeps the sampling phase consistent across snap boundaries.
-	_sample_origin = Vector2.ONE * PRESENTATION_PADDING + (shift * display_scale + Vector2.ONE * 0.5).floor() / display_scale
+		_presentation_camera = null
+		_sample_origin = Vector2.ZERO
 
 	if _presentation_material == null:
 		_presentation_material = ShaderMaterial.new()
@@ -260,6 +287,12 @@ func _update_world_presentation() -> void:
 		display_rect.material = _presentation_material
 	_presentation_material.set_shader_parameter("frame_size", Vector2(frame))
 	_presentation_material.set_shader_parameter("sample_origin", _sample_origin)
+	_presentation_material.set_shader_parameter("supersample_factor", float(ss))
+	_presentation_material.set_shader_parameter("sharp_bilinear_enabled", sharp_bilinear)
+	_presentation_material.set_shader_parameter("hybrid_bloom_enabled", hybrid_bloom)
+	if style_profile != null:
+		_presentation_material.set_shader_parameter("hybrid_bloom_threshold", style_profile.hybrid_bloom_threshold)
+		_presentation_material.set_shader_parameter("hybrid_bloom_strength", style_profile.hybrid_bloom_strength)
 
 
 func _resolve_or_create_nodes() -> void:

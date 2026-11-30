@@ -1,7 +1,11 @@
 # T-079: Combat model spec: enemy states, hit resolution and crowd control
 
 - **Owner:** claude
+<<<<<<<< HEAD:docs/tasks/completed/T-079-combat-model-spec.md
 - **Status:** done
+========
+- **Status:** review
+>>>>>>>> gemini/T-087-pixel-render-experiments:docs/tasks/in-progress/T-079-combat-model-spec.md
 - **Branch:** `claude/T-079-combat-model-spec`
 - **Depends on:** none (design v0.5, decision 43)
 
@@ -100,5 +104,8 @@ Fixes from self-review:
 - **Hit results:** enemies call `on_hit_resolved` on the hit's source instead of a group signal,
   so enemies spawned mid-room need no wiring.
 - **The trap** no longer cuts a reaction in the state chart.
+<<<<<<<< HEAD:docs/tasks/completed/T-079-combat-model-spec.md
 
 Merged to `main` at the human's request (2026-11-30). Status: done.
+========
+>>>>>>>> gemini/T-087-pixel-render-experiments:docs/tasks/in-progress/T-079-combat-model-spec.md

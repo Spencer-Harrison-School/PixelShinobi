@@ -42,8 +42,16 @@ const NATURE_PATHS: Array[String] = [
 
 const RESOLUTION_PRESETS: Array[Vector2i] = [
 	Vector2i(640, 360),
+	Vector2i(480, 270),
 	Vector2i(320, 180),
 	Vector2i(960, 540),
+]
+
+const EXPERIMENT_TOGGLES: Array[Dictionary] = [
+	{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
+	{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
+	{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
+	{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
 ]
 
 @export var render_controller: PixelRenderController
@@ -149,6 +157,7 @@ var _syncing_scrub: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
+var _experiment_checks: Dictionary = {} # prop_name -> CheckBox
 ## Animation review mode (T-040): scrub, step, onion skins and frame notes.
 var _review: ShaderLabReview
 var _review_button: Button
@@ -337,7 +346,7 @@ func _setup_profile() -> void:
 	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
 	_profile.internal_resolution = RESOLUTION_PRESETS[0]
 	_profile.camera_pitch_degrees = 35.0
-	_profile.ortho_size = 5.4
+	_profile.ortho_size = 9.0
 	_profile.volumetric_fog_enabled = false
 	_profile.fog_enabled = false
 	_profile.bloom_enabled = true
@@ -1376,6 +1385,24 @@ func _build_lab_ui() -> void:
 	_spin_check.add_theme_font_size_override("font_size", 12)
 	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
 	l_vbox.add_child(_spin_check)
+
+	l_vbox.add_child(HSeparator.new())
+	l_vbox.add_child(_make_section_title("PIXEL-ART EXPERIMENTS (T-087)"))
+	_experiment_checks.clear()
+	for item: Dictionary in EXPERIMENT_TOGGLES:
+		var prop_name: String = String(item["prop"])
+		var cb := CheckBox.new()
+		cb.name = "Exp_%s" % prop_name
+		cb.text = String(item["label"])
+		cb.button_pressed = bool(_profile.get(prop_name)) if _profile != null else false
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_font_size_override("font_size", 12)
+		cb.toggled.connect(func(on: bool) -> void:
+			if _profile != null:
+				_profile.set(prop_name, on)
+		)
+		l_vbox.add_child(cb)
+		_experiment_checks[prop_name] = cb
 
 	var fx_row := HBoxContainer.new()
 	fx_row.add_theme_constant_override("separation", 8)
