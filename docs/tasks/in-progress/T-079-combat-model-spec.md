@@ -1,7 +1,7 @@
 # T-079: Combat model spec: enemy states, hit resolution and crowd control
 
 - **Owner:** claude
-- **Status:** todo
+- **Status:** review
 - **Branch:** `claude/T-079-combat-model-spec`
 - **Depends on:** none (design v0.5, decision 43)
 
@@ -56,3 +56,29 @@ invents its own "stunned" flag.
 
 Keep it short: one diagram and tables. The round 1 prototypes will find gaps; they go back into
 this doc, not into each feature.
+
+### 2026-11-30 (claude)
+
+Drafted `docs/tech/combat-model.md`:
+- **Enemy state:** one control state (Free, Reacting, Stunned, Trapped, Dead) plus overlays:
+  stacks, statuses, stuck items, the crowd-control immunity window. Includes a Mermaid chart
+  and a per-state table.
+- **Hit resolution:** an 8-step order per hit class (direct, jutsu, after-effect), plus attack
+  instance ids.
+- **Crowd control:** combining rules and resistance by tier.
+- **Stacks:** the shared stack rules and each nature's rules, including Fire's end-of-frame
+  spread with same-frame exclusion.
+- **Player states:** attack states, cancels and invulnerability.
+- **For T-081:** the components to build.
+
+Design §6 links the spec. Design §11 points at the spec's proposed rules.
+
+Proposed rules waiting for the human:
+- trapped enemies can be hit;
+- no base chakra flow on jutsu hits;
+- a 0.25 s per-attack-instance stack interval;
+- elites take crowd control at ×0.5 then are immune for 4 s, and bosses are immune;
+- hit-stun ends a weave or a channel;
+- jutsu can cancel attack recovery.
+
+Status: review.
