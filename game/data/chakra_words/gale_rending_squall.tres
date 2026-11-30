@@ -5,20 +5,10 @@
 [resource]
 script = ExtResource("1_word")
 id = &"gale_rending_squall"
-display_name = "Rending Squall"
+display_name = "Gale Enhancement"
 ink_title = "風遁・裂"
-description = "Strikes unleash a rapid-hitting wind gust that inflicts stacking bleed."
+description = "Wind enhancement stub (30 s). Not yet active in v0.5."
+word_kind = 0
 nature_element = 5
-buff_kind = 4
 recipe = Array[int]([0, 3, 2])
-twin_recipe = Array[int]([2, 1])
-duration = 8.0
-empowered_duration = 12.0
-empowered_multiplier = 1.55
-gust_hits = 4
-gust_tick_interval = 0.14
-gust_radius = 2.3
-gust_damage = 3.5
-bleed_dps_per_stack = 2.5
-bleed_duration = 4.5
-bleed_max_stacks = 6
+duration = 30.0

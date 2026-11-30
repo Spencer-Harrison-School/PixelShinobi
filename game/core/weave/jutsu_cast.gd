@@ -13,11 +13,15 @@ var seals: Array[ScrollDef] = []
 var aim: Vector3 = Vector3.FORWARD
 var origin: Vector3 = Vector3.ZERO
 var caster: Node3D
-## Active woven chakra word buff at cast time (optional).
+## Active woven enhancement word at cast time (optional).
 var chakra_word: ChakraWordDef
 var chakra_word_empowered: bool = false
 ## One attack instance per cast (docs/tech/combat-model.md §2).
 var attack_id: int = 0
+## Power words consumed by this cast (T-084; applied by jutsu scenes in T-086).
+var power_words: Array[ChakraWordDef] = []
+var power_damage_multiplier: float = 1.0
+var power_range_multiplier: float = 1.0
 
 
 static func create(p_jutsu: JutsuDef, p_nature: Nature, p_rank: int = 1) -> JutsuCast:
