@@ -40,4 +40,5 @@ Add `480×270` resolution preset, progressive sharp-bilinear upscaling, and live
 
 ## Notes
 
-- Requested directly by the human in conversation to test all 4 advanced pixel-art rendering methods plus `480×270` / sharp-bilinear on a feature branch before deciding which to adopt into the locked rendering spec.
+- Requested directly by the human in conversation to test all 4 advanced pixel-art rendering methods plus `480×270` / sharp-bilinear on a feature branch.
+- Human review outcome: **kept** Sharp-Bilinear Upscale, 2× Supersampled Edge-Preserving Downsample, Texel Grid Light Snapping, and Hybrid Native-Resolution Bloom (all enabled by default in `default_visual_style_profile.tres`, still toggleable in `[F2]` and Shader Lab); **dropped** stepped character animation; set default resolution to **`640×360`** and default zoom (`ortho_size`) to **`9.0`** in both the Shader Lab and the game.

@@ -49,22 +49,6 @@ enum IndirectLightMode {
 		supersample_2x_enabled = value
 		emit_changed()
 
-## Quantize character skeletal pose sampling to discrete sprite-like FPS while keeping gameplay at full rate.
-@export var stepped_animation_enabled: bool = false:
-	set(value):
-		if stepped_animation_enabled == value:
-			return
-		stepped_animation_enabled = value
-		emit_changed()
-
-@export_range(6.0, 30.0, 1.0, "suffix:fps") var stepped_animation_fps: float = 12.0:
-	set(value):
-		var clamped := clampf(value, 6.0, 30.0)
-		if is_equal_approx(stepped_animation_fps, clamped):
-			return
-		stepped_animation_fps = clamped
-		emit_changed()
-
 ## Snap object-space lighting normals and procedural wetness to a discrete texel grid to stop shading crawl.
 @export var texel_snapping_enabled: bool = false:
 	set(value):

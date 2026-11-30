@@ -50,7 +50,6 @@ const RESOLUTION_PRESETS: Array[Vector2i] = [
 const EXPERIMENT_TOGGLES: Array[Dictionary] = [
 	{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
 	{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
-	{"prop": "stepped_animation_enabled", "label": "Stepped Animation (12fps)"},
 	{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
 	{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
 ]
@@ -158,7 +157,6 @@ var _syncing_scrub: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
-var _turntable_step_accum: float = 0.0
 var _experiment_checks: Dictionary = {} # prop_name -> CheckBox
 ## Animation review mode (T-040): scrub, step, onion skins and frame notes.
 var _review: ShaderLabReview
@@ -348,7 +346,7 @@ func _setup_profile() -> void:
 	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
 	_profile.internal_resolution = RESOLUTION_PRESETS[0]
 	_profile.camera_pitch_degrees = 35.0
-	_profile.ortho_size = 5.4
+	_profile.ortho_size = 9.0
 	_profile.volumetric_fog_enabled = false
 	_profile.fog_enabled = false
 	_profile.bloom_enabled = true
@@ -1115,22 +1113,8 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 	if _anim_player != null and _anim_player.has_animation(_current_clip):
 		var anim: Animation = _anim_player.get_animation(_current_clip)
 		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
-		var stepped: bool = _profile != null and _profile.stepped_animation_enabled
 		if _is_playing:
-			if stepped:
-				_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-				var step_dt: float = 1.0 / maxf(_profile.stepped_animation_fps, 1.0)
-				_turntable_step_accum += delta * _playback_speed
-				if _turntable_step_accum >= step_dt:
-					var adv: float = floorf(_turntable_step_accum / step_dt) * step_dt
-					_turntable_step_accum -= adv
-					var next_pos: float = fposmod(_anim_player.current_animation_position + adv, length)
-					_anim_player.seek(next_pos, true)
-			else:
-				if _anim_player.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
-					_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-				_turntable_step_accum = 0.0
-				_anim_player.speed_scale = _playback_speed
+			_anim_player.speed_scale = _playback_speed
 			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
 			# The chosen clip repeats so it can be watched (live combat chains moves for real).
 			if not _anim_player.is_playing():

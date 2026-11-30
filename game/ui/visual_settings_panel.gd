@@ -19,7 +19,6 @@ const TOGGLE_SECTIONS: Array[Dictionary] = [
 		"items": [
 			{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
 			{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
-			{"prop": "stepped_animation_enabled", "label": "Stepped Animation (12fps)"},
 			{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
 			{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
 		],

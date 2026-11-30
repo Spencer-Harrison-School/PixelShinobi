@@ -1,26 +1,32 @@
 extends GutTest
-## Unit tests for T-087 pixel-art resolution & advanced rendering experiments.
+## Unit tests for T-087 pixel-art resolution & advanced rendering pipeline.
 
 
 func test_profile_experiment_defaults_and_clamping() -> void:
 	var profile := VisualStyleProfile.new()
+	assert_eq(profile.internal_resolution, Vector2i(640, 360))
+	assert_almost_eq(profile.ortho_size, 9.0, 0.001)
 	assert_false(profile.sharp_bilinear_enabled)
 	assert_false(profile.supersample_2x_enabled)
-	assert_false(profile.stepped_animation_enabled)
-	assert_almost_eq(profile.stepped_animation_fps, 12.0, 0.001)
 	assert_false(profile.texel_snapping_enabled)
 	assert_almost_eq(profile.texel_snap_density, 16.0, 0.001)
 	assert_false(profile.hybrid_bloom_enabled)
-
-	profile.stepped_animation_fps = 2.0
-	assert_almost_eq(profile.stepped_animation_fps, 6.0, 0.001)
-	profile.stepped_animation_fps = 99.0
-	assert_almost_eq(profile.stepped_animation_fps, 30.0, 0.001)
 
 	profile.texel_snap_density = 1.0
 	assert_almost_eq(profile.texel_snap_density, 4.0, 0.001)
 	profile.texel_snap_density = 200.0
 	assert_almost_eq(profile.texel_snap_density, 64.0, 0.001)
+
+
+func test_default_profile_resource_enables_kept_features_at_640_zoom_9() -> void:
+	var profile: VisualStyleProfile = load("res://render/default_visual_style_profile.tres") as VisualStyleProfile
+	assert_not_null(profile)
+	assert_eq(profile.internal_resolution, Vector2i(640, 360))
+	assert_almost_eq(profile.ortho_size, 9.0, 0.001)
+	assert_true(profile.sharp_bilinear_enabled)
+	assert_true(profile.supersample_2x_enabled)
+	assert_true(profile.texel_snapping_enabled)
+	assert_true(profile.hybrid_bloom_enabled)
 
 
 func test_render_controller_supersample_and_sharp_bilinear() -> void:
@@ -93,7 +99,7 @@ func test_visual_settings_panel_cycles_480x270_and_exposes_toggles() -> void:
 	var keys: PackedStringArray = panel.get_toggle_keys()
 	assert_true(keys.has("sharp_bilinear_enabled"))
 	assert_true(keys.has("supersample_2x_enabled"))
-	assert_true(keys.has("stepped_animation_enabled"))
+	assert_false(keys.has("stepped_animation_enabled"))
 	assert_true(keys.has("texel_snapping_enabled"))
 	assert_true(keys.has("hybrid_bloom_enabled"))
 
