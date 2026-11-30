@@ -30,10 +30,15 @@ const NATURE_PATHS: Array[String] = [
 @export var door: RoomDoor
 @export var music_player: AdaptiveMusicPlayer
 
+const RESOLUTION_PRESETS: Array[Vector2i] = [
+	Vector2i(640, 360),
+	Vector2i(480, 270),
+	Vector2i(320, 180),
+]
+
 var _profile: VisualStyleProfile
 var _natures: Array[Nature] = []
 var _nature_index: int = 0
-var _low_res: bool = false
 var _enemies_frozen: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
@@ -169,9 +174,15 @@ func _cycle_nature() -> void:
 
 
 func _toggle_resolution() -> void:
-	_low_res = not _low_res
-	if _profile != null:
-		_profile.internal_resolution = Vector2i(320, 180) if _low_res else Vector2i(640, 360)
+	if _profile == null:
+		return
+	var cur: Vector2i = _profile.internal_resolution
+	var next_idx: int = 0
+	for i: int in range(RESOLUTION_PRESETS.size()):
+		if RESOLUTION_PRESETS[i] == cur:
+			next_idx = (i + 1) % RESOLUTION_PRESETS.size()
+			break
+	_profile.internal_resolution = RESOLUTION_PRESETS[next_idx]
 
 
 func _parse_cli_args() -> void:

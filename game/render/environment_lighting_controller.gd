@@ -373,9 +373,12 @@ func _apply_volumetric_fog(env: Environment) -> void:
 
 func _apply_bloom(env: Environment) -> void:
 	var bloom_on: bool = style_profile.bloom_enabled if style_profile != null else false
+	var hybrid_on: bool = style_profile != null and style_profile.hybrid_bloom_enabled
 	var bloom_str: float = style_profile.bloom_strength if style_profile != null else 0.18
 	var hdr_thresh: float = style_profile.bloom_hdr_threshold if style_profile != null else 1.12
-	env.glow_enabled = bloom_on
+	# When hybrid native-resolution bloom is active, disable the low-res SubViewport glow
+	# so the pixel grid stays razor-sharp and bloom renders at full display resolution.
+	env.glow_enabled = bloom_on and not hybrid_on
 	env.glow_normalized = false
 	env.glow_intensity = clampf(bloom_str * 4.2, 0.0, 2.0)
 	env.glow_strength = 0.88

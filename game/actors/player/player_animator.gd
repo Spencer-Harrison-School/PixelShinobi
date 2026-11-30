@@ -42,6 +42,8 @@ var _loco_speed: float = 0.0
 var _weave_blend_from: Array[Transform3D] = []
 var _weave_blend_elapsed: float = 0.0
 var _weave_blend_duration: float = 0.0
+var _style_profile: VisualStyleProfile
+var _step_accum: float = 0.0
 
 func _ready() -> void:
 	if model_root != null:
@@ -64,11 +66,34 @@ func apply_nature(target_nature: Nature) -> void:
 		nature_renderer.apply_nature(target_nature)
 
 func apply_style_profile(profile: VisualStyleProfile) -> void:
+	_style_profile = profile
 	if nature_renderer != null:
 		nature_renderer.style_profile = profile
 
+func _is_stepped_animation_enabled() -> bool:
+	return _style_profile != null and _style_profile.stepped_animation_enabled
+
+func _get_step_interval() -> float:
+	var fps: float = _style_profile.stepped_animation_fps if _style_profile != null else 12.0
+	return 1.0 / maxf(fps, 1.0)
+
 func tick(delta: float) -> void:
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
+	if _is_stepped_animation_enabled():
+		_step_accum += delta
+		var step: float = _get_step_interval()
+		if _step_accum < step:
+			return
+		var steps: float = floorf(_step_accum / step)
+		var advance_dt: float = steps * step
+		_step_accum -= advance_dt
+		if _weave_layered:
+			_tick_weave_layer(advance_dt)
+			return
+		if not _combat and _anim_player != null:
+			_anim_player.advance(advance_dt)
+		return
+	_step_accum = 0.0
 	if _weave_layered:
 		_tick_weave_layer(delta)
 		return
@@ -174,13 +199,20 @@ func play_move(move: TaijutsuMove) -> void:
 func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
 	if move == null or not has_clip(move.animation):
 		return
+	var visual_elapsed: float = elapsed
+	if _is_stepped_animation_enabled() and elapsed > 0.0:
+		var step: float = _get_step_interval()
+		visual_elapsed = floorf(elapsed / step) * step
+		# Always snap cleanly onto the authored contact frame once reached so hits never look late.
+		if elapsed >= move.startup and visual_elapsed < move.startup:
+			visual_elapsed = move.startup
 	var fraction: float
-	if elapsed < move.startup:
-		fraction = lerpf(0.0, move.animation_contact, elapsed / move.startup)
-	elif elapsed < move.startup + move.active:
-		fraction = lerpf(move.animation_contact, move.animation_recovery, (elapsed - move.startup) / move.active)
+	if visual_elapsed < move.startup:
+		fraction = lerpf(0.0, move.animation_contact, visual_elapsed / move.startup)
+	elif visual_elapsed < move.startup + move.active:
+		fraction = lerpf(move.animation_contact, move.animation_recovery, (visual_elapsed - move.startup) / move.active)
 	else:
-		fraction = lerpf(move.animation_recovery, 1.0, clampf((elapsed - move.startup - move.active) / move.recovery, 0.0, 1.0))
+		fraction = lerpf(move.animation_recovery, 1.0, clampf((visual_elapsed - move.startup - move.active) / move.recovery, 0.0, 1.0))
 	_anim_player.seek(fraction * _anim_player.get_animation(move.animation).length, true)
 	_blend_elapsed += delta
 	if _skeleton != null and _blend_elapsed < _blend_duration:
@@ -243,6 +275,7 @@ func _play(clip: StringName, blend: float, restart: bool) -> void:
 	_combat = false
 	if not restart and clip == _current_clip:
 		return
+	_step_accum = 0.0
 	_current_clip = clip
 	if has_clip(clip):
 		_anim_player.speed_scale = 1.0

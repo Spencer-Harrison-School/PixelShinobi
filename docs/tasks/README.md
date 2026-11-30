@@ -41,7 +41,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
 | T-078 | [Dash rework: powerful lunge, skid stop, purple smoke and ghost trail](in-progress/T-078-dash-lunge-smoke-ghost-trail.md) | claude | T-059, T-060 | review |
 | T-079 | [Combat model spec: enemy states, hit resolution and crowd control](in-progress/T-079-combat-model-spec.md) | claude | — | review |
-| T-087 | [Pixel-art resolution & advanced rendering experiments](in-progress/T-087-pixel-render-experiments.md) | gemini | — | in-progress |
+| T-087 | [Pixel-art resolution & advanced rendering experiments](in-progress/T-087-pixel-render-experiments.md) | gemini | — | review |
 
 ## Cancelled
 

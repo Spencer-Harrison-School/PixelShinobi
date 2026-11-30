@@ -42,8 +42,17 @@ const NATURE_PATHS: Array[String] = [
 
 const RESOLUTION_PRESETS: Array[Vector2i] = [
 	Vector2i(640, 360),
+	Vector2i(480, 270),
 	Vector2i(320, 180),
 	Vector2i(960, 540),
+]
+
+const EXPERIMENT_TOGGLES: Array[Dictionary] = [
+	{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
+	{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
+	{"prop": "stepped_animation_enabled", "label": "Stepped Animation (12fps)"},
+	{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
+	{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
 ]
 
 @export var render_controller: PixelRenderController
@@ -149,6 +158,8 @@ var _syncing_scrub: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
+var _turntable_step_accum: float = 0.0
+var _experiment_checks: Dictionary = {} # prop_name -> CheckBox
 ## Animation review mode (T-040): scrub, step, onion skins and frame notes.
 var _review: ShaderLabReview
 var _review_button: Button
@@ -1104,8 +1115,22 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 	if _anim_player != null and _anim_player.has_animation(_current_clip):
 		var anim: Animation = _anim_player.get_animation(_current_clip)
 		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
+		var stepped: bool = _profile != null and _profile.stepped_animation_enabled
 		if _is_playing:
-			_anim_player.speed_scale = _playback_speed
+			if stepped:
+				_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+				var step_dt: float = 1.0 / maxf(_profile.stepped_animation_fps, 1.0)
+				_turntable_step_accum += delta * _playback_speed
+				if _turntable_step_accum >= step_dt:
+					var adv: float = floorf(_turntable_step_accum / step_dt) * step_dt
+					_turntable_step_accum -= adv
+					var next_pos: float = fposmod(_anim_player.current_animation_position + adv, length)
+					_anim_player.seek(next_pos, true)
+			else:
+				if _anim_player.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
+					_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+				_turntable_step_accum = 0.0
+				_anim_player.speed_scale = _playback_speed
 			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
 			# The chosen clip repeats so it can be watched (live combat chains moves for real).
 			if not _anim_player.is_playing():
@@ -1376,6 +1401,24 @@ func _build_lab_ui() -> void:
 	_spin_check.add_theme_font_size_override("font_size", 12)
 	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
 	l_vbox.add_child(_spin_check)
+
+	l_vbox.add_child(HSeparator.new())
+	l_vbox.add_child(_make_section_title("PIXEL-ART EXPERIMENTS (T-087)"))
+	_experiment_checks.clear()
+	for item: Dictionary in EXPERIMENT_TOGGLES:
+		var prop_name: String = String(item["prop"])
+		var cb := CheckBox.new()
+		cb.name = "Exp_%s" % prop_name
+		cb.text = String(item["label"])
+		cb.button_pressed = bool(_profile.get(prop_name)) if _profile != null else false
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_font_size_override("font_size", 12)
+		cb.toggled.connect(func(on: bool) -> void:
+			if _profile != null:
+				_profile.set(prop_name, on)
+		)
+		l_vbox.add_child(cb)
+		_experiment_checks[prop_name] = cb
 
 	var fx_row := HBoxContainer.new()
 	fx_row.add_theme_constant_override("separation", 8)

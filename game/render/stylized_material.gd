@@ -202,6 +202,8 @@ var _profile_emissions_enabled: bool = true
 var _rim_enabled: bool = true
 var _profile_rim_strength: float = 0.15
 var _specular_enabled: bool = true
+var _texel_snapping_enabled: bool = false
+var _texel_snap_density: float = 16.0
 
 
 func _init() -> void:
@@ -224,6 +226,8 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 	_rim_enabled = profile.rim_enabled
 	_profile_rim_strength = profile.rim_strength
 	_specular_enabled = profile.specular_enabled
+	_texel_snapping_enabled = profile.texel_snapping_enabled
+	_texel_snap_density = profile.texel_snap_density
 	_sync_effective_lighting_overrides()
 
 
@@ -259,6 +263,8 @@ func _sync_effective_lighting_overrides() -> void:
 	set_shader_parameter("rim_enabled", _rim_enabled)
 	set_shader_parameter("profile_rim_strength", _profile_rim_strength)
 	set_shader_parameter("specular_enabled", _specular_enabled)
+	set_shader_parameter("texel_snapping_enabled", _texel_snapping_enabled)
+	set_shader_parameter("texel_snap_density", _texel_snap_density)
 
 
 func _sync_all_shader_params() -> void:

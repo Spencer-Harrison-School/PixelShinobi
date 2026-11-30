@@ -32,6 +32,79 @@ enum IndirectLightMode {
 		integer_scaling = value
 		emit_changed()
 
+@export_group("Pixel-Art Experiments (T-087)")
+## Area-sampled sharp-bilinear upscale: fills non-integer display sizes cleanly with crisp texel edges.
+@export var sharp_bilinear_enabled: bool = false:
+	set(value):
+		if sharp_bilinear_enabled == value:
+			return
+		sharp_bilinear_enabled = value
+		emit_changed()
+
+## Render the 3D SubViewport at 2x logical resolution and downsample with an edge-preserving medoid filter.
+@export var supersample_2x_enabled: bool = false:
+	set(value):
+		if supersample_2x_enabled == value:
+			return
+		supersample_2x_enabled = value
+		emit_changed()
+
+## Quantize character skeletal pose sampling to discrete sprite-like FPS while keeping gameplay at full rate.
+@export var stepped_animation_enabled: bool = false:
+	set(value):
+		if stepped_animation_enabled == value:
+			return
+		stepped_animation_enabled = value
+		emit_changed()
+
+@export_range(6.0, 30.0, 1.0, "suffix:fps") var stepped_animation_fps: float = 12.0:
+	set(value):
+		var clamped := clampf(value, 6.0, 30.0)
+		if is_equal_approx(stepped_animation_fps, clamped):
+			return
+		stepped_animation_fps = clamped
+		emit_changed()
+
+## Snap object-space lighting normals and procedural wetness to a discrete texel grid to stop shading crawl.
+@export var texel_snapping_enabled: bool = false:
+	set(value):
+		if texel_snapping_enabled == value:
+			return
+		texel_snapping_enabled = value
+		emit_changed()
+
+@export_range(4.0, 64.0, 1.0, "suffix:tex/m") var texel_snap_density: float = 16.0:
+	set(value):
+		var clamped := clampf(value, 4.0, 64.0)
+		if is_equal_approx(texel_snap_density, clamped):
+			return
+		texel_snap_density = clamped
+		emit_changed()
+
+## Keep the 3D pixel grid sharp and render selective HDR bloom at full native display resolution.
+@export var hybrid_bloom_enabled: bool = false:
+	set(value):
+		if hybrid_bloom_enabled == value:
+			return
+		hybrid_bloom_enabled = value
+		emit_changed()
+
+@export_range(0.2, 1.5, 0.02) var hybrid_bloom_threshold: float = 0.72:
+	set(value):
+		var clamped := clampf(value, 0.2, 1.5)
+		if is_equal_approx(hybrid_bloom_threshold, clamped):
+			return
+		hybrid_bloom_threshold = clamped
+		emit_changed()
+
+@export_range(0.0, 1.5, 0.02) var hybrid_bloom_strength: float = 0.42:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.5)
+		if is_equal_approx(hybrid_bloom_strength, clamped):
+			return
+		hybrid_bloom_strength = clamped
+		emit_changed()
+
 @export_group("Camera")
 @export var camera_snap_enabled: bool = true:
 	set(value):
