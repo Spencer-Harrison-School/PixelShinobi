@@ -25,6 +25,9 @@ signal nature_changed(new_nature: Nature)
 signal carried_jutsu_changed(jutsu_list: Array[JutsuDef])
 signal move_started(move: TaijutsuMove)
 signal move_hit(move: TaijutsuMove, target: Node3D, chakra_gain: float)
+## Every hit this player caused, after the enemy resolved it (docs/tech/combat-model.md §2).
+## The enhancement rules (T-085) listen here. `result` uses HitResolution's keys.
+signal hit_resolved(enemy: Node, hit: Dictionary, result: Dictionary)
 signal confirmed_contact(event: Dictionary)
 signal jutsu_cast_succeeded(jutsu: JutsuDef, cast: JutsuCast)
 signal jutsu_slot_cast(slot_index: int, jutsu: JutsuDef)
@@ -145,7 +148,9 @@ var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
-var _hit_targets_this_swing: Dictionary[int, bool] = {}
+## One strike hits each enemy once (re-hit interval INF); one attack id per swing.
+var _swing_hits := RehitTracker.new()
+var _swing_attack_id: int = 0
 var _slash_mesh: MeshInstance3D
 var _slash_mat: StylizedMaterial
 var _slash_timer: float = 0.0
@@ -378,7 +383,7 @@ func start_dash() -> bool:
 
 	# T-060: Dash cancels attack startup, active frames, recovery, hit-stop, or active weaves for free.
 	clear_impact_slowdown()
-	_hit_targets_this_swing.clear()
+	_swing_hits.reset()
 	_slash_timer = 0.0
 	if _slash_mesh != null:
 		_slash_mesh.visible = false
@@ -408,6 +413,11 @@ func start_dash() -> bool:
 
 func is_invulnerable() -> bool:
 	return is_dashing and _dash_elapsed < dash_invulnerability_window
+
+
+## Enemies report every hit this player caused, after resolving it (HitResolution.report).
+func on_hit_resolved(enemy: Node, hit: Dictionary, result: Dictionary) -> void:
+	hit_resolved.emit(enemy, hit, result)
 
 
 func take_hit(hit: Dictionary) -> void:
@@ -611,12 +621,11 @@ func _check_melee_hits() -> void:
 	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()], strike_position, box_scale)
 	for target: Node3D in targets:
 		var tid: int = target.get_instance_id()
-		if _hit_targets_this_swing.has(tid):
+		var first_contact: bool = not _swing_hits.has_hit_any()
+		if not _swing_hits.try_hit(tid):
 			continue
-		var first_contact: bool = _hit_targets_this_swing.is_empty()
-		_hit_targets_this_swing[tid] = true
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
-		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion)
+		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion, _swing_attack_id)
 		if chakra_word.is_active():
 			ChakraWordEffects.on_attack_hit(chakra_word, move.damage, target, position, _strike_aim, self, get_parent())
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
@@ -670,7 +679,8 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	facing = _strike_aim
 	if visual != null:
 		visual.rotation.y = atan2(_strike_aim.x, _strike_aim.z)
-	_hit_targets_this_swing.clear()
+	_swing_hits.reset()
+	_swing_attack_id = Hit.next_attack_id()
 	_set_state(State.ATTACK)
 	if animator != null:
 		animator.play_move(move)
@@ -683,7 +693,7 @@ func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	time_scale_channel.clear(&"anticipation")
 	if animator != null:
 		animator.sync_move(move, move.startup, 0.0)
-	_hit_targets_this_swing.clear()
+	_swing_hits.reset()
 	_trigger_slash_vfx(move)
 	if infusion.is_active():
 		_start_limb_trail(move)

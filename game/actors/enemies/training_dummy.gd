@@ -1,7 +1,8 @@
 class_name TrainingDummy
 extends CharacterBody3D
-## A minimal stand-in enemy for tests. It takes hits the way enemies
-## should (Hit + StatusSet), slides from knockback, and shows its health and statuses.
+## A minimal stand-in enemy for tests. It resolves hits the way enemies should
+## (docs/tech/combat-model.md §2: damage, stacks, knockback, crowd control and statuses, then
+## a report to the source), slides from knockback, and shows its health and statuses.
 
 signal hit_taken(hit: Dictionary)
 
@@ -11,7 +12,10 @@ signal hit_taken(hit: Dictionary)
 
 var health: float
 var statuses := StatusSet.new()
+var control := EnemyControl.new()
+var stacks := EnhancementStacks.new()
 var _label: Label3D
+var _pips: StackPips
 @export var style_profile: VisualStyleProfile
 
 var _mat: StylizedMaterial
@@ -47,21 +51,42 @@ func _ready() -> void:
 	_label.font_size = 28
 	_label.outline_size = 8
 	add_child(_label)
+	_pips = StackPips.attach(self, 2.5, stacks.profile.max_stacks)
 	_refresh()
 
 
+## The dummy never dies: health refills at 0, so `killed` is always false.
 func take_hit(hit: Dictionary) -> void:
+	var result: Dictionary = { HitResolution.HIT_CLASS: Hit.class_of(hit), HitResolution.KILLED: false }
 	health -= Hit.damage_of(hit)
-	velocity += Hit.knockback_of(hit)
-	statuses.apply_hit(hit)
+	result.merge(stacks.register_hit(hit), true)
+	result[HitResolution.STACK_ID] = stacks.stack_id
+	if control.takes_knockback():
+		velocity += Hit.knockback_of(hit)
+	HitResolution.apply_statuses(hit, statuses, control)
+	if not control.takes_knockback():
+		velocity = Vector3.ZERO
 	_flash = 0.1
 	hit_taken.emit(hit)
 	if health <= 0.0:
 		health = max_health
+	result[HitResolution.CONTROL] = control.control_state()
 	_refresh()
+	HitResolution.report(self, hit, result)
+
+
+func has_status(status: StringName) -> bool:
+	match status:
+		StatusSet.STUNNED:
+			return control.is_stunned()
+		StatusSet.TRAPPED:
+			return control.is_trapped()
+	return statuses.has(status)
 
 
 func _physics_process(delta: float) -> void:
+	control.tick(delta)
+	stacks.tick(delta)
 	var dot := statuses.tick(delta)
 	if dot > 0.0:
 		health -= dot
@@ -82,11 +107,17 @@ func _refresh() -> void:
 	var names: PackedStringArray = []
 	for id in statuses.ids():
 		names.append("%s %.1f" % [id, statuses.remaining(id)])
+	if control.is_trapped():
+		names.append("trapped %.1f" % control.trap_remaining)
+	if control.is_stunned():
+		names.append("stunned %.1f" % control.stun_remaining)
 	_label.text = "%d HP\n%s" % [ceili(health), " ".join(names)]
+	if _pips != null:
+		_pips.show_stacks(stacks.count, stacks.color)
 	var c := Color(0.55, 0.55, 0.6)
 	if statuses.has(StatusSet.BURNING):
 		c = Color(1.0, 0.45, 0.2)
-	elif statuses.has(StatusSet.STUNNED):
+	elif control.is_stunned() or control.is_trapped():
 		c = Color(1.0, 0.9, 0.3)
 	elif statuses.has(StatusSet.SOAKED):
 		c = Color(0.35, 0.6, 1.0)

@@ -16,6 +16,8 @@ var caster: Node3D
 ## Active woven chakra word buff at cast time (optional).
 var chakra_word: ChakraWordDef
 var chakra_word_empowered: bool = false
+## One attack instance per cast (docs/tech/combat-model.md §2).
+var attack_id: int = 0
 
 
 static func create(p_jutsu: JutsuDef, p_nature: Nature, p_rank: int = 1) -> JutsuCast:
@@ -23,6 +25,7 @@ static func create(p_jutsu: JutsuDef, p_nature: Nature, p_rank: int = 1) -> Juts
 	c.jutsu = p_jutsu
 	c.nature = p_nature
 	c.rank = p_rank
+	c.attack_id = Hit.next_attack_id()
 	return c
 
 

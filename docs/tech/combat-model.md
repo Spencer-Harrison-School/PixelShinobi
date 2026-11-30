@@ -253,6 +253,21 @@ damage-over-time status). The design names (Burning, Saturated, Charged) are for
 
 ## 6. Components for T-081
 
+Built in T-081:
+- **`Hit`** (`core/combat/hit.gd`): `HitClass`, `ATTACK_ID`, `next_attack_id()`, and the
+  optional `STACK`, `STACK_DECAY` and `STACK_COLOR` keys the enhancement rules set on hits.
+- **`RehitTracker`**: the re-hit interval. The player's swing uses it with an INF interval.
+  Wall and `GroundPatch` keep their own per-body intervals.
+- **`EnemyControl`** with **`CrowdControlProfile`** (`data/combat/crowd_control.tres`).
+- **`EnhancementStacks`** with **`EnhancementStackProfile`**
+  (`data/combat/enhancement_stacks.tres`).
+- **`HitResolution`**: result keys, `report()` and `apply_statuses()`, which routes stun and trap
+  statuses to `EnemyControl`.
+- **`StackPips`**: a debug pip readout.
+- The player's `on_hit_resolved()` re-emits every result as its `hit_resolved` signal.
+
+The table below is the plan T-081 started from.
+
 | Component | What it does | From today's code |
 |---|---|---|
 | **`Hit`** | Add `HIT_CLASS` (`enum HitClass { DIRECT, JUTSU, AFTER_EFFECT }`) and `ATTACK_ID`. `Hit.make()` takes the class explicitly | Extends `game/core/combat/hit.gd` |

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnhancementStackProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/enhancement_stack_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_stacks = 3
+enhancement_hit_interval = 0.25
+default_decay_time = 4.0

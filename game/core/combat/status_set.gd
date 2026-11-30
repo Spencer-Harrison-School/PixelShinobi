@@ -14,7 +14,10 @@ signal status_expired(id: StringName)
 const BURNING := &"burning"
 const SOAKED := &"soaked"
 const SLOWED := &"slowed"
+## Crowd control. Hits carry these as statuses, but enemies route them to EnemyControl
+## (HitResolution.apply_statuses), not into a StatusSet.
 const STUNNED := &"stunned"
+const TRAPPED := &"trapped"
 const BLEEDING := &"bleeding"
 
 const ID := "id"
@@ -46,6 +49,10 @@ static func slowed(duration: float, amount: float) -> Dictionary:
 
 static func stunned(duration: float) -> Dictionary:
 	return make(STUNNED, duration)
+
+
+static func trapped(duration: float) -> Dictionary:
+	return make(TRAPPED, duration)
 
 
 static func bleeding(duration: float, dps_per_stack: float, max_stacks: int = 6, add_stacks: int = 1) -> Dictionary:
