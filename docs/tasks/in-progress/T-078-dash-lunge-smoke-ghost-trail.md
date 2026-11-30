@@ -275,3 +275,8 @@ Points the implementation has to settle:
   use the same release tilt.
 - Tests: an analog release springing back, overshoot during the skid, and a near-centre stick
   at dash end. All three fail on the previous controller. The full suite passes (267).
+
+**2026-11-30, claude.** At the human's request, the default gameplay zoom (ortho size) is now
+**9** (was 18) in `VisualStyleProfile`, `default_visual_style_profile.tres` and the arena, and 9
+is added as the closest zoom step (9 / 12 / 18 / 24). The Shader Lab keeps its own 5.4
+close-up. The human asked for this branch to be merged to `main`.

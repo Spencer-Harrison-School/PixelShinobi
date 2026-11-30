@@ -107,7 +107,7 @@ func _setup_profile() -> void:
 	var base: VisualStyleProfile = render_controller.style_profile if render_controller != null else null
 	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
 	_profile.camera_pitch_degrees = 45.0
-	_profile.ortho_size = 18.0
+	_profile.ortho_size = 9.0
 	_profile.internal_resolution = Vector2i(640, 360)
 
 	if render_controller != null:

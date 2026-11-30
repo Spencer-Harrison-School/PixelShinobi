@@ -56,7 +56,7 @@ enum IndirectLightMode {
 		camera_pitch_degrees = clamped
 		emit_changed()
 
-@export_range(2.0, 100.0, 0.5) var ortho_size: float = 18.0:
+@export_range(2.0, 100.0, 0.5) var ortho_size: float = 9.0:
 	set(value):
 		var clamped := maxf(2.0, value)
 		if is_equal_approx(ortho_size, clamped):
@@ -64,7 +64,7 @@ enum IndirectLightMode {
 		ortho_size = clamped
 		emit_changed()
 
-@export var ortho_zoom_steps: Array[float] = [12.0, 18.0, 24.0]:
+@export var ortho_zoom_steps: Array[float] = [9.0, 12.0, 18.0, 24.0]:
 	set(value):
 		ortho_zoom_steps = value
 		emit_changed()
