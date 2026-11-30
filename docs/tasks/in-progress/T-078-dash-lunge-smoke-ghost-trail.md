@@ -260,3 +260,18 @@ Points the implementation has to settle:
 - Tests for the launch, no launch on a held-stick dash, the hand-over pose and the smoke. The
   full suite passes (264). `capture_dash.gd --launch` captured it, saved as
   `review/T-078_lab_run_launch.png`.
+
+**2026-11-30, claude (fix: skid stop missed on stick release, reported by the human).**
+
+- Cause: movement is analog (deadzone 0.2), and a released stick springs back to centre over a
+  few frames. On those half-tilt frames the body slowed below `run_skid_min_speed` before the
+  stick read exactly zero, so the skid never fired. When it did fire, any leftover tilt or
+  overshoot past centre cancelled it, switched the animator back to `run` and could flip the
+  facing. The dash-end skid/run choice had the same zero-only check.
+- Fix: below `run_release_threshold` (0.4 tilt) the stick counts as released. The run is
+  remembered through a `run_release_grace` window (0.12 s), and the skid uses the remembered run
+  direction. During a skid only a push past `skid_cancel_threshold` (0.55) cancels it; weaker
+  readings neither steer, turn the model nor change the animation. The dash end and the launch
+  use the same release tilt.
+- Tests: an analog release springing back, overshoot during the skid, and a near-centre stick
+  at dash end. All three fail on the previous controller. The full suite passes (267).

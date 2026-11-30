@@ -59,6 +59,12 @@ signal died
 @export var run_slide_duration: float = 0.2
 @export var run_skid_min_speed: float = 4.5
 @export var run_skid_min_time: float = 0.18
+## An analog stick springs back to centre over a few frames when let go. Below this tilt it counts
+## as released; a grace window remembers the run through those frames.
+@export_range(0.05, 0.9, 0.01) var run_release_threshold: float = 0.4
+@export var run_release_grace: float = 0.12
+## During a skid, only a push harder than this cancels it (stick overshoot and drift don't).
+@export_range(0.05, 1.0, 0.01) var skid_cancel_threshold: float = 0.55
 ## T-078: starting to run from (nearly) a standstill plays the launch: load low, explode off the
 ## back foot, with a smoke kick. Visual only; movement already reaches full speed in ~2 frames.
 @export var run_launch_enabled: bool = true
@@ -127,6 +133,8 @@ var _slide_duration: float = 0.0
 var _slide_peak: float = 0.0
 var _slide_direction: Vector3 = Vector3.ZERO
 var _run_time: float = 0.0
+var _since_run: float = 0.0
+var _run_direction: Vector3 = Vector3.ZERO
 var _was_moving: bool = false
 var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
@@ -262,14 +270,17 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	var speed_mult: float = chakra_word.move_speed_multiplier()
 	match state:
 		State.MOVE:
-			if not heading.is_zero_approx():
-				facing = heading.normalized()
-			desired = heading * move_speed * speed_mult
 			_check_run_skid(delta)
 			_check_run_launch()
-			desired += _slide_velocity(delta)
+			var slide: Vector3 = _slide_velocity(delta)
+			# T-078: while skidding, a stick drifting back to centre (or overshooting past it)
+			# neither steers, turns nor cancels; only a deliberate push does (_slide_velocity).
+			var steering: bool = not heading.is_zero_approx() and slide.is_zero_approx()
+			if steering:
+				facing = heading.normalized()
+			desired = slide if not slide.is_zero_approx() else heading * move_speed * speed_mult
 			if animator != null:
-				animator.play_locomotion(not heading.is_zero_approx())
+				animator.play_locomotion(steering)
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
 				animator.set_locomotion_speed(Vector2(velocity.x, velocity.z).length())
 		State.DASH:
@@ -310,9 +321,11 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_set_state(State.MOVE)
-		if animator != null and not heading.is_zero_approx():
+		# A stick springing back to centre still counts as let go (analog release).
+		var holding: bool = heading.length() >= run_release_threshold
+		if animator != null and holding:
 			animator.play_dash_exit(true)
-		if heading.is_zero_approx():
+		if not holding:
 			start_skid(_dash_direction, dash_slide_distance, dash_slide_duration, true)
 		dash_finished.emit()
 
@@ -1020,22 +1033,32 @@ func start_skid(direction: Vector3, distance: float, duration: float, from_dash:
 	skid_started.emit(from_dash)
 
 
-## A run released at speed skids to a stop instead of halting dead.
+## A run released at speed skids to a stop instead of halting dead. Tracks the run while the stick
+## is pushed, then fires as soon as the stick falls below the release tilt, using the remembered
+## run (an analog stick decelerates the body on its way back to centre).
 func _check_run_skid(delta: float) -> void:
 	var ground_speed: float = Vector2(velocity.x, velocity.z).length()
-	if not heading.is_zero_approx():
-		_run_time = _run_time + delta if ground_speed >= run_skid_min_speed else 0.0
+	var pushed: bool = heading.length() >= run_release_threshold
+	if pushed and ground_speed >= run_skid_min_speed and not is_sliding():
+		_run_time += delta
+		_since_run = 0.0
+		_run_direction = Vector3(velocity.x, 0.0, velocity.z)
+	else:
+		_since_run += delta
+		if _since_run > run_release_grace:
+			_run_time = 0.0
+	if pushed:
 		return
-	var ran: bool = _run_time >= run_skid_min_time and ground_speed >= run_skid_min_speed
+	var ran: bool = _run_time >= run_skid_min_time and _since_run <= run_release_grace
 	_run_time = 0.0
 	if run_skid_enabled and ran and not is_sliding():
-		start_skid(Vector3(velocity.x, 0.0, velocity.z), run_slide_distance, run_slide_duration, false)
+		start_skid(_run_direction, run_slide_distance, run_slide_duration, false)
 
 
 func _slide_velocity(delta: float) -> Vector3:
 	if _slide_remaining <= 0.0 or _slide_duration <= 0.0:
 		return Vector3.ZERO
-	if not heading.is_zero_approx():
+	if heading.length() > skid_cancel_threshold:
 		_slide_remaining = 0.0
 		return Vector3.ZERO
 	var speed: float = _slide_peak * _slide_remaining / _slide_duration
@@ -1049,7 +1072,7 @@ func is_sliding() -> bool:
 
 ## Pressing off from a standstill launches the run (pose + smoke); never delays movement.
 func _check_run_launch() -> void:
-	var moving: bool = not heading.is_zero_approx()
+	var moving: bool = heading.length() >= run_release_threshold
 	var starting: bool = moving and not _was_moving
 	_was_moving = moving
 	if not starting or not run_launch_enabled or is_sliding():

@@ -266,3 +266,58 @@ func test_launch_ends_on_the_run_drive_beat() -> void:
 	var last: Dictionary = rows[rows.size() - 1]
 	for bone: String in bones:
 		assert_lt((last[bone] as Vector3).distance_to(entry[bone] as Vector3), 0.06, "%s hands over to the run" % bone)
+
+
+## An analog stick let go: full tilt, then springing back to centre over a few frames.
+func _release_stick(player: PlayerController, tilts: Array[float]) -> void:
+	for tilt: float in tilts:
+		Input.action_press(&"move_right", tilt)
+		player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_right")
+	player._physics_process(1.0 / FPS)
+
+
+func test_analog_release_springing_back_still_skids() -> void:
+	var player: PlayerController = _player()
+	player.enable_player_input = true
+	Input.action_press(&"move_right", 1.0)
+	for i: int in 30:
+		player._physics_process(1.0 / FPS)
+	_release_stick(player, [0.7, 0.45, 0.3, 0.22] as Array[float])
+	assert_true(player.is_sliding(), "The stick drifting back through half-tilt is a release")
+	assert_eq(player.animator.current_animation_name(), &"dash_land")
+	player.enable_player_input = false
+
+
+func test_stick_overshoot_neither_cancels_nor_turns_the_skid() -> void:
+	var player: PlayerController = _player()
+	player.enable_player_input = true
+	Input.action_press(&"move_right", 1.0)
+	for i: int in 30:
+		player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_right")
+	player._physics_process(1.0 / FPS)
+	assert_true(player.is_sliding())
+	# The stick springs past centre: a small reading the other way for a couple of frames.
+	Input.action_press(&"move_left", 0.35)
+	player._physics_process(1.0 / FPS)
+	player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_left")
+	assert_true(player.is_sliding(), "Overshoot doesn't cancel the skid")
+	assert_gt(player.facing.x, 0.9, "And doesn't spin the model round")
+	assert_eq(player.animator.current_animation_name(), &"dash_land")
+	player.enable_player_input = false
+
+
+func test_analog_release_at_dash_end_still_skids() -> void:
+	var player: PlayerController = _player()
+	player.enable_player_input = true
+	Input.action_press(&"move_right", 0.25)
+	player.facing = Vector3.RIGHT
+	assert_true(player.start_dash())
+	for i: int in 12:
+		player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_right")
+	assert_true(player.is_sliding() or player.animator.current_animation_name() == &"dash_land",
+		"A stick nearly back at centre when the dash ends gets the skid stop")
+	player.enable_player_input = false
