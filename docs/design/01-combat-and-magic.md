@@ -217,8 +217,13 @@ Speed and precision. Keep momentum, then cash out for stuns.
 After-effects deal damage only and never trigger anything. They are what stop the enhancement
 rules from looping.
 
-The full combat model is a separate spec (§11): hit classes, enemy states, player attack states
-and crowd-control resistance.
+The full rules are in the combat model spec,
+[`docs/tech/combat-model.md`](../tech/combat-model.md):
+- enemy states;
+- the order a hit resolves in;
+- crowd control and resistance;
+- stacks;
+- player attack states.
 
 ## 7. Jutsu
 
@@ -371,18 +376,10 @@ collide with any of them.
 
 ## 11. Open
 
-- **Combat model spec:**
-  - hit classes in full;
-  - enemy states (stunned, trapped, launched);
-  - player attack states;
-  - **crowd-control resistance** for elites and bosses;
-  - whether Water Prison's ticks and Storm Rush's aftershocks are after-effects (assumed above).
 - **Jutsu numbers:**
   - chakra costs;
   - Water Prison's targeting (an area at the aim point?);
-  - Storm Rush's target count and range;
-  - whether trapped enemies can be hit (assumed yes, for Chakra Flow).
-- **Whether jutsu hits generate chakra flow.**
+  - Storm Rush's target count and range.
 - **Water:**
   - how Chakra Flow's bonus combines with normal flow and its ×0.65 diminishing;
   - whether its payoff also knocks back or slows.

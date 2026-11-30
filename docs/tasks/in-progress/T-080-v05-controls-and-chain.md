@@ -48,7 +48,8 @@ User approved scope freedom on 2026-11-30. Necessary additional dependencies: `g
 - [x] **Light chain:**
   - An explicit chain position advances on X.
   - It is held through tool-move hooks and the dash.
-  - It resets after an idle time (exported, default 0.8 s) or after light 3.
+  - It resets after an idle time (exported, default 0.8 s, counted only in Move; see
+    `docs/tech/combat-model.md` §5) or after light 3.
   - Covered by unit tests.
 - [x] **Run picker:** choose nature (shown as Fire, Water and Lightning; code names stay), style
   and tool, in both the Shader Lab and the arena.
