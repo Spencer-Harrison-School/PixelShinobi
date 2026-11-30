@@ -1,6 +1,12 @@
 class_name TaijutsuSelector
 extends RefCounted
-## Pure deterministic ranking: compatible stance, distance, recent history, stable id.
+## Pure chain lookup and shared target assist. Legacy ranking supports other callers.
+
+static func chain_move(style: TaijutsuStyle, position: int) -> TaijutsuMove:
+	if style == null or style.moves.is_empty():
+		return null
+	return style.moves[posmod(position, style.moves.size())]
+
 
 static func choose(style: TaijutsuStyle, input: TaijutsuStyle.ComboInput,
 		stance: StringName = &"neutral", distance: float = -1.0,

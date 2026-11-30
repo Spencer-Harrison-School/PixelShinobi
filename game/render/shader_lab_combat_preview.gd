@@ -6,7 +6,7 @@ signal move_changed(move: TaijutsuMove)
 
 @export var target_distance: float = 1.0
 @export var stage_half_size: float = 10.5
-@export var mixed_pattern: String = "LLHLHHLL"
+@export var mixed_pattern: String = "LLL"
 var player: PlayerController
 var music_player: AdaptiveMusicPlayer
 var target: SparringPartner
@@ -140,7 +140,7 @@ func request_attack(heavy: bool) -> bool:
 		_repeat_move = null
 		_scrubbed = false
 		player.set_taijutsu_style(style)
-	return player.trigger_heavy_press() if heavy else player.trigger_light_attack()
+	return false if heavy else player.trigger_light_attack()
 
 func inspect_move(move: TaijutsuMove) -> void:
 	set_live_controls(false)
@@ -149,16 +149,11 @@ func inspect_move(move: TaijutsuMove) -> void:
 	# A temporary validated library isolates the selected clip without changing core routing.
 	var library: TaijutsuStyle = style.duplicate() as TaijutsuStyle
 	library.moves = []
-	for kind: int in [TaijutsuStyle.ComboInput.LIGHT, TaijutsuStyle.ComboInput.HEAVY]:
-		var entry: TaijutsuMove = move if move.input == kind else TaijutsuSelector.choose(style, kind as TaijutsuStyle.ComboInput)
-		var copy: TaijutsuMove = entry.duplicate() as TaijutsuMove
-		copy.entry_stances = [&"neutral", &"left", &"right"]
-		library.moves.append(copy)
+	var copy: TaijutsuMove = move.duplicate() as TaijutsuMove
+	copy.entry_stances = [&"neutral"]
+	library.moves.append(copy)
 	player.set_taijutsu_style(library)
-	if move.input == TaijutsuStyle.ComboInput.HEAVY:
-		player.trigger_heavy_press()
-	else:
-		player.trigger_light_attack()
+	player.trigger_light_attack()
 
 func scrub(fraction: float) -> void:
 	playing = false
@@ -189,7 +184,7 @@ func cast_infusion() -> bool:
 	return player.cast_jutsu_slot(1)
 
 
-func weave_chakra_word(empowered: bool = false) -> bool:
+func weave_chakra_word(_empowered: bool = false) -> bool:
 	if player.state != PlayerController.State.MOVE:
 		return false
 	var words: Array[ChakraWordDef] = player.available_chakra_words()
@@ -197,10 +192,8 @@ func weave_chakra_word(empowered: bool = false) -> bool:
 		return false
 	var w: ChakraWordDef = words[0]
 	var weave := WeaveResult.new()
-	weave.mode = WeaveResult.Mode.TWIN if empowered else WeaveResult.Mode.SINGLE
+	weave.mode = WeaveResult.Mode.SINGLE
 	weave.right = w.recipe.duplicate()
-	if empowered:
-		weave.left = w.twin_recipe.duplicate()
 	return player.resolve_weave_result(weave).is_match()
 
 func set_nature(nature: Nature) -> void:
@@ -343,10 +336,7 @@ func _physics_process(delta: float) -> void:
 				request_attack(mixed_pattern[_pattern_index % mixed_pattern.length()] == "H")
 				_pattern_index += 1
 			elif _repeat_move != null and (not player.taijutsu.is_attacking() or player.taijutsu.is_cancel_window_open()):
-				if _repeat_move.input == TaijutsuStyle.ComboInput.HEAVY:
-					player.trigger_heavy_press()
-				else:
-					player.trigger_light_attack()
+				player.trigger_light_attack()
 		var before_player: Vector3 = player.global_position
 		player.step_simulation(sub_dt, step_idx == 0)
 		# move_and_slide uses the engine tick. Interpolate its collision-clipped displacement

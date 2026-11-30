@@ -446,10 +446,10 @@ func _build_layout() -> void:
 	_controls_label.add_theme_font_size_override("font_size", 13)
 	_controls_label.add_theme_color_override("font_color", Color(0.82, 0.86, 0.94, 0.92))
 	_controls_label.text = (
-		"Move: WASD / L-Stick   Aim: Mouse / R-Stick   Dash: Space / A\n"
-		+ "Strike: LMB/X (Light)  RMB/Y (Heavy)   Jutsu: LB/Q/1 & RB/E/2\n"
-		+ "Chakra Word: Shift/RT + Arrows/R-Stick  ·  Empowered: Ctrl+Shift / LT+RT\n"
-		+ "[Tab] Nature   [F1] Res   [F2] Visuals   [R] Respawn"
+		"Move + aim: WASD / L-Stick   Dash: Space / A\n"
+		+ "Strike: LMB/X (Light)  RMB/Y (Tool link)  F/B (Throw)   Jutsu: LB/Q/1 & RB/E/2\n"
+		+ "Chakra Word: Shift/RT + Arrows/R-Stick  ·  Wire: Ctrl/LT\n"
+		+ "[Tab] Nature   [F1] Res   [F2/Start] Run picks + Visuals   [R] Respawn"
 	)
 	c_margin.add_child(_controls_label)
 

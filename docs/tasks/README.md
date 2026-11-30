@@ -25,7 +25,6 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 |---|---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-079 | [Combat model spec: enemy states, hit resolution and crowd control](todo/T-079-combat-model-spec.md) | claude | — |
-| T-080 | [v0.5 controls, light chain and run picker](todo/T-080-v05-controls-and-chain.md) | codex | — |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](todo/T-081-hit-classes-and-enemy-state.md) | claude | T-079 |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](todo/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
@@ -37,6 +36,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex | — | in-progress |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |

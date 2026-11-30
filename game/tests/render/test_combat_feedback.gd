@@ -57,7 +57,7 @@ func test_swing_plays_once_for_multiple_targets_and_whiff_is_silent() -> void:
 	player._check_melee_hits()
 	assert_eq(recorder.sounds.size(), 1, "Whiff adds no sound")
 
-func test_selectable_moves_have_eight_distinct_short_non_looping_hits() -> void:
+func test_selectable_moves_have_six_distinct_short_non_looping_hits() -> void:
 	var paths: Array[String] = []
 	for style_path: String in ShaderLabController.STYLE_PATHS:
 		var style: TaijutsuStyle = load(style_path) as TaijutsuStyle
@@ -70,7 +70,7 @@ func test_selectable_moves_have_eight_distinct_short_non_looping_hits() -> void:
 			paths.append(sample.resource_path)
 			assert_between(sample.get_length(), 0.15, 0.4)
 			assert_eq(sample.loop_mode, AudioStreamWAV.LOOP_DISABLED)
-	assert_eq(paths.size(), 8)
+	assert_eq(paths.size(), 6)
 
 func test_recorded_sound_keeps_pitch_and_ignores_visual_budget() -> void:
 	var feedback := ImpactFeedback.new()

@@ -6,7 +6,7 @@ func test_both_libraries_have_complete_valid_authored_clips() -> void:
 	player.enable_player_input = false
 	add_child_autofree(player)
 	# Wind Step is the hand-authored sakuga kick set (T-038); Gentle Palm the palm set. Wing Chun is gone (T-068).
-	var expected_moves: Dictionary = {"wind_step": 4, "gentle_palm": 4}
+	var expected_moves: Dictionary = {"wind_step": 3, "gentle_palm": 3}
 	var expected_lights: Dictionary = {"wind_step": 3, "gentle_palm": 3}
 	for path: String in ["wind_step", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
@@ -40,7 +40,7 @@ func test_every_compatible_transition_can_chain_without_a_missing_clip() -> void
 	for path: String in ["wind_step", "gentle_palm"]:
 		var style: TaijutsuStyle = load("res://data/taijutsu/%s.tres" % path) as TaijutsuStyle
 		for previous: TaijutsuMove in style.moves:
-			for kind: int in [0, 1]:
+			for kind: int in [0]:
 				var next: TaijutsuMove = TaijutsuSelector.choose(style, kind as TaijutsuStyle.ComboInput, previous.exit_stance)
 				assert_not_null(next)
 				assert_true(next.entry_stances.has(previous.exit_stance))

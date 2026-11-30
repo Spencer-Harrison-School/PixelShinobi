@@ -67,6 +67,7 @@ const DASH_TOGGLES: Array[Dictionary] = [
 	{"prop": "ghost_trail_enabled", "label": "Dash Ghost Trail"},
 ]
 
+var _run_picker: RunPicker
 var _profile: VisualStyleProfile
 ## Shared with the player and sparring partner through the preload cache, so changes apply live.
 var _feel: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
@@ -87,6 +88,8 @@ var _checkboxes: Dictionary = {} # prop_name -> CheckBox
 
 
 func _ready() -> void:
+	add_to_group(&"gameplay_input_blockers")
+	add_to_group(&"arena_settings")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
@@ -112,6 +115,12 @@ func set_panel_open(open: bool) -> void:
 	_is_open = open
 	if _drawer_panel != null:
 		_drawer_panel.visible = _is_open
+	if open and _run_picker != null:
+		_run_picker.focus_first()
+	elif not open:
+		var focus: Control = get_viewport().gui_get_focus_owner()
+		if focus != null and is_ancestor_of(focus):
+			focus.release_focus()
 	_update_header_button()
 	panel_toggled.emit(_is_open)
 
@@ -229,6 +238,8 @@ func _build_ui() -> void:
 	list_vbox.add_theme_constant_override("separation", 4)
 	scroll.add_child(list_vbox)
 
+	_run_picker = RunPicker.new()
+	list_vbox.add_child(_run_picker)
 	_checkboxes.clear()
 	for section: Dictionary in TOGGLE_SECTIONS:
 		var hdr := Label.new()
@@ -465,3 +476,12 @@ func _button_style(bg: Color, border: Color) -> StyleBoxFlat:
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
 	return sb
+
+
+func blocks_gameplay_input() -> bool:
+	return _is_open or (_toggle_button != null and _toggle_button.get_global_rect().has_point(get_global_mouse_position()) and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		toggle_panel()
+		get_viewport().set_input_as_handled()

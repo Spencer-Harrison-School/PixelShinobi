@@ -75,3 +75,5 @@ action" pillar). Player attacks get generous hitboxes; enemy attacks get precise
   when you sidestep at the last moment.
 - 2026-11-29 (claude, T-077): merged into `main` (66a79de). Kept in review only for the human's
   controller check in the arena. Move it to `completed/` when that's done.
+
+- 2026-11-30 (Codex, T-080): switching requested direction to left-stick/facing. Preserving assist and magnetism; strikes commit at start. Based on merged main in isolated T-080 worktree.

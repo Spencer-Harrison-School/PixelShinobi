@@ -1,12 +1,12 @@
 class_name PlayerController
 extends CharacterBody3D
 ## Unsnapped simulation body with explicit combat state machine:
-## MOVE, DASH, ATTACK, WEAVE, TWIN_WEAVE, HIT_STUN, DEAD.
+## MOVE, DASH, ATTACK, WEAVE, HIT_STUN, DEAD.
 ## Integrates taijutsu, ChakraBar, static-button jutsu casting (LB/RB, Q/E, 1/2),
 ## WeaveInput -> ChakraWordMatcher -> ChakraWordState nature buffs,
 ## Shinobi animations, nature recoloring, and overhead weave sign display.
 
-enum State { MOVE, DASH, ATTACK, WEAVE, TWIN_WEAVE, HIT_STUN, DEAD }
+enum State { MOVE, DASH, ATTACK, WEAVE, HIT_STUN, DEAD }
 
 const MAX_ACTIVE_JUTSU_SLOTS := 2
 
@@ -33,6 +33,8 @@ signal chakra_word_changed(word: ChakraWordDef, empowered: bool, remaining: floa
 signal chakra_word_activated(word: ChakraWordDef, empowered: bool)
 signal available_chakra_words_changed(words: Array[ChakraWordDef])
 signal infusion_changed(remaining: float)
+signal tool_changed(tool_id: StringName)
+
 signal died
 
 @export_group("Movement & Dash")
@@ -81,6 +83,8 @@ signal died
 @export var hit_stun_duration: float = 0.24
 @export var knockback_drag: float = 22.0
 @export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
+## Stable selection ID for T-082/T-083 to resolve to NinjaToolDef resources.
+@export_enum("kunai", "shuriken", "sword", "giant_shuriken") var ninja_tool: String = "kunai"
 @export var nature: Nature = preload("res://data/natures/ember.tres")
 @export var carried_jutsu: Array[JutsuDef] = [
 	preload("res://data/jutsu/wall.tres"),
@@ -141,8 +145,6 @@ var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
 var _impulse: Vector3 = Vector3.ZERO
-var _mouse_aim_active: bool = true
-var _await_aim_neutral: bool = false
 var _hit_targets_this_swing: Dictionary[int, bool] = {}
 var _slash_mesh: MeshInstance3D
 var _slash_mat: StylizedMaterial
@@ -208,18 +210,6 @@ func _ready() -> void:
 		animator.play_locomotion(false)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not enable_player_input:
-		return
-	if event is InputEventMouseMotion:
-		_mouse_aim_active = true
-		_await_aim_neutral = false
-	elif event is InputEventJoypadMotion:
-		var motion: InputEventJoypadMotion = event as InputEventJoypadMotion
-		if motion.axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y] and absf(motion.axis_value) > aim_deadzone:
-			_mouse_aim_active = false
-
-
 func _physics_process(delta: float) -> void:
 	step_simulation(delta, true)
 
@@ -246,11 +236,12 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	infusion.advance(delta)
 	chakra_word.advance(delta)
 
-	if enable_player_input:
+	_sync_weave_lock()
+	if enable_player_input and not menu_blocks_input():
 		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, control_yaw)
 		# Aim locks while weaving (design 01-combat-and-magic.md §1).
-		if state != State.WEAVE and state != State.TWIN_WEAVE:
+		if state != State.WEAVE:
 			_update_aim()
 		if poll_actions:
 			var was_dashing: bool = is_dashing
@@ -265,6 +256,9 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		return
 
 	_update_attack_context()
+	# The chain's idle window only counts in Move (combat-model.md §5).
+	if state == State.MOVE:
+		taijutsu.advance_chain_clock(delta)
 	taijutsu.advance(delta * chakra_word.attack_speed_multiplier())
 
 	var desired: Vector3 = Vector3.ZERO
@@ -291,7 +285,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			_dash_remaining -= step_time
 			_dash_elapsed += step_time
 		State.ATTACK:
-			# Left stick during a chain steers the next strike (clamped by its pivot_degrees).
+			# Left stick steers the next strike; the current strike remains committed.
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
 			desired = _strike_aim * (taijutsu.travel_delta + _pull_delta()) / maxf(delta, 0.000001)
@@ -305,10 +299,6 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			desired = heading * move_speed * weave_move_scale * speed_mult
 			if animator != null:
 				animator.update_weave_locomotion(not heading.is_zero_approx(), Vector2(velocity.x, velocity.z).length())
-		State.TWIN_WEAVE:
-			desired = Vector3.ZERO
-			if animator != null:
-				animator.play_weave(true)
 		State.HIT_STUN:
 			_hit_stun_remaining -= delta
 			desired = Vector3.ZERO
@@ -395,9 +385,9 @@ func start_dash() -> bool:
 	_trail_timer = 0.0
 	if _limb_trail != null:
 		_limb_trail.visible = false
-	if state == State.WEAVE or state == State.TWIN_WEAVE:
+	if state == State.WEAVE:
 		_end_weave_state(true)
-	taijutsu.cancel_all()
+	taijutsu.cancel_all(true)
 
 	var fallback_dir: Vector3 = facing.normalized() if not facing.is_zero_approx() else aim.normalized()
 	_dash_direction = heading.normalized() if not heading.is_zero_approx() else fallback_dir
@@ -450,8 +440,8 @@ func take_hit(hit: Dictionary) -> void:
 		died.emit()
 		return
 
-	# Earth's Iron Bastion poise armor resists hit-stun (twin weave still breaks on hit).
-	if state == State.WEAVE or state == State.TWIN_WEAVE:
+	# Earth's Iron Bastion poise armor resists hit-stun (weaving still breaks on hit).
+	if state == State.WEAVE:
 		_end_weave_state(true)
 	if chakra_word.has_poise_armor():
 		return
@@ -464,7 +454,7 @@ func take_hit(hit: Dictionary) -> void:
 
 
 func trigger_light_attack() -> bool:
-	if state == State.DEAD or state == State.HIT_STUN or state == State.WEAVE or state == State.TWIN_WEAVE:
+	if state == State.DEAD or state == State.HIT_STUN or state == State.WEAVE:
 		return false
 	if state == State.DASH:
 		return false
@@ -472,24 +462,17 @@ func trigger_light_attack() -> bool:
 	return taijutsu.press_light()
 
 
-func trigger_heavy_press() -> bool:
-	if state == State.DEAD or state == State.HIT_STUN or state == State.WEAVE or state == State.TWIN_WEAVE:
-		return false
-	if state == State.DASH:
-		return false
-	_update_attack_context()
-	return taijutsu.press_heavy()
-
-
-func trigger_heavy_release() -> bool:
-	# Heavy attacks start on press. Release never generates another strike.
-	return false
+## Future tools call this once an action is accepted; no tool behavior yet.
+func note_tool_attack() -> void:
+	taijutsu.note_attack_input()
 
 
 ## Resolves a finished hand-sign weave against the active nature's Chakra Words (T-072).
-## Single weave activates the standard buff; Twin weave activates the Empowered tier.
+## Only right-hand single weaves are accepted in v0.5.
 func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 	_end_weave_state(false)
+	if result.mode != WeaveResult.Mode.SINGLE:
+		return ChakraWordMatcher.Result.new()
 	var matched: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(result, available_chakra_words())
 	if state == State.DEAD or state == State.HIT_STUN or _casting:
 		return ChakraWordMatcher.Result.new()
@@ -516,12 +499,13 @@ func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 func cast_jutsu_slot(slot_index: int) -> bool:
 	if _casting or slot_index < 0 or slot_index >= mini(carried_jutsu.size(), MAX_ACTIVE_JUTSU_SLOTS):
 		return false
-	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH or state == State.WEAVE or state == State.TWIN_WEAVE:
+	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH or state == State.WEAVE:
 		return false
 	if state == State.ATTACK:
 		if not taijutsu.can_cancel():
 			return false
-		taijutsu.cancel_all()
+		# Casting keeps the chain's place (combat-model.md §5).
+		taijutsu.cancel_all(true)
 		_set_state(State.MOVE)
 	var jutsu: JutsuDef = carried_jutsu[slot_index]
 	if jutsu == null or jutsu_spawner == null or jutsu.shape_scene == null:
@@ -532,7 +516,7 @@ func cast_jutsu_slot(slot_index: int) -> bool:
 	if not is_finite(cost) or cost < 0.0:
 		return false
 	var cast: JutsuCast = JutsuCast.create(jutsu, nature, jutsu_rank)
-	cast.aim = aim
+	cast.aim = melee_direction()
 	cast.origin = global_position + Vector3.UP * 0.9
 	cast.caster = self
 	if chakra_word.is_active():
@@ -561,15 +545,17 @@ func activate_infusion(cast_nature: Nature, definition: InfusionDef) -> bool:
 
 ## Explicit input priority (T-060 / T-072):
 ## 1. Lockouts (DEAD, HIT_STUN) block all actions.
-## 2. Defensive cancel: DASH beats cast, weave, light, and heavy (cancels startup/active/recovery/hit-stop).
-## 3. Active WEAVE / TWIN_WEAVE / DASH lock out jutsu & melee presses.
+## 2. Defensive cancel: DASH beats cast, weave, light, and tool inputs (cancels startup/active/recovery/hit-stop).
+## 3. Active WEAVE / DASH lock out jutsu & melee presses.
 ## 4. Static-button jutsu slots: JUTSU_1 (LB/Q/1) > JUTSU_2 (RB/E/2) beat melee strikes.
-## 5. Offense: LIGHT > HEAVY (at most one melee action registers per tick).
+## 5. LIGHT starts or buffers the next chain move. Tool actions are reserved.
 func _poll_combat_inputs() -> void:
+	if menu_blocks_input():
+		return
 	if Input.is_action_just_pressed(GameInput.DASH):
 		if start_dash():
 			return
-	if state == State.WEAVE or state == State.TWIN_WEAVE or state == State.DASH or state == State.HIT_STUN:
+	if state == State.WEAVE or state == State.DASH or state == State.HIT_STUN:
 		return
 	if Input.is_action_just_pressed(GameInput.JUTSU_1):
 		if cast_jutsu_slot(0):
@@ -580,11 +566,6 @@ func _poll_combat_inputs() -> void:
 	if Input.is_action_just_pressed(GameInput.LIGHT):
 		trigger_light_attack()
 		return
-	if Input.is_action_just_pressed(GameInput.HEAVY):
-		trigger_heavy_press()
-		return
-	if Input.is_action_just_released(GameInput.HEAVY):
-		trigger_heavy_release()
 
 
 func _apply_gravity_and_slide(delta: float, desired: Vector3, rate: float) -> void:
@@ -613,7 +594,7 @@ func is_in_hit_stop() -> bool:
 
 
 func twin_weave_rate() -> float:
-	return time_scale_channel.held_rate(&"twin_weave")
+	return 1.0 # Compatibility for enemy clocks; twin weave is retired.
 
 
 func apply_impact_slowdown(strength: CombatFeedbackProfile.Impact) -> void:
@@ -678,11 +659,7 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 			taijutsu_style.assist_cone_degrees, taijutsu_style.assist_range)
 		if target_index >= 0:
 			requested = TaijutsuSelector.assist_direction(global_position, requested, positions[target_index], _assist_strength())
-	if state == State.ATTACK:
-		var angle: float = _strike_aim.signed_angle_to(requested, Vector3.UP)
-		_strike_aim = _strike_aim.rotated(Vector3.UP, clampf(angle, -deg_to_rad(move.pivot_degrees), deg_to_rad(move.pivot_degrees)))
-	else:
-		_strike_aim = requested
+	_strike_aim = requested
 	_strike_pull = 0.0
 	_pull_applied = 0.0
 	if target_index >= 0:
@@ -722,25 +699,22 @@ func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 		_set_state(State.MOVE)
 
 
-func _on_weave_started(mode: int) -> void:
+func _on_weave_started(_mode: int) -> void:
 	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH:
 		return
 	taijutsu.cancel_all()
-	var is_twin: bool = (mode == WeaveResult.Mode.TWIN)
 	chakra_bar.set_weaving(true)
-	_set_state(State.TWIN_WEAVE if is_twin else State.WEAVE)
+	_set_state(State.WEAVE)
 	time_scale_channel.clear(&"anticipation")
 	time_scale_channel.clear(&"twin_weave")
-	if is_twin and feedback_profile.enabled and feedback_profile.twin_weave_slow_enabled:
-		time_scale_channel.set_rate(&"twin_weave", feedback_profile.twin_weave_rate)
 	if animator != null:
-		animator.play_weave(is_twin)
+		animator.play_weave(false)
 	if overhead_weave != null:
-		overhead_weave.begin_weave(mode)
+		overhead_weave.begin_weave(WeaveResult.Mode.SINGLE)
 
 
 func _on_weave_sign_added(hand: int, sign_dir: int) -> void:
-	if state != State.WEAVE and state != State.TWIN_WEAVE:
+	if state != State.WEAVE:
 		return
 	if state == State.WEAVE and animator != null:
 		animator.play_weave_sign(sign_dir)
@@ -749,7 +723,7 @@ func _on_weave_sign_added(hand: int, sign_dir: int) -> void:
 
 
 func _on_weave_released(result: WeaveResult) -> void:
-	if state != State.WEAVE and state != State.TWIN_WEAVE:
+	if state != State.WEAVE:
 		return
 	resolve_weave_result(result)
 
@@ -759,13 +733,11 @@ func _on_weave_cancelled() -> void:
 
 
 func _end_weave_state(clear_display: bool) -> void:
-	if state == State.WEAVE or state == State.TWIN_WEAVE:
-		_await_aim_neutral = true
 	chakra_bar.set_weaving(false)
 	time_scale_channel.clear(&"twin_weave")
 	if clear_display and overhead_weave != null:
 		overhead_weave.cancel_weave()
-	if state == State.WEAVE or state == State.TWIN_WEAVE:
+	if state == State.WEAVE:
 		_set_state(State.MOVE)
 
 
@@ -779,46 +751,26 @@ func _set_state(new_state: State) -> void:
 		_run_time = 0.0
 		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
 		_was_moving = true
+	else:
+		# The chain's idle window starts when the last action ends.
+		taijutsu.restart_chain_idle()
 	_sync_weave_lock()
 	state_changed.emit(new_state, prev)
 
 
 func _update_aim() -> void:
-	var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", aim_deadzone)
-	if not _mouse_aim_active:
-		if _await_aim_neutral:
-			if stick.is_zero_approx():
-				_await_aim_neutral = false
-			return
-		if not stick.is_zero_approx():
-			aim = Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, control_yaw)
-		return
-	var vp: Viewport = get_viewport()
-	if vp == null:
-		return
-	var camera: Camera3D = vp.get_camera_3d()
-	if camera == null:
-		return
-	var mouse: Vector2 = _get_viewport_mouse_pos(vp)
-	var ground_plane: Plane = Plane(Vector3.UP, global_position.y)
-	var intersection: Variant = ground_plane.intersects_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
-	if intersection is Vector3:
-		var direction: Vector3 = (intersection as Vector3) - global_position
-		direction.y = 0.0
-		if not direction.is_zero_approx():
-			aim = direction.normalized()
+	aim = melee_direction()
 
 
-## Melee strikes go where the character faces, unless the right stick is held right now.
-## Mouse aim steers jutsu only, so keyboard players kick along their WASD facing.
+## Sample movement at move start, before this frame's facing update. Never read the right stick.
 func melee_direction() -> Vector3:
-	if enable_player_input and not _await_aim_neutral:
-		var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", aim_deadzone)
+	if enable_player_input:
+		var stick: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if not stick.is_zero_approx():
 			return Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, control_yaw)
 	if not facing.is_zero_approx():
 		return facing.normalized()
-	return aim.normalized()
+	return Vector3.FORWARD
 
 
 func _assist_strength() -> float:
@@ -1011,7 +963,7 @@ func _update_buff_aura_vfx(delta: float) -> void:
 
 func _sync_weave_lock() -> void:
 	if weave_input != null:
-		weave_input.set_input_locked(state in [State.DASH, State.HIT_STUN, State.DEAD])
+		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD])
 
 
 ## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling
@@ -1083,3 +1035,19 @@ func _check_run_launch() -> void:
 	if animator != null:
 		animator.play_run_launch()
 	run_launched.emit()
+
+
+func set_ninja_tool(tool_id: StringName) -> void:
+	if String(tool_id) not in ["kunai", "shuriken", "sword", "giant_shuriken"]:
+		return
+	ninja_tool = String(tool_id)
+	tool_changed.emit(tool_id)
+
+
+func menu_blocks_input() -> bool:
+	if not is_inside_tree():
+		return false
+	for panel: Node in get_tree().get_nodes_in_group(&"gameplay_input_blockers"):
+		if panel.has_method("blocks_gameplay_input") and panel.blocks_gameplay_input():
+			return true
+	return false

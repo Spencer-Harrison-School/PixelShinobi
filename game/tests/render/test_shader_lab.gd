@@ -74,7 +74,6 @@ func create_live_lab() -> ShaderLabController:
 	lab.set_physics_process(false)
 	lab._combat_preview.set_physics_process(false)
 	lab._combat_preview.input_blocked = false
-	lab._combat_preview.player._mouse_aim_active = false
 	return lab
 
 func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
@@ -190,7 +189,7 @@ func test_sidebar_blocks_mouse_actions_but_not_controller_input() -> void:
 	Input.action_release(GameInput.LIGHT)
 	assert_false(lab._combat_preview.player.taijutsu.is_attacking())
 	lab._using_controller = true
-	assert_true(lab._combat_preview.request_attack(true))
+	assert_true(lab._combat_preview.request_attack(false))
 
 func test_selected_clip_inspection_uses_shared_phase_router() -> void:
 	var lab: ShaderLabController = create_live_lab()
@@ -234,24 +233,24 @@ func test_scrub_source_progress_round_trips_contact_and_recovery_markers() -> vo
 		preview.scrub(progress)
 		assert_almost_eq(preview.source_progress(), progress, 0.00001)
 
-func test_twin_weave_does_not_change_host_time_scale() -> void:
+func test_wire_plus_weave_does_not_slow_actor_or_host_clocks() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
 	var original_scale: float = Engine.time_scale
 	Engine.time_scale = 0.8
 	Input.action_press(GameInput.WEAVE_KEY)
-	Input.action_press(GameInput.TWIN_KEY)
+	Input.action_press(GameInput.WIRE)
 	preview._physics_process(1.0 / 60.0)
-	assert_eq(preview.player.state, PlayerController.State.TWIN_WEAVE)
+	assert_eq(preview.player.state, PlayerController.State.WEAVE)
 	assert_almost_eq(Engine.time_scale, 0.8, 0.0001)
 	preview.player._cooldown_remaining = 1.0
 	preview.target.state = Grunt.State.HIT_STUN
 	preview.target._remaining = 1.0
 	preview._physics_process(0.1)
-	assert_almost_eq(preview.player._cooldown_remaining, 0.96, 0.0001)
-	assert_almost_eq(preview.target._remaining, 0.96, 0.0001)
+	assert_almost_eq(preview.player._cooldown_remaining, 0.9, 0.0001)
+	assert_almost_eq(preview.target._remaining, 0.9, 0.0001)
 	Input.action_release(GameInput.WEAVE_KEY)
-	Input.action_release(GameInput.TWIN_KEY)
+	Input.action_release(GameInput.WIRE)
 	preview.reset()
 	assert_almost_eq(Engine.time_scale, 0.8, 0.0001)
 	Engine.time_scale = original_scale
@@ -290,7 +289,7 @@ func test_root_input_bridge_delivers_unhandled_keys_and_aim_device_events() -> v
 	bridge._input(motion)
 	bridge._unhandled_input(motion)
 	assert_true(lab._using_controller)
-	assert_false(lab._combat_preview.player._mouse_aim_active)
+	assert_eq(lab._combat_preview.player.melee_direction(), lab._combat_preview.player.facing)
 
 
 func test_game_speed_slider_scales_combat_clock_without_double_consuming_input() -> void:
@@ -365,7 +364,7 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 	preview._physics_process(preview.player.hit_stun_duration + 0.05)
 	assert_eq(preview.player.state, PlayerController.State.MOVE)
 	assert_true(preview.weave_chakra_word(true))
-	assert_true(preview.player.chakra_word.empowered)
+	assert_false(preview.player.chakra_word.empowered)
 	var summary: Dictionary = preview.trigger_active_word_demo()
 	assert_true(summary["triggered"])
 	assert_gt(preview.player.health, hp_after_hit, "Tide Abyssal Cleave heals player in Shader Lab mode")
