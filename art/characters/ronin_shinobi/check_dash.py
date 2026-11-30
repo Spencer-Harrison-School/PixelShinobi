@@ -43,7 +43,7 @@ def main():
     rig = check_run.build_stretched_rig()
     rig_and_animate = exporter._load_module("rig_and_animate", exporter.SHINOBI_DIR / "rig_and_animate.py")
     bpy.context.scene.render.fps = exporter.FPS
-    exporter.bake_all_animations(rig, rig_and_animate, only={"dash", "dash_land", "run", "idle"})
+    exporter.bake_all_animations(rig, rig_and_animate, only={"dash", "dash_land", "run", "idle", "run_launch"})
     geo = locomotion.LegGeometry(rig_module)
     leg = geo.thigh + geo.shin
 
@@ -52,7 +52,8 @@ def main():
     run_rows = sample(rig, "run-loop", leg)
     ground = min(min(r["ball_L"].z, r["ball_R"].z) for r in run_rows)
 
-    for name, rows in (("dash", dash_rows), ("dash_land", land_rows)):
+    launch_rows = sample(rig, "run_launch", leg)
+    for name, rows in (("dash", dash_rows), ("dash_land", land_rows), ("run_launch", launch_rows)):
         print(f"T-078 {name}: {len(rows) - 1} frames")
         print(" fr   hipsZ   L ball (y, z)    R ball (y, z)   reachL reachR")
         for r in rows:
@@ -87,7 +88,7 @@ if "--render" in sys.argv:
     target = sys.argv[sys.argv.index("--render") + 1]
     rig_obj = next(o for o in bpy.data.objects if o.type == "ARMATURE" and o.animation_data)
     tiles = []
-    for action, us in (("dash", (0.0, 0.22, 0.5, 0.85, 1.0)), ("dash_land", (0.1, 0.16, 0.36, 0.62, 1.0))):
+    for action, us in (("dash", (0.0, 0.22, 0.5, 0.85, 1.0)), ("dash_land", (0.1, 0.16, 0.36, 0.62, 1.0)), ("run_launch", (0.0, 0.25, 0.45, 0.7, 1.0))):
         rig_obj.animation_data.action = bpy.data.actions[action]
         n = int(bpy.data.actions[action].frame_range[1])
         check_run.render_strip(rig_obj, [round(n * u) for u in us], str(Path(target).with_name(Path(target).stem + f"_{action}.png")))

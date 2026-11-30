@@ -225,7 +225,7 @@ def finger_preset_for_clip(clip_name, t):
         return FINGER_PRESETS["cast"] if t > 0.25 else FINGER_PRESETS["seal"]
     if clip_name.startswith(("light_", "mocap_")) or clip_name == "charged_heavy":
         return FINGER_PRESETS["fist"]
-    if clip_name in ("run", "dash", "dash_land"):
+    if clip_name in ("run", "dash", "dash_land", "run_launch"):
         return FINGER_PRESETS["trail"]
     return FINGER_PRESETS["relaxed"]
 
@@ -278,6 +278,7 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         # T-078: Ronin-native burst + lunge (stretched to dash_duration in game) and its landing.
         ("dash", ronin_dash.DASH_CLIP, False, ronin_dash.make_dash(ronin_rig), False),
         ("dash_land", ronin_dash.LAND_CLIP, False, ronin_dash.make_dash_land(ronin_rig), False),
+        ("run_launch", ronin_dash.LAUNCH_CLIP, False, ronin_dash.make_run_launch(ronin_rig), False),
         ("light_1", 0.75, False, rig_and_animate.mawashi_geri("R", chain_entry=False), False),
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
         ("light_3", 1.15, False, rig_and_animate.ushiro_mawashi_geri, False),

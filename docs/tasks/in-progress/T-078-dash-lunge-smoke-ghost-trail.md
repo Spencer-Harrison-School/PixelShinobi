@@ -243,3 +243,20 @@ Points the implementation has to settle:
   for both cases, and it emits `skid_started(from_dash)`.
 - Tests added for the run skid, the tap and stick cancel. The full suite passes (260).
   `capture_dash.gd --run-stop` captures it, saved as `review/T-078_lab_run_stop.png`.
+
+**2026-11-30, claude (third pass: run launch, approved by the human).**
+
+- **`run_launch`** (`dash.py make_run_launch`, 10 frames at its natural rate): from a standstill
+  the Ronin loads low over the left foot, then explodes off it. The drive leg is long behind on
+  its ball, the right knee punches up and the arms and cloth are flung back. It lands on the
+  run's DRIVE beat (`LAUNCH_ENTRY` = 0.66), and `PlayerAnimator` hands over to `run` at that
+  phase.
+- **Trigger** (`PlayerController._check_run_launch`): the stick goes from neutral to pushed
+  while in MOVE, below `run_launch_max_speed` (1.5 m/s) and not mid-skid. Returning to MOVE from
+  a dash, attack or weave needs a neutral stick first, so a dash with the stick held still hands
+  straight to the run. It's visual only: movement reaches full speed in ~2 frames regardless (tested).
+- **Smoke kick:** `run_launched` makes `DashVfx` throw a purple puff back off the driving foot
+  (`launch_puff_count` 12, `launch_puff_scale` 0.6).
+- Tests for the launch, no launch on a held-stick dash, the hand-over pose and the smoke. The
+  full suite passes (264). `capture_dash.gd --launch` captured it, saved as
+  `review/T-078_lab_run_launch.png`.

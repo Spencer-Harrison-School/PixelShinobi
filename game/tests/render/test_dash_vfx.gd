@@ -109,3 +109,14 @@ func test_standing_dash_kicks_up_a_skid_puff() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_eq(_smoke(player).size(), 2, "Dash puff plus the skid puff")
+
+
+func test_run_launch_kicks_up_smoke() -> void:
+	var player: PlayerController = _player()
+	player.heading = Vector3.RIGHT
+	player.run_launched.emit()
+	var puffs: Array[Node] = _smoke(player)
+	assert_eq(puffs.size(), 1)
+	assert_eq((puffs[0] as GPUParticles3D).amount, profile.launch_puff_count)
+	var dir: Vector3 = ((puffs[0] as GPUParticles3D).process_material as ParticleProcessMaterial).direction
+	assert_almost_eq(dir.x, -1.0, 0.01, "Kicked back off the driving foot")

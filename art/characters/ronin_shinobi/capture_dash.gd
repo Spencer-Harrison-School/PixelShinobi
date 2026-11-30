@@ -1,7 +1,7 @@
 extends SceneTree
 ## T-078: in-engine capture of the dash (smoke puff, lunge, ghost trail, skid stop), for review.
 ##
-##   godot --path game -s <repo>/art/characters/ronin_shinobi/capture_dash.gd -- --out=<dir> [--moving | --run-stop]
+##   godot --path game -s <repo>/art/characters/ronin_shinobi/capture_dash.gd -- --out=<dir> [--moving | --run-stop | --launch]
 ##
 ## Loads the Shader Lab in Fluid Combat mode (the game's real 640x360 pipeline, compositor
 ## included), dashes the player toward screen right and saves every frame of the dash and its
@@ -24,6 +24,7 @@ func _run() -> void:
 	var out_dir: String = ""
 	var moving: bool = false
 	var run_stop: bool = false
+	var launch: bool = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
@@ -31,6 +32,8 @@ func _run() -> void:
 			moving = true
 		elif arg == "--run-stop":
 			run_stop = true
+		elif arg == "--launch":
+			launch = true
 	if out_dir.is_empty():
 		push_error("capture_dash: pass --out=<dir>")
 		quit(1)
@@ -57,6 +60,13 @@ func _run() -> void:
 	var right: Vector3 = camera.global_basis.x
 	right.y = 0.0
 	right = right.normalized()
+	if launch:
+		# From a standstill, push the stick toward screen left: the run launch.
+		Input.action_press(&"move_left")
+		await _capture(viewport, camera, player, -right, out_dir, "launch_gamezoom.png")
+		Input.action_release(&"move_left")
+		quit(0)
+		return
 	if run_stop:
 		# Run toward screen left (away from the sparring partner) at full speed, then let go.
 		Input.action_press(&"move_left")

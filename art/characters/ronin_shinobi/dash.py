@@ -29,6 +29,8 @@ import locomotion as loco
 DASH_CLIP = 0.3          # s as authored; the game stretches it to dash_duration
 LAND_CLIP = 22 / 60      # s, whole 60 fps frames; interruptible, so control never waits on it
 RUN_ENTRY = 0.85         # run phase the dash hands over to: right leg reaching, left trailing
+LAUNCH_CLIP = 10 / 60    # s, the run-start accent; the game plays it at its natural rate
+LAUNCH_ENTRY = 0.66      # run phase the launch hands over to: left foot driving off, right knee up
 UPPER_LAG = 0.06         # share of the clip the upper body trails the pelvis by
 CLOTH_LAG = 0.12         # and the cloth trails the upper body by
 
@@ -135,12 +137,12 @@ class _Body:
         pose.update(upper)
         return pose, root
 
-    def run_entry_key(self):
-        """The run's REACH beat as dash keys: exact feet, pelvis and upper body of run(RUN_ENTRY)."""
-        pose, root = self.run(RUN_ENTRY)
+    def run_entry_key(self, phase=RUN_ENTRY):
+        """A run beat as keys: exact feet, pelvis and upper body of run(phase)."""
+        pose, root = self.run(phase)
         feet = {}
         for side, offset in (("R", 0.0), ("L", 0.5)):
-            feet[side] = self.ball_from_ankle(loco.foot_target(RUN_ENTRY, offset, self.geo))
+            feet[side] = self.ball_from_ankle(loco.foot_target(phase, offset, self.geo))
         legs = {"Hips", "Thigh_L", "Thigh_R", "Shin_L", "Shin_R", "Foot_L", "Foot_R", "Toe_L", "Toe_R"}
         upper = {k: v for k, v in pose.items() if k not in legs}
         return {"root": tuple(root), "hips": tuple(pose["Hips"]), "R": feet["R"], "L": feet["L"], "upper": upper}
@@ -275,3 +277,45 @@ def make_dash_land(rig_module, idle_sampler=None):
     dash_land.body = body
     dash_land.plant_windows = {"R": (plant_r_from, 1.0), "L": (plant_l_from, 1.0)}
     return dash_land
+
+
+def make_run_launch(rig_module):
+    """T-078: the run start. From a standstill the Ronin loads low, then explodes off the left
+    foot with the right knee punching forward, landing on the run's DRIVE beat (LAUNCH_ENTRY), so
+    the run carries straight on from it. A third of a dash's burst, in 10 frames: control never
+    waits (the game reaches full speed in about two frames regardless). A smoke kick covers the
+    feet while they catch up with the body.
+    """
+    body = _Body(rig_module)
+    entry = body.run_entry_key(LAUNCH_ENTRY)
+    rest = body.rest_ball()
+
+    def with_head(spine, chest, hips_pitch, arms, cloth):
+        u = _upper(spine, chest, arms, cloth)
+        u.update(_head_level(hips_pitch + spine + chest))
+        return u
+
+    # LOAD: sink and pitch forward over a planted left foot, the right heel already lifting.
+    load = _key(0.0, -0.15, (30.0, 0.0, 4.0), (rest[0] + 0.06, 0.0, 58.0), (rest[0] - 0.12, 0.0, 40.0),
+                with_head(5.0, 5.0, 30.0, _arms(36.0, -16.0, 20.0, 8.0), _cloth(8.0, -4.0, 10.0)))
+    # PUSH: the left leg drives long behind on its ball, the right knee punches forward and up,
+    # the arms snap back and the scarf and coat are flung behind.
+    push = _key(0.0, -0.17, (46.0, 0.0, 6.0), (0.30, 0.30, 44.0), (-0.40, 0.0, 80.0),
+                with_head(6.0, 6.0, 46.0, _arms(50.0, -6.0, 30.0, 11.0, clav_up=16.0, splay=18.0),
+                          _cloth(22.0, -10.0, 22.0)))
+    keys = [(0.0, load), (0.45, push), (1.0, entry)]
+
+    def run_launch(t):
+        root = _track(keys, t, "root")
+        hips = _track(keys, t, "hips")
+        feet = {"R": _track(keys, t, "R"), "L": _track(keys, t, "L")}
+        upper = _track(keys, _lagged(t, UPPER_LAG), "upper")
+        cloth_keys = {k for k in upper if k.startswith(("Scarf", "Poncho"))}
+        cloth = _track(keys, _lagged(t, UPPER_LAG + CLOTH_LAG), "upper")
+        upper.update({k: cloth[k] for k in cloth_keys})
+        planted = {"R": t <= 0.1, "L": True}
+        return body.solve(root, hips, feet, upper, planted)
+
+    run_launch.native_root = True
+    run_launch.keys = keys
+    return run_launch

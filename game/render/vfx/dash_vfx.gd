@@ -43,6 +43,7 @@ func setup(player: PlayerController, model: Node3D, vfx_profile: DashVfxProfile)
 	player.dash_started.connect(_on_dash_started)
 	player.dash_finished.connect(_on_dash_finished)
 	player.skid_started.connect(_on_skid_started)
+	player.run_launched.connect(_on_run_launched)
 
 
 func _exit_tree() -> void:
@@ -254,3 +255,11 @@ func _on_skid_started(_from_dash: bool) -> void:
 func _skid_puff(forward: Vector3) -> void:
 	if is_instance_valid(_player):
 		spawn_smoke(_player.global_position + forward * 0.55, forward, profile.skid_puff_count, 0.6)
+
+
+## The run launch kicks smoke back off the driving foot.
+func _on_run_launched() -> void:
+	if not profile.smoke_enabled or profile.launch_puff_count <= 0:
+		return
+	var back: Vector3 = -_player.heading.normalized() if not _player.heading.is_zero_approx() else -_player.facing
+	spawn_smoke(_player.global_position + back * 0.3, back, profile.launch_puff_count, profile.launch_puff_scale)

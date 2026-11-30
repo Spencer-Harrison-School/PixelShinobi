@@ -19,6 +19,11 @@ signal animation_changed(clip_name: StringName)
 @export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.85
 @export var dash_exit_blend: float = 0.05
 @export var skid_blend: float = 0.06
+## T-078: the run-start launch hands over to the run at its DRIVE beat
+## (art/characters/ronin_shinobi/dash.py LAUNCH_ENTRY).
+@export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.66
+@export var launch_blend: float = 0.04
+@export var launch_exit_blend: float = 0.04
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
@@ -85,7 +90,31 @@ func play_locomotion(moving: bool) -> void:
 	# T-078: the landing plays out while standing still; any stick input takes over at once.
 	if not moving and is_landing():
 		return
+	# T-078: the launch plays out, then the run carries on from the beat it lands on.
+	if moving and _current_clip == &"run_launch" and not _combat:
+		if is_launching():
+			return
+		_enter_run(launch_run_entry_phase, launch_exit_blend)
+		return
 	_play(&"run" if moving else &"idle", locomotion_blend, false)
+
+## T-078: starting to run from a standstill: load and explode off the back foot. Visual only; the
+## game is already at full speed. Ends on the run's DRIVE beat and hands over to the run there.
+func play_run_launch() -> void:
+	if has_clip(&"run_launch"):
+		_play(&"run_launch", launch_blend, true)
+	else:
+		_play(&"run", locomotion_blend, false)
+
+func is_launching() -> bool:
+	return _current_clip == &"run_launch" and not _combat and _anim_player != null \
+		and _anim_player.is_playing() and _anim_player.current_animation == &"run_launch"
+
+func _enter_run(phase: float, blend: float) -> void:
+	if not has_clip(&"run"):
+		return
+	_play(&"run", blend, true)
+	_anim_player.seek(_anim_player.get_animation(&"run").length * phase, true)
 
 ## T-078: the dash is over. Moving: hand straight to the run at its REACH beat (the lunge's front
 ## foot becomes the run's next touchdown). Standing: play `dash_land`, which locomotion, attacks,

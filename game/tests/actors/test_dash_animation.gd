@@ -216,3 +216,53 @@ func test_the_stick_cancels_a_run_skid() -> void:
 	Input.action_release(&"move_left")
 	assert_false(player.is_sliding(), "Turning around takes over at once")
 	player.enable_player_input = false
+
+
+func test_running_from_a_standstill_launches_then_runs() -> void:
+	var player: PlayerController = _player()
+	var launches: Array[int] = []
+	player.run_launched.connect(func() -> void: launches.append(1))
+	player.enable_player_input = true
+	Input.action_press(&"move_right")
+	player._physics_process(1.0 / FPS)
+	assert_eq(launches.size(), 1, "One launch")
+	assert_eq(player.animator.current_animation_name(), &"run_launch")
+	for i: int in 3:
+		player._physics_process(1.0 / FPS)
+	assert_almost_eq(player.velocity.x, player.move_speed, 0.5, "Movement never waits on the launch")
+	var length: float = player.animator._anim_player.get_animation(&"run_launch").length
+	for i: int in ceili(length * FPS) + 2:
+		player._physics_process(1.0 / FPS)
+	assert_eq(player.animator.current_animation_name(), &"run", "Then the run carries on")
+	assert_eq(launches.size(), 1, "Only once per start")
+	Input.action_release(&"move_right")
+	player.enable_player_input = false
+
+
+func test_dash_with_the_stick_held_does_not_launch() -> void:
+	var player: PlayerController = _player()
+	var launches: Array[int] = []
+	player.run_launched.connect(func() -> void: launches.append(1))
+	player.enable_player_input = true
+	Input.action_press(&"move_right")
+	for i: int in 20:
+		player._physics_process(1.0 / FPS)
+	launches.clear()
+	player._cooldown_remaining = 0.0
+	assert_true(player.start_dash())
+	for i: int in 20:
+		player._physics_process(1.0 / FPS)
+	assert_eq(launches.size(), 0, "The dash hands to the run; no launch on top")
+	Input.action_release(&"move_right")
+	player.enable_player_input = false
+
+
+func test_launch_ends_on_the_run_drive_beat() -> void:
+	var player: PlayerController = _player()
+	var bones: Array[String] = ["Hips", "Toe_L", "Toe_R"] as Array[String]
+	var rows: Array[Dictionary] = _sample(player, &"run_launch", bones)
+	var run_rows: Array[Dictionary] = _sample(player, &"run", bones)
+	var entry: Dictionary = run_rows[roundi((run_rows.size() - 1) * player.animator.launch_run_entry_phase)]
+	var last: Dictionary = rows[rows.size() - 1]
+	for bone: String in bones:
+		assert_lt((last[bone] as Vector3).distance_to(entry[bone] as Vector3), 0.06, "%s hands over to the run" % bone)

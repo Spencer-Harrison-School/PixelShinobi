@@ -28,6 +28,9 @@ extends Resource
 ## A smaller puff kicked up where a skid stop digs in (after a standing dash or a run).
 @export_range(0, 96, 1) var skid_puff_count: int = 14
 @export_range(0.0, 1.0, 0.05) var skid_puff_delay: float = 0.05
+## A smoke kick behind the back foot when the run launches from a standstill.
+@export_range(0, 96, 1) var launch_puff_count: int = 12
+@export_range(0.1, 2.0, 0.05) var launch_puff_scale: float = 0.6
 
 @export_group("Ghost trail")
 @export var ghost_trail_enabled: bool = true

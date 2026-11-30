@@ -15,6 +15,8 @@ signal dash_started
 signal dash_finished
 ## T-078: a skid stop began (after a standing dash, or letting go of a full run).
 signal skid_started(from_dash: bool)
+## T-078: the run started from a standstill (the launch).
+signal run_launched
 signal health_changed(current: float, maximum: float)
 signal chakra_changed(current: float, maximum: float)
 signal chakra_spent(amount: float)
@@ -57,6 +59,10 @@ signal died
 @export var run_slide_duration: float = 0.2
 @export var run_skid_min_speed: float = 4.5
 @export var run_skid_min_time: float = 0.18
+## T-078: starting to run from (nearly) a standstill plays the launch: load low, explode off the
+## back foot, with a smoke kick. Visual only; movement already reaches full speed in ~2 frames.
+@export var run_launch_enabled: bool = true
+@export var run_launch_max_speed: float = 1.5
 ## T-078: purple smoke puff and ghost trail. Shared through the preload cache (lab and F2 edits apply live).
 @export var dash_vfx_profile: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
 
@@ -121,6 +127,7 @@ var _slide_duration: float = 0.0
 var _slide_peak: float = 0.0
 var _slide_direction: Vector3 = Vector3.ZERO
 var _run_time: float = 0.0
+var _was_moving: bool = false
 var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
@@ -259,6 +266,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				facing = heading.normalized()
 			desired = heading * move_speed * speed_mult
 			_check_run_skid(delta)
+			_check_run_launch()
 			desired += _slide_velocity(delta)
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
@@ -755,6 +763,8 @@ func _set_state(new_state: State) -> void:
 	if new_state != State.MOVE:
 		_slide_remaining = 0.0
 		_run_time = 0.0
+		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
+		_was_moving = true
 	_sync_weave_lock()
 	state_changed.emit(new_state, prev)
 
@@ -1035,3 +1045,17 @@ func _slide_velocity(delta: float) -> Vector3:
 
 func is_sliding() -> bool:
 	return _slide_remaining > 0.0
+
+
+## Pressing off from a standstill launches the run (pose + smoke); never delays movement.
+func _check_run_launch() -> void:
+	var moving: bool = not heading.is_zero_approx()
+	var starting: bool = moving and not _was_moving
+	_was_moving = moving
+	if not starting or not run_launch_enabled or is_sliding():
+		return
+	if Vector2(velocity.x, velocity.z).length() > run_launch_max_speed:
+		return
+	if animator != null:
+		animator.play_run_launch()
+	run_launched.emit()
