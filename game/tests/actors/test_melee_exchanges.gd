@@ -68,7 +68,7 @@ func test_once_per_swing_contact_and_whiff_has_no_feedback() -> void:
 	player.state = PlayerController.State.MOVE
 	enemy.position = Vector3(0, 0, 20)
 	await get_tree().physics_frame
-	player.trigger_heavy_press()
+	player.trigger_light_attack()
 	player.taijutsu.advance(player.taijutsu.current_move.startup + 0.001)
 	assert_eq(contacts.size(), 1)
 

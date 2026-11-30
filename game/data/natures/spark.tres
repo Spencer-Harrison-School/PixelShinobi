@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_q7ssd")
 id = &"spark"
-display_name = "Spark"
+display_name = "Lightning"
 element = 3
 knockback = 1.5
 stun_duration = 0.4

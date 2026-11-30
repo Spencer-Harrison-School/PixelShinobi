@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_oio5d")
 id = &"tide"
-display_name = "Tide"
+display_name = "Water"
 element = 2
 damage_multiplier = 0.7
 knockback = 6.0

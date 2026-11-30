@@ -18,7 +18,7 @@ func after_each() -> void:
 	for action: StringName in [
 		&"move_left", &"move_right", &"move_up", &"move_down",
 		&"aim_left", &"aim_right", &"aim_up", &"aim_down",
-		GameInput.DASH, GameInput.LIGHT, GameInput.HEAVY, GameInput.JUTSU_1, GameInput.JUTSU_2,
+		GameInput.DASH, GameInput.LIGHT, GameInput.TOOL_LINK, GameInput.JUTSU_1, GameInput.JUTSU_2,
 	]:
 		Input.action_release(action)
 	# Advance one process frame so synthetic just_pressed states from this test cannot bleed into the next.
@@ -32,7 +32,7 @@ func test_glb_holds_exactly_the_catalog_clips_plus_review_mocap() -> void:
 		assert_true(player.animator.has_clip(clip), "Missing animation clip: %s" % clip)
 	var catalog: Array[StringName] = AnimationCatalog.all_clips()
 	for clip: StringName in player.animator._anim_player.get_animation_list():
-		if clip == &"RESET" or AnimationCatalog.is_review_clip(clip):
+		if clip in [&"RESET", &"charged_heavy"] or AnimationCatalog.is_review_clip(clip):
 			continue
 		assert_true(catalog.has(clip), "%s is in the GLB but not in AnimationCatalog" % clip)
 
@@ -264,29 +264,29 @@ func test_attack_follows_character_facing_not_mouse_aim() -> void:
 	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
 
 
-func test_held_right_stick_overrides_facing_and_character_keeps_that_facing() -> void:
+func test_right_stick_does_not_override_facing() -> void:
 	player.enable_player_input = true
 	player.facing = Vector3.RIGHT
 	Input.action_press(&"aim_down")
 	assert_true(player.trigger_light_attack())
 	Input.action_release(&"aim_down")
-	assert_true(player._strike_aim.is_equal_approx(Vector3.BACK))
-	assert_almost_eq(player.visual.rotation.y, atan2(0.0, 1.0), 0.001)
+	assert_true(player._strike_aim.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
 
 	var total: float = player.taijutsu.current_move.total_time()
 	player._physics_process(total + 0.05)
 	assert_eq(player.state, PlayerController.State.MOVE)
-	assert_true(player.facing.is_equal_approx(Vector3.BACK))
+	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
 
 
-func test_static_jutsu_casts_along_aim_independent_of_movement_facing() -> void:
+func test_static_jutsu_casts_along_movement_facing() -> void:
 	player.facing = Vector3.RIGHT
 	player.aim = Vector3.LEFT
 	var cast_aims: Array[Vector3] = []
 	player.jutsu_cast_succeeded.connect(func(_j: JutsuDef, cast: JutsuCast) -> void: cast_aims.append(cast.aim))
 	assert_true(player.cast_jutsu_slot(0))
 	assert_eq(cast_aims.size(), 1)
-	assert_true(cast_aims[0].is_equal_approx(Vector3.LEFT))
+	assert_true(cast_aims[0].is_equal_approx(Vector3.RIGHT))
 	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
 
 
@@ -308,7 +308,7 @@ func test_dash_faces_heading_or_current_facing_not_aim() -> void:
 	assert_almost_eq(player.visual.rotation.y, atan2(0.0, 1.0), 0.001)
 
 
-func test_weave_updates_facing_from_movement_and_twin_weave_locks_facing() -> void:
+func test_weave_keeps_movement_with_both_triggers() -> void:
 	player.enable_player_input = true
 	player.facing = Vector3.FORWARD
 	player.aim = Vector3.RIGHT
@@ -324,8 +324,8 @@ func test_weave_updates_facing_from_movement_and_twin_weave_locks_facing() -> vo
 	Input.action_press(&"move_right")
 	player._physics_process(1.0 / 60.0)
 	Input.action_release(&"move_right")
-	assert_true(player.facing.is_equal_approx(Vector3.LEFT))
-	assert_almost_eq(player.visual.rotation.y, atan2(-1.0, 0.0), 0.001)
+	assert_true(player.facing.is_equal_approx(Vector3.RIGHT))
+	assert_almost_eq(player.visual.rotation.y, atan2(1.0, 0.0), 0.001)
 	player._on_weave_cancelled()
 
 
@@ -405,7 +405,7 @@ func test_dash_cancels_startup_with_zero_damage_and_clears_buffer() -> void:
 	assert_eq(player.taijutsu.phase, TaijutsuRouter.Phase.STARTUP)
 	# Mash attacks during startup to populate the one-slot buffer.
 	assert_false(player.trigger_light_attack())
-	assert_false(player.trigger_heavy_press())
+	assert_false(player.trigger_light_attack())
 	assert_true(player.taijutsu.has_buffered_input())
 
 	# Dash out of startup: immediately cancels attack, clears buffer, deals no damage.
@@ -449,7 +449,7 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 	assert_eq(player.state, PlayerController.State.HIT_STUN)
 	assert_false(player.start_dash(), "HIT_STUN blocks dash")
 	assert_false(player.trigger_light_attack(), "HIT_STUN blocks light")
-	assert_false(player.trigger_heavy_press(), "HIT_STUN blocks heavy")
+	assert_false(player.trigger_light_attack(), "HIT_STUN blocks heavy")
 
 	player.take_hit(Hit.make(500.0))
 	assert_eq(player.state, PlayerController.State.DEAD)
@@ -491,10 +491,10 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 	# 3. LIGHT > HEAVY on the same frame without simultaneously buffering HEAVY.
 	await get_tree().process_frame
 	Input.action_press(GameInput.LIGHT)
-	Input.action_press(GameInput.HEAVY)
+	Input.action_press(GameInput.TOOL_LINK)
 	player._physics_process(1.0 / 60.0)
 	Input.action_release(GameInput.LIGHT)
-	Input.action_release(GameInput.HEAVY)
+	Input.action_release(GameInput.TOOL_LINK)
 	assert_eq(player.state, PlayerController.State.ATTACK)
 	assert_eq(player.taijutsu.current_move.input, TaijutsuStyle.ComboInput.LIGHT)
 	assert_false(player.taijutsu.has_buffered_input(), "Simultaneous LIGHT+HEAVY does not sneak HEAVY into buffer")
@@ -504,7 +504,7 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 	player._set_state(PlayerController.State.MOVE)
 	player._cooldown_remaining = 0.0
 	player._on_weave_started(WeaveResult.Mode.TWIN)
-	assert_eq(player.state, PlayerController.State.TWIN_WEAVE)
+	assert_eq(player.state, PlayerController.State.WEAVE)
 	assert_true(player.start_dash())
 	assert_eq(player.state, PlayerController.State.DASH)
 	assert_false(player.chakra_bar.weaving)
@@ -534,3 +534,129 @@ func test_locomotion_acceleration_is_snappy_and_separate_from_attack_momentum() 
 	var expected_speed: float = player.taijutsu.current_move.travel_at(dt) / dt
 	player._physics_process(dt)
 	assert_almost_eq(player.velocity.x, expected_speed, 0.01, "Attack momentum stays separate from locomotion acceleration")
+
+
+func test_same_frame_left_stick_sets_strike_and_next_attack_can_redirect() -> void:
+	player.enable_player_input = true
+	player.aim_assist_enabled = false
+	Input.action_press(&"move_left")
+	assert_true(player.trigger_light_attack())
+	assert_eq(player._strike_aim, Vector3.LEFT)
+	Input.action_release(&"move_left")
+	Input.action_press(&"move_right")
+	player._physics_process(0.01)
+	assert_eq(player._strike_aim, Vector3.LEFT, "Active strike stays committed")
+	var move: TaijutsuMove = player.taijutsu.current_move
+	player.taijutsu.advance(move.startup + move.active + move.transition_time)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player._strike_aim, Vector3.RIGHT, "New strike can redirect fully")
+
+func test_player_dash_and_tool_hook_keep_chain() -> void:
+	player.trigger_light_attack()
+	player.note_tool_attack()
+	assert_true(player.start_dash())
+	player._physics_process(player.dash_duration + 0.01)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[1])
+
+func test_player_rejects_legacy_empowered_weave() -> void:
+	var result := WeaveResult.new()
+	var word: ChakraWordDef = player.available_chakra_words()[0]
+	result.mode = WeaveResult.Mode.TWIN
+	result.right = word.recipe.duplicate()
+	result.left = word.twin_recipe.duplicate()
+	assert_false(player.resolve_weave_result(result).is_match())
+	assert_false(player.chakra_word.is_active())
+
+func test_run_picker_changes_all_three_selections() -> void:
+	var picker := RunPicker.new()
+	picker.player = player
+	add_child_autofree(picker)
+	picker.select_nature(2)
+	picker.select_style(1)
+	picker.select_tool(3)
+	assert_eq(player.nature.display_name, "Lightning")
+	assert_eq(player.taijutsu_style.id, &"gentle_palm")
+	assert_eq(player.ninja_tool, "giant_shuriken")
+	picker._process(0.0)
+	assert_eq(picker.nature_option.selected, 2)
+	assert_eq(picker.style_option.selected, 1)
+	assert_eq(picker.tool_option.selected, 3)
+
+
+func test_focused_run_picker_blocks_combat_and_weaving() -> void:
+	var picker := RunPicker.new()
+	picker.player = player
+	add_child_autofree(picker)
+	picker.focus_first()
+	assert_true(picker.nature_option.has_focus())
+	assert_true(player.menu_blocks_input())
+	player.enable_player_input = true
+	Input.action_press(GameInput.LIGHT)
+	Input.action_press(GameInput.DASH)
+	player.step_simulation(0.016)
+	assert_false(player.taijutsu.is_attacking())
+	assert_false(player.is_dashing)
+	assert_true(player.weave_input.input_locked)
+	picker.nature_option.release_focus()
+	Input.action_release(GameInput.LIGHT)
+	Input.action_release(GameInput.DASH)
+	assert_false(player.menu_blocks_input())
+
+func test_arena_drawer_start_opens_picker_and_blocks_attack_input() -> void:
+	var panel := VisualSettingsPanel.new()
+	add_child_autofree(panel)
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	panel._unhandled_input(start)
+	assert_true(panel.is_panel_open())
+	assert_true(panel._run_picker.nature_option.has_focus())
+	assert_true(player.menu_blocks_input())
+	player.enable_player_input = true
+	Input.action_press(GameInput.LIGHT)
+	player.step_simulation(0.016)
+	assert_false(player.taijutsu.is_attacking())
+	Input.action_release(GameInput.LIGHT)
+	panel._unhandled_input(start)
+	assert_false(panel.is_panel_open())
+	assert_false(player.menu_blocks_input())
+
+
+func _finish_current_move() -> void:
+	var total: float = player.taijutsu.current_move.total_time()
+	var elapsed: float = 0.0
+	while player.state == PlayerController.State.ATTACK and elapsed < total + 0.5:
+		player._physics_process(1.0 / 60.0)
+		elapsed += 1.0 / 60.0
+
+
+func test_chain_idle_window_counts_only_after_the_move_ends() -> void:
+	assert_true(player.trigger_light_attack())
+	_finish_current_move()
+	assert_eq(player.state, PlayerController.State.MOVE)
+	# 0.7 s in Move is inside the 0.8 s window, even though more than 0.8 s passed since the press.
+	for i: int in 42:
+		player._physics_process(1.0 / 60.0)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[1])
+
+
+func test_chain_resets_after_the_idle_window_in_move() -> void:
+	assert_true(player.trigger_light_attack())
+	_finish_current_move()
+	for i: int in 54:
+		player._physics_process(1.0 / 60.0)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[0])
+
+
+func test_jutsu_cast_from_recovery_keeps_chain_place() -> void:
+	assert_true(player.trigger_light_attack())
+	var move: TaijutsuMove = player.taijutsu.current_move
+	player.taijutsu.advance(move.startup + move.active + move.transition_time)
+	assert_true(player.taijutsu.can_cancel())
+	assert_true(player.cast_jutsu_slot(0))
+	assert_eq(player.state, PlayerController.State.MOVE)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[1])

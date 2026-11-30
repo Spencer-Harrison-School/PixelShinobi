@@ -7,13 +7,14 @@ extends RefCounted
 
 const DASH := &"dash"
 const LIGHT := &"light"
-const HEAVY := &"heavy"
+const TOOL_LINK := &"tool_link"
+const TOOL_THROW := &"tool_throw"
+const WIRE := &"wire"
 ## Static-button equipped jutsu slots (T-072: 2 active slots on LB/RB and Q/1, E/2).
 const JUTSU_1 := &"jutsu_1"
 const JUTSU_2 := &"jutsu_2"
-## Keyboard stand-ins for the triggers: Shift = RT (weave), Ctrl = LT (twin weave, together with Shift).
+## Keyboard stand-ins for the triggers: Shift = RT (weave), Ctrl = LT (wire).
 const WEAVE_KEY := &"weave_key"
-const TWIN_KEY := &"twin_key"
 ## Keyboard stand-ins for the right stick (arrows) and the left stick (IJKL) while weaving.
 const SIGN_UP := &"sign_up"
 const SIGN_RIGHT := &"sign_right"
@@ -29,11 +30,16 @@ const LSIGN_LEFT := &"lsign_left"
 static func ensure_actions() -> void:
 	_add(DASH, [_joy(JOY_BUTTON_A), _key(KEY_SPACE)])
 	_add(LIGHT, [_joy(JOY_BUTTON_X), _mouse(MOUSE_BUTTON_LEFT)])
-	_add(HEAVY, [_joy(JOY_BUTTON_Y), _mouse(MOUSE_BUTTON_RIGHT)])
+	_add(TOOL_LINK, [_joy(JOY_BUTTON_Y), _mouse(MOUSE_BUTTON_RIGHT)])
+	_add(TOOL_THROW, [_joy(JOY_BUTTON_B), _key(KEY_F)])
+	var wire_axis := InputEventJoypadMotion.new()
+	wire_axis.device = -1
+	wire_axis.axis = JOY_AXIS_TRIGGER_LEFT
+	wire_axis.axis_value = 1.0
+	_add(WIRE, [wire_axis, _key(KEY_CTRL)])
 	_add(JUTSU_1, [_joy(JOY_BUTTON_LEFT_SHOULDER), _key(KEY_Q), _key(KEY_1)])
 	_add(JUTSU_2, [_joy(JOY_BUTTON_RIGHT_SHOULDER), _key(KEY_E), _key(KEY_2)])
 	_add(WEAVE_KEY, [_key(KEY_SHIFT)])
-	_add(TWIN_KEY, [_key(KEY_CTRL)])
 	_add(SIGN_UP, [_key(KEY_UP)])
 	_add(SIGN_RIGHT, [_key(KEY_RIGHT)])
 	_add(SIGN_DOWN, [_key(KEY_DOWN)])

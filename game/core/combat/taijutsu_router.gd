@@ -16,6 +16,8 @@ var travel_delta: float = 0.0
 var context_distance: float = -1.0
 var stance: StringName = &"neutral"
 var history: Array[StringName] = []
+var chain_position: int = 0
+var chain_idle_remaining: float = 0.0
 var _buffered_input: int = -1
 var _buffer_remaining: float = 0.0
 
@@ -45,19 +47,41 @@ func has_buffered_input() -> bool:
 func press_light() -> bool:
 	return press(TaijutsuStyle.ComboInput.LIGHT)
 
-func press_heavy() -> bool:
-	return press(TaijutsuStyle.ComboInput.HEAVY)
-
 func press(input: TaijutsuStyle.ComboInput) -> bool:
-	if style == null:
+	if style == null or input != TaijutsuStyle.ComboInput.LIGHT:
 		return false
+	note_attack_input()
 	if phase == Phase.IDLE or is_cancel_window_open():
 		return _start(input)
 	_buffered_input = input
 	_buffer_remaining = style.input_buffer
 	return false
 
-func cancel_all() -> void:
+## Tools call this on accepted attack input, without advancing the light chain.
+func note_attack_input() -> void:
+	restart_chain_idle()
+
+## Restarts the idle window. The player calls this when an action ends and it returns to Move
+## (docs/tech/combat-model.md §5), so long actions never use up the window.
+func restart_chain_idle() -> void:
+	if style != null:
+		chain_idle_remaining = style.chain_idle_timeout
+
+## Actor time, separate from attack-speed scaling. The player only advances this while in Move.
+func advance_chain_clock(delta: float) -> void:
+	if not is_finite(delta) or delta <= 0.0:
+		return
+	chain_idle_remaining = maxf(0.0, chain_idle_remaining - delta)
+	if chain_idle_remaining <= 0.0:
+		chain_position = 0
+
+func can_cancel() -> bool:
+	return is_cancel_window_open()
+
+func cancel_all(preserve_chain: bool = false) -> void:
+	if not preserve_chain:
+		chain_position = 0
+		chain_idle_remaining = 0.0
 	var previous: TaijutsuMove = current_move
 	var was_active: bool = is_active()
 	current_move = null
@@ -73,9 +97,10 @@ func cancel_all() -> void:
 
 func _start(input: TaijutsuStyle.ComboInput) -> bool:
 	var next_stance: StringName = current_move.exit_stance if current_move != null else stance
-	var next: TaijutsuMove = TaijutsuSelector.choose(style, input, next_stance, context_distance, history)
+	var next: TaijutsuMove = TaijutsuSelector.chain_move(style, chain_position)
 	if next == null:
 		return false
+	chain_position = (chain_position + 1) % style.moves.size()
 	stance = next_stance
 	current_move = next
 	phase = Phase.STARTUP

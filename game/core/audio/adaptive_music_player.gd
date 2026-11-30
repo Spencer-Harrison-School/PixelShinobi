@@ -105,7 +105,7 @@ func bind_player(player: PlayerController) -> void:
 	_unbind_player()
 	_bound_player = player
 	_weaving = player != null and _is_weave_state(player.state)
-	intensity.set_twin_weaving(player != null and player.state == PlayerController.State.TWIN_WEAVE)
+	intensity.set_twin_weaving(false)
 	if player == null:
 		return
 	player.move_hit.connect(_on_player_move_hit)
@@ -295,14 +295,14 @@ func _on_player_health_changed(current: float, maximum: float) -> void:
 
 
 func _is_weave_state(state: PlayerController.State) -> bool:
-	return state == PlayerController.State.WEAVE or state == PlayerController.State.TWIN_WEAVE
+	return state == PlayerController.State.WEAVE
 
 
 func _on_player_state_changed(new_state: PlayerController.State, prev: PlayerController.State) -> void:
 	_weaving = _is_weave_state(new_state)
 	if _weaving and not _is_weave_state(prev):
 		_play_weave_cue(WEAVE_CLAP)
-	intensity.set_twin_weaving(new_state == PlayerController.State.TWIN_WEAVE)
+	intensity.set_twin_weaving(false)
 	intensity.set_dead(new_state == PlayerController.State.DEAD)
 
 

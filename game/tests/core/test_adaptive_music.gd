@@ -48,7 +48,7 @@ func test_player_death_switches_to_non_looping_death_requiem() -> void:
 	assert_gt(music.stem_volume_db(0), -6.0)
 
 
-func test_adaptive_music_player_drives_stems_twin_weave_filter_and_weave_notes() -> void:
+func test_adaptive_music_player_drives_stems_single_weave_filter_and_notes() -> void:
 	var music := AdaptiveMusicPlayer.new()
 	music.track = SHIBUKI_TRACK
 	music.auto_play = false
@@ -76,13 +76,14 @@ func test_adaptive_music_player_drives_stems_twin_weave_filter_and_weave_notes()
 	assert_gt(music.stem_volume_db(3), -12.0)
 	assert_gt(music.stem_volume_db(4), SHIBUKI_TRACK.silent_db)
 
-	# Entering Twin Weave sweeps the low-pass ma filter downward and ducks mid stems.
+	# Legacy twin requests enter ordinary weave, with the regular weave filter.
 	var mid_before: float = music.stem_volume_db(2)
 	player._on_weave_started(WeaveResult.Mode.TWIN)
 	for _i: int in 15:
 		music._process(0.05)
-	assert_lt(music.current_cutoff_hz(), 2000.0)
-	assert_lt(music.stem_volume_db(2), mid_before - 6.0)
+	assert_almost_eq(music.current_cutoff_hz(), SHIBUKI_TRACK.weave_cutoff_hz, 100.0)
+	assert_false(music.intensity.twin_weaving)
+	assert_gt(music.stem_volume_db(2), mid_before - 6.0)
 	player._on_weave_cancelled()
 
 	# Recorded weave sign playback works on the Weave bus.

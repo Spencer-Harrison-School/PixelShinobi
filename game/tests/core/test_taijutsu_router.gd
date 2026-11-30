@@ -9,11 +9,11 @@ func before_each() -> void:
 func transition() -> void:
 	router.advance(router.current_move.startup + router.current_move.active + router.current_move.transition_time + 0.001)
 
-func test_library_has_both_inputs_from_every_exit() -> void:
+func test_library_has_valid_light_chain() -> void:
 	assert_eq(style.validation_errors().size(), 0)
 
-func test_arbitrary_mixed_inputs_never_require_a_sequence() -> void:
-	for input: int in [1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1]:
+func test_repeated_light_inputs_keep_offensive_cancel_windows() -> void:
+	for input: int in [0, 0, 0, 0, 0, 0, 0]:
 		assert_true(router.press(input as TaijutsuStyle.ComboInput))
 		assert_eq(int(router.current_move.input), input)
 		assert_true(router.can_dash_cancel(), "Dash cancel is always available defensively (T-060)")
@@ -32,22 +32,23 @@ func test_selection_is_deterministic_and_avoids_recent_repeat() -> void:
 	other.press_light()
 	assert_eq(other.current_move.id, first)
 
-func test_latest_buffered_input_wins() -> void:
+func test_repeated_buffered_presses_start_one_followup() -> void:
 	router.press_light()
 	router.advance(router.current_move.startup)
 	router.press_light()
-	router.press_heavy()
+	router.press_light()
 	router.advance(router.current_move.active + router.current_move.transition_time + 0.001)
-	assert_eq(router.current_move.input, TaijutsuStyle.ComboInput.HEAVY)
+	assert_eq(router.current_move.input, TaijutsuStyle.ComboInput.LIGHT)
 
 func test_expired_buffer_does_not_start_an_attack() -> void:
-	router.press_heavy()
+	router.chain_position = 2
+	router.press_light()
 	router.press_light()
 	router.advance(2.0)
 	assert_false(router.is_attacking())
 
 func test_cancel_clears_buffer_and_history() -> void:
-	router.press_heavy()
+	router.press_light()
 	router.press_light()
 	router.cancel_all()
 	router.advance(1.0)
@@ -81,8 +82,8 @@ func test_incompatible_pose_is_never_selected() -> void:
 func test_phase_events_and_travel_are_tick_size_independent() -> void:
 	var coarse := TaijutsuRouter.new(style)
 	var fine := TaijutsuRouter.new(style)
-	coarse.press_heavy()
-	fine.press_heavy()
+	coarse.press_light()
+	fine.press_light()
 	var a: Array[String] = []
 	var b: Array[String] = []
 	coarse.active_started.connect(func(_m: TaijutsuMove) -> void: a.append("active"))
@@ -108,14 +109,14 @@ func test_invalid_delta_is_ignored() -> void:
 
 func test_dash_cancel_allowed_in_startup_active_and_recovery() -> void:
 	assert_true(router.can_dash_cancel(), "IDLE")
-	router.press_heavy()
+	router.press_light()
 	assert_eq(router.phase, TaijutsuRouter.Phase.STARTUP)
 	assert_true(router.can_dash_cancel(), "STARTUP")
-	assert_false(router.is_cancel_window_open(), "Heavy keeps startup")
+	assert_false(router.is_cancel_window_open(), "Light keeps startup")
 	router.advance(router.current_move.startup + 0.001)
 	assert_eq(router.phase, TaijutsuRouter.Phase.ACTIVE)
 	assert_true(router.can_dash_cancel(), "ACTIVE")
-	assert_false(router.is_cancel_window_open(), "Heavy keeps active frames")
+	assert_false(router.is_cancel_window_open(), "Light keeps active frames")
 	router.advance(router.current_move.active)
 	assert_eq(router.phase, TaijutsuRouter.Phase.RECOVERY)
 	assert_true(router.can_dash_cancel(), "RECOVERY")
@@ -141,10 +142,10 @@ func test_mashing_consumes_buffer_once_and_dash_out_of_startup_clears_it() -> vo
 	# Now mash during startup and dash-cancel out of startup: zero active frames, buffer cleared.
 	starts.clear()
 	actives.clear()
-	assert_true(router.press_heavy())
+	assert_true(router.press_light())
 	router.advance(router.current_move.startup * 0.5)
 	assert_false(router.press_light())
-	assert_false(router.press_heavy())
+	assert_false(router.press_light())
 	assert_true(router.has_buffered_input())
 	router.cancel_all()
 	assert_false(router.has_buffered_input())

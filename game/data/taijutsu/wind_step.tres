@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="TaijutsuStyle" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="1"]
 [ext_resource type="Script" path="res://core/data/taijutsu_style.gd" id="2"]
@@ -6,13 +6,12 @@
 [ext_resource type="AudioStream" path="res://audio/hits/kick_1a.wav" id="sound_0"]
 [ext_resource type="AudioStream" path="res://audio/hits/kick_1b.wav" id="sound_1"]
 [ext_resource type="AudioStream" path="res://audio/hits/kick_2b.wav" id="sound_2"]
-[ext_resource type="AudioStream" path="res://audio/hits/kick_2a.wav" id="sound_3"]
 
 ; Hand-authored sakuga kicks only (T-038). Generated ws_* clips stay in the GLB for reference.
 ; Hand-curated: art/characters/shinobi/rig_and_animate.py no longer regenerates this file.
 ; Contact markers are where the kicking foot whips through the front of the body (measured forward reach),
 ; not peak extension: the authored roundhouse extension points sideways and reads as follow-through.
-; Gameplay plays light_1/2 at ~1.6x, light_3 at ~1.65x and the heavy at ~1.35x source speed (shinobi-fast pass).
+; Gameplay plays light_1/2 at ~1.6x, light_3 at ~1.65x source speed (shinobi-fast pass).
 
 [sub_resource type="Resource" id="light_1"]
 script = ExtResource("1")
@@ -95,37 +94,10 @@ blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.55
 
-[sub_resource type="Resource" id="charged_heavy"]
-script = ExtResource("1")
-hit_sound = ExtResource("sound_3")
-id = &"charged_heavy"
-display_name = "mae geri"
-input = 1
-animation = &"charged_heavy"
-entry_stances = Array[StringName]([&"neutral", &"kick_1", &"kick_2"])
-exit_stance = &"neutral"
-preferred_distance = Vector2(1.0, 2.4)
-striking_bone = &"Foot_R"
-contact_family = &"kick"
-damage = 14.0
-knockback = 1.8
-reaction = 3
-hit_translation = 0.18
-chakra_flow = 4.7
-startup = 0.416
-active = 0.115
-recovery = 0.354
-transition_time = 0.212
-animation_contact = 0.47
-animation_recovery = 0.6
-blend_time = 0.0
-hitbox_size = Vector3(0.6, 0.6, 0.6)
-lunge = 0.7
-
 [resource]
 script = ExtResource("2")
 id = &"wind_step"
 display_name = "Wind Step"
 description = "Taekwondo-inspired fast kicks and powerful turns."
 input_buffer = 0.3
-moves = Array[ExtResource("1")]([SubResource("light_1"), SubResource("light_2"), SubResource("light_3"), SubResource("charged_heavy")])
+moves = Array[ExtResource("1")]([SubResource("light_1"), SubResource("light_2"), SubResource("light_3")])

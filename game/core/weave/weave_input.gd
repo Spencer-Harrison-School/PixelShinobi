@@ -4,7 +4,7 @@ extends Node
 ## See docs/design/01-combat-and-magic.md §1 and §5.
 ##
 ## - Hold RT: weave with the right stick. Aim locks while weaving.
-## - Hold LT + RT: twin weave with both sticks. LT alone does nothing.
+## - LT belongs to the tool wire; it never changes weaving.
 ## - Release RT: emits weave_released(result). Dash cancels the weave.
 ## Signs are free here; chakra is charged when the result is cast (elsewhere).
 
@@ -18,7 +18,7 @@ signal weave_cancelled
 signal device_changed(device_name: String, connected: bool)
 
 enum Hand { RIGHT, LEFT }
-enum State { IDLE, WEAVING, TWIN }
+enum State { IDLE, WEAVING }
 
 @export_range(0.0, 0.5, 0.01) var left_deadzone: float = 0.15
 @export_range(0.0, 0.5, 0.01) var right_deadzone: float = 0.15
@@ -92,8 +92,8 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_sync_detectors()
 	_read_inputs()
-	if state == State.IDLE and right_stick.length() > 0.5:
-		aim = right_stick.normalized()
+	if left_stick.length() > 0.5:
+		aim = left_stick.normalized()
 	_step()
 
 
@@ -124,7 +124,7 @@ func _read_inputs() -> void:
 		raw_left = kb_left
 	if Input.is_action_pressed(GameInput.WEAVE_KEY):
 		rt = 1.0
-	if Input.is_action_pressed(GameInput.TWIN_KEY):
+	if Input.is_action_pressed(GameInput.WIRE):
 		lt = 1.0
 	left_stick = apply_deadzone(raw_left, left_deadzone)
 	right_stick = apply_deadzone(raw_right, right_deadzone)
@@ -139,22 +139,15 @@ func _key_vector(up: StringName, right: StringName, down: StringName, left: Stri
 
 func _step() -> void:
 	var rt_down: bool = rt >= trigger_press
-	var lt_down: bool = lt >= trigger_press
 	match state:
 		State.IDLE:
 			if rt_down:
-				_begin(State.TWIN if lt_down else State.WEAVING)
-		State.WEAVING, State.TWIN:
+				_begin(State.WEAVING)
+		State.WEAVING:
 			if Input.is_action_just_pressed(GameInput.DASH):
 				_cancel()
 				return
-			if state == State.WEAVING and lt_down:
-				state = State.TWIN
-				(_detectors[Hand.LEFT] as FlickDetector).reset(true)
-				weave_started.emit(WeaveResult.Mode.TWIN)
 			_feed(Hand.RIGHT, right_stick)
-			if state == State.TWIN:
-				_feed(Hand.LEFT, left_stick)
 			if not rt_down:
 				_release()
 
@@ -165,7 +158,7 @@ func _begin(new_state: State) -> void:
 		(_signs[hand] as Array[int]).clear()
 	for d: FlickDetector in _detectors.values():
 		d.reset(true)
-	weave_started.emit(WeaveResult.Mode.TWIN if new_state == State.TWIN else WeaveResult.Mode.SINGLE)
+	weave_started.emit(WeaveResult.Mode.SINGLE)
 
 
 func _feed(hand: int, v: Vector2) -> void:
@@ -188,7 +181,7 @@ func _feed(hand: int, v: Vector2) -> void:
 
 func _release() -> void:
 	var result := WeaveResult.new()
-	result.mode = WeaveResult.Mode.TWIN if state == State.TWIN else WeaveResult.Mode.SINGLE
+	result.mode = WeaveResult.Mode.SINGLE
 	result.right = (_signs[Hand.RIGHT] as Array[int]).duplicate()
 	result.left = (_signs[Hand.LEFT] as Array[int]).duplicate()
 	state = State.IDLE

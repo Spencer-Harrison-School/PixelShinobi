@@ -1301,7 +1301,7 @@ func _build_lab_ui() -> void:
 	nat_grid.add_theme_constant_override("h_separation", 4)
 	l_vbox.add_child(nat_grid)
 	_nature_buttons.clear()
-	var nat_names: Array[String] = ["Ember", "Tide", "Spark", "Stone", "Gale"]
+	var nat_names: Array[String] = ["Fire", "Water", "Lightning", "Stone", "Gale"]
 	var nat_colors: Array[Color] = [
 		Color(0.55, 0.22, 0.10, 0.95),
 		Color(0.12, 0.34, 0.55, 0.95),
@@ -1850,7 +1850,7 @@ func _select_combat_style(index: int) -> void:
 	_style_option.select(_style_index)
 	_combat_preview.set_style(load(STYLE_PATHS[_style_index]) as TaijutsuStyle)
 	_move_option.clear()
-	_move_option.add_item("Live / free chaining")
+	_move_option.add_item("Live / light chain")
 	for move: TaijutsuMove in _combat_preview.style.moves:
 		_move_option.add_item(("Heavy · " if move.input == TaijutsuStyle.ComboInput.HEAVY else "Light · ") + move.display_name)
 	_mixed_check.set_pressed_no_signal(false)
@@ -1867,6 +1867,12 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_style_option.add_item("Gentle Palm · Baguazhang inspired")
 	_style_option.item_selected.connect(_select_combat_style)
 	_combat_controls.add_child(_style_option)
+	_style_option.hide() # Shared run picker owns the visible style selection.
+	var picker := RunPicker.new()
+	picker.player = _combat_preview.player
+	picker.nature_selected.connect(func(value: Nature) -> void: _apply_nature_index(_natures.find(value)))
+	picker.style_selected.connect(func(value: TaijutsuStyle) -> void: _select_combat_style(STYLE_PATHS.find(value.resource_path)))
+	_combat_controls.add_child(picker)
 	_live_check = CheckBox.new()
 	_live_check.text = "Live controls · move, aim and attack"
 	_live_check.focus_mode = Control.FOCUS_NONE
@@ -1894,11 +1900,8 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	var light: Button = _make_button("Light [X / LMB]", Color(0.14, 0.25, 0.30))
 	light.pressed.connect(func() -> void: _combat_preview.request_attack(false))
 	attacks.add_child(light)
-	var heavy: Button = _make_button("Heavy [Y / RMB]", Color(0.30, 0.21, 0.14))
-	heavy.pressed.connect(func() -> void: _combat_preview.request_attack(true))
-	attacks.add_child(heavy)
 	_mixed_check = CheckBox.new()
-	_mixed_check.text = "Repeat mixed chain · LLHLHHLL"
+	_mixed_check.text = "Repeat light chain · XXX"
 	_mixed_check.focus_mode = Control.FOCUS_NONE
 	_mixed_check.toggled.connect(func(value: bool) -> void:
 		_combat_preview.set_live_controls(not value)
@@ -1956,18 +1959,15 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	var weave_btn: Button = _make_button("Weave Word", Color(0.13, 0.25, 0.28))
 	weave_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(false))
 	word_row.add_child(weave_btn)
-	var twin_btn: Button = _make_button("Twin Empower", Color(0.32, 0.16, 0.22))
-	twin_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(true))
-	word_row.add_child(twin_btn)
 	var reset: Button = _make_button("Reset combat stage", Color(0.16, 0.24, 0.20))
 	reset.pressed.connect(func() -> void: _combat_preview.reset())
 	_combat_controls.add_child(reset)
 	_combat_status = _make_small_label("")
 	_combat_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_combat_controls.add_child(_combat_status)
-	_live_hint = _make_small_label("WASD / L-stick move · Mouse / R-stick aim
-LMB/X light · RMB/Y heavy · Space/A dodge
-LB/Q Wall · RB/E Infuse · Shift/RT (+Ctrl/LT) Weave Word
+	_live_hint = _make_small_label("WASD / L-stick move + aim · Space/A dash
+LMB/X light · RMB/Y link · F/B throw (tools pending)
+LB/Q Wall · RB/E Infuse · Shift/RT + arrows/R-stick weave
 Alt+left drag orbit · P pauses · scroll zooms")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_combat_controls.add_child(_live_hint)
@@ -1990,7 +1990,7 @@ func _physics_process(_delta: float) -> void:
 	var mouse: Vector2 = ui_root.get_global_mouse_position()
 	var over_ui: bool = (_left_panel.visible and _left_panel.get_global_rect().has_point(mouse)) or (_right_panel.visible and _right_panel.get_global_rect().has_point(mouse))
 	var focus: Control = ui_root.get_viewport().gui_get_focus_owner()
-	var clicking: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_action_just_pressed(GameInput.LIGHT) or Input.is_action_just_pressed(GameInput.HEAVY)
+	var clicking: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_action_just_pressed(GameInput.LIGHT) or Input.is_action_just_pressed(GameInput.TOOL_LINK)
 	_combat_preview.input_blocked = (over_ui and clicking and not _using_controller) or focus is LineEdit or focus is TextEdit
 
 func _on_combat_move(move: TaijutsuMove) -> void:

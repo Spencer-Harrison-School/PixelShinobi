@@ -125,6 +125,5 @@ func test_damage_interrupts_weave_without_stranding_chakra_pause() -> void:
 	assert_eq(player.state, PlayerController.State.HIT_STUN)
 	assert_false(player.chakra_bar.weaving)
 	assert_true(player.weave_input.input_locked)
-	assert_true(player._await_aim_neutral)
 	player._set_state(PlayerController.State.MOVE)
 	assert_false(player.weave_input.input_locked)
