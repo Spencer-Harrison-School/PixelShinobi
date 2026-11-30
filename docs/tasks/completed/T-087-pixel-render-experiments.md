@@ -1,7 +1,7 @@
 # T-087: Pixel-Art Resolution & Advanced Rendering Experiments
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-087-pixel-render-experiments`
 - **Depends on:** none
 
@@ -36,7 +36,7 @@ Add `480×270` resolution preset, progressive sharp-bilinear upscaling, and live
 - [x] Hybrid native-resolution selective bloom toggles live (disabling low-res blocky viewport glow and rendering silky native-resolution bloom on `DisplayRect`).
 - [x] All toggles are exposed in both the Arena `[F2]` visual drawer and the Shader Lab UI.
 - [x] `godot --headless --path game --import` and GUT tests pass cleanly (273/273 passing, 9,974 asserts).
-- [ ] Human visual review in Shader Lab and Arena (`F1` / `F2`).
+- [x] Human visual review in Shader Lab and Arena (`F1` / `F2`).
 
 ## Notes
 
