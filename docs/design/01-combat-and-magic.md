@@ -376,12 +376,6 @@ collide with any of them.
 
 ## 11. Open
 
-- **Combat model:** drafted in [`docs/tech/combat-model.md`](../tech/combat-model.md) (T-079).
-  Its proposed rules are waiting for sign-off. They cover:
-  - trapped enemies being hittable;
-  - no base chakra flow on jutsu hits;
-  - a stack interval for multi-hit attacks;
-  - elite and boss crowd-control resistance.
 - **Jutsu numbers:**
   - chakra costs;
   - Water Prison's targeting (an area at the aim point?);

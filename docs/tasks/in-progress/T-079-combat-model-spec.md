@@ -82,3 +82,21 @@ Proposed rules waiting for the human:
 - jutsu can cancel attack recovery.
 
 Status: review.
+
+### 2026-11-30 (claude): review and sign-off
+
+The human approved all six proposed rules, with one change: trapped enemies play their normal
+hit reaction, flash and feedback in place, without knockback or travel. Recorded as decision 44.
+
+Fixes from self-review:
+- **Re-hit interval (new):** a damage interval for attacks that stay in contact (spin, giant
+  shuriken, stream, ground patches). Before, nothing said how often they hit.
+- **Enhancement hits:** the 0.25 s interval now gates all of steps 3–4. Before, only stacks were
+  throttled, so Water's bonus and the spread would still fire on every tick.
+- **Spread exclusion:** enemies are skipped for the same-frame spread only if they *gained* that
+  frame, not if they were merely hit.
+- **Chain idle timer:** counts only in Move, so long casts don't reset the chain.
+- **Storm Rush:** needs an enemy in range to start; otherwise the press spends nothing.
+- **Hit results:** enemies call `on_hit_resolved` on the hit's source instead of a group signal,
+  so enemies spawned mid-room need no wiring.
+- **The trap** no longer cuts a reaction in the state chart.
