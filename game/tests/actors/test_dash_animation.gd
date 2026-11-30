@@ -321,3 +321,17 @@ func test_analog_release_at_dash_end_still_skids() -> void:
 	assert_true(player.is_sliding() or player.animator.current_animation_name() == &"dash_land",
 		"A stick nearly back at centre when the dash ends gets the skid stop")
 	player.enable_player_input = false
+
+
+func test_next_dash_is_ready_0_4_seconds_after_the_last_press() -> void:
+	var player: PlayerController = _player()
+	assert_true(player.start_dash())
+	var step: float = 1.0 / FPS
+	var elapsed: float = 0.0
+	while elapsed + step < player.dash_cooldown - 0.001:
+		player._physics_process(step)
+		elapsed += step
+		assert_false(player.start_dash(), "Still cooling down at %.2f s" % elapsed)
+	player._physics_process(step * 2.0)
+	assert_true(player.start_dash(), "Ready again about %.1f s after the first press" % player.dash_cooldown)
+	assert_almost_eq(player.dash_cooldown, 0.4, 0.001)
