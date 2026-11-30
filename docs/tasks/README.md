@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-079**). Agents update the status in
+to make a new one, using the next unused number (next: **T-087**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -13,7 +13,8 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.4** (through decision #41 in `docs/decisions.md`).
+Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The build on
+`main` still plays v0.4 until round 1 (T-079 to T-086) lands.
 
 Verify every ticket in the Shader Lab and the arena; new tooling extends the Shader Lab
 (decision 41).
@@ -23,6 +24,14 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
+| T-079 | [Combat model spec: enemy states, hit resolution and crowd control](todo/T-079-combat-model-spec.md) | claude | — |
+| T-080 | [v0.5 controls, light chain and run picker](todo/T-080-v05-controls-and-chain.md) | codex | — |
+| T-081 | [Hit classes, enemy state and enhancement stacks (core)](todo/T-081-hit-classes-and-enemy-state.md) | claude | T-079 |
+| T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](todo/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 |
+| T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
+| T-084 | [Weaving v0.5: three word slots, enhancement words and power words](todo/T-084-weaving-word-slots.md) | claude | T-080 |
+| T-085 | [Nature enhancements: Combustion, Chakra Flow and Overcharge](todo/T-085-nature-enhancements.md) | claude | T-081, T-084 |
+| T-086 | [Nature jutsu: Furnace Breath, Water Prison and Storm Rush](todo/T-086-nature-jutsu.md) | claude | T-081, T-084 |
 
 ## In Progress
 
