@@ -46,7 +46,8 @@ signal died
 @export var control_yaw: float = 0.0
 @export var dash_distance: float = 4.0
 @export var dash_duration: float = 0.16
-@export var dash_cooldown: float = 0.5
+## Time from one dash press until the next dash is allowed (includes the dash itself).
+@export var dash_cooldown: float = 0.4
 @export var dash_invulnerability_window: float = 0.12
 ## T-078: a dash that ends with no stick input skids on to a stop (the `dash_land` clip). Speed
 ## falls linearly to zero over the duration. Any stick input, attack, weave or dash ends it.
@@ -406,7 +407,7 @@ func start_dash() -> bool:
 			visual.rotation.y = atan2(facing.x, facing.z)
 	_dash_remaining = dash_duration
 	_dash_elapsed = 0.0
-	_cooldown_remaining = dash_duration + dash_cooldown
+	_cooldown_remaining = maxf(dash_cooldown, dash_duration)
 	is_dashing = true
 	_set_state(State.DASH)
 	if animator != null:

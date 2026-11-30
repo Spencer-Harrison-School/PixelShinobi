@@ -280,3 +280,7 @@ Points the implementation has to settle:
 **9** (was 18) in `VisualStyleProfile`, `default_visual_style_profile.tres` and the arena, and 9
 is added as the closest zoom step (9 / 12 / 18 / 24). The Shader Lab keeps its own 5.4
 close-up. The human asked for this branch to be merged to `main`.
+
+**2026-11-30, claude.** Dash cooldown, at the human's request: the next dash is allowed **0.4 s
+after the previous press** (it was 0.16 s dash + 0.5 s cooldown = 0.66 s). `dash_cooldown` now
+means press-to-press time (never shorter than the dash itself). Test added; the suite passes (268).
