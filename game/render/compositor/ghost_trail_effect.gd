@@ -17,9 +17,9 @@ const CONTEXT := &"ghost_trail"
 ## Stencil value the player's overlay writes; must match DashVfx.STENCIL_REFERENCE.
 const STENCIL_REFERENCE := 0x5A
 
-@export_range(0.0, 100.0, 0.1) var gain: float = 2.2
+@export_range(0.0, 100.0, 0.1) var gain: float = 1.0
 @export_range(0.01, 0.99, 0.01) var length: float = 0.6
-@export var glow_color: Color = Color(0.66, 0.38, 1.0, 1.0)
+@export var glow_color: Color = Color(0.355, 0.143, 0.9, 1.0)
 ## 0..1: whether the player is leaving afterimages right now (DashVfx drives it).
 @export_range(0.0, 1.0, 0.01) var feed: float = 0.0
 ## Fade the trail in hard steps (pixel-art look). 0 is smooth.

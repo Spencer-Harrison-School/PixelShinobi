@@ -13,6 +13,8 @@ const MAX_ACTIVE_JUTSU_SLOTS := 2
 signal state_changed(new_state: State, previous_state: State)
 signal dash_started
 signal dash_finished
+## T-078: a skid stop began (after a standing dash, or letting go of a full run).
+signal skid_started(from_dash: bool)
 signal health_changed(current: float, maximum: float)
 signal chakra_changed(current: float, maximum: float)
 signal chakra_spent(amount: float)
@@ -48,6 +50,13 @@ signal died
 ## falls linearly to zero over the duration. Any stick input, attack, weave or dash ends it.
 @export var dash_slide_distance: float = 0.9
 @export var dash_slide_duration: float = 0.24
+## T-078: letting go of the stick at full run skids to a stop the same way (bounding off, then
+## braking hard). Only after a real run: at least this fast, for at least this long.
+@export var run_skid_enabled: bool = true
+@export var run_slide_distance: float = 0.6
+@export var run_slide_duration: float = 0.2
+@export var run_skid_min_speed: float = 4.5
+@export var run_skid_min_time: float = 0.18
 ## T-078: purple smoke puff and ghost trail. Shared through the preload cache (lab and F2 edits apply live).
 @export var dash_vfx_profile: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
 
@@ -108,6 +117,10 @@ var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
 var _slide_remaining: float = 0.0
+var _slide_duration: float = 0.0
+var _slide_peak: float = 0.0
+var _slide_direction: Vector3 = Vector3.ZERO
+var _run_time: float = 0.0
 var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
@@ -245,6 +258,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
 			desired = heading * move_speed * speed_mult
+			_check_run_skid(delta)
 			desired += _slide_velocity(delta)
 			if animator != null:
 				animator.play_locomotion(not heading.is_zero_approx())
@@ -288,14 +302,10 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_set_state(State.MOVE)
-		if animator != null:
-			animator.play_dash_exit(not heading.is_zero_approx())
-		_slide_remaining = dash_slide_duration if heading.is_zero_approx() else 0.0
-		if _slide_remaining > 0.0:
-			# Carry straight into the skid so it doesn't stall for a frame at zero.
-			var carry: Vector3 = _dash_direction * 2.0 * dash_slide_distance / dash_slide_duration
-			velocity.x = carry.x
-			velocity.z = carry.z
+		if animator != null and not heading.is_zero_approx():
+			animator.play_dash_exit(true)
+		if heading.is_zero_approx():
+			start_skid(_dash_direction, dash_slide_distance, dash_slide_duration, true)
 		dash_finished.emit()
 
 	var display_facing: Vector3 = _visual_facing()
@@ -744,6 +754,7 @@ func _set_state(new_state: State) -> void:
 	state = new_state
 	if new_state != State.MOVE:
 		_slide_remaining = 0.0
+		_run_time = 0.0
 	_sync_weave_lock()
 	state_changed.emit(new_state, prev)
 
@@ -979,17 +990,47 @@ func _sync_weave_lock() -> void:
 		weave_input.set_input_locked(state in [State.DASH, State.HIT_STUN, State.DEAD])
 
 
-## T-078: the skid after a standing dash. Stick input ends it at once (control never waits).
+## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling
+## linearly to zero. Plays the skid-stop clip and tells the VFX (skid puff). Stick input, attack,
+## weave, dash or hit ends it at once, so control never waits.
+func start_skid(direction: Vector3, distance: float, duration: float, from_dash: bool) -> void:
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.is_zero_approx() or duration <= 0.0:
+		return
+	_slide_direction = flat.normalized()
+	_slide_duration = duration
+	_slide_peak = 2.0 * distance / duration
+	_slide_remaining = duration
+	facing = _slide_direction
+	# Carry straight into the skid so it doesn't stall for a frame at zero.
+	velocity.x = _slide_direction.x * _slide_peak
+	velocity.z = _slide_direction.z * _slide_peak
+	if animator != null:
+		animator.play_skid_stop()
+	skid_started.emit(from_dash)
+
+
+## A run released at speed skids to a stop instead of halting dead.
+func _check_run_skid(delta: float) -> void:
+	var ground_speed: float = Vector2(velocity.x, velocity.z).length()
+	if not heading.is_zero_approx():
+		_run_time = _run_time + delta if ground_speed >= run_skid_min_speed else 0.0
+		return
+	var ran: bool = _run_time >= run_skid_min_time and ground_speed >= run_skid_min_speed
+	_run_time = 0.0
+	if run_skid_enabled and ran and not is_sliding():
+		start_skid(Vector3(velocity.x, 0.0, velocity.z), run_slide_distance, run_slide_duration, false)
+
+
 func _slide_velocity(delta: float) -> Vector3:
-	if _slide_remaining <= 0.0 or dash_slide_duration <= 0.0:
+	if _slide_remaining <= 0.0 or _slide_duration <= 0.0:
 		return Vector3.ZERO
 	if not heading.is_zero_approx():
 		_slide_remaining = 0.0
 		return Vector3.ZERO
-	var peak: float = 2.0 * dash_slide_distance / dash_slide_duration
-	var speed: float = peak * _slide_remaining / dash_slide_duration
+	var speed: float = _slide_peak * _slide_remaining / _slide_duration
 	_slide_remaining = maxf(0.0, _slide_remaining - delta)
-	return _dash_direction * speed
+	return _slide_direction * speed
 
 
 func is_sliding() -> bool:

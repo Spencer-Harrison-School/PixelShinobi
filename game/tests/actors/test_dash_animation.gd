@@ -173,3 +173,46 @@ func test_the_skid_never_outlives_another_action() -> void:
 	assert_true(player.trigger_light_attack())
 	player._physics_process(1.0 / FPS)
 	assert_false(player.is_sliding(), "An attack ends the skid")
+
+
+func _run_then_release(player: PlayerController, frames: int) -> void:
+	player.enable_player_input = true
+	Input.action_press(&"move_right")
+	for i: int in frames:
+		player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_right")
+	player._physics_process(1.0 / FPS)
+
+
+func test_letting_go_of_a_full_run_skids_to_a_stop() -> void:
+	var player: PlayerController = _player()
+	var skids: Array[bool] = []
+	player.skid_started.connect(func(from_dash: bool) -> void: skids.append(from_dash))
+	_run_then_release(player, 30)
+	assert_eq(skids, [false] as Array[bool], "One skid, from the run")
+	assert_true(player.is_sliding())
+	assert_eq(player.animator.current_animation_name(), &"dash_land", "Same skid stop as the dash")
+	assert_gt(player.velocity.x, 0.0, "Still carried forward")
+	for i: int in 30:
+		player._physics_process(1.0 / FPS)
+	assert_false(player.is_sliding())
+	assert_almost_eq(Vector2(player.velocity.x, player.velocity.z).length(), 0.0, 0.01, "Then stops")
+	player.enable_player_input = false
+
+
+func test_a_quick_tap_does_not_skid() -> void:
+	var player: PlayerController = _player()
+	_run_then_release(player, 4)
+	assert_false(player.is_sliding(), "A short step stops dead")
+	player.enable_player_input = false
+
+
+func test_the_stick_cancels_a_run_skid() -> void:
+	var player: PlayerController = _player()
+	_run_then_release(player, 30)
+	assert_true(player.is_sliding())
+	Input.action_press(&"move_left")
+	player._physics_process(1.0 / FPS)
+	Input.action_release(&"move_left")
+	assert_false(player.is_sliding(), "Turning around takes over at once")
+	player.enable_player_input = false

@@ -18,6 +18,7 @@ signal animation_changed(clip_name: StringName)
 ## as the run's next touchdown.
 @export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.85
 @export var dash_exit_blend: float = 0.05
+@export var skid_blend: float = 0.06
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
@@ -96,6 +97,14 @@ func play_dash_exit(moving: bool) -> void:
 		return
 	if has_clip(&"dash_land"):
 		_play(&"dash_land", dash_exit_blend, true)
+	else:
+		_play(&"idle", locomotion_blend, false)
+
+## T-078: the skid stop (the `dash_land` clip), after a standing dash or a run released at speed.
+## Blends in from whatever pose the run or dash is in; interruptible like the dash landing.
+func play_skid_stop() -> void:
+	if has_clip(&"dash_land"):
+		_play(&"dash_land", skid_blend, true)
 	else:
 		_play(&"idle", locomotion_blend, false)
 

@@ -42,6 +42,7 @@ func setup(player: PlayerController, model: Node3D, vfx_profile: DashVfxProfile)
 	_stencil_overlay.stencil_reference = STENCIL_REFERENCE
 	player.dash_started.connect(_on_dash_started)
 	player.dash_finished.connect(_on_dash_finished)
+	player.skid_started.connect(_on_skid_started)
 
 
 func _exit_tree() -> void:
@@ -77,12 +78,6 @@ func _on_dash_started() -> void:
 func _on_dash_finished() -> void:
 	_feed_timer = profile.ghost_tail_time
 	_overlay_timer = profile.ghost_tail_time + _trail_fade_time()
-	if profile.smoke_enabled and profile.skid_puff_count > 0 and _player.is_sliding():
-		var forward: Vector3 = _dash_direction()
-		var timer: SceneTreeTimer = get_tree().create_timer(profile.skid_puff_delay, false)
-		timer.timeout.connect(func() -> void:
-			if is_instance_valid(_player):
-				spawn_smoke(_player.global_position + forward * 0.55, forward, profile.skid_puff_count, 0.6))
 
 
 ## One puff of `count` smoke balls at `origin`, thrown along `direction` (flattened to the floor).
@@ -214,7 +209,7 @@ func _collect_meshes(node: Node) -> void:
 func _sync_trail() -> void:
 	trail.gain = profile.ghost_gain
 	trail.length = profile.ghost_length
-	trail.glow_color = profile.ghost_color
+	trail.glow_color = profile.trail_color()
 	trail.enabled = profile.ghost_trail_enabled
 	if profile.ghost_trail_enabled and not _trail_was_enabled:
 		trail.reset_history()
@@ -243,3 +238,19 @@ func _detach_trail() -> void:
 		effects.erase(trail)
 		_camera.compositor.compositor_effects = effects
 	_camera = null
+
+
+## A skid stop (after a standing dash or a run) kicks up purple smoke where the lead heel digs in.
+func _on_skid_started(_from_dash: bool) -> void:
+	if not profile.smoke_enabled or profile.skid_puff_count <= 0:
+		return
+	var forward: Vector3 = _player._slide_direction
+	if profile.skid_puff_delay <= 0.0:
+		_skid_puff(forward)
+		return
+	get_tree().create_timer(profile.skid_puff_delay, false).timeout.connect(func() -> void: _skid_puff(forward))
+
+
+func _skid_puff(forward: Vector3) -> void:
+	if is_instance_valid(_player):
+		spawn_smoke(_player.global_position + forward * 0.55, forward, profile.skid_puff_count, 0.6)

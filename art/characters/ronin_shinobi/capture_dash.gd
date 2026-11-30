@@ -1,7 +1,7 @@
 extends SceneTree
 ## T-078: in-engine capture of the dash (smoke puff, lunge, ghost trail, skid stop), for review.
 ##
-##   godot --path game -s <repo>/art/characters/ronin_shinobi/capture_dash.gd -- --out=<dir> [--moving]
+##   godot --path game -s <repo>/art/characters/ronin_shinobi/capture_dash.gd -- --out=<dir> [--moving | --run-stop]
 ##
 ## Loads the Shader Lab in Fluid Combat mode (the game's real 640x360 pipeline, compositor
 ## included), dashes the player toward screen right and saves every frame of the dash and its
@@ -23,11 +23,14 @@ func _init() -> void:
 func _run() -> void:
 	var out_dir: String = ""
 	var moving: bool = false
+	var run_stop: bool = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
 		elif arg == "--moving":
 			moving = true
+		elif arg == "--run-stop":
+			run_stop = true
 	if out_dir.is_empty():
 		push_error("capture_dash: pass --out=<dir>")
 		quit(1)
@@ -54,6 +57,15 @@ func _run() -> void:
 	var right: Vector3 = camera.global_basis.x
 	right.y = 0.0
 	right = right.normalized()
+	if run_stop:
+		# Run toward screen left (away from the sparring partner) at full speed, then let go.
+		Input.action_press(&"move_left")
+		for _i: int in 40:
+			await physics_frame
+		Input.action_release(&"move_left")
+		await _capture(viewport, camera, player, -right, out_dir, "run_stop_gamezoom.png")
+		quit(0)
+		return
 	if moving:
 		Input.action_press(&"move_right")
 	player.facing = right
@@ -90,3 +102,17 @@ func _save_grid(tiles: Array[Image], path: String) -> void:
 	for i: int in tiles.size():
 		grid.blit_rect(tiles[i], Rect2i(Vector2i.ZERO, Vector2i(w, h)), Vector2i((i % COLUMNS) * w, (i / COLUMNS) * h))
 	grid.save_png(path)
+
+
+func _capture(viewport: SubViewport, camera: Camera3D, player: PlayerController, right: Vector3, out_dir: String, file: String) -> void:
+	var tiles: Array[Image] = []
+	for frame: int in FRAMES:
+		await RenderingServer.frame_post_draw
+		var img: Image = viewport.get_texture().get_image()
+		var focus: Vector3 = player.global_position - right * 0.6
+		var centre: Vector2i = Vector2i(camera.unproject_position(focus + Vector3(0.0, 0.7, 0.0)))
+		var tile: Image = img.get_region(Rect2i(centre - CROP / 2, CROP))
+		tile.resize(CROP.x * ENLARGE, CROP.y * ENLARGE, Image.INTERPOLATE_NEAREST)
+		tiles.append(tile)
+	_save_grid(tiles, out_dir.path_join(file))
+	print("capture_dash: wrote %d frames to %s" % [tiles.size(), out_dir])

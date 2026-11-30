@@ -174,8 +174,7 @@ Points the implementation has to settle:
 
 ## Open questions for the human
 
-- Should the ghost trail colour follow the **equipped nature** (as the model colours do), or is
-  it always shinobi purple?
+- (Answered: the trail is always the smoke's purple.)
 - After the skid stop's braced crouch, the game blends to `idle` (0.1 s). Should the crouch
   hold longer, or should idle itself become a lower ready stance?
 - (Answered: the skid stop kicks up a smaller puff where the lead heel digs in.)
@@ -228,3 +227,19 @@ Points the implementation has to settle:
   suite passes (257).
 - **Still open:** the arena check with a controller, the T-067 checklist pass, and the human's
   sign-off on the feel.
+
+**2026-11-30, claude (second pass, the human's feedback).**
+
+- **One purple:** the trail no longer has its own colour. `DashVfxProfile.trail_color()` is the
+  smoke's mid-life colour as the shader draws it (base tint × gradient), and the trail always
+  uses it. `ghost_color` is removed and `ghost_gain` is 1.5.
+- **Smoke ×3 volume:** 28 puffs instead of 16, about 25% larger (≈3.4× the volume), with wider
+  spread. Skid puffs go from 7 to 14.
+- **Run skid stop:** letting go of the stick after a real run (≥ 4.5 m/s for ≥ 0.18 s) now skids
+  to a stop exactly like the dash. It plays the same `dash_land` clip, blended in from the run,
+  slides 0.6 m over 0.2 s (starting at run speed) and kicks up the skid puff. A quick tap still
+  stops dead. Tunables: `run_skid_enabled`, `run_slide_distance`, `run_slide_duration`,
+  `run_skid_min_speed`, `run_skid_min_time`. The controller's skid is now one `start_skid()`
+  for both cases, and it emits `skid_started(from_dash)`.
+- Tests added for the run skid, the tap and stick cancel. The full suite passes (260).
+  `capture_dash.gd --run-stop` captures it, saved as `review/T-078_lab_run_stop.png`.

@@ -83,7 +83,7 @@ func test_trail_rides_the_active_camera_compositor() -> void:
 	assert_true(cam.compositor.compositor_effects.has(player.dash_vfx.trail))
 	var effect: CompositorEffectGhostTrail = player.dash_vfx.trail
 	assert_true(effect.needs_motion_vectors)
-	assert_eq(effect.glow_color, profile.ghost_color)
+	assert_eq(effect.glow_color, profile.trail_color(), "The trail is the smoke's purple")
 	player.dash_vfx.queue_free()
 	await get_tree().process_frame
 	assert_false(cam.compositor.compositor_effects.has(effect), "Removed with the player")
