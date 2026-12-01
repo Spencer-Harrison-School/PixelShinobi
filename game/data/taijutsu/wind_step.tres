@@ -39,6 +39,12 @@ animation_recovery = 0.43
 blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.35
+pressure_reach = 3.5
+pressure_width = 1.4
+air_force_shape = 0
+air_force_sweep = 1.0
+air_force_travel = 0.07
+air_force_linger = 0.14
 
 [sub_resource type="Resource" id="light_2"]
 script = ExtResource("1")
@@ -66,6 +72,12 @@ animation_recovery = 0.43
 blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.35
+pressure_reach = 3.5
+pressure_width = 1.4
+air_force_shape = 0
+air_force_sweep = -1.0
+air_force_travel = 0.07
+air_force_linger = 0.14
 
 [sub_resource type="Resource" id="light_3"]
 script = ExtResource("1")
@@ -93,6 +105,12 @@ animation_recovery = 0.59
 blend_time = 0.0
 hitbox_size = Vector3(0.6, 0.6, 0.6)
 lunge = 0.55
+pressure_reach = 4.4
+pressure_width = 1.6
+air_force_shape = 0
+air_force_sweep = -1.0
+air_force_travel = 0.08
+air_force_linger = 0.18
 
 [resource]
 script = ExtResource("2")

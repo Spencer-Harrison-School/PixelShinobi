@@ -1,7 +1,7 @@
 # T-109: Powerful running arm swings and impactful run starts/stops
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-109-powerful-run-arm-swing`
 - **Depends on:** T-108
 
@@ -56,4 +56,11 @@ Replace the Ronin's arms-behind-the-back anime run with a powerful running gait:
 - Animation checklist: opposite-step silhouettes and limb separation pass (run review frames 0/21); delayed shoulder/elbow/wrist arcs pass; launch load/drive frames 0/4-5 and stop plant/down/rebound frames 4/8/15 read at gameplay zoom; foot planting, seamless run loop and exact entry poses pass measured regressions; visible carried tools/cloth and layered seals/wire remain attached. Effects-on play and shared dash landing/exit pass the gameplay captures. Strike-specific contact/damage checklist items are not applicable to locomotion.
 - Independent agent review `review_t109` completed with **no remaining actionable findings**. Its initial static/occluded capture finding was corrected with real controller input and enemy suppression in the capture helper.
 - Existing headless cleanup logs contain null-material messages and WaterPrison freed-object casts, previously documented in T-108. Graphical capture shutdown reports the same seven texture RIDs; no graphical script errors. These unrelated diagnostics were not changed.
-- Ready for human review/merge; ticket stays in `in-progress/` with status `review`. Decision 47 remains proposed and locked design docs remain untouched. Original checkout's unrelated changes are preserved in place.
+- Human approved merging on 2026-12-01; ticket moved to `completed/` with status `done`. Decision 47 remains proposed and locked design docs remain untouched. Original checkout's unrelated changes are preserved in place.
+
+## Merge closeout (2026-12-01)
+
+- Human approved the implementation and explicitly requested merging into main.
+- Integrated main's T-110 first; only the task board conflicted. Preserved T-110's row/status and moved T-109 to Completed. No code or generated-asset conflicts.
+- Independent implementation review remains valid: integration adds T-110 unchanged and makes only ticket/board closeout edits to T-109.
+- Combined T-109/T-110 validation: Godot import passed; full GUT 523/523 tests, 9,803 assertions. Forward+/Vulkan start/run/stop and dash captures passed in both scenes with no graphical script errors. Shader Lab model/review/live play all reference the updated shared GLB and catalog.

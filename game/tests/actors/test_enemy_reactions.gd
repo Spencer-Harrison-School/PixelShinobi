@@ -132,13 +132,20 @@ func _run_chain(style: TaijutsuStyle) -> void:
 		if contacts.size() != index + 1:
 			return
 		assert_eq(contacts[index], style.moves[index].id)
+	var follow_up: TaijutsuMove = style.moves[0]
+	var gap_at_start: Array[float] = [INF]
+	player.move_started.connect(func(_move: TaijutsuMove) -> void:
+		gap_at_start[0] = absf(enemy.global_position.x - player.global_position.x), CONNECT_ONE_SHOT)
 	assert_true(player.trigger_light_attack(), "Swing once more after the finisher")
 	var follow_up_was_active: bool = false
 	for tick: int in range(55):
 		await get_tree().physics_frame
 		follow_up_was_active = follow_up_was_active or player.taijutsu.is_active()
 	assert_true(follow_up_was_active, "The follow-up reached its active window")
-	assert_eq(contacts.size(), 3, "Flyback clears the next strike")
+	assert_gt(gap_at_start[0], 2.2, "Flyback clears every limb's pre-T-110 reach")
+	# T-110: the follow-up's air pressure carries to a flown-back enemy only within its reach.
+	var in_reach: bool = gap_at_start[0] <= follow_up.pressure_reach + 0.3
+	assert_eq(contacts.size(), 4 if in_reach else 3, "Follow-up lands only within its pressure reach (gap %.2f)" % gap_at_start[0])
 
 
 func test_wind_step_chain_keeps_contacts_until_flyback() -> void:
