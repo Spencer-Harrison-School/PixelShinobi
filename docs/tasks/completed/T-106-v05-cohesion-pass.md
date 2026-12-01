@@ -1,7 +1,7 @@
 # T-106: v0.5 Combat, HUD & Shader Lab Cohesion Pass
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-106-v05-cohesion-pass`
 - **Depends on:** T-080..T-104
 

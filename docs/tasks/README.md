@@ -55,7 +55,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](in-progress/T-106-v05-cohesion-pass.md) | gemini | T-080..T-104 | review |
 | T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude | — | review |
 
 ## Cancelled
@@ -73,6 +72,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](completed/T-106-v05-cohesion-pass.md) | gemini |
 | T-091 | [Fire jutsu: Furnace Breath](completed/T-091-furnace-breath.md) | gemini |
 | T-093 | [Lightning jutsu: Storm Rush](completed/T-093-storm-rush.md) | gemini |
 | T-088 | [Fire enhancement: Combustion](completed/T-088-fire-combustion.md) | gemini |
