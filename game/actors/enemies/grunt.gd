@@ -9,6 +9,9 @@ signal died(position: Vector3)
 signal health_changed(current: float, maximum: float)
 signal status_changed(status: StringName, active: bool)
 signal attack_landed(target: Node3D, hit: Dictionary)
+signal attack_telegraphed(attack: EnemyDef)
+signal run_launched
+signal skid_started
 
 enum State { APPROACH, WINDUP, LUNGE, RECOVER, HIT_STUN, DEAD, STAGGER, FLYBACK, POP_UP, KNOCKDOWN }
 
@@ -20,6 +23,8 @@ const REACTION_STATES: Array[State] = [
 @export var profile: GruntProfile = preload("res://data/enemies/grunt_profile.tres")
 @export var crowd_control: CrowdControlProfile = preload("res://data/combat/crowd_control.tres")
 @export var stack_profile: EnhancementStackProfile = preload("res://data/combat/enhancement_stacks.tres")
+@export var telegraph_profile: EnemyTelegraphProfile = preload("res://data/enemies/telegraph_profile.tres")
+@export var movement_profile: CharacterMovementProfile = preload("res://data/movement/character_movement.tres")
 @export var target: Node3D
 
 var ai_enabled: bool = true
@@ -42,6 +47,13 @@ var _reaction_travel: Vector3 = Vector3.ZERO
 var _shake_remaining: float = 0.0
 ## Hit flash whiteness (0-1), driven frame by frame by the attacker's ImpactFeedback (T-064).
 var hit_flash: float = 0.0
+var telegraph: EnemyAttackTelegraph
+## Recovery after a reaction is different from the authored attack's follow-through.
+var _recovering_attack: bool = false
+var run_motion: RunMotion = RunMotion.new()
+var locomotion_moving: bool = false
+## Voluntary motion stays separate from knockback so acceleration cannot amplify an impulse.
+var _locomotion_velocity: Vector3 = Vector3.ZERO
 
 @onready var visual: Node3D = $Visual
 
@@ -71,6 +83,9 @@ func _ready() -> void:
 	_material.edge_strength = 1.0
 	$Visual/Body.material_override = _material
 	$Visual/Head.material_override = _material
+	telegraph = EnemyAttackTelegraph.new()
+	add_child(telegraph)
+	telegraph.setup(self)
 	_add_contact_shadow()
 	if target == null:
 		target = get_tree().get_first_node_in_group("player") as Node3D
@@ -88,9 +103,11 @@ func _advance_actor_clock(delta: float) -> float:
 func set_ai_enabled(value: bool) -> void:
 	ai_enabled = value
 	if not value and state in [State.WINDUP, State.LUNGE]:
+		_cancel_attack_presentation()
 		state = State.APPROACH
 		_remaining = 0.0
 		velocity = Vector3.ZERO
+		_locomotion_velocity = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
@@ -101,6 +118,12 @@ func _step_ai(delta: float, rate: float) -> void:
 	delta *= rate
 	if delta <= 0.0 or state == State.DEAD or definition == null:
 		return
+	# Lab reset/distance controls explicitly zero the body's velocity. Honor that reset
+	# rather than restoring a cached run/lunge on the following tick.
+	if Vector2(velocity.x, velocity.z).is_zero_approx():
+		if not _locomotion_velocity.is_zero_approx() or run_motion.is_sliding() or run_motion.run_time > 0.0:
+			run_motion.cancel_action()
+		_locomotion_velocity = Vector3.ZERO
 	_update_statuses(delta)
 	if state == State.DEAD:
 		return
@@ -108,6 +131,7 @@ func _step_ai(delta: float, rate: float) -> void:
 	var previous_remaining: float = _remaining
 	_remaining = maxf(0.0, _remaining - delta)
 	var desired: Vector3 = Vector3.ZERO
+	locomotion_moving = false
 	match state:
 		State.APPROACH:
 			if ai_enabled and is_instance_valid(target):
@@ -117,6 +141,9 @@ func _step_ai(delta: float, rate: float) -> void:
 					_direction = offset.normalized() if not offset.is_zero_approx() else Vector3.FORWARD
 					state = State.WINDUP
 					_remaining = maxf(0.0, definition.telegraph_time)
+					_recovering_attack = true
+					telegraph.start_cue()
+					attack_telegraphed.emit(definition)
 				else:
 					desired = offset.normalized() * definition.move_speed * statuses.move_speed_factor() + _separation()
 		State.WINDUP:
@@ -133,17 +160,45 @@ func _step_ai(delta: float, rate: float) -> void:
 		State.RECOVER, State.HIT_STUN:
 			if _reaction < 0 and _remaining <= 0.0 and control.can_act():
 				state = State.APPROACH
+				_recovering_attack = false
 	if _reaction >= 0:
 		_step_reaction(delta)
+	if state == State.APPROACH:
+		var intent: Vector3 = desired.normalized() if not desired.is_zero_approx() else Vector3.ZERO
+		if run_motion.should_skid(intent, velocity, delta, movement_profile.release_threshold,
+			definition.move_speed * movement_profile.skid_min_speed_fraction,
+			movement_profile.skid_min_time, movement_profile.release_grace):
+			var distance: float = movement_profile.slide_distance * definition.move_speed / movement_profile.reference_run_speed
+			run_motion.start_slide(run_motion.run_direction, distance, movement_profile.slide_duration)
+			velocity.x = run_motion.slide_direction.x * run_motion.slide_peak
+			velocity.z = run_motion.slide_direction.z * run_motion.slide_peak
+			skid_started.emit()
+		if run_motion.should_launch(intent, velocity, movement_profile.release_threshold, movement_profile.launch_max_speed):
+			run_launched.emit()
+		var slide: Vector3 = run_motion.slide_velocity(intent, delta, movement_profile.skid_cancel_threshold)
+		locomotion_moving = not intent.is_zero_approx() and slide.is_zero_approx()
+		if not slide.is_zero_approx():
+			desired = slide
+		if not desired.is_zero_approx():
+			rotation.y = atan2(desired.x, desired.z)
+	else:
+		run_motion.cancel_action()
 	if not control.takes_knockback():
 		_impulse = Vector3.ZERO
 	_impulse = _impulse.move_toward(Vector3.ZERO, profile.knockback_drag * delta)
-	velocity.x = desired.x + _impulse.x
-	velocity.z = desired.z + _impulse.z
+	var horizontal: Vector3 = GroundMovement.accelerate(_locomotion_velocity, desired, movement_profile.acceleration, delta) if state == State.APPROACH else desired
+	_locomotion_velocity = horizontal
+	velocity.x = horizontal.x + _impulse.x
+	velocity.z = horizontal.z + _impulse.z
 	velocity.y = 0.0 if not ai_enabled or is_on_floor() else velocity.y - profile.gravity * delta
 	velocity *= rate
-	move_and_slide()
+	GroundMovement.slide(self, movement_profile, ai_enabled and state in [State.APPROACH, State.LUNGE])
 	velocity /= rate
+	for index: int in get_slide_collision_count():
+		var normal: Vector3 = get_slide_collision(index).get_normal()
+		if _locomotion_velocity.dot(normal) < 0.0:
+			_locomotion_velocity = _locomotion_velocity.slide(normal)
+	_locomotion_velocity.y = 0.0
 	if ai_enabled and state == State.LUNGE:
 		_try_attack()
 	_update_visual()
@@ -217,6 +272,8 @@ func _hold_for_control() -> void:
 
 ## 8. Stuck items would return here (T-082). Then report to the attacker.
 func _finish_hit(hit: Dictionary, result: Dictionary) -> void:
+	if state not in [State.WINDUP, State.LUNGE, State.RECOVER]:
+		_cancel_attack_presentation()
 	result[HitResolution.CONTROL] = control.control_state()
 	if state != State.DEAD:
 		_update_visual()
@@ -253,6 +310,7 @@ func _start_reaction(hit: Dictionary, incoming: int) -> bool:
 	away = away.normalized()
 	rotation.y = atan2(-away.x, -away.z)
 	_reaction = incoming
+	_cancel_attack_presentation()
 	state = REACTION_STATES[incoming]
 	_reaction_elapsed = 0.0
 	var durations: Array[float] = [profile.hit_stun_time, profile.stagger_time,
@@ -317,6 +375,7 @@ func _damage(amount: float, source: Node = null) -> void:
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, definition.max_health)
 	if health <= 0.0:
+		_cancel_attack_presentation()
 		state = State.DEAD
 		if definition.is_elite and is_instance_valid(source) and source.has_method(&"apply_impact_slowdown"):
 			source.call(&"apply_impact_slowdown", CombatFeedbackProfile.Impact.ELITE_KILL)
@@ -408,11 +467,13 @@ func _update_visual() -> void:
 	visual.rotation = Vector3.ZERO
 	visual.position = Vector3.ZERO
 	visual.scale = Vector3.ONE
+	if telegraph != null and _reaction < 0:
+		telegraph.apply_root(visual, attack_phase(), attack_progress())
 	if state == State.WINDUP:
-		col = profile.telegraph_color
-		glow_col = profile.telegraph_color
-		glow_str = 0.65
-		visual.rotation.x = deg_to_rad(-profile.windup_lean_degrees)
+		if telegraph_profile.color_enabled:
+			col = profile.telegraph_color
+			glow_col = profile.telegraph_color
+			glow_str = telegraph_profile.glow_strength
 	elif state == State.LUNGE:
 		col = profile.attack_color
 		glow_col = profile.attack_color
@@ -430,6 +491,38 @@ func _update_visual() -> void:
 	_apply_hit_flash(_material)
 	if not _direction.is_zero_approx() and state in [State.WINDUP, State.LUNGE]:
 		rotation.y = atan2(_direction.x, _direction.z)
+
+
+func attack_phase() -> EnemyAttackPose.Phase:
+	if _reaction >= 0:
+		return EnemyAttackPose.Phase.NONE
+	match state:
+		State.WINDUP:
+			return EnemyAttackPose.Phase.WINDUP
+		State.LUNGE:
+			return EnemyAttackPose.Phase.ACTIVE
+		State.RECOVER:
+			if _recovering_attack:
+				return EnemyAttackPose.Phase.RECOVERY
+	return EnemyAttackPose.Phase.NONE
+
+
+func attack_progress() -> float:
+	var duration: float = definition.telegraph_time
+	match attack_phase():
+		EnemyAttackPose.Phase.ACTIVE:
+			duration = definition.attack_active_time
+		EnemyAttackPose.Phase.RECOVERY:
+			duration = definition.attack_recovery
+		EnemyAttackPose.Phase.NONE:
+			return 0.0
+	return clampf(1.0 - _remaining / maxf(duration, 0.001), 0.0, 1.0)
+
+
+func _cancel_attack_presentation() -> void:
+	_recovering_attack = false
+	if telegraph != null:
+		telegraph.cancel_cue()
 
 
 func _reaction_offset() -> float:

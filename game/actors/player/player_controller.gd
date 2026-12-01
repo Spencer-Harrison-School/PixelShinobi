@@ -48,6 +48,7 @@ signal died
 ## T-060: near-instant locomotion acceleration (~2.4 frames to full speed at 6 m/s); attack momentum stays separate.
 @export var acceleration: float = 150.0
 @export var gravity: float = 24.0
+@export var movement_profile: CharacterMovementProfile = preload("res://data/movement/character_movement.tres")
 @export var aim_deadzone: float = 0.2
 ## Optional camera-relative control frame; the fixed-camera arena uses zero yaw.
 @export var control_yaw: float = 0.0
@@ -152,14 +153,11 @@ var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
-var _slide_remaining: float = 0.0
-var _slide_duration: float = 0.0
-var _slide_peak: float = 0.0
-var _slide_direction: Vector3 = Vector3.ZERO
-var _run_time: float = 0.0
-var _since_run: float = 0.0
-var _run_direction: Vector3 = Vector3.ZERO
-var _was_moving: bool = false
+var run_motion: RunMotion = RunMotion.new()
+## Compatibility for the existing skid VFX; movement state is owned by RunMotion.
+var _slide_direction: Vector3:
+	get:
+		return run_motion.slide_direction
 var dash_vfx: DashVfx
 var _hit_stun_remaining: float = 0.0
 var time_scale_channel := TimeScaleChannel.new()
@@ -900,13 +898,13 @@ func _apply_gravity_and_slide(delta: float, desired: Vector3, rate: float) -> vo
 		velocity.x = desired.x
 		velocity.z = desired.z
 	else:
-		var horizontal: Vector2 = Vector2(velocity.x, velocity.z).move_toward(Vector2(desired.x, desired.z), acceleration * delta)
+		var horizontal: Vector3 = GroundMovement.accelerate(velocity, desired, acceleration, delta)
 		velocity.x = horizontal.x + _impulse.x * delta * 6.0
-		velocity.z = horizontal.y + _impulse.z * delta * 6.0
+		velocity.z = horizontal.z + _impulse.z * delta * 6.0
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	# CharacterBody3D integrates with the engine physics delta.
 	velocity *= rate
-	move_and_slide()
+	GroundMovement.slide(self, movement_profile, state not in [State.HIT_STUN, State.DEAD])
 	velocity /= rate
 
 
@@ -1108,10 +1106,8 @@ func _set_state(new_state: State) -> void:
 	var prev: State = state
 	state = new_state
 	if new_state != State.MOVE:
-		_slide_remaining = 0.0
-		_run_time = 0.0
 		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
-		_was_moving = true
+		run_motion.cancel_action()
 	else:
 		# The chain's idle window starts when the last action ends.
 		taijutsu.restart_chain_idle()
@@ -1334,14 +1330,11 @@ func start_skid(direction: Vector3, distance: float, duration: float, from_dash:
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	if flat.is_zero_approx() or duration <= 0.0:
 		return
-	_slide_direction = flat.normalized()
-	_slide_duration = duration
-	_slide_peak = 2.0 * distance / duration
-	_slide_remaining = duration
-	facing = _slide_direction
+	run_motion.start_slide(flat, distance, duration)
+	facing = run_motion.slide_direction
 	# Carry straight into the skid so it doesn't stall for a frame at zero.
-	velocity.x = _slide_direction.x * _slide_peak
-	velocity.z = _slide_direction.z * _slide_peak
+	velocity.x = run_motion.slide_direction.x * run_motion.slide_peak
+	velocity.z = run_motion.slide_direction.z * run_motion.slide_peak
 	if animator != null:
 		animator.play_skid_stop()
 	skid_started.emit(from_dash)
@@ -1351,47 +1344,24 @@ func start_skid(direction: Vector3, distance: float, duration: float, from_dash:
 ## is pushed, then fires as soon as the stick falls below the release tilt, using the remembered
 ## run (an analog stick decelerates the body on its way back to centre).
 func _check_run_skid(delta: float) -> void:
-	var ground_speed: float = Vector2(velocity.x, velocity.z).length()
-	var pushed: bool = heading.length() >= run_release_threshold
-	if pushed and ground_speed >= run_skid_min_speed and not is_sliding():
-		_run_time += delta
-		_since_run = 0.0
-		_run_direction = Vector3(velocity.x, 0.0, velocity.z)
-	else:
-		_since_run += delta
-		if _since_run > run_release_grace:
-			_run_time = 0.0
-	if pushed:
-		return
-	var ran: bool = _run_time >= run_skid_min_time and _since_run <= run_release_grace
-	_run_time = 0.0
-	if run_skid_enabled and ran and not is_sliding():
-		start_skid(_run_direction, run_slide_distance, run_slide_duration, false)
+	var ran: bool = run_motion.should_skid(heading, velocity, delta, run_release_threshold,
+		run_skid_min_speed, run_skid_min_time, run_release_grace)
+	if run_skid_enabled and ran:
+		start_skid(run_motion.run_direction, run_slide_distance, run_slide_duration, false)
 
 
 func _slide_velocity(delta: float) -> Vector3:
-	if _slide_remaining <= 0.0 or _slide_duration <= 0.0:
-		return Vector3.ZERO
-	if heading.length() > skid_cancel_threshold:
-		_slide_remaining = 0.0
-		return Vector3.ZERO
-	var speed: float = _slide_peak * _slide_remaining / _slide_duration
-	_slide_remaining = maxf(0.0, _slide_remaining - delta)
-	return _slide_direction * speed
+	return run_motion.slide_velocity(heading, delta, skid_cancel_threshold)
 
 
 func is_sliding() -> bool:
-	return _slide_remaining > 0.0
+	return run_motion.is_sliding()
 
 
 ## Pressing off from a standstill launches the run (pose + smoke); never delays movement.
 func _check_run_launch() -> void:
-	var moving: bool = heading.length() >= run_release_threshold
-	var starting: bool = moving and not _was_moving
-	_was_moving = moving
-	if not starting or not run_launch_enabled or is_sliding():
-		return
-	if Vector2(velocity.x, velocity.z).length() > run_launch_max_speed:
+	var starting: bool = run_motion.should_launch(heading, velocity, run_release_threshold, run_launch_max_speed)
+	if not starting or not run_launch_enabled:
 		return
 	if animator != null:
 		animator.play_run_launch()

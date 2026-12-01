@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyTelegraphProfile" load_steps=9 format=3]
+[ext_resource type="Script" path="res://actors/enemies/enemy_telegraph_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_attack_pose.gd" id="pose"]
+[ext_resource type="Resource" path="res://data/enemies/telegraphs/strike.tres" id="strike"]
+[ext_resource type="Resource" path="res://data/enemies/telegraphs/sweep.tres" id="sweep"]
+[ext_resource type="Resource" path="res://data/enemies/telegraphs/lunge.tres" id="lunge"]
+[ext_resource type="Resource" path="res://data/enemies/telegraphs/projectile.tres" id="projectile"]
+[ext_resource type="Resource" path="res://data/enemies/telegraphs/area.tres" id="area"]
+[ext_resource type="AudioStream" path="res://data/enemies/audio/chakra.wav" id="chakra"]
+[resource]
+script = ExtResource("profile")
+poses = Array[ExtResource("pose")]([ExtResource("strike"), ExtResource("sweep"), ExtResource("lunge"), ExtResource("projectile"), ExtResource("area")])
+chakra_cue = ExtResource("chakra")
+cue_volume_db = PackedFloat32Array(-16, -10, -5, -1)
+cue_pitch = PackedFloat32Array(1.1, 1, 0.85, 0.7)
+pose_strength = PackedFloat32Array(1, 1.15, 1.3, 1.45)

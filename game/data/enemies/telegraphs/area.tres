@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyAttackPose" load_steps=3 format=3]
+[ext_resource type="Script" path="res://actors/enemies/enemy_attack_pose.gd" id="pose"]
+[ext_resource type="AudioStream" path="res://data/enemies/audio/area.wav" id="cue"]
+[resource]
+script = ExtResource("pose")
+cue = ExtResource("cue")
+windup_position = Vector3(0, -0.28, 0)
+windup_degrees = Vector3(-10, 0, 0)
+windup_left_arm = Vector3(-150, 0, -55)
+windup_right_arm = Vector3(-150, 0, 55)
+windup_elbows = Vector2(20, 20)
+contact_position = Vector3(0, -0.18, 0.12)
+contact_degrees = Vector3(30, 0, 0)
+contact_left_arm = Vector3(-45, 0, -70)
+contact_right_arm = Vector3(-45, 0, 70)
+contact_elbows = Vector2(15, 15)
+recovery_position = Vector3(0, -0.25, 0.18)
+recovery_degrees = Vector3(38, 0, 0)

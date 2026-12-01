@@ -4,6 +4,9 @@ extends Resource
 
 enum Archetype { MELEE, RANGED, CASTER }
 enum ReactionResistance { WEAK, ELITE, BOSS }
+## Presentation intent only. The enemy's gameplay still owns hit shape and travel.
+enum AttackIntent { STRIKE, SWEEP, LUNGE, PROJECTILE, AREA }
+enum Threat { MINOR, STRONG, SPECIAL, BOSS }
 
 @export var id: StringName
 @export var display_name: String
@@ -28,3 +31,16 @@ enum ReactionResistance { WEAK, ELITE, BOSS }
 @export var telegraph_time: float = 0.6
 @export var attack_active_time: float = 0.15
 @export var attack_recovery: float = 0.8
+@export var attack_intent: AttackIntent = AttackIntent.LUNGE
+@export var attack_threat: Threat = Threat.MINOR
+## Optional per-attack override; otherwise the intent's presentation supplies the cue.
+@export var attack_cue: AudioStream
+@export var gathers_chakra: bool = false
+@export var chakra_gather_cue: AudioStream
+
+@export_group("Higher rank hooks (inactive)")
+## Reserved for ranked variants. Current AI deliberately does not read these fields.
+@export_range(0.0, 1.0) var rank_feint_chance: float = 0.0
+@export var rank_windup_delay: float = 0.0
+@export var rank_timing_variation: float = 0.0
+@export_range(0.1, 1.0) var rank_recovery_scale: float = 1.0
