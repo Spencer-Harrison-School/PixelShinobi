@@ -11,7 +11,10 @@ signal animation_changed(clip_name: StringName)
 ## (art/characters/ronin_shinobi/locomotion.py RUN_SPEED). The clip's playback rate follows the
 ## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
 @export var run_cycle_speed: float = 6.0
-@export var run_rate_range: Vector2 = Vector2(0.55, 1.3)
+@export var run_rate_range: Vector2 = Vector2(0.55, 1.45)
+## T-090: playback-rate cap sitting under the uncapped attack-speed stat so sakuga kicks
+## and palms stay readable and contact frames never get skipped at extreme stack counts.
+@export_range(1.0, 4.0, 0.05) var max_attack_playback_rate: float = 2.2
 @export var weave_sign_blend: float = 0.045
 ## T-078: the dash clip ends on the run's REACH beat (art/characters/ronin_shinobi/dash.py
 ## RUN_ENTRY). With the stick held, the run starts at that phase, so the lunge's front foot lands
@@ -170,6 +173,12 @@ func play_move(move: TaijutsuMove) -> void:
 		_anim_player.play(move.animation, 0.0)
 		_anim_player.seek(0.0, true)
 	animation_changed.emit(move.animation)
+
+func clamp_attack_rate(rate: float) -> float:
+	if not is_finite(rate):
+		return 1.0
+	return clampf(rate, 0.1, maxf(1.0, max_attack_playback_rate))
+
 
 func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
 	if move == null or not has_clip(move.animation):

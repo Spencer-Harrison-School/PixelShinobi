@@ -119,15 +119,18 @@ func _consume_buffer() -> bool:
 		return false
 	return _start(_buffered_input as TaijutsuStyle.ComboInput)
 
-func advance(delta: float) -> void:
+func advance(delta: float, buffer_delta: float = -1.0) -> void:
 	travel_delta = 0.0
 	if not is_finite(delta) or delta <= 0.0:
 		return
+	var buf_scale: float = 1.0
+	if is_finite(buffer_delta) and buffer_delta >= 0.0:
+		buf_scale = buffer_delta / delta
 	var remaining: float = delta
 	# Advance to each phase/buffer boundary, making event ordering independent of tick size.
 	while remaining > 0.000001:
 		if phase == Phase.IDLE:
-			_expire_buffer(remaining)
+			_expire_buffer(remaining * buf_scale)
 			return
 		var duration: float = current_move.startup
 		if phase == Phase.ACTIVE:
@@ -143,7 +146,7 @@ func advance(delta: float) -> void:
 		phase_elapsed += step
 		move_elapsed += step
 		remaining -= step
-		_expire_buffer(step)
+		_expire_buffer(step * buf_scale)
 		if phase_elapsed + 0.000001 < duration:
 			return
 		match phase:

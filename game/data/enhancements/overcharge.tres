@@ -1,9 +1,27 @@
-[gd_resource type="Resource" script_class="EnhancementDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="OverchargeEnhancementDef" load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://core/data/enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/overcharge_enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/overcharge_behaviour.gd" id="2_beh"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/overcharge_tick_1.wav" id="3_t1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/overcharge_tick_2.wav" id="4_t2"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/overcharge_tick_3.wav" id="5_t3"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/overcharge_crack_1.wav" id="6_c1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/overcharge_crack_2.wav" id="7_c2"]
 
 [resource]
 script = ExtResource("1_def")
 stack_id = &"charge"
 pip_color = Color(0.70980392, 0.54901961, 1, 1)
 decay_time = 4.0
+behaviour_script = ExtResource("2_beh")
+move_speed_per_enemy = 0.08
+move_speed_cap = 1.4
+attack_speed_per_enemy = 0.12
+payoff_damage = 16.0
+payoff_stun_duration = 1.6
+charge_sounds = Array[AudioStream]([ExtResource("3_t1"), ExtResource("4_t2"), ExtResource("5_t3")])
+payoff_sounds = Array[AudioStream]([ExtResource("6_c1"), ExtResource("7_c2")])
+max_audio_voices = 4
+charge_volume_db = -9.0
+payoff_volume_db = -2.0
+pitch_jitter = 0.08
