@@ -17,6 +17,7 @@ pose = ExtResource("3_3skxt")
 [sub_resource type="Resource" id="Resource_soes3"]
 script = ExtResource("1_2pd88")
 piece_id = &"shuriken"
+moves = Array[StringName]([&"shuriken_link"])
 model = ExtResource("5_3cwk5")
 grips = Array[ExtResource("2_wiewr")]([SubResource("Resource_wr2q6")])
 carry_bone = &"Hips"

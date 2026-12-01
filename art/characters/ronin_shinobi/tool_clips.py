@@ -576,6 +576,66 @@ GIANT_WIRE_HOLD_KEYS = [
 ]
 
 
+# ------------------------------------------------------------------------------- shuriken slash (T-098)
+
+# The star is pinched between thumb and index (T-095 `shuriken_pinch`) and lies in the plane of
+# the palm. Palm down, it lies flat in a horizontal arc, its edge leading on the thumb side as the
+# hand sweeps across the body.
+def _star_hand(wrist, pole, fingers_to):
+    return hand(wrist, pole, palm=(0.0, 0.1, -1.0), finger_dir=fingers_to, fingers=FIST)
+
+
+SHURIKEN_GUARD = pose(
+    KUNAI_GUARD,
+    hand_R=_star_hand((0.22, -0.34, 1.3), (0.46, -0.02, 1.12), (0.15, -0.97, 0.15)),
+)
+# Wind: a short pull of the hand out to the main side, chest turned a touch away.
+SHURIKEN_WIND = pose(
+    SHURIKEN_GUARD,
+    root_loc=(0.01, 0.02, -0.04),
+    Hips=(1.0, 0.0, 5.0),
+    Spine=(-1.0, 0.0, 4.0),
+    Chest=(-2.0, 0.0, 8.0),
+    Neck=(-1.0, 0.0, -8.0),
+    Head=(0.0, 0.0, -6.0),
+    Clavicle_R=(0.0, 3.0, 4.0),
+    hand_R=_star_hand((0.54, -0.12, 1.42), (0.58, 0.18, 1.18), (0.8, -0.56, 0.2)),
+    cloth_impulse=0.25,
+)
+# Contact: a flat, fast sweep across the body at chest height; the chest snaps through and the
+# off hand tucks in. Short, so the recovery is quick.
+SHURIKEN_CUT = pose(
+    SHURIKEN_GUARD,
+    root_loc=(-0.01, -0.04, -0.05),
+    Hips=(3.0, 0.0, -9.0),
+    Spine=(3.0, 0.0, -6.0),
+    Chest=(4.0, 0.0, -12.0),
+    Neck=(-4.0, 0.0, 14.0),
+    Head=(-3.0, 0.0, 8.0),
+    Clavicle_R=(0.0, -5.0, 4.0),
+    legs_L=legs((-28.0, 6.0, 6.0), (32.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((16.0, -6.0, -10.0), (12.0, 0.0, 0.0), (-20.0, 0.0, 0.0)),
+    hand_L=hand((-0.2, -0.22, 1.3), (-0.46, 0.02, 1.12), palm=(0.7, 0.2, -0.3), side="L",
+                finger_dir=(0.2, -0.35, 0.9)),
+    hand_R=_star_hand((-0.32, -0.5, 1.38), (0.16, -0.4, 1.2), (-0.7, -0.7, 0.08)),
+    cloth_impulse=0.9,
+)
+SHURIKEN_CUT_HOLD = pose(
+    SHURIKEN_CUT,
+    hand_R=_star_hand((-0.38, -0.44, 1.37), (0.12, -0.42, 1.2), (-0.78, -0.6, 0.08)),
+    cloth_impulse=0.7,
+)
+
+SHURIKEN_SLASH_DURATION = 0.32
+# Fractions match game/data/tools/shuriken.tres: contact 0.3, recovery from 0.5.
+SHURIKEN_SLASH_KEYS = [
+    (0.0, SHURIKEN_GUARD, "linear"),
+    (0.22, SHURIKEN_WIND, "inout"),
+    (0.3, SHURIKEN_CUT, "out"),
+    (0.5, SHURIKEN_CUT_HOLD, "linear"),
+    (1.0, SHURIKEN_GUARD, "inout"),
+]
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
@@ -585,4 +645,5 @@ def build_clips(rig):
         ("tool_giant_throw", GIANT_THROW_DURATION, False, keyed(rig, GIANT_THROW_KEYS), False),
         ("tool_giant_catch", GIANT_CATCH_DURATION, False, keyed(rig, GIANT_CATCH_KEYS), False),
         ("tool_giant_wire_hold", GIANT_WIRE_HOLD_DURATION, True, keyed(rig, GIANT_WIRE_HOLD_KEYS), False),
+        ("tool_shuriken_slash", SHURIKEN_SLASH_DURATION, False, keyed(rig, SHURIKEN_SLASH_KEYS), False),
     ]

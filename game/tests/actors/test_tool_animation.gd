@@ -194,3 +194,25 @@ func test_giant_shuriken_wire_hold_layers_over_locomotion_with_steer_and_wire_on
 	Input.action_release(GameInput.WIRE)
 	player.step_simulation(1.0 / 60.0, false)
 	assert_false(player.animator.is_wire_holding(), "releasing LT exits wire-steer hold")
+
+func test_shuriken_slash_is_quick_and_draws_a_star_in_the_main_hand() -> void:
+	var slash: TaijutsuMove = NinjaToolDef.find(&"shuriken").link_move
+	var stab: TaijutsuMove = NinjaToolDef.find(&"kunai").link_move
+	assert_eq(slash.animation, &"tool_shuriken_slash")
+	assert_true(AnimationCatalog.all_clips().has(&"tool_shuriken_slash"))
+	assert_lt(slash.recovery, stab.recovery, "shorter recovery than the kunai link")
+	assert_lt(slash.total_time(), stab.total_time())
+	player.set_ninja_tool(&"shuriken")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_true(player.trigger_tool_link())
+	assert_eq(player.animator.current_animation_name(), &"tool_shuriken_slash")
+	assert_true(mount.is_drawn(&"shuriken"))
+	assert_eq(mount.current_grip(&"shuriken").grip_name, &"pinch")
+	assert_eq(mount.current_grip(&"shuriken").hand_bone, &"Hand_L")
+
+
+func test_tool_strikes_come_from_the_hand_that_holds_the_tool() -> void:
+	for tool_id: StringName in [&"kunai", &"shuriken"]:
+		var tool: NinjaToolDef = NinjaToolDef.find(tool_id)
+		assert_eq(tool.link_move.striking_bone, &"Hand_L", "%s link" % tool_id)
+		assert_eq(tool.b_move.striking_bone, &"Hand_L", "%s throw" % tool_id)
