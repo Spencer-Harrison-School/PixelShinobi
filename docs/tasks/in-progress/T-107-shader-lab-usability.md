@@ -1,8 +1,8 @@
-# T-106: Shader Lab usability: stick focus, game HUD, nature names
+# T-107: Shader Lab usability: stick focus, game HUD, nature names
 
 - **Owner:** claude
 - **Status:** review
-- **Branch:** `claude/T-106-shader-lab-usability`
+- **Branch:** `claude/T-106-shader-lab-usability` (numbered T-107 at merge: gemini had claimed T-106 at the same time)
 - **Depends on:** none
 
 ## Goal
