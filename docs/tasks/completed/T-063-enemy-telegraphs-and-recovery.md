@@ -1,7 +1,7 @@
 # T-063: Readable enemy telegraphs, threat hierarchy and recovery
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-063-enemy-telegraphs`
 - **Depends on:** T-062
 
@@ -142,4 +142,5 @@ board needed a merge resolution. The human merges this ticket.
   the exaggerated attack layer is not claimed. Dedicated enemy clips can replace the keys
   without changing gameplay. Final sound/music balance and controller feel remain human playtests.
 
-Leave this ticket in review until the human merges it.
+2026-11-30: the human accepted the work and explicitly requested merging to main. Ticket
+closed with the original telegraph work and the appended shared-movement/traversal fixes.

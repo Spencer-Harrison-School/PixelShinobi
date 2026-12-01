@@ -69,7 +69,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](in-progress/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 | review |
 | T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |
 | T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
 | T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
@@ -95,6 +94,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-063 | [Readable enemy telegraphs, threat hierarchy, recovery and shared movement](completed/T-063-enemy-telegraphs-and-recovery.md) | codex |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](completed/T-083-giant-shuriken-wire-and-sword.md) | codex |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](completed/T-082-ninja-tools-kunai-shuriken.md) | codex |
 | T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |
