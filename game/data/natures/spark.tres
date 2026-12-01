@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="Nature" format=3]
 
 [ext_resource type="Script" path="res://core/data/nature.gd" id="1_q7ssd"]
+[ext_resource type="Resource" path="res://data/jutsu/storm_rush.tres" id="2_jutsu"]
 
 [resource]
 script = ExtResource("1_q7ssd")
 id = &"spark"
 display_name = "Lightning"
 element = 3
+jutsu = ExtResource("2_jutsu")
 knockback = 1.5
 stun_duration = 0.4
 ground_effect = 3

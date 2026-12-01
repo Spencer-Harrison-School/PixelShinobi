@@ -6,7 +6,7 @@ extends CharacterBody3D
 ## WeaveInput -> ChakraWordMatcher -> ChakraWordState nature buffs,
 ## Shinobi animations, nature recoloring, and overhead weave sign display.
 
-enum State { MOVE, DASH, ATTACK, WEAVE, HIT_STUN, DEAD }
+enum State { MOVE, DASH, ATTACK, WEAVE, CHANNEL, RUSH, HIT_STUN, DEAD }
 
 const MAX_ACTIVE_JUTSU_SLOTS := 2
 
@@ -90,10 +90,7 @@ signal died
 ## Stable selection ID for T-082/T-083 to resolve to NinjaToolDef resources.
 @export_enum("kunai", "shuriken", "sword", "giant_shuriken") var ninja_tool: String = "kunai"
 @export var nature: Nature = preload("res://data/natures/ember.tres")
-@export var carried_jutsu: Array[JutsuDef] = [
-	preload("res://data/jutsu/wall.tres"),
-	preload("res://data/jutsu/infusion.tres"),
-]
+@export var carried_jutsu: Array[JutsuDef] = []
 @export var chakra_word_library: Array[ChakraWordDef] = [
 	preload("res://data/chakra_words/ember_detonation.tres"),
 	preload("res://data/chakra_words/tide_abyssal_cleave.tres"),
@@ -125,6 +122,11 @@ var is_dashing: bool = false
 var infusion: InfusionState = InfusionState.new()
 var chakra_word: ChakraWordState = ChakraWordState.new()
 var _casting: bool = false
+var _channel_shape: Node3D
+var _channel_remaining: float = 0.0
+var _channel_turn_rate: float = 2.2
+var _channel_move_scale: float = 0.65
+var _rush_shape: Node3D
 var _limb_trail: MeshInstance3D
 var _trail_timer: float = 0.0
 var _buff_aura_mesh: MeshInstance3D
@@ -321,13 +323,27 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			desired = heading * effective_move_speed() * weave_move_scale
 			if animator != null:
 				animator.update_weave_locomotion(not heading.is_zero_approx(), Vector2(velocity.x, velocity.z).length())
+		State.CHANNEL:
+			_channel_remaining = maxf(0.0, _channel_remaining - delta)
+			if not heading.is_zero_approx():
+				facing = _turn_facing_toward(facing, heading.normalized(), _channel_turn_rate * delta)
+			desired = heading * effective_move_speed() * _channel_move_scale
+			if animator != null:
+				animator.play_channel_loop()
+			if _channel_remaining <= 0.0 or _channel_shape == null or not is_instance_valid(_channel_shape):
+				end_channel(_channel_shape)
+		State.RUSH:
+			desired = Vector3.ZERO
+			if _rush_shape == null or not is_instance_valid(_rush_shape):
+				end_rush(_rush_shape)
 		State.HIT_STUN:
 			_hit_stun_remaining -= delta
 			desired = Vector3.ZERO
 			if _hit_stun_remaining <= 0.0:
 				_set_state(State.MOVE)
 
-	_apply_gravity_and_slide(delta, desired, rate)
+	if state != State.RUSH:
+		_apply_gravity_and_slide(delta, desired, rate)
 
 	if state == State.DASH and _dash_remaining <= 0.0:
 		is_dashing = false
@@ -354,6 +370,10 @@ func set_nature(new_nature: Nature) -> void:
 		if enhancement_rules != null:
 			enhancement_rules.reset()
 	nature = new_nature
+	var nature_loadout: Array[JutsuDef] = []
+	if nature != null and nature.jutsu != null:
+		nature_loadout.append(nature.jutsu)
+	set_carried_jutsu(nature_loadout)
 	if animator != null and nature != null:
 		animator.apply_nature(nature)
 	var eff_col: Color = nature.effect_color if nature != null else Color(0.7, 0.75, 0.8)
@@ -393,14 +413,14 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 
 
 func start_dash() -> bool:
-	if state == State.DEAD or state == State.HIT_STUN:
+	if state == State.DEAD or state == State.HIT_STUN or state == State.RUSH:
 		return false
 	if is_dashing or _cooldown_remaining > 0.0 or dash_duration <= 0.0:
 		return false
 	if state == State.ATTACK and not taijutsu.can_dash_cancel():
 		return false
 
-	# T-060: Dash cancels attack startup, active frames, recovery, hit-stop, or active weaves for free.
+	# T-060 / T-086: Dash cancels attack startup, active frames, recovery, hit-stop, weaves, or channelled jutsu.
 	clear_impact_slowdown()
 	_swing_hits.reset()
 	_slash_timer = 0.0
@@ -411,6 +431,8 @@ func start_dash() -> bool:
 		_limb_trail.visible = false
 	if state == State.WEAVE:
 		_end_weave_state(true)
+	if state == State.CHANNEL:
+		_cancel_channel()
 	taijutsu.cancel_all(true)
 
 	var fallback_dir: Vector3 = facing.normalized() if not facing.is_zero_approx() else aim.normalized()
@@ -431,6 +453,8 @@ func start_dash() -> bool:
 
 
 func is_invulnerable() -> bool:
+	if state == State.RUSH:
+		return true
 	return is_dashing and _dash_elapsed < dash_invulnerability_window
 
 
@@ -494,6 +518,7 @@ func take_hit(hit: Dictionary) -> void:
 
 	if health <= 0.0:
 		_end_weave_state(true)
+		_cancel_channel()
 		infusion.clear()
 		chakra_word.clear()
 		if enhancement_rules != null:
@@ -510,6 +535,8 @@ func take_hit(hit: Dictionary) -> void:
 
 	if state == State.WEAVE:
 		_end_weave_state(true)
+	if state == State.CHANNEL:
+		_cancel_channel()
 	taijutsu.cancel_all()
 	is_dashing = false
 	_hit_stun_remaining = hit_stun_duration
@@ -519,9 +546,7 @@ func take_hit(hit: Dictionary) -> void:
 
 
 func trigger_light_attack() -> bool:
-	if state == State.DEAD or state == State.HIT_STUN or state == State.WEAVE:
-		return false
-	if state == State.DASH:
+	if state in [State.DEAD, State.HIT_STUN, State.WEAVE, State.DASH, State.CHANNEL, State.RUSH]:
 		return false
 	_update_attack_context()
 	return taijutsu.press_light()
@@ -561,19 +586,13 @@ func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 	return matched
 
 
-## Static-button jutsu casting (T-072): spends chakra and casts carried_jutsu[slot_index] immediately.
-## Can cancel taijutsu recovery for snappy weaving between melee and jutsu.
+## Static-button jutsu casting (T-072 / T-086): validates mode/target, spends chakra, consumes
+## stored power words, and spawns carried_jutsu[slot_index]. Can cancel taijutsu recovery.
 func cast_jutsu_slot(slot_index: int) -> bool:
 	if _casting or slot_index < 0 or slot_index >= mini(carried_jutsu.size(), MAX_ACTIVE_JUTSU_SLOTS):
 		return false
-	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH or state == State.WEAVE:
+	if state in [State.DEAD, State.HIT_STUN, State.DASH, State.WEAVE, State.CHANNEL, State.RUSH]:
 		return false
-	if state == State.ATTACK:
-		if not taijutsu.can_cancel():
-			return false
-		# Casting keeps the chain's place (combat-model.md §5).
-		taijutsu.cancel_all(true)
-		_set_state(State.MOVE)
 	var jutsu: JutsuDef = carried_jutsu[slot_index]
 	if jutsu == null or jutsu_spawner == null or jutsu.shape_scene == null:
 		return false
@@ -589,9 +608,15 @@ func cast_jutsu_slot(slot_index: int) -> bool:
 	if chakra_word.is_active():
 		cast.chakra_word = chakra_word.active_word
 		cast.chakra_word_empowered = false
-	cast.power_words = chakra_word.power_words()
-	cast.power_damage_multiplier = chakra_word.power_damage_multiplier()
-	cast.power_range_multiplier = chakra_word.power_range_multiplier()
+	cast.apply_power_words(chakra_word.power_words(), chakra_word.max_power_word_multiplier)
+	if jutsu.cast_mode == JutsuDef.CastMode.RUSH and not _has_rush_target(cast):
+		return false
+	if state == State.ATTACK:
+		if not taijutsu.can_cancel():
+			return false
+		# Casting keeps the chain's place (combat-model.md §5).
+		taijutsu.cancel_all(true)
+		_set_state(State.MOVE)
 	var shape: Node3D = jutsu_spawner.build(cast)
 	if shape == null:
 		return false
@@ -601,13 +626,100 @@ func cast_jutsu_slot(slot_index: int) -> bool:
 		_casting = false
 		return false
 	chakra_word.consume_power_words()
+	match jutsu.cast_mode:
+		JutsuDef.CastMode.CHANNEL:
+			_begin_channel(shape, jutsu)
+		JutsuDef.CastMode.RUSH:
+			_begin_rush(shape)
+		_:
+			if animator != null:
+				animator.play_cast_start()
 	jutsu_spawner.spawn_built(shape, cast)
-	if animator != null:
-		animator.play_cast_release()
 	jutsu_slot_cast.emit(slot_index, jutsu)
 	jutsu_cast_succeeded.emit(jutsu, cast)
 	_casting = false
 	return true
+
+
+func _begin_channel(shape: Node3D, jutsu: JutsuDef) -> void:
+	_channel_shape = shape
+	_channel_remaining = maxf(0.05, jutsu.channel_duration)
+	_channel_turn_rate = maxf(0.05, jutsu.channel_turn_rate)
+	_channel_move_scale = clampf(jutsu.channel_move_scale, 0.0, 1.5)
+	shape.tree_exiting.connect(func() -> void: end_channel(shape), CONNECT_ONE_SHOT)
+	_set_state(State.CHANNEL)
+	if animator != null:
+		animator.play_channel_loop()
+
+
+func end_channel(shape: Node3D = null) -> void:
+	if shape != null and _channel_shape != null and shape != _channel_shape:
+		return
+	_channel_shape = null
+	_channel_remaining = 0.0
+	if state == State.CHANNEL:
+		_set_state(State.MOVE)
+
+
+func _cancel_channel() -> void:
+	var active: Node3D = _channel_shape
+	_channel_shape = null
+	_channel_remaining = 0.0
+	if active != null and is_instance_valid(active):
+		if active.has_method(&"cancel_cast"):
+			active.call(&"cancel_cast")
+		else:
+			active.queue_free()
+	if state == State.CHANNEL:
+		_set_state(State.MOVE)
+
+
+func _begin_rush(shape: Node3D) -> void:
+	_rush_shape = shape
+	velocity = Vector3.ZERO
+	shape.tree_exiting.connect(func() -> void: end_rush(shape), CONNECT_ONE_SHOT)
+	_set_state(State.RUSH)
+	if animator != null:
+		animator.play_rush()
+
+
+func set_rush_position(pos: Vector3, look_dir: Vector3 = Vector3.ZERO) -> void:
+	if state != State.RUSH:
+		return
+	global_position = pos
+	var flat := Vector3(look_dir.x, 0.0, look_dir.z)
+	if not flat.is_zero_approx():
+		facing = flat.normalized()
+
+
+func end_rush(shape: Node3D = null) -> void:
+	if shape != null and _rush_shape != null and shape != _rush_shape:
+		return
+	_rush_shape = null
+	velocity = Vector3.ZERO
+	if state == State.RUSH:
+		_set_state(State.MOVE)
+
+
+func _has_rush_target(cast: JutsuCast) -> bool:
+	if not is_inside_tree() or cast == null or cast.jutsu == null:
+		return false
+	var max_range: float = maxf(0.5, cast.jutsu.rush_range * cast.range_scale())
+	return not PlaceholderRushShape.find_targets(global_position, max_range, get_tree(), 1).is_empty()
+
+
+static func _turn_facing_toward(current: Vector3, target: Vector3, max_radians: float) -> Vector3:
+	var a := Vector3(current.x, 0.0, current.z)
+	var b := Vector3(target.x, 0.0, target.z)
+	if a.is_zero_approx():
+		return b.normalized() if not b.is_zero_approx() else Vector3.FORWARD
+	if b.is_zero_approx():
+		return a.normalized()
+	a = a.normalized()
+	b = b.normalized()
+	var angle: float = a.signed_angle_to(b, Vector3.UP)
+	var step: float = clampf(angle, -maxf(0.0, max_radians), maxf(0.0, max_radians))
+	return a.rotated(Vector3.UP, step).normalized()
 
 
 func activate_infusion(cast_nature: Nature, definition: InfusionDef) -> bool:
@@ -626,7 +738,7 @@ func _poll_combat_inputs() -> void:
 	if Input.is_action_just_pressed(GameInput.DASH):
 		if start_dash():
 			return
-	if state == State.WEAVE or state == State.DASH or state == State.HIT_STUN:
+	if state in [State.WEAVE, State.DASH, State.HIT_STUN, State.CHANNEL, State.RUSH]:
 		return
 	if Input.is_action_just_pressed(GameInput.JUTSU_1):
 		if cast_jutsu_slot(0):
@@ -770,7 +882,7 @@ func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 
 
 func _on_weave_started(_mode: int) -> void:
-	if state == State.DEAD or state == State.HIT_STUN or state == State.DASH:
+	if state in [State.DEAD, State.HIT_STUN, State.DASH, State.CHANNEL, State.RUSH]:
 		return
 	taijutsu.cancel_all()
 	chakra_bar.set_weaving(true)
@@ -1033,7 +1145,7 @@ func _update_buff_aura_vfx(delta: float) -> void:
 
 func _sync_weave_lock() -> void:
 	if weave_input != null:
-		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD])
+		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD, State.CHANNEL, State.RUSH])
 
 
 ## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling

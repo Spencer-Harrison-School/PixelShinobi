@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="Nature" format=3]
 
 [ext_resource type="Script" path="res://core/data/nature.gd" id="1_oio5d"]
+[ext_resource type="Resource" path="res://data/jutsu/water_prison.tres" id="2_jutsu"]
 
 [resource]
 script = ExtResource("1_oio5d")
 id = &"tide"
 display_name = "Water"
 element = 2
+jutsu = ExtResource("2_jutsu")
 damage_multiplier = 0.7
 knockback = 6.0
 slow_amount = 0.4

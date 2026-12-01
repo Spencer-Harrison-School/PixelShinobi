@@ -229,6 +229,27 @@ func play_cast_release() -> void:
 	_play(&"cast_release", combat_blend, true)
 	_cast_release_timer = cast_release_hold
 
+## T-086 jutsu animation hooks with placeholder clips until T-091..T-093 author dedicated clips.
+var last_jutsu_hook: StringName = &""
+
+func play_cast_start() -> void:
+	last_jutsu_hook = &"cast_start"
+	var clip: StringName = &"cast_start" if has_clip(&"cast_start") else &"cast_release"
+	_play(clip, combat_blend, true)
+	_cast_release_timer = cast_release_hold
+
+func play_channel_loop() -> void:
+	last_jutsu_hook = &"channel_loop"
+	_cast_release_timer = 0.0
+	var clip: StringName = &"channel_loop" if has_clip(&"channel_loop") else &"cast_release"
+	_play(clip, combat_blend, false)
+
+func play_rush() -> void:
+	last_jutsu_hook = &"rush"
+	_cast_release_timer = 0.0
+	var clip: StringName = &"rush" if has_clip(&"rush") else &"dash"
+	_play(clip, 0.03, true)
+
 func play_hit() -> void:
 	_play(&"hit", 0.03, true)
 

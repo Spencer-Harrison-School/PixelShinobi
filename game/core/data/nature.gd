@@ -21,6 +21,10 @@ const SCARF_SHADES: Dictionary[String, float] = {
 @export var display_name: String
 @export var element: Element.Kind = Element.Kind.NONE
 
+@export_group("Jutsu")
+## This nature's signature jutsu (v0.5 slot 1, T-086). Null for stub natures (Stone, Gale).
+@export var jutsu: JutsuDef
+
 @export_group("Damage")
 ## Multiplies a shape's (or move's) base damage.
 @export var damage_multiplier: float = 1.0

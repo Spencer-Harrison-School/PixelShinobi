@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="Nature" format=3]
 
 [ext_resource type="Script" path="res://core/data/nature.gd" id="1_nnxo0"]
+[ext_resource type="Resource" path="res://data/jutsu/furnace_breath.tres" id="2_jutsu"]
 
 [resource]
 script = ExtResource("1_nnxo0")
 id = &"ember"
 display_name = "Fire"
 element = 1
+jutsu = ExtResource("2_jutsu")
 damage_multiplier = 1.25
 burn_dps = 4.0
 burn_duration = 3.0
