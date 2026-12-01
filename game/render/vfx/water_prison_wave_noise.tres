@@ -1,0 +1,14 @@
+[gd_resource type="NoiseTexture2D" load_steps=2 format=3]
+
+; T-113: slow, broad swells for the Water Prison sphere's wave displacement.
+
+[sub_resource type="FastNoiseLite" id="wave"]
+noise_type = 1
+seed = 11
+frequency = 0.015
+
+[resource]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("wave")

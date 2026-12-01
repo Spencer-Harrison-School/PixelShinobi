@@ -45,6 +45,10 @@ func test_traps_weak_elite_and_ticks_boss_as_after_effects() -> void:
 	assert_eq(spawned.size(), 1)
 	var prison: WaterPrisonShape = spawned[0] as WaterPrisonShape
 	assert_not_null(prison)
+	# T-113: the toroid rises, then its snap captures.
+	assert_false(weak.control.is_trapped(), "Nothing is trapped before the snap")
+	prison._physics_process(prison.capture_delay())
+	assert_true(prison.is_captured())
 
 	# Weak: full 3.0 s trap + lifted visual.
 	assert_true(weak.control.is_trapped(), "Weak grunt must be trapped")
@@ -71,7 +75,10 @@ func test_traps_weak_elite_and_ticks_boss_as_after_effects() -> void:
 func test_trapped_enemy_plays_reactions_in_place_without_moving() -> void:
 	var aim_center := Vector3(0.0, 0.0, -3.2)
 	var weak: Grunt = _spawn_grunt(EnemyDef.ReactionResistance.WEAK, aim_center)
+	var spawned: Array[Node3D] = []
+	player.jutsu_spawner.jutsu_spawned.connect(func(s: Node3D, _c: JutsuCast) -> void: spawned.append(s))
 	assert_true(player.cast_jutsu_slot(0))
+	(spawned[0] as WaterPrisonShape)._physics_process((spawned[0] as WaterPrisonShape).capture_delay())
 	assert_true(weak.control.is_trapped())
 
 	var start_pos: Vector3 = weak.global_position

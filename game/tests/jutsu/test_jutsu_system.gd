@@ -79,6 +79,7 @@ func test_power_words_scale_instant_shape_and_are_used_up_on_cast() -> void:
 	assert_not_null(shape)
 	assert_almost_eq(shape.effective_radius, cast.stats().size * expected_reach, 0.001)
 	assert_almost_eq(shape.effective_damage, cast.stats().damage * expected_might, 0.001)
+	shape._physics_process(shape.capture_delay()) # T-113: the snap delivers the trapping hit.
 
 	# Hit delivered by the shape must be HitClass.JUTSU with the cast's attack_id and scaled damage.
 	assert_eq(recorded_hits.size(), 1)
