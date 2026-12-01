@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://core/data/jutsu_rank.gd" id="1_rank"]
 [ext_resource type="Script" path="res://core/data/jutsu_def.gd" id="2_def"]
-[ext_resource type="PackedScene" path="res://jutsu/spawner/placeholder_rush_shape.tscn" id="3_shape"]
+[ext_resource type="PackedScene" path="res://jutsu/shapes/storm_rush.tscn" id="3_shape"]
 
 [sub_resource type="Resource" id="Resource_r1"]
 script = ExtResource("1_rank")
-damage = 10.0
+damage = 6.0
 size = 8.0
 lifetime = 1.0
 
