@@ -31,7 +31,6 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](todo/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
-| T-085 | [Enhancement system scaffolding](todo/T-085-enhancement-system.md) | claude | T-081, T-084 |
 | T-086 | [Jutsu system scaffolding](todo/T-086-jutsu-system.md) | claude | T-081, T-084 |
 | T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | claude | T-085 |
 | T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | claude | T-085 |
@@ -75,6 +74,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-085 | [Enhancement system scaffolding](completed/T-085-enhancement-system.md) | gemini |
 | T-094 | [Ninja tool 3D models and shuriken wire physics](completed/T-094-ninja-tool-models.md) | claude |
 | T-084 | [Weaving v0.5: three word slots, enhancement words and power words](completed/T-084-weaving-word-slots.md) | gemini |
 | T-087 | [Pixel-art resolution & advanced rendering experiments](completed/T-087-pixel-render-experiments.md) | gemini |

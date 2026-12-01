@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ChakraWordDef" format=3]
+[gd_resource type="Resource" script_class="ChakraWordDef" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://core/data/chakra_word_def.gd" id="1_word"]
+[ext_resource type="Resource" path="res://data/enhancements/overcharge.tres" id="2_enh"]
 
 [resource]
 script = ExtResource("1_word")
@@ -12,3 +13,4 @@ word_kind = 0
 nature_element = 3
 recipe = Array[int]([1, 0, 1])
 duration = 30.0
+enhancement = ExtResource("2_enh")

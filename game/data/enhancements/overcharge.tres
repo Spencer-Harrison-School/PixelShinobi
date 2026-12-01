@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnhancementDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/data/enhancement_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+stack_id = &"charge"
+pip_color = Color(0.70980392, 0.54901961, 1, 1)
+decay_time = 4.0

@@ -131,6 +131,9 @@ var _buff_aura_mesh: MeshInstance3D
 var _buff_aura_mat: StandardMaterial3D
 var chakra_bar: ChakraBar = ChakraBar.new()
 var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
+var enhancement_rules: EnhancementRules
+var _move_speed_multiplier: float = 1.0
+var _attack_speed_multiplier: float = 1.0
 
 var _feedback: ImpactFeedback
 var _strike_aim: Vector3 = Vector3.FORWARD
@@ -208,6 +211,10 @@ func _ready() -> void:
 	_feedback = ImpactFeedback.new()
 	_feedback.profile = feedback_profile
 	add_child(_feedback)
+	enhancement_rules = EnhancementRules.new()
+	enhancement_rules.name = "EnhancementRules"
+	add_child(enhancement_rules)
+	enhancement_rules.setup(self, chakra_word, chakra_bar)
 	_build_slash_vfx()
 	_build_buff_aura_vfx()
 	dash_vfx = DashVfx.new()
@@ -249,6 +256,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	chakra_bar.advance(delta)
 	infusion.advance(delta)
 	chakra_word.advance(delta)
+	if enhancement_rules != null:
+		enhancement_rules.step(delta)
 
 	_sync_weave_lock()
 	if enable_player_input and not menu_blocks_input():
@@ -273,7 +282,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	# The chain's idle window only counts in Move (combat-model.md §5).
 	if state == State.MOVE:
 		taijutsu.advance_chain_clock(delta)
-	taijutsu.advance(delta)
+	taijutsu.advance(delta * _attack_speed_multiplier)
 
 	var desired: Vector3 = Vector3.ZERO
 	match state:
@@ -286,7 +295,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			var steering: bool = not heading.is_zero_approx() and slide.is_zero_approx()
 			if steering:
 				facing = heading.normalized()
-			desired = slide if not slide.is_zero_approx() else heading * move_speed
+			desired = slide if not slide.is_zero_approx() else heading * effective_move_speed()
 			if animator != null:
 				animator.play_locomotion(steering)
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
@@ -303,13 +312,13 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				facing = heading.normalized()
 			desired = _strike_aim * (taijutsu.travel_delta + _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
-				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta)
+				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * _attack_speed_multiplier)
 			if taijutsu.is_active():
 				_check_melee_hits()
 		State.WEAVE:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = heading * move_speed * weave_move_scale
+			desired = heading * effective_move_speed() * weave_move_scale
 			if animator != null:
 				animator.update_weave_locomotion(not heading.is_zero_approx(), Vector2(velocity.x, velocity.z).length())
 		State.HIT_STUN:
@@ -342,6 +351,8 @@ func set_nature(new_nature: Nature) -> void:
 	if nature != new_nature:
 		infusion.clear()
 		chakra_word.clear()
+		if enhancement_rules != null:
+			enhancement_rules.reset()
 	nature = new_nature
 	if animator != null and nature != null:
 		animator.apply_nature(nature)
@@ -425,7 +436,45 @@ func is_invulnerable() -> bool:
 
 ## Enemies report every hit this player caused, after resolving it (HitResolution.report).
 func on_hit_resolved(enemy: Node, hit: Dictionary, result: Dictionary) -> void:
+	if enhancement_rules != null:
+		enhancement_rules.on_hit_resolved(enemy, hit, result)
 	hit_resolved.emit(enemy, hit, result)
+
+
+## Stat-modifier hooks for enhancements (T-085, e.g. Lightning's Overcharge).
+func set_move_speed_multiplier(multiplier: float, max_cap: float = INF) -> void:
+	if not is_finite(multiplier):
+		return
+	var clamped: float = maxf(0.1, multiplier)
+	if is_finite(max_cap) and max_cap > 0.0:
+		clamped = minf(clamped, max_cap)
+	_move_speed_multiplier = clamped
+
+
+func set_attack_speed_multiplier(multiplier: float, max_cap: float = INF) -> void:
+	if not is_finite(multiplier):
+		return
+	var clamped: float = maxf(0.1, multiplier)
+	if is_finite(max_cap) and max_cap > 0.0:
+		clamped = minf(clamped, max_cap)
+	_attack_speed_multiplier = clamped
+
+
+func reset_speed_multipliers() -> void:
+	_move_speed_multiplier = 1.0
+	_attack_speed_multiplier = 1.0
+
+
+func move_speed_multiplier() -> float:
+	return _move_speed_multiplier
+
+
+func attack_speed_multiplier() -> float:
+	return _attack_speed_multiplier
+
+
+func effective_move_speed() -> float:
+	return move_speed * _move_speed_multiplier
 
 
 func take_hit(hit: Dictionary) -> void:
@@ -447,6 +496,8 @@ func take_hit(hit: Dictionary) -> void:
 		_end_weave_state(true)
 		infusion.clear()
 		chakra_word.clear()
+		if enhancement_rules != null:
+			enhancement_rules.reset()
 		taijutsu.cancel_all()
 		is_dashing = false
 		_set_state(State.DEAD)
@@ -635,7 +686,8 @@ func _check_melee_hits() -> void:
 		if not _swing_hits.try_hit(tid):
 			continue
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
-		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion, _swing_attack_id)
+		var active_enhancement: EnhancementDef = enhancement_rules.active_definition() if enhancement_rules != null else null
+		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion, _swing_attack_id, active_enhancement)
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
 		var finisher: bool = heavy or move.knockback >= feedback_profile.heavy_knockback_threshold
 		var color: Color = nature.effect_color if nature != null else Color(1.0, 0.85, 0.65)
