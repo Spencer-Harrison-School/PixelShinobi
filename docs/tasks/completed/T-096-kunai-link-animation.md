@@ -1,7 +1,7 @@
 # T-096: Kunai Y: stronger melee link animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-096-kunai-link-animation`
 - **Depends on:** T-095, T-082
 
@@ -68,3 +68,4 @@ Hand-keyed animation for the kunai's Y link: a stronger melee follow-up than a l
     main hand and the move/stow timer. 415/415.
   - Open: from the front three-quarter the stab points at the camera, so it reads best from the
     side and the game camera; worth a look in play.
+- 2026-11-30: the human merged it to main (asked in conversation).
