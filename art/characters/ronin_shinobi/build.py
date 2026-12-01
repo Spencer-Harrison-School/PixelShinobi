@@ -191,6 +191,71 @@ def stretch_legs(ctx):
     print(f"T-049: legs stretched x{rig_module.LEG_STRETCH}: top of head at {rig_module.stretch_z(1.775):.3f} m")
 
 
+# T-105: the stance the sheet shows: chest up and open, shoulders drawn back, head carried over
+# them. Degrees about world X (+ leans forward) at each bone's joint, and clavicle retraction
+# (shoulder tips moved back). Baked into the rest pose after the build, like the leg stretch, so
+# every garment follows through its skin weights and every clip inherits it.
+POSTURE = (("Spine", 0.0), ("Chest", -3.0), ("Neck", 2.0), ("Head", 1.0))
+CLAVICLE_BACK = 5.0
+
+
+def apply_posture(ctx):
+    """Pose the spine and clavicles into POSTURE, bake the deformation into every skinned mesh
+    and make that pose the new rest pose (cloth and armour bones included)."""
+    import math
+    from mathutils import Matrix
+
+    rig = ctx.rig
+    bpy.context.view_layer.objects.active = rig
+    for pb in rig.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
+
+    def turn(name, axis, degrees):
+        pb = rig.pose.bones[name]
+        m = pb.matrix.copy()
+        head = m.translation.copy()
+        r = Matrix.Rotation(math.radians(degrees), 4, Vector(axis).normalized())
+        pb.matrix = Matrix.Translation(head) @ r @ Matrix.Translation(-head) @ m
+        bpy.context.view_layer.update()
+
+    for name, degrees in POSTURE:
+        turn(name, (1, 0, 0), degrees)
+    for s, x in rig_module.SIDES:
+        turn("Clavicle_" + s, (0, 0, 1), x * CLAVICLE_BACK)
+    # Bake: evaluate each mesh with only its Armature modifier on, and keep those positions.
+    deps = bpy.context.evaluated_depsgraph_get()
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and any(m.type == "ARMATURE" for m in o.modifiers)]
+    for obj in meshes:
+        saved = [(m, m.show_viewport) for m in obj.modifiers if m.type != "ARMATURE"]
+        for m, _ in saved:
+            m.show_viewport = False
+        bpy.context.view_layer.update()
+        deps = bpy.context.evaluated_depsgraph_get()
+        ev = obj.evaluated_get(deps)
+        coords = [v.co.copy() for v in ev.data.vertices]
+        for m, shown in saved:
+            m.show_viewport = shown
+        if len(coords) == len(obj.data.vertices):
+            for v, co in zip(obj.data.vertices, coords):
+                v.co = co
+            obj.data.update()
+    # The baked meshes must not deform twice: make the pose the rest pose.
+    for obj in meshes:
+        for m in obj.modifiers:
+            if m.type == "ARMATURE":
+                m.show_viewport = False
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for obj in meshes:
+        for m in obj.modifiers:
+            if m.type == "ARMATURE":
+                m.show_viewport = True
+    bpy.context.view_layer.update()
+    print(f"T-105: posture baked into the rest pose: {POSTURE}, clavicles back {CLAVICLE_BACK} deg")
+
+
 def build(parts=PARTS):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     j = rig_module.joints()
@@ -221,6 +286,7 @@ def build(parts=PARTS):
     from fabric import fray_all
     print(f"T-049: {fray_all(bpy.context.scene.objects)} frayed threads and slivers on torn panel ends")
     body_module.expose_hands(body, j)
+    apply_posture(ctx)
     return ctx
 
 

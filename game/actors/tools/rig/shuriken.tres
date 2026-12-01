@@ -19,7 +19,7 @@ piece_id = &"shuriken"
 model = ExtResource("5_3cwk5")
 grips = Array[ExtResource("2_wiewr")]([SubResource("Resource_wr2q6")])
 carry_bone = &"Hips"
-carry_offset = Transform3D(-0.6549, 0, 0.7557, 0, 1, 0, -0.7557, 0, -0.6549, 0.26999998, -0.0188, -0.13)
+carry_offset = Transform3D(-0.8, 0, 0.6, 0, 1, 0, -0.6, 0, -0.8, 0.17, 0.1312, -0.13)
 holder = ExtResource("4_bb6vn")
 carried_count = 2
 

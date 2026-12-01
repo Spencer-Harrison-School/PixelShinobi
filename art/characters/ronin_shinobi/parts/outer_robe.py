@@ -3,7 +3,7 @@
 import math
 
 from mathutils import Vector
-from parts import SIDES, along_arm, arm_axes, mat
+from parts import SIDES, WAIST_LIFT, along_arm, arm_axes, mat
 from shapes import loft, ring
 from parts.mid_robe import gore
 import random
@@ -20,7 +20,8 @@ NAME, LAYER, PASS = "outer robe", 5, "D2"
 
 # The coat hangs open over the chest so the crossed kimono front shows (as on the sheet),
 # narrowing to the waist where it tucks under the obi. Opening width in degrees by height.
-OPENING = [(0.988, 80), (1.1, 92), (1.22, 104), (1.32, 118), (1.402, 130), (1.45, 150)]
+# T-105: narrowest at the raised sash.
+OPENING = [(0.988, 80), (1.14, 82), (1.24, 98), (1.32, 116), (1.402, 130), (1.45, 150)]
 
 
 def coat_gap(z):
@@ -92,7 +93,7 @@ def build(ctx):
         def crease(v, u):
             a = (u - 0.5) * 2.74 + 0.12 * k
             r = 0.153 + 0.004 * math.sin(math.pi * v) + 0.003 * k
-            z = 1.036 + k * 0.024 + 0.047 * math.sin(a + 0.75 * k) + v * 0.028
+            z = 1.036 + WAIST_LIFT + k * 0.024 + 0.047 * math.sin(a + 0.75 * k) + v * 0.028
             return (r * math.sin(a), -(0.122 + 0.006 * math.sin(math.pi * v)) * math.cos(a), z)
 
         out.append((grid(f"Coat gather {k}", crease, 4, 24, mat("outer_robe")), "torso"))
@@ -136,8 +137,9 @@ def outer_sleeve(ctx, s, x, length=0.43, seed=None):
         down = max(0.0, math.cos(theta)) ** 1.6  # 1 on the underside, 0 above the arm
         end = 1.0 - 0.2 * tears(u, seed) - 0.12 * down * (0.5 + 0.5 * math.sin(7 * u + seed))
         d = -0.02 + (length + 0.02) * v * end
-        r = 0.078 + 0.06 * v ** 0.8  # roomier at the shoulder seam; wide, coat-like at the open end
-        bag = 0.085 * v ** 1.15 * down
+        # T-105: slimmer than the T-049 cut (0.078 + 0.06 v, bag 0.085), to sit under sleeker armour.
+        r = 0.072 + 0.038 * v ** 0.8  # roomier at the shoulder seam, opening toward the end
+        bag = 0.06 * v ** 1.15 * down
         fold = 0.012 * v * math.sin(6 * theta + 4 * v + seed) + 0.006 * math.sin(11 * theta - 9 * v)
         direction = hang * math.cos(theta) + side * math.sin(theta)
         return along_arm(ctx.j, s, d) + direction * (r + bag + fold) + hang * 0.25 * bag

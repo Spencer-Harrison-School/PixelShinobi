@@ -1,7 +1,7 @@
 """Overlapping waist wraps covering the join between bodice and skirts."""
 
 import math
-from parts import mat
+from parts import WAIST_LIFT, mat
 from fabric import grid
 
 NAME, LAYER, PASS = "obi", 4, "D0"
@@ -10,7 +10,8 @@ NAME, LAYER, PASS = "obi", 4, "D0"
 def build(ctx):
     out = []
     for i, (z, r, h, color) in enumerate(
-        ((0.974, 0.169, 0.115, "obi"), (0.99, 0.172, 0.048, "scarf"), (1.014, 0.167, 0.035, "mid_robe"))
+        ((0.974 + WAIST_LIFT, 0.162, 0.115, "obi"), (0.99 + WAIST_LIFT, 0.165, 0.048, "scarf"),
+         (1.014 + WAIST_LIFT, 0.16, 0.035, "mid_robe"))
     ):
 
         def wrap(v, u):

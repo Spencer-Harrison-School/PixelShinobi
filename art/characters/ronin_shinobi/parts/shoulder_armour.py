@@ -24,6 +24,8 @@ from shapes import tube
 
 NAME, LAYER, PASS = "shoulder armour", 6, "D3"
 LAMES = 4
+# T-105: sleeker armour, closer to the arm like the sheet (was 0.1 + 0.007 k + 0.03 v, arc 3.55).
+LAME_RADIUS, LAME_TIER, LAME_FLARE, LAME_DEPTH = 0.09, 0.005, 0.017, 1.1
 
 
 def lame_frame(ctx, s, x, k):
@@ -32,17 +34,17 @@ def lame_frame(ctx, s, x, k):
     up = up_out(x)
     front = axis.cross(up).normalized()
     start = along_arm(ctx.j, s, -0.085 + 0.05 * k)
-    arc = 3.55 + 0.12 * k
+    arc = 3.35 + 0.1 * k
 
     def point(v, u, lift=0.0):
         a = (u - 0.5) * arc
-        radius = 0.1 + 0.007 * k + 0.03 * v + 0.004 * math.sin(math.pi * v) + lift
-        return start + up * (radius * math.cos(a)) + front * (radius * 1.18 * math.sin(a)) + axis * (
+        radius = LAME_RADIUS + LAME_TIER * k + LAME_FLARE * v + 0.004 * math.sin(math.pi * v) + lift
+        return start + up * (radius * math.cos(a)) + front * (radius * LAME_DEPTH * math.sin(a)) + axis * (
             0.076 * v + 0.016 * (1 - math.cos(a)))
 
     def normal(u):
         a = (u - 0.5) * arc
-        return (up * math.cos(a) + front * math.sin(a) / 1.18).normalized()
+        return (up * math.cos(a) + front * math.sin(a) / LAME_DEPTH).normalized()
 
     return point, normal
 
@@ -60,8 +62,8 @@ def build(ctx):
         def pad(v, u, pad_start=pad_start, up=up, front=front, axis=axis):
             a = (u - 0.5) * 3.9
             quilt = 0.0022 * abs(math.sin(math.pi * v * 8))
-            radius = 0.092 + 0.024 * v + quilt
-            return pad_start + up * (radius * math.cos(a)) + front * (radius * 1.15 * math.sin(a)) + axis * (0.23 * v)
+            radius = 0.08 + 0.016 * v + quilt
+            return pad_start + up * (radius * math.cos(a)) + front * (radius * 1.06 * math.sin(a)) + axis * (0.23 * v)
 
         out.append((grid(f"Shoulder pad {s}", pad, 24, 28, mat("scarf"), 0.003), "arm_" + s))
 

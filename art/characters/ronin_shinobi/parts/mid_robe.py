@@ -1,7 +1,7 @@
 """Under-robe with staggered, separately bendable gores."""
 
 import math
-from parts import mat
+from parts import SKIRT_FLARE, WAIST_LIFT, mat
 from shapes import loft, ring
 from fabric import panel
 from garment import band, edge_angle, flap, seam
@@ -13,11 +13,13 @@ def gore(name, facing, drift, length, spread, width, color, seed, outer=False):
     path = []
     for t in (0, 0.30, 0.65, 1):
         a = math.radians(facing + drift * t**1.3)
-        rx = 0.147 + (0.115 + spread) * t + 0.022 * math.sin(math.pi * t)
-        ry = 0.113 + (0.055 + spread * 0.5) * t
+        k = SKIRT_FLARE
+        # T-105: the panels start at the raised waist, narrower there (under the ribs).
+        rx = 0.14 + (0.115 + spread) * t * k + 0.022 * math.sin(math.pi * t) * k + 0.03 * t * (1 - k)
+        ry = 0.108 + (0.055 + spread * 0.5) * t * k + 0.03 * t * (1 - k)
         if outer:
-            rx += 0.007 + 0.072 * t
-            ry += 0.008 + 0.103 * t
+            rx += 0.007 + 0.072 * t * k
+            ry += 0.008 + 0.103 * t * k
         forward = max(0, math.cos(math.radians(facing)))
         clearance = (0.067 if outer else 0.095) * forward * math.sin(math.pi * 0.75 * t)
         path.append(
@@ -25,9 +27,9 @@ def gore(name, facing, drift, length, spread, width, color, seed, outer=False):
                 rx * math.sin(a)
                 + 0.086 * t**2
                 + (0.052 if outer else 0.029) * math.sin(math.pi * t) * math.sin(2 * a)
-                + (0.11 if facing > 60 and facing < 140 else -0.072 if -145 < facing < -45 else 0) * t**2,
+                + (0.11 if facing > 60 and facing < 140 else -0.072 if -145 < facing < -45 else 0) * t**2 * k,
                 -ry * math.cos(a) + 0.066 * t * t + 0.036 * math.sin(math.pi * t + seed) * t - clearance,
-                0.973 - length * t,
+                0.973 + WAIST_LIFT - (length + WAIST_LIFT) * t,
             )
         )
     obj, spec = panel(name, path, width, mat(color), seed, 0.19, 0.31, True)

@@ -55,7 +55,6 @@ Shared-file rules, so the lanes don't collide:
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
-| T-105 | [Ronin posture: chest up, shoulders back](todo/T-105-ronin-posture.md) | claude | — |
 | T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
 | T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
@@ -95,6 +94,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |
 | T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](completed/T-095-tool-attachment-rig.md) | claude |
 | T-086 | [Jutsu system scaffolding](completed/T-086-jutsu-system.md) | gemini |
 | T-085 | [Enhancement system scaffolding](completed/T-085-enhancement-system.md) | gemini |
