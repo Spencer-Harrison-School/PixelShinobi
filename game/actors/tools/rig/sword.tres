@@ -13,12 +13,13 @@
 script = ExtResource("2_dmjru")
 grip_name = &"forward"
 hand_bone = &"Hand_L"
-offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.057499997, 0.08, 0.031999998)
+offset = Transform3D(-0.57357645, 0.81915206, 0, 0.81915206, 0.57357645, 0, 0, 0, -1, 0.04710124, 0.11298064, 0.031999998)
 pose = ExtResource("3_2ol0p")
 
 [sub_resource type="Resource" id="Resource_6j5c3"]
 script = ExtResource("1_gv4rm")
 piece_id = &"jian"
+moves = Array[StringName]([&"sword_link"])
 model = ExtResource("5_dhaxn")
 grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_uakcd")])
 carry_offset = Transform3D(-0.922, 0.3872, 0.0071, -0.3867, -0.9196, -0.0693, -0.0203, -0.0667, 0.9976, -0.14999999, 0.28, -0.16059999)
@@ -27,12 +28,13 @@ holder = ExtResource("4_ss0rl")
 [sub_resource type="Resource" id="Resource_a0nlu"]
 script = ExtResource("2_dmjru")
 grip_name = &"forward"
-offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.069, 0.08, 0.031999998)
+offset = Transform3D(0.57357645, -0.81915206, 0, 0.81915206, 0.57357645, 0, 0, 0, 1, -0.05652149, 0.11957677, 0.031999998)
 pose = ExtResource("3_2ol0p")
 
 [sub_resource type="Resource" id="Resource_s5avd"]
 script = ExtResource("1_gv4rm")
 piece_id = &"ninjato"
+moves = Array[StringName]([&"sword_link"])
 model = ExtResource("7_kcwgy")
 grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_a0nlu")])
 carry_bone = &"Hips"

@@ -48,26 +48,37 @@ EASES = {
 }
 
 
-def blade_hand(side, blade, palm, reverse=False):
+def blade_hand(side, blade, palm, reverse=False, tilt=0.0):
     """(finger_dir, palm_dir) that point a held blade along `blade` with the palm toward `palm`.
 
     Hand frame (rig.py): +Y the fingers, +Z out of the palm, X = Y x Z. A forward grip's blade
-    leaves the index side: -X on the right hand, +X on the left; a reverse grip the other side."""
+    leaves the index side: -X on the right hand, +X on the left; a reverse grip the other side.
+    `tilt` (degrees) is a diagonal grip that turns the blade from the index side toward the
+    fingertips (T-103: the swords, 35)."""
     sign = -1.0 if side == "R" else 1.0
     if reverse:
         sign = -sign
-    x_h = Vector(blade).normalized() * sign  # blade = sign * X
+    b = Vector(blade).normalized()
     z_h = Vector(palm)
-    z_h = (z_h - x_h * z_h.dot(x_h)).normalized()
-    y_h = z_h.cross(x_h).normalized()  # X = Y x Z  ->  Y = Z x X
-    return y_h, z_h
+    z_h = (z_h - b * z_h.dot(b)).normalized()
+    t = math.radians(tilt)
+    # In the hand plane the blade is sign*cos(t)*X + sin(t)*Y. With n = Z x b (so b x n = Z):
+    n = z_h.cross(b).normalized()
+    if sign > 0:
+        x_h = b * math.cos(t) - n * math.sin(t)
+        y_h = b * math.sin(t) + n * math.cos(t)
+    else:
+        n = -n  # X' = -X keeps (X', Y) left-handed; b x n = -Z
+        x_h = -(b * math.cos(t) - n * math.sin(t))
+        y_h = b * math.sin(t) + n * math.cos(t)
+    return y_h.normalized(), z_h
 
 
 def hand(wrist, pole, blade=None, palm=(0.0, 0.0, -1.0), side="R", reverse=False, fingers=None,
-         finger_dir=None):
+         finger_dir=None, tilt=0.0):
     """One hand key: a blade-held hand (`blade` given) or a free hand (`finger_dir`)."""
     if blade is not None:
-        f, p = blade_hand(side, blade, palm, reverse)
+        f, p = blade_hand(side, blade, palm, reverse, tilt)
     else:
         f, p = Vector(finger_dir).normalized(), Vector(palm).normalized()
     return {"wrist": Vector(wrist), "pole": Vector(pole), "finger_dir": f, "palm_dir": p,
@@ -669,6 +680,79 @@ SHURIKEN_THROW_KEYS = [
     (1.0, SHURIKEN_READY, "inout"),
 ]
 
+# ------------------------------------------------------------------------------- sword strike (T-103)
+
+SWORD_TILT = 35.0  # the sword grips lie diagonally across the palm (T-103 grip data)
+
+
+def jian(wrist, pole, blade, palm):
+    return hand(wrist, pole, blade=blade, palm=palm, tilt=SWORD_TILT)
+
+
+def ninjato(wrist, pole, blade, palm):
+    return hand(wrist, pole, blade=blade, palm=palm, side="L", tilt=SWORD_TILT)
+
+
+# Guard: jian in the main hand, point at throat height; ninjato low across the body in the off
+# hand, point forward. Written main hand at +X (see `mirror`).
+SWORD_GUARD = pose(
+    KUNAI_GUARD,
+    hand_R=jian((0.18, -0.34, 1.24), (0.44, -0.04, 1.06), (-0.12, -0.85, 0.5), (-0.95, 0.0, -0.3)),
+    hand_L=ninjato((-0.2, -0.24, 1.12), (-0.46, 0.0, 1.04), (0.35, -0.85, 0.2), (0.6, 0.0, -0.8)),
+)
+# Anticipation: coil onto the back leg, the jian drawn back level beside the hip, point aimed
+# down the line; the ninjato comes up across the chest as a shield.
+SWORD_DRAW = pose(
+    SWORD_GUARD,
+    root_loc=(0.02, 0.06, -0.07),
+    Hips=(1.0, 0.0, 12.0),
+    Spine=(-2.0, 0.0, 6.0),
+    Chest=(-4.0, 0.0, 10.0),
+    Neck=(-1.0, 0.0, -14.0),
+    Head=(0.0, 0.0, -10.0),
+    Clavicle_R=(0.0, 7.0, -6.0),
+    legs_L=legs((-18.0, 6.0, 8.0), (20.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((6.0, -10.0, -12.0), (40.0, 0.0, 0.0), (-22.0, 0.0, 0.0)),
+    hand_R=jian((0.3, 0.06, 1.24), (0.5, 0.24, 1.12), (-0.05, -0.99, 0.08), (-0.95, 0.0, -0.3)),
+    hand_L=ninjato((-0.12, -0.34, 1.32), (-0.44, -0.1, 1.18), (0.85, -0.3, 0.42), (0.1, -0.9, -0.3)),
+    cloth_impulse=0.35,
+)
+# Contact: a long lunge, back leg driving straight, the main arm at full reach and the jian level
+# along it; the chest turns through behind the point. The ninjato stays in guard low.
+SWORD_THRUST = pose(
+    SWORD_GUARD,
+    root_loc=(-0.02, -0.12, -0.12),
+    Hips=(8.0, 0.0, -16.0),
+    Spine=(6.0, 0.0, -8.0),
+    Chest=(6.0, 0.0, -10.0),
+    Neck=(-10.0, 0.0, 16.0),
+    Head=(-6.0, 0.0, 10.0),
+    Clavicle_R=(0.0, -10.0, 6.0),
+    Clavicle_L=(0.0, 4.0, 4.0),
+    legs_L=legs((-52.0, 6.0, 6.0), (62.0, 0.0, 0.0), (-2.0, 0.0, 0.0)),
+    legs_R=legs((30.0, -6.0, -10.0), (4.0, 0.0, 0.0), (-34.0, 0.0, 0.0)),
+    hand_R=jian((0.14, -0.72, 1.36), (0.42, -0.36, 1.18), (-0.02, -0.99, -0.06), (-0.95, 0.0, -0.3)),
+    hand_L=ninjato((-0.26, -0.18, 1.1), (-0.5, 0.06, 1.04), (0.45, -0.8, 0.1), (0.6, 0.0, -0.8)),
+    cloth_impulse=1.0,
+)
+SWORD_THRUST_HOLD = pose(
+    SWORD_THRUST,
+    root_loc=(-0.02, -0.13, -0.125),
+    hand_R=jian((0.14, -0.75, 1.36), (0.42, -0.38, 1.18), (-0.02, -0.99, -0.08), (-0.95, 0.0, -0.3)),
+    cloth_impulse=0.8,
+)
+
+SWORD_STRIKE_DURATION = 0.68
+# Fractions match game/data/tools/sword.tres: contact 0.3, recovery from 0.5.
+SWORD_STRIKE_KEYS = [
+    (0.0, SWORD_GUARD, "linear"),
+    (0.24, SWORD_DRAW, "inout"),
+    (0.3, SWORD_THRUST, "out"),
+    (0.5, SWORD_THRUST_HOLD, "linear"),
+    (0.74, pose(SWORD_GUARD, root_loc=(0.0, -0.05, -0.07), cloth_impulse=0.4), "inout"),
+    (1.0, SWORD_GUARD, "inout"),
+]
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
@@ -680,4 +764,5 @@ def build_clips(rig):
         ("tool_giant_wire_hold", GIANT_WIRE_HOLD_DURATION, True, keyed(rig, GIANT_WIRE_HOLD_KEYS), False),
         ("tool_shuriken_slash", SHURIKEN_SLASH_DURATION, False, keyed(rig, SHURIKEN_SLASH_KEYS), False),
         ("tool_shuriken_throw", SHURIKEN_THROW_DURATION, False, keyed(rig, SHURIKEN_THROW_KEYS), False),
+        ("tool_sword_strike", SWORD_STRIKE_DURATION, False, keyed(rig, SWORD_STRIKE_KEYS), False),
     ]
