@@ -753,6 +753,63 @@ SWORD_STRIKE_KEYS = [
     (1.0, SWORD_GUARD, "inout"),
 ]
 
+# ------------------------------------------------------------------------------- twin spin (T-104)
+
+# Arms flung out level to both sides, both blades straight out along them, palms down: the
+# silhouette is the circle the spin hits. The whole body turns about the hips (Hips Z), so the
+# feet pivot with it; the game moves the body (half the dash) and sets its facing.
+def _spin_pose(turn, crouch=0.0, impulse=1.0):
+    return pose(
+        SWORD_GUARD,
+        root_loc=(0.0, 0.0, -0.06 - crouch),
+        Hips=(3.0, 0.0, turn),
+        Spine=(2.0, 0.0, 0.0),
+        Chest=(2.0, 0.0, 0.0),
+        Neck=(-2.0, 0.0, 0.0),
+        Head=(-2.0, 0.0, 0.0),
+        Clavicle_R=(0.0, 0.0, 6.0),
+        Clavicle_L=(0.0, 0.0, -6.0),
+        legs_L=legs((-12.0, 14.0, 10.0), (24.0 + 40 * crouch, 0.0, 0.0), (-10.0, 0.0, 0.0)),
+        legs_R=legs((-12.0, -14.0, -10.0), (24.0 + 40 * crouch, 0.0, 0.0), (-10.0, 0.0, 0.0)),
+        hand_R=jian((0.66, -0.12, 1.4), (0.45, 0.12, 1.55), (1.0, -0.22, 0.04), (0.0, 0.0, -1.0)),
+        hand_L=ninjato((-0.66, -0.12, 1.4), (-0.45, 0.12, 1.55), (-1.0, -0.22, 0.04), (0.0, 0.0, -1.0)),
+        cloth_impulse=impulse,
+    )
+
+
+SPIN_OUT = _spin_pose(0.0)
+# Startup: wind the body the other way with both blades crossed in front, sink, then unwind and
+# fling the arms out into the spin.
+SPIN_COIL = pose(
+    _spin_pose(36.0, crouch=0.05, impulse=0.4),
+    hand_R=jian((-0.12, -0.36, 1.3), (0.34, -0.1, 1.12), (-0.8, -0.5, 0.3), (0.0, -0.4, -0.9)),
+    hand_L=ninjato((0.1, -0.3, 1.2), (-0.36, -0.06, 1.06), (0.8, -0.45, -0.2), (0.0, -0.4, -0.9)),
+)
+SPIN_START_DURATION = 0.14
+SPIN_START_KEYS = [
+    (0.0, SWORD_GUARD, "linear"),
+    (0.55, SPIN_COIL, "inout"),
+    (1.0, SPIN_OUT, "out"),
+]
+# The loop: one full turn at constant speed (0.3 s), ending where it began.
+SPIN_LOOP_DURATION = 0.3
+SPIN_LOOP_KEYS = [
+    (0.0, SPIN_OUT, "linear"),
+    (1.0, _spin_pose(-360.0), "linear"),
+]
+# Recovery: brake with a short overshoot as the arms swing in, then settle into guard.
+SPIN_BRAKE = pose(
+    _spin_pose(-24.0, crouch=0.06, impulse=0.7),
+    hand_R=jian((0.42, -0.36, 1.3), (0.5, -0.02, 1.2), (0.5, -0.8, 0.2), (-0.4, 0.0, -0.9)),
+    hand_L=ninjato((-0.44, -0.26, 1.24), (-0.54, 0.02, 1.14), (-0.4, -0.85, 0.1), (0.5, 0.0, -0.85)),
+)
+SPIN_END_DURATION = 0.28
+SPIN_END_KEYS = [
+    (0.0, SPIN_OUT, "linear"),
+    (0.3, SPIN_BRAKE, "out"),
+    (1.0, SWORD_GUARD, "inout"),
+]
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
@@ -765,4 +822,8 @@ def build_clips(rig):
         ("tool_shuriken_slash", SHURIKEN_SLASH_DURATION, False, keyed(rig, SHURIKEN_SLASH_KEYS), False),
         ("tool_shuriken_throw", SHURIKEN_THROW_DURATION, False, keyed(rig, SHURIKEN_THROW_KEYS), False),
         ("tool_sword_strike", SWORD_STRIKE_DURATION, False, keyed(rig, SWORD_STRIKE_KEYS), False),
+        # T-104: the twin spin's startup, looping spin and recovery (PlayerAnimator plays one per phase).
+        ("tool_sword_spin_start", SPIN_START_DURATION, False, keyed(rig, SPIN_START_KEYS), False),
+        ("tool_sword_spin", SPIN_LOOP_DURATION, True, keyed(rig, SPIN_LOOP_KEYS), False),
+        ("tool_sword_spin_end", SPIN_END_DURATION, False, keyed(rig, SPIN_END_KEYS), False),
     ]

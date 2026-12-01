@@ -274,3 +274,30 @@ func test_sword_grips_lie_diagonally_across_the_palm() -> void:
 		var blade: Vector3 = rig.piece(id).grip().offset.basis.y.normalized()
 		var toward_fingers: float = rad_to_deg(asin(clampf(blade.y, -1.0, 1.0)))
 		assert_almost_eq(toward_fingers, 35.0, 0.5, "%s blade tilts toward the fingertips" % id)
+
+
+func test_twin_spin_plays_start_loop_and_end_by_phase() -> void:
+	var spin: TaijutsuMove = NinjaToolDef.find(&"sword").b_move
+	assert_eq(spin.animation, &"tool_sword_spin")
+	for clip: StringName in [&"tool_sword_spin_start", &"tool_sword_spin", &"tool_sword_spin_end"]:
+		assert_true(AnimationCatalog.all_clips().has(clip), String(clip))
+	player.set_ninja_tool(&"sword")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	var anim: AnimationPlayer = player.get_node("Visual/ShinobiMage").find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var loop: float = anim.get_animation(&"tool_sword_spin").length
+	assert_almost_eq(spin.active / loop, 2.0, 0.05, "two full turns while active")
+	assert_true(player.trigger_tool_throw())
+	assert_true(mount.is_drawn(&"jian") and mount.is_drawn(&"ninjato"), "both blades out")
+	var phases: Array[Dictionary] = [
+		{"at": spin.startup * 0.5, "clip": &"tool_sword_spin_start"},
+		{"at": spin.startup + spin.active * 0.3, "clip": &"tool_sword_spin"},
+		{"at": spin.startup + spin.active + spin.recovery * 0.5, "clip": &"tool_sword_spin_end"},
+	]
+	for p: Dictionary in phases:
+		player.animator.sync_move(spin, float(p["at"]), 0.0)
+		assert_eq(anim.current_animation, p["clip"] as StringName, "at %.2f s" % float(p["at"]))
+	# The loop wraps: the same pose a full turn later.
+	player.animator.sync_move(spin, spin.startup + 0.05, 0.0)
+	var a: float = anim.current_animation_position
+	player.animator.sync_move(spin, spin.startup + 0.05 + loop, 0.0)
+	assert_almost_eq(anim.current_animation_position, a, 0.001)

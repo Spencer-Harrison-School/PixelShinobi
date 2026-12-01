@@ -1,7 +1,7 @@
 # T-103: Sword Y: main-blade (jian) strike animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-103-sword-strike-animation`
 - **Depends on:** T-095, T-083
 
@@ -54,3 +54,4 @@ Hand-keyed animation for the sword's Y link: a reaching, committed strike with t
     scabbard and saya after the linger.
   - Tests: two more in `test_tool_animation.gd` (strike draws both blades in the right hands,
     longest link; grips lie 35 degrees across the palm). 460/460.
+- 2026-11-30: the human merged it to main (asked in conversation).

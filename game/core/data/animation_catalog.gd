@@ -52,11 +52,24 @@ static func sections() -> Array[Dictionary]:
 		if tool == null:
 			continue
 		for move: TaijutsuMove in [tool.link_move, tool.b_move]:
+<<<<<<< HEAD
 			if move != null and not tool_clips.has(move.animation):
 				tool_clips.append(move.animation)
 	for clip: StringName in TOOL_EXTRA_CLIPS:
 		if not tool_clips.has(clip):
 			tool_clips.append(clip)
+=======
+			if move == null:
+				continue
+			# T-104: a twin spin plays a startup, a looping spin and a recovery clip.
+			var spin: bool = move == tool.b_move and tool.b_action == NinjaToolDef.BAction.TWIN_SPIN
+			var clips: Array[StringName] = [move.animation]
+			if spin:
+				clips = phase_clips(move)
+			for clip: StringName in clips:
+				if not tool_clips.has(clip):
+					tool_clips.append(clip)
+>>>>>>> claude/T-104-sword-twin-spin-animation
 	out.append({"title": "Ninja tools", "clips": tool_clips})
 	return out
 
@@ -68,6 +81,13 @@ static func all_clips() -> Array[StringName]:
 			if not out.has(clip):
 				out.append(clip)
 	return out
+
+
+## T-104: [startup, loop, recovery] clip names for a move played by phase (<clip>_start,
+## <clip>, <clip>_end).
+static func phase_clips(move: TaijutsuMove) -> Array[StringName]:
+	var base: String = String(move.animation)
+	return [StringName(base + "_start"), move.animation, StringName(base + "_end")]
 
 
 static func is_review_clip(clip: StringName) -> bool:

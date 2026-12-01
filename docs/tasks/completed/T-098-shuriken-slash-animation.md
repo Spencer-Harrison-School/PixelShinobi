@@ -1,7 +1,7 @@
 # T-098: Shuriken Y: quick slash animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-098-shuriken-slash-animation`
 - **Depends on:** T-095, T-082
 
@@ -49,3 +49,4 @@ Hand-keyed animation for the shuriken's Y link: a quick close slash holding a sh
   - **Arena:** checked; the slash plays with a star drawn and the star goes back to the pouch.
   - Tests: two more in `test_tool_animation.gd` (clip, quicker than the kunai link, star in the
     right hand with the pinch grip; tool strikes come from the tool hand). 456/456.
+- 2026-11-30: the human merged it to main (asked in conversation).

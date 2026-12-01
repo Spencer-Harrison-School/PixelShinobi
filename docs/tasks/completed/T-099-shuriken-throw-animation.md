@@ -1,7 +1,7 @@
 # T-099: Shuriken B: rapid throw animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-099-shuriken-throw-animation`
 - **Depends on:** T-095, T-082
 
@@ -51,3 +51,4 @@ Hand-keyed animation for the shuriken's rapid throw (B), built to loop back to b
     (correct); real stars fly, the pouch shows its two.
   - Tests: two more in `test_tool_animation.gd` (flat spinning star from the hand; three throws
     back to back). 458/458.
+- 2026-11-30: the human merged it to main (asked in conversation).

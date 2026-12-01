@@ -203,8 +203,9 @@ func play_move(move: TaijutsuMove) -> void:
 	_current_clip = move.animation
 	if tool_mount != null and not tool_mount.use_for_move(move.id):
 		tool_mount.release()
-	if has_clip(move.animation):
-		_anim_player.play(move.animation, 0.0)
+	var first: StringName = AnimationCatalog.phase_clips(move)[0] if _plays_by_phase(move) else move.animation
+	if has_clip(first):
+		_anim_player.play(first, 0.0)
 		_anim_player.seek(0.0, true)
 	animation_changed.emit(move.animation)
 
@@ -214,7 +215,40 @@ func clamp_attack_rate(rate: float) -> float:
 	return clampf(rate, 0.1, maxf(1.0, max_attack_playback_rate))
 
 
+## T-104: moves with <clip>_start and <clip>_end clips (the twin spin) play one clip per phase:
+## the startup clip stretched over startup, the loop cycling through the active window, and the
+## recovery clip over recovery, so invulnerability and the dash cancel line up with the clips.
+func _plays_by_phase(move: TaijutsuMove) -> bool:
+	if move == null:
+		return false
+	var clips: Array[StringName] = AnimationCatalog.phase_clips(move)
+	return has_clip(clips[0]) and has_clip(clips[1]) and has_clip(clips[2])
+
+
+func _sync_phase_clips(move: TaijutsuMove, elapsed: float) -> void:
+	var clips: Array[StringName] = AnimationCatalog.phase_clips(move)
+	var clip: StringName
+	var at: float
+	if elapsed < move.startup:
+		clip = clips[0]
+		at = elapsed / maxf(move.startup, 0.0001) * _anim_player.get_animation(clip).length
+	elif elapsed < move.startup + move.active:
+		clip = clips[1]
+		at = fposmod(elapsed - move.startup, _anim_player.get_animation(clip).length)
+	else:
+		clip = clips[2]
+		var into: float = (elapsed - move.startup - move.active) / maxf(move.recovery, 0.0001)
+		at = clampf(into, 0.0, 1.0) * _anim_player.get_animation(clip).length
+	if _anim_player.current_animation != clip:
+		_anim_player.play(clip, 0.0)
+	_anim_player.seek(at, true)
+
+
 func sync_move(move: TaijutsuMove, elapsed: float, delta: float) -> void:
+	if move != null and _plays_by_phase(move):
+		_sync_phase_clips(move, elapsed)
+		_blend_elapsed += delta
+		return
 	if move == null or not has_clip(move.animation):
 		return
 	var fraction: float
