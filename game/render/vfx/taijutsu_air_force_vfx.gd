@@ -37,6 +37,15 @@ func _ready() -> void:
 	mesh = _mesh
 	_material = ShaderMaterial.new()
 	_material.shader = preload("res://render/shaders/taijutsu_air_force.gdshader")
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.06
+	var texture := NoiseTexture2D.new()
+	texture.noise = noise
+	texture.seamless = true
+	texture.width = 64
+	texture.height = 64
+	_material.set_shader_parameter("noise_texture", texture)
 	material_override = _material
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -155,24 +164,32 @@ func _apply() -> void:
 
 
 func _build_fan(start: Vector3, end: Vector3, right: Vector3, near_width: float, far_width: float) -> void:
+	# A hollow cone around the committed strike axis. The shader reveals only the moving
+	# explosion shell, so no static filled triangle or reach marker remains behind it.
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
+	var segments: int = 24
 	for row: int in ROWS + 1:
 		var v: float = float(row) / float(ROWS)
 		var center: Vector3 = start.lerp(end, v)
-		var half: float = 0.5 * lerpf(near_width, far_width, sqrt(v))
-		vertices.append(center - right * half)
-		uvs.append(Vector2(0.0, v))
-		vertices.append(center + right * half)
-		uvs.append(Vector2(1.0, v))
-		if row > 0:
-			var a: int = (row - 1) * 2
-			indices.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+		var radius: float = 0.5 * lerpf(near_width, far_width, sqrt(v))
+		for side: int in segments + 1:
+			var u: float = float(side) / float(segments)
+			var angle: float = u * TAU
+			vertices.append(center + right * cos(angle) * radius + Vector3.UP * sin(angle) * radius * 0.65)
+			normals.append((right * cos(angle) + Vector3.UP * sin(angle) / 0.65).normalized())
+			uvs.append(Vector2(u, v))
+			if row > 0 and side > 0:
+				var a: int = (row - 1) * (segments + 1) + side - 1
+				var b: int = a + segments + 1
+				indices.append_array([a, a + 1, b, a + 1, b + 1, b])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = indices
 	_mesh.clear_surfaces()
 	_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

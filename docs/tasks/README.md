@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-111**). Agents update the status in
+to make a new one, using the next unused number (next: **T-114**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,6 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-111 | [Enhancement nature models, liquid chakra and cone gusts](in-progress/T-111-enhancement-nature-models.md) | codex | T-053, T-058, T-064, T-078, T-085, T-088, T-089, T-090 | review |
 
 ## Cancelled
 

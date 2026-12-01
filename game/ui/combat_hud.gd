@@ -16,6 +16,8 @@ signal respawn_requested
 const MAX_SCROLLS := 4
 const SIGN_GLYPHS: PackedStringArray = ["↑", "→", "↓", "←"]
 
+@export var chakra_liquid_profile: ChakraLiquidProfile = preload("res://ui/chakra_liquid_profile.tres")
+
 @export var insufficient_flash_duration: float = 0.42
 @export var fizzle_shake_duration: float = 0.36
 @export var fizzle_shake_amplitude: float = 10.0
@@ -50,6 +52,8 @@ var _hp_bar: ProgressBar
 var _hp_label: Label
 var _chakra_bar: ProgressBar
 var _chakra_fill_style: StyleBoxFlat
+var _chakra_liquid: ShaderMaterial
+var _display_chakra: float = 1.0
 var _chakra_label: Label
 var _nature_label: Label
 var _infusion_label: Label
@@ -92,6 +96,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var target: float = clampf(_current_chakra / _max_chakra, 0.0, 1.0)
+	_display_chakra = minf(target, move_toward(_display_chakra, target, chakra_liquid_profile.refill_per_second * delta))
+	if _chakra_liquid != null:
+		_chakra_liquid.set_shader_parameter("fill_value", _display_chakra)
 	if _tool_ammo_ref != null and _ammo_available < _ammo_capacity:
 		_refresh_ammo()
 	if _flash_timer > 0.0:
@@ -507,6 +515,17 @@ func _build_layout() -> void:
 	_chakra_fill_style = _bar_fill_style(_nature_color)
 	_chakra_bar.add_theme_stylebox_override("fill", _chakra_fill_style)
 	vbox.add_child(_chakra_bar)
+	_chakra_bar.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
+	var liquid := ColorRect.new()
+	liquid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	liquid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chakra_liquid = ShaderMaterial.new()
+	_chakra_liquid.shader = preload("res://ui/chakra_liquid.gdshader")
+	_chakra_liquid.set_shader_parameter("wave_amplitude", chakra_liquid_profile.wave_amplitude)
+	_chakra_liquid.set_shader_parameter("wave_speed", chakra_liquid_profile.wave_speed)
+	_chakra_liquid.set_shader_parameter("ring_width", chakra_liquid_profile.ring_width)
+	liquid.material = _chakra_liquid
+	_chakra_bar.add_child(liquid)
 
 	# T-084: Three word slots (1 enhancement + timer, 2 stored power words).
 	var word_row := HBoxContainer.new()
@@ -618,6 +637,9 @@ func _refresh_bars() -> void:
 	if _chakra_bar != null:
 		_chakra_bar.max_value = _max_chakra
 		_chakra_bar.value = _current_chakra
+		_display_chakra = minf(_display_chakra, clampf(_current_chakra / _max_chakra, 0.0, 1.0))
+		if _chakra_liquid != null:
+			_chakra_liquid.set_shader_parameter("fill_value", _display_chakra)
 	if _chakra_label != null:
 		var suffix: String = "  [WEAVING]" if _is_weaving else ""
 		_chakra_label.text = "CHAKRA %d / %d%s" % [roundi(_current_chakra), roundi(_max_chakra), suffix]
@@ -687,6 +709,9 @@ func _update_chakra_bar_color() -> void:
 		_chakra_fill_style.bg_color = _nature_color.lerp(Color(0.65, 0.72, 0.85, 1.0), 0.35)
 	else:
 		_chakra_fill_style.bg_color = _nature_color
+
+	if _chakra_liquid != null:
+		_chakra_liquid.set_shader_parameter("fill_colour", _chakra_fill_style.bg_color)
 
 
 func _refresh_trail(is_fizzle: bool = false) -> void:

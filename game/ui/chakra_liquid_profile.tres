@@ -1,0 +1,4 @@
+[gd_resource type="Resource" script_class="ChakraLiquidProfile" load_steps=2 format=3]
+[ext_resource type="Script" path="res://ui/chakra_liquid_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
