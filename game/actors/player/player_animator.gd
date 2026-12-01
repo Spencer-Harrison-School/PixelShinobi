@@ -269,6 +269,27 @@ func play_rush() -> void:
 	var clip: StringName = &"rush" if has_clip(&"rush") else &"dash"
 	_play(clip, 0.03, true)
 
+
+## T-093: snaps into an alternating hand-authored strike pose at its contact frame for
+## 2-3 frames per Storm Rush hit so the rush reads as a sequence of strikes, not a blur.
+func play_rush_strike(step_index: int) -> void:
+	last_jutsu_hook = &"rush_strike"
+	_cast_release_timer = 0.0
+	var candidates: Array[StringName] = [&"light_1", &"light_2", &"gp_piercing_palm"]
+	var clip: StringName = candidates[absi(step_index) % candidates.size()]
+	if not has_clip(clip):
+		clip = &"dash"
+	if _anim_player == null or not _anim_player.has_animation(clip):
+		return
+	_weave_layered = false
+	_combat = true
+	_current_clip = clip
+	_anim_player.speed_scale = 0.0
+	_anim_player.play(clip, 0.0)
+	var anim_len: float = _anim_player.get_animation(clip).length
+	_anim_player.seek(anim_len * 0.42, true)
+	animation_changed.emit(clip)
+
 func play_hit() -> void:
 	_play(&"hit", 0.03, true)
 

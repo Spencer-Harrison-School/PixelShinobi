@@ -174,9 +174,9 @@ func test_rush_is_invulnerable_uncancellable_drives_position_and_uses_jutsu_hit_
 	assert_eq(player.state, PlayerController.State.RUSH, "Incoming hit cannot stun Rush")
 
 	# Step the rush shape to completion: it moves the player to the dummy and delivers a JUTSU hit.
-	var rush_shape: PlaceholderRushShape = player._rush_shape as PlaceholderRushShape
+	var rush_shape: StormRushShape = player._rush_shape as StormRushShape
 	assert_not_null(rush_shape)
-	for _i: int in range(15):
+	for _i: int in range(20):
 		if is_instance_valid(rush_shape) and not rush_shape._done:
 			rush_shape._physics_process(0.02)
 		player.step_simulation(0.02, false)

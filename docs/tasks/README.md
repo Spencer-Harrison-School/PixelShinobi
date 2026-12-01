@@ -50,7 +50,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
 | T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
 | T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
@@ -66,6 +65,7 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-091 | [Fire jutsu: Furnace Breath](in-progress/T-091-furnace-breath.md) | gemini | T-086 | review |
+| T-093 | [Lightning jutsu: Storm Rush](in-progress/T-093-storm-rush.md) | gemini | T-086 | review |
 | T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |
 | T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
 | T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
