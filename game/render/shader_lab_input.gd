@@ -13,7 +13,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion or event is InputEventMouseButton or event is InputEventKey:
 		controller._using_controller = false
 
-## T-106: a lab control clicked with the mouse keeps GUI focus, and the left stick (ui_left etc.)
+## T-107: a lab control clicked with the mouse keeps GUI focus, and the left stick (ui_left etc.)
 ## would then walk through the panel and change options. Controller input drops that focus so the
 ## stick drives the player. Text fields keep focus, and so does a RunPicker entered with Start.
 func _drop_stray_focus() -> void:

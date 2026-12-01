@@ -22,7 +22,7 @@ enum ModelMode {
 	FLUID_COMBAT = 3,
 	CHAKRA_JUTSU = 4,
 	NINJA_TOOLS = 5,
-	## T-106: live combat with the enemy cluster and the arena's CombatHUD, lab panels hidden.
+	## T-107: live combat with the enemy cluster and the arena's CombatHUD, lab panels hidden.
 	GAME_VIEW = 6,
 }
 
@@ -93,7 +93,7 @@ var _mixed_check: CheckBox
 var _combat_status: Label
 var _combat_controls: VBoxContainer
 var _jutsu_controls: VBoxContainer
-## T-106: the arena's real HUD, bound to the lab player (Jutsu and Game View modes).
+## T-107: the arena's real HUD, bound to the lab player (Jutsu and Game View modes).
 var _game_hud: CombatHUD
 var _words_controls: VBoxContainer
 var _live_hint: Label
@@ -146,7 +146,7 @@ var _last_reload_text: String = "Watching game/render/shaders/lab/*.gdshader"
 # UI references
 var _left_panel: PanelContainer
 var _right_panel: PanelContainer
-## T-106: each side panel can fold down to a tab at the window edge.
+## T-107: each side panel can fold down to a tab at the window edge.
 var _left_collapsed: bool = false
 var _right_collapsed: bool = false
 var _left_tab: Button
@@ -290,7 +290,7 @@ func set_ui_visible(value: bool) -> void:
 	_refresh_panels()
 
 
-## T-106: folds one side panel down to a small tab at the window edge, or opens it again.
+## T-107: folds one side panel down to a small tab at the window edge, or opens it again.
 func set_panel_collapsed(left: bool, collapsed: bool) -> void:
 	if left:
 		_left_collapsed = collapsed
@@ -2186,7 +2186,7 @@ func _build_jutsu_mode_controls(parent: VBoxContainer) -> void:
 	_jutsu_controls.add_child(note)
 
 
-## T-106: one button per v0.5 chakra word, the same words a weave makes. An enhancement switches
+## T-107: one button per v0.5 chakra word, the same words a weave makes. An enhancement switches
 ## the player to its nature first; power words are stored for the next jutsu (two at most).
 func _build_words_controls(parent: VBoxContainer) -> void:
 	_words_controls = _make_fold(parent, "CHAKRA WORDS & JUTSU", false)
@@ -2271,7 +2271,7 @@ func apply_lab_word(word: ChakraWordDef) -> bool:
 	return player.chakra_word.activate(word, player.nature)
 
 
-## T-106: the arena's CombatHUD, bound to the lab player like ArenaWorld binds it.
+## T-107: the arena's CombatHUD, bound to the lab player like ArenaWorld binds it.
 func _build_game_hud() -> void:
 	if ui_root == null or _combat_preview == null or _combat_preview.player == null:
 		return

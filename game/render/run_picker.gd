@@ -14,7 +14,7 @@ var style_option: OptionButton
 var tool_option: OptionButton
 ## True while the picker was entered on purpose (Start / F3, or the arena drawer opening it).
 ## Focus that a mouse click leaves behind is dropped on the next controller input, so the left
-## stick moves the player instead of walking through the options (T-106).
+## stick moves the player instead of walking through the options (T-107).
 var pad_selecting: bool = false
 
 func _ready() -> void:
