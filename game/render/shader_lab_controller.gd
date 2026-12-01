@@ -99,6 +99,8 @@ var _tool_option: OptionButton
 var _tool_drawn_check: CheckBox
 var _tool_grip_option: OptionButton
 var _capture_tool_rig: bool = false
+## T-096: --capture-tool-clip=<clip>,<tool>[,<grip>] frame strips of a tool clip.
+var _capture_tool_clip: String = ""
 var _anim_player: AnimationPlayer
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
@@ -1751,6 +1753,8 @@ func _parse_cli_args() -> void:
 			_capture_tools = true
 		if arg == "--capture-tool-rig":
 			_capture_tool_rig = true
+		if arg.begins_with("--capture-tool-clip="):
+			_capture_tool_clip = arg.trim_prefix("--capture-tool-clip=").strip_edges()
 		if arg.begins_with("--capture-dir="):
 			_capture_dir = arg.trim_prefix("--capture-dir=").strip_edges()
 
@@ -1771,6 +1775,10 @@ func _run_capture_sequence() -> void:
 		return
 	if _capture_tool_rig:
 		await _run_tool_rig_capture_sequence(abs_dir)
+		get_tree().quit(0)
+		return
+	if not _capture_tool_clip.is_empty():
+		await _run_tool_clip_capture_sequence(abs_dir, _capture_tool_clip)
 		get_tree().quit(0)
 		return
 
@@ -2389,3 +2397,42 @@ func _run_tool_rig_capture_sequence(directory: String) -> void:
 		var h: int = img.get_height()
 		img.get_region(Rect2i(w / 4, 0, w / 2, h)).save_png(directory.path_join(String(shot["file"])))
 	print("ShaderLabController: tool rig captures complete in ", directory)
+
+
+## T-096: stills of a tool clip with its tool drawn, from the side and a front three-quarter, at
+## eight beats. `spec` is "<clip>,<tool id>[,<grip>]".
+func _run_tool_clip_capture_sequence(directory: String, spec: String) -> void:
+	var parts: PackedStringArray = spec.split(",")
+	var clip := StringName(parts[0])
+	_prepare_kick_capture()
+	_ui_visible = false
+	if _left_panel != null:
+		_left_panel.visible = false
+	if _right_panel != null:
+		_right_panel.visible = false
+	_profile.ortho_size = 2.4
+	set_lab_tool(StringName(parts[1]) if parts.size() > 1 else &"", true)
+	if parts.size() > 2:
+		_set_lab_grip(StringName(parts[2]))
+	var grip_mod: GripPoseModifier = _tool_mount.grip_modifier()
+	if grip_mod != null:
+		grip_mod.blend_time = 0.0001
+	if _anim_player == null or not _anim_player.has_animation(clip):
+		push_error("ShaderLabController: no clip %s" % clip)
+		return
+	var length: float = _anim_player.get_animation(clip).length
+	for view: Dictionary in [{"name": "side", "yaw": -90.0}, {"name": "front", "yaw": -35.0}]:
+		for t: float in [0.0, 0.15, 0.26, 0.3, 0.34, 0.45, 0.65, 0.85]:
+			_play_clip(clip, true)
+			_is_playing = false
+			_anim_player.play(clip)
+			_anim_player.seek(t * length, true)
+			_anim_player.speed_scale = 0.0
+			if model_turntable != null:
+				model_turntable.rotation.y = deg_to_rad(float(view["yaw"]))
+			await _wait_frames(5)
+			var img: Image = get_tree().root.get_texture().get_image()
+			var w: int = img.get_width()
+			var h: int = img.get_height()
+			img.get_region(Rect2i(w / 4, 0, w / 2, h)).save_png(directory.path_join("%s_%s_%02d.png" % [clip, view["name"], int(t * 100.0)]))
+	print("ShaderLabController: tool clip captures complete in ", directory)

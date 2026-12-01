@@ -10,13 +10,15 @@
 [sub_resource type="Resource" id="Resource_4ntxw"]
 script = ExtResource("2_g4xcq")
 grip_name = &"forward"
-offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
+hand_bone = &"Hand_L"
+offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.057499997, 0.08, 0.031999998)
 pose = ExtResource("3_e1tx0")
 
 [sub_resource type="Resource" id="Resource_ce1ep"]
 script = ExtResource("2_g4xcq")
 grip_name = &"reverse"
-offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.057499997, 0.08, 0.031999998)
+hand_bone = &"Hand_L"
+offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
 pose = ExtResource("3_e1tx0")
 
 [sub_resource type="Resource" id="Resource_1ngax"]
@@ -24,8 +26,9 @@ script = ExtResource("1_v8ssi")
 piece_id = &"kunai"
 model = ExtResource("5_247nr")
 grips = Array[ExtResource("2_g4xcq")]([SubResource("Resource_4ntxw"), SubResource("Resource_ce1ep")])
+moves = Array[StringName]([&"kunai_link"])
 carry_bone = &"Hips"
-carry_offset = Transform3D(0.1802, -0.2873, 0.9407, 0.0541, 0.9578, 0.2822, -0.9821, 0, 0.1881, 0.262, 0.081199996, 0.03)
+carry_offset = Transform3D(0.1802, 0.2873, -0.9407, -0.0541, 0.9578, 0.2822, 0.9821, 0, 0.1881, -0.262, 0.081199996, 0.03)
 holder = ExtResource("4_penvk")
 carried_count = 3
 

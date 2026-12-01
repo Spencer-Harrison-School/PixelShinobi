@@ -50,6 +50,7 @@ import rig as ronin_rig  # noqa: E402
 import weave_signs as ronin_weave_signs  # noqa: E402
 import dash as ronin_dash  # noqa: E402
 import water_prison_cast as ronin_water_prison_cast  # noqa: E402
+import tool_clips as ronin_tool_clips  # noqa: E402
 
 
 # Old Shinobi arm rest bone directions (from art/characters/shinobi/rig_and_animate.py lines 96-105).
@@ -288,6 +289,8 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         *ronin_weave_signs.build_clips(rig),
         # T-092: Ronin-native Water Prison cast pose.
         ronin_water_prison_cast.build_clip(rig),
+        # T-096 onward: hand-keyed ninja tool clips (tool_clips.py).
+        *ronin_tool_clips.build_clips(rig),
         ("hit", 0.4, False, rig_and_animate.hit, False),
         ("death", 1.0, False, rig_and_animate.death, False),
         ("gp_opening_palm", 0.8, False, rig_and_animate.opening_palm, False),

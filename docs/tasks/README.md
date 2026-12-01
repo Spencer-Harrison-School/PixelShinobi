@@ -56,7 +56,6 @@ Shared-file rules, so the lanes don't collide:
 | T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | gemini | T-085 |
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
-| T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
 | T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
 | T-099 | [Shuriken B: rapid throw animation](todo/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 |
@@ -74,6 +73,7 @@ Shared-file rules, so the lanes don't collide:
 | T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
 | T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
 | T-092 | [Water jutsu: Water Prison](in-progress/T-092-water-prison.md) | gemini | T-086 | review |
+| T-096 | [Kunai Y: stronger melee link animation](in-progress/T-096-kunai-link-animation.md) | claude | T-095, T-082 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |

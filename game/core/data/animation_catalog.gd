@@ -14,6 +14,13 @@ const STYLE_PATHS: Array[String] = [
 	"res://data/taijutsu/wind_step.tres",
 	"res://data/taijutsu/gentle_palm.tres",
 ]
+## T-096: ninja tool definitions; their link and B moves' clips form the "Ninja tools" section.
+const TOOL_PATHS: Array[String] = [
+	"res://data/tools/kunai.tres",
+	"res://data/tools/shuriken.tres",
+	"res://data/tools/giant_shuriken.tres",
+	"res://data/tools/sword.tres",
+]
 ## Review-only clips (motion-capture references for the review overlay); not gameplay clips.
 const REVIEW_PREFIX: String = "mocap_"
 
@@ -34,6 +41,15 @@ static func sections() -> Array[Dictionary]:
 			if not clips.has(move.animation):
 				clips.append(move.animation)
 		out.append({"title": style.display_name, "clips": clips})
+	var tool_clips: Array[StringName] = []
+	for path: String in TOOL_PATHS:
+		var tool: NinjaToolDef = load(path) as NinjaToolDef
+		if tool == null:
+			continue
+		for move: TaijutsuMove in [tool.link_move, tool.b_move]:
+			if move != null and not tool_clips.has(move.animation):
+				tool_clips.append(move.animation)
+	out.append({"title": "Ninja tools", "clips": tool_clips})
 	return out
 
 
