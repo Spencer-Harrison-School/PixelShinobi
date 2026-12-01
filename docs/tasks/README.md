@@ -74,8 +74,6 @@ Shared-file rules, so the lanes don't collide:
 | T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
 | T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
 | T-092 | [Water jutsu: Water Prison](in-progress/T-092-water-prison.md) | gemini | T-086 | review |
-| T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](in-progress/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 | review |
-| T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](in-progress/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
@@ -97,6 +95,8 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](completed/T-083-giant-shuriken-wire-and-sword.md) | codex |
+| T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](completed/T-082-ninja-tools-kunai-shuriken.md) | codex |
 | T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |
 | T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](completed/T-095-tool-attachment-rig.md) | claude |
 | T-086 | [Jutsu system scaffolding](completed/T-086-jutsu-system.md) | gemini |
