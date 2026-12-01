@@ -1,0 +1,14 @@
+[gd_resource type="NoiseTexture2D" load_steps=2 format=3]
+
+; T-113: finer churn that breaks up the Water Prison sphere's color bands and surface.
+
+[sub_resource type="FastNoiseLite" id="surface"]
+noise_type = 1
+seed = 29
+frequency = 0.035
+
+[resource]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("surface")

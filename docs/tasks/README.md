@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-111**). Agents update the status in
+to make a new one, using the next unused number (next: **T-114**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,6 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-113 | [Water Prison banded water, rising toroid and snap capture](in-progress/T-113-water-prison-banded-water.md) | claude | T-092 | review |
 
 ## Cancelled
 
