@@ -302,9 +302,287 @@ KUNAI_THROW_KEYS = [
     (1.0, KUNAI_GUARD, "inout"),
 ]
 
+# ------------------------------------------------------------------------------- giant shuriken (T-100..T-102)
+
+# Ready guard with the giant shuriken held horizontally by its hub on the main side, clear of the
+# torso so the 4 blades read cleanly in silhouette. Palm down keeps the disc flat (hub normal = +Z).
+GIANT_GUARD = pose(
+    KUNAI_GUARD,
+    root_loc=(0.0, 0.0, -0.04),
+    Hips=(4.0, 0.0, -4.0),
+    Spine=(2.0, 0.0, 2.0),
+    Chest=(3.0, 0.0, 4.0),
+    Neck=(-3.0, 0.0, -2.0),
+    Head=(-2.0, 0.0, -2.0),
+    hand_L=hand((-0.20, -0.40, 1.34), (-0.46, -0.14, 1.14), palm=(0.6, -0.2, -0.2), side="L",
+                finger_dir=(0.1, -0.55, 0.83)),
+    hand_R=hand((0.38, -0.22, 1.14), (0.54, 0.04, 1.18), blade=(-0.2, -0.98, 0.0), palm=(0.0, 0.08, -0.99)),
+    cloth_impulse=0.2,
+)
+
+# T-100: wide horizontal AoE sweep (Y). Starts already loading back (no dead guard) so the
+# anticipation reads immediately on button press.
+GIANT_SWEEP_START = pose(
+    GIANT_GUARD,
+    root_loc=(0.03, 0.04, -0.07),
+    Hips=(4.0, 0.0, 14.0),
+    Spine=(2.0, 0.0, 12.0),
+    Chest=(4.0, 0.0, 18.0),
+    Neck=(-2.0, 0.0, -18.0),
+    Head=(0.0, 0.0, -14.0),
+    Clavicle_R=(0.0, 4.0, -6.0),
+    legs_L=legs((-20.0, 6.0, 8.0), (24.0, 0.0, 0.0), (-6.0, 0.0, 0.0)),
+    legs_R=legs((8.0, -10.0, -12.0), (32.0, 0.0, 0.0), (-18.0, 0.0, 0.0)),
+    hand_L=hand((-0.22, -0.48, 1.30), (-0.46, -0.22, 1.14), palm=(0.5, -0.4, -0.2), side="L",
+                finger_dir=(0.05, -0.82, 0.56)),
+    hand_R=hand((0.52, 0.16, 1.16), (0.60, 0.28, 1.24), blade=(0.6, -0.8, 0.0), palm=(-0.12, 0.05, -0.99)),
+    cloth_impulse=0.35,
+)
+
+# Peak anticipation: deep crouch, torso coiled wide to main side, shuriken loaded far back-right.
+GIANT_SWEEP_COIL = pose(
+    GIANT_SWEEP_START,
+    root_loc=(0.05, 0.07, -0.10),
+    Hips=(4.0, 0.0, 24.0),
+    Spine=(2.0, 0.0, 18.0),
+    Chest=(4.0, 0.0, 26.0),
+    Neck=(-2.0, 0.0, -28.0),
+    Head=(0.0, 0.0, -22.0),
+    Clavicle_R=(0.0, 6.0, -10.0),
+    legs_L=legs((-18.0, 8.0, 10.0), (22.0, 0.0, 0.0), (-6.0, 0.0, 0.0)),
+    legs_R=legs((6.0, -12.0, -14.0), (40.0, 0.0, 0.0), (-22.0, 0.0, 0.0)),
+    hand_L=hand((-0.18, -0.54, 1.30), (-0.44, -0.28, 1.16), palm=(0.4, -0.5, -0.2), side="L",
+                finger_dir=(0.05, -0.88, 0.45)),
+    hand_R=hand((0.58, 0.28, 1.14), (0.64, 0.38, 1.24), blade=(0.85, -0.52, 0.0), palm=(-0.14, 0.04, -0.99)),
+    cloth_impulse=0.45,
+)
+
+# Contact start: explosive forward step and hip snap; shuriken whips straight through the front arc.
+GIANT_SWEEP_MID = pose(
+    GIANT_GUARD,
+    root_loc=(0.0, -0.07, -0.09),
+    Hips=(8.0, 0.0, -6.0),
+    Spine=(6.0, 0.0, -4.0),
+    Chest=(8.0, 0.0, -6.0),
+    Neck=(-6.0, 0.0, 8.0),
+    Head=(-4.0, 0.0, 6.0),
+    Clavicle_R=(0.0, -6.0, 4.0),
+    Clavicle_L=(0.0, 4.0, 4.0),
+    legs_L=legs((-36.0, 6.0, 6.0), (42.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((22.0, -6.0, -10.0), (10.0, 0.0, 0.0), (-26.0, 0.0, 0.0)),
+    hand_L=hand((-0.38, 0.04, 1.26), (-0.54, 0.20, 1.14), palm=(0.7, 0.3, -0.2), side="L",
+                finger_dir=(-0.2, 0.2, 0.95)),
+    hand_R=hand((0.20, -0.72, 1.16), (0.48, -0.34, 1.22), blade=(-0.35, -0.93, 0.0), palm=(0.0, 0.10, -0.99)),
+    cloth_impulse=1.0,
+)
+
+# Sweeping wide across the entire front AoE to the far off-side.
+GIANT_SWEEP_ACROSS = pose(
+    GIANT_SWEEP_MID,
+    root_loc=(-0.02, -0.08, -0.095),
+    Hips=(8.0, 0.0, -24.0),
+    Spine=(6.0, 0.0, -20.0),
+    Chest=(10.0, 0.0, -26.0),
+    Neck=(-6.0, 0.0, 26.0),
+    Head=(-4.0, 0.0, 22.0),
+    Clavicle_R=(0.0, -10.0, 10.0),
+    hand_L=hand((-0.36, 0.30, 1.20), (-0.50, 0.36, 1.10), palm=(0.6, 0.5, -0.2), side="L",
+                finger_dir=(-0.3, 0.5, 0.8)),
+    hand_R=hand((-0.44, -0.50, 1.14), (-0.06, -0.56, 1.24), blade=(-0.92, -0.38, 0.0), palm=(0.14, 0.06, -0.99)),
+    cloth_impulse=1.0,
+)
+
+# Follow-through hold: heavy over-rotation at far off-side before unwinding back to guard.
+GIANT_SWEEP_HOLD = pose(
+    GIANT_SWEEP_ACROSS,
+    root_loc=(-0.03, -0.09, -0.10),
+    Hips=(6.0, 0.0, -30.0),
+    Spine=(5.0, 0.0, -24.0),
+    Chest=(8.0, 0.0, -32.0),
+    Neck=(-5.0, 0.0, 30.0),
+    Head=(-3.0, 0.0, 26.0),
+    hand_R=hand((-0.52, -0.34, 1.12), (-0.16, -0.48, 1.22), blade=(-0.98, 0.15, 0.0), palm=(0.16, 0.02, -0.98)),
+    cloth_impulse=0.85,
+)
+
+GIANT_SWEEP_DURATION = 0.72
+# Fractions match game/data/tools/giant_shuriken.tres: contact 0.30, recovery from 0.56.
+GIANT_SWEEP_KEYS = [
+    (0.0, GIANT_SWEEP_START, "linear"),
+    (0.22, GIANT_SWEEP_COIL, "inout"),
+    (0.30, GIANT_SWEEP_MID, "out"),
+    (0.44, GIANT_SWEEP_ACROSS, "linear"),
+    (0.56, GIANT_SWEEP_HOLD, "out"),
+    (0.82, pose(GIANT_GUARD, root_loc=(-0.01, -0.03, -0.06), cloth_impulse=0.45), "inout"),
+    (1.0, GIANT_GUARD, "inout"),
+]
+
+
+# T-101: slow, heavy horizontal throw (B) and catch clip.
+GIANT_THROW_START = pose(
+    GIANT_GUARD,
+    root_loc=(0.03, 0.04, -0.06),
+    Hips=(2.0, 0.0, 14.0),
+    Spine=(-2.0, 0.0, 12.0),
+    Chest=(-3.0, 0.0, 16.0),
+    Neck=(1.0, 0.0, -16.0),
+    Head=(1.0, 0.0, -14.0),
+    hand_L=hand((-0.12, -0.52, 1.36), (-0.42, -0.26, 1.20), palm=(0.3, -0.2, -0.9), side="L",
+                finger_dir=(0.05, -0.95, 0.3)),
+    hand_R=hand((0.48, 0.14, 1.28), (0.58, 0.24, 1.24), blade=(0.5, -0.86, 0.0), palm=(0.0, 0.0, -1.0)),
+    cloth_impulse=0.35,
+)
+
+# Heavy wind-up: coiled back onto rear leg, shuriken held flat and far back, off arm sighting.
+GIANT_THROW_WINDUP = pose(
+    GIANT_THROW_START,
+    root_loc=(0.05, 0.09, -0.09),
+    Hips=(2.0, 0.0, 26.0),
+    Spine=(-4.0, 0.0, 20.0),
+    Chest=(-6.0, 0.0, 28.0),
+    Neck=(2.0, 0.0, -28.0),
+    Head=(2.0, 0.0, -24.0),
+    Clavicle_R=(0.0, 6.0, 8.0),
+    legs_L=legs((-14.0, 6.0, 8.0), (16.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((8.0, -12.0, -14.0), (38.0, 0.0, 0.0), (-22.0, 0.0, 0.0)),
+    hand_L=hand((-0.08, -0.60, 1.38), (-0.40, -0.32, 1.24), palm=(0.25, -0.2, -0.94), side="L",
+                finger_dir=(0.04, -0.98, 0.18)),
+    hand_R=hand((0.58, 0.30, 1.30), (0.66, 0.38, 1.26), blade=(0.8, -0.6, 0.0), palm=(0.0, 0.0, -1.0)),
+    cloth_impulse=0.5,
+)
+
+# Release: big step forward, arm whips flat through to full forward reach at throw height.
+GIANT_THROW_RELEASE = pose(
+    GIANT_GUARD,
+    root_loc=(-0.02, -0.08, -0.08),
+    Hips=(6.0, 0.0, -16.0),
+    Spine=(5.0, 0.0, -12.0),
+    Chest=(8.0, 0.0, -18.0),
+    Neck=(-6.0, 0.0, 18.0),
+    Head=(-4.0, 0.0, 14.0),
+    Clavicle_R=(0.0, -8.0, 6.0),
+    legs_L=legs((-34.0, 6.0, 6.0), (40.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((20.0, -6.0, -10.0), (10.0, 0.0, 0.0), (-26.0, 0.0, 0.0)),
+    hand_L=hand((-0.34, 0.14, 1.26), (-0.52, 0.26, 1.14), palm=(0.7, 0.3, -0.2), side="L",
+                finger_dir=(-0.15, 0.15, 0.95)),
+    hand_R=hand((0.14, -0.72, 1.24), (0.44, -0.32, 1.22), blade=(-0.1, -0.99, 0.0), palm=(0.0, 0.0, -1.0)),
+    cloth_impulse=1.0,
+)
+
+# Follow-through: arm carries across and slightly down after the heavy release.
+GIANT_THROW_FOLLOW = pose(
+    GIANT_THROW_RELEASE,
+    root_loc=(-0.02, -0.09, -0.085),
+    Chest=(10.0, 0.0, -26.0),
+    Neck=(-7.0, 0.0, 24.0),
+    Head=(-5.0, 0.0, 20.0),
+    hand_R=hand((-0.32, -0.52, 1.12), (0.04, -0.52, 1.20), palm=(-0.2, 0.0, -0.98),
+                finger_dir=(-0.7, -0.7, -0.1), fingers=GUARD_OPEN),
+    cloth_impulse=0.75,
+)
+
+GIANT_EMPTY_GUARD = pose(
+    GIANT_GUARD,
+    hand_R=hand((0.26, -0.34, 1.24), (0.48, -0.04, 1.12), palm=(-0.7, -0.2, -0.3),
+                finger_dir=(-0.1, -0.65, 0.75), fingers=GUARD_OPEN),
+    cloth_impulse=0.15,
+)
+
+GIANT_THROW_DURATION = 0.60
+# Fractions match game/data/tools/giant_shuriken.tres: release (active) at 0.40, recovery from 0.50.
+GIANT_THROW_KEYS = [
+    (0.0, GIANT_THROW_START, "linear"),
+    (0.30, GIANT_THROW_WINDUP, "inout"),
+    (0.40, GIANT_THROW_RELEASE, "out"),
+    (0.50, GIANT_THROW_RELEASE, "hold"),
+    (0.72, GIANT_THROW_FOLLOW, "out"),
+    (1.0, GIANT_EMPTY_GUARD, "inout"),
+]
+
+# T-101: catch clip when the returning giant shuriken reaches the hand (plays upper-body layered).
+GIANT_CATCH_REACH = pose(
+    GIANT_GUARD,
+    Hips=(4.0, 0.0, -8.0),
+    Spine=(3.0, 0.0, -6.0),
+    Chest=(5.0, 0.0, -10.0),
+    Neck=(-4.0, 0.0, 10.0),
+    Head=(-3.0, 0.0, 8.0),
+    Clavicle_R=(0.0, -4.0, 4.0),
+    hand_L=hand((-0.24, -0.32, 1.32), (-0.48, -0.08, 1.14), palm=(0.6, -0.2, -0.2), side="L",
+                finger_dir=(0.1, -0.5, 0.85)),
+    hand_R=hand((0.24, -0.64, 1.24), (0.48, -0.28, 1.18), palm=(0.0, 0.0, -1.0),
+                finger_dir=(-0.1, -0.98, 0.15), fingers=GUARD_OPEN),
+    cloth_impulse=0.35,
+)
+
+GIANT_CATCH_GRAB = pose(
+    GIANT_GUARD,
+    Hips=(2.0, 0.0, 8.0),
+    Spine=(0.0, 0.0, 8.0),
+    Chest=(-2.0, 0.0, 12.0),
+    Neck=(1.0, 0.0, -10.0),
+    Head=(1.0, 0.0, -8.0),
+    Clavicle_R=(0.0, 4.0, -4.0),
+    hand_L=hand((-0.22, -0.42, 1.34), (-0.46, -0.16, 1.14), palm=(0.6, -0.2, -0.2), side="L",
+                finger_dir=(0.1, -0.6, 0.8)),
+    hand_R=hand((0.40, -0.24, 1.24), (0.56, 0.02, 1.20), blade=(-0.15, -0.98, 0.0), palm=(0.0, 0.06, -0.99)),
+    cloth_impulse=0.8,
+)
+
+GIANT_CATCH_HOLD = pose(
+    GIANT_CATCH_GRAB,
+    hand_R=hand((0.42, -0.18, 1.20), (0.56, 0.06, 1.18), blade=(-0.15, -0.98, 0.0), palm=(0.0, 0.08, -0.99)),
+    cloth_impulse=0.5,
+)
+
+GIANT_CATCH_DURATION = 0.34
+GIANT_CATCH_KEYS = [
+    (0.0, GIANT_CATCH_REACH, "linear"),
+    (0.28, GIANT_CATCH_GRAB, "out"),
+    (0.55, GIANT_CATCH_HOLD, "linear"),
+    (1.0, GIANT_GUARD, "inout"),
+]
+
+
+# T-102: upper-body wire-steer hold stance (layered over idle/run while LT is held).
+GIANT_WIRE_HOLD = pose(
+    GIANT_GUARD,
+    Hips=(3.0, 0.0, -8.0),
+    Spine=(2.0, 0.0, -10.0),
+    Chest=(3.0, 0.0, -14.0),
+    Neck=(-3.0, 0.0, 12.0),
+    Head=(-2.0, 0.0, 10.0),
+    Clavicle_R=(0.0, -4.0, 4.0),
+    Clavicle_L=(0.0, 3.0, 2.0),
+    hand_L=hand((-0.24, -0.26, 1.32), (-0.48, -0.02, 1.14), palm=(0.6, 0.1, -0.3), side="L",
+                finger_dir=(0.1, -0.45, 0.88), fingers=FIST),
+    hand_R=hand((0.20, -0.62, 1.22), (0.44, -0.24, 1.14), blade=(-0.1, -0.95, 0.25), palm=(-0.4, 0.0, -0.9)),
+    cloth_impulse=0.3,
+)
+
+GIANT_WIRE_TUG = pose(
+    GIANT_WIRE_HOLD,
+    Spine=(1.0, 0.0, -12.0),
+    Chest=(2.0, 0.0, -16.0),
+    hand_R=hand((0.18, -0.58, 1.24), (0.44, -0.20, 1.14), blade=(-0.1, -0.95, 0.25), palm=(-0.4, 0.0, -0.9)),
+    cloth_impulse=0.4,
+)
+
+GIANT_WIRE_HOLD_DURATION = 0.60
+GIANT_WIRE_HOLD_KEYS = [
+    (0.0, GIANT_WIRE_HOLD, "linear"),
+    (0.5, GIANT_WIRE_TUG, "inout"),
+    (1.0, GIANT_WIRE_HOLD, "inout"),
+]
+
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
         ("tool_kunai_link", KUNAI_LINK_DURATION, False, keyed(rig, KUNAI_LINK_KEYS), False),
         ("tool_kunai_throw", KUNAI_THROW_DURATION, False, keyed(rig, KUNAI_THROW_KEYS), False),
+        ("tool_giant_sweep", GIANT_SWEEP_DURATION, False, keyed(rig, GIANT_SWEEP_KEYS), False),
+        ("tool_giant_throw", GIANT_THROW_DURATION, False, keyed(rig, GIANT_THROW_KEYS), False),
+        ("tool_giant_catch", GIANT_CATCH_DURATION, False, keyed(rig, GIANT_CATCH_KEYS), False),
+        ("tool_giant_wire_hold", GIANT_WIRE_HOLD_DURATION, True, keyed(rig, GIANT_WIRE_HOLD_KEYS), False),
     ]

@@ -9,6 +9,8 @@ var _steering: Vector3 = Vector3.ZERO
 var _hits: RehitTracker = RehitTracker.new()
 var _wire: WireRope
 var _hand_anchor: Node3D
+var _visual_node: Node3D
+var _hand_target: Node3D
 
 
 func setup(tool: NinjaToolDef, pool: ToolAmmo, item: int, player: PlayerController, aim: Vector3) -> void:
@@ -19,22 +21,62 @@ func setup(tool: NinjaToolDef, pool: ToolAmmo, item: int, player: PlayerControll
 
 func _ready() -> void:
 	super._ready()
-	# Placeholder cross silhouette; authored model/hand sockets belong to the rig tickets.
+	# Placeholder cross silhouette until set_visual() attaches the detached giant_shuriken.glb.
 	var cross := MeshInstance3D.new()
 	cross.mesh = definition.projectile_mesh
 	cross.rotation.y = PI * 0.5
 	_mesh.add_child(cross)
+	_visual_node = _mesh
 	_hand_anchor = Node3D.new()
 	_hand_anchor.top_level = true
 	add_child(_hand_anchor)
 	_hand_anchor.global_position = source.global_position + Vector3.UP * definition.projectile_height
+	_hand_target = _resolve_hand_palm()
 	_wire = WireRope.new()
 	_wire.max_length = definition.projectile_speed * definition.projectile_lifetime * (1.0 + _wire.slack)
-	_wire.start_target = _hand_anchor
+	_wire.start_target = _hand_target if _hand_target != null else _hand_anchor
 	_wire.end_target = self
 	add_child(_wire)
 	_wire.set_physics_process(false)
 	_wire.visible = false
+
+
+## T-101: fly the detached giant shuriken flat in the XZ plane (its blades are already in XZ)
+## and pin the wire end to its Wire socket.
+func set_visual(model: Node3D) -> void:
+	if model == null:
+		return
+	if _mesh != null:
+		_mesh.queue_free()
+		_mesh = null
+	if model.get_parent() != self:
+		model.reparent(self, false)
+	model.transform = Transform3D.IDENTITY
+	_visual_node = model
+	if _wire != null:
+		var wire_sock: Node3D = model.find_child("Wire", true, false) as Node3D
+		_wire.end_target = wire_sock if wire_sock != null else self
+
+
+func _resolve_hand_palm() -> Node3D:
+	if source == null:
+		return null
+	var mount: ToolMount = source.get_node_or_null(^"ToolMount") as ToolMount
+	if mount == null:
+		return null
+	return mount.palm(&"Hand_L")
+
+
+func is_wire_held() -> bool:
+	return _wire_held and state == State.FLIGHT
+
+
+func wire_steering() -> Vector3:
+	return _steering if is_wire_held() else Vector3.ZERO
+
+
+func wire_rope() -> WireRope:
+	return _wire
 
 
 func set_wire_input(held: bool, steering: Vector3) -> void:
@@ -91,13 +133,18 @@ func step(delta: float) -> void:
 		var distance: float = definition.return_speed * delta
 		if offset.length() <= maxf(definition.pickup_radius, distance):
 			ammo.return_item(token)
+			if source.has_method(&"on_giant_shuriken_caught"):
+				source.on_giant_shuriken_caught()
 			queue_free()
 			return
 		# Recall is retrieval, with no new damage or steering during the catch.
 		global_position += offset.normalized() * distance
-	if _mesh != null:
-		_mesh.rotate_y(_speed * delta)
+	if _visual_node != null and is_instance_valid(_visual_node):
+		_visual_node.rotate_y(_speed * delta)
 	_hand_anchor.global_position = source.global_position + Vector3.UP * definition.projectile_height
+	if _hand_target == null or not is_instance_valid(_hand_target):
+		_hand_target = _resolve_hand_palm()
+		_wire.start_target = _hand_target if _hand_target != null else _hand_anchor
 	_wire.visible = _wire_held and state == State.FLIGHT
 	if _wire.visible:
 		_wire._physics_process(delta)

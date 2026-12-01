@@ -30,9 +30,18 @@ signal animation_changed(clip_name: StringName)
 ## T-096: the run's ToolMount (found as a sibling named ToolMount when empty). Tool moves draw
 ## their tool; any other clip releases it back to its carry spot after ToolMount.stow_delay.
 @export var tool_mount: ToolMount
+## T-101 / T-102: upper-body blends and additive steer-direction lean for giant shuriken wire hold.
+@export var wire_hold_blend: float = 0.06
+@export var wire_steer_yaw_degrees: float = 28.0
+@export var wire_steer_pitch_degrees: float = 14.0
+@export var wire_steer_smooth_rate: float = 14.0
+@export var giant_catch_blend: float = 0.04
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
+var _spine_bone: int = -1
+var _chest_bone: int = -1
+var _throw_arm_bone: int = -1
 var _current_clip: StringName = &""
 var _cast_release_timer: float = 0.0
 var _combat: bool = false
@@ -48,6 +57,10 @@ var _loco_speed: float = 0.0
 var _weave_blend_from: Array[Transform3D] = []
 var _weave_blend_elapsed: float = 0.0
 var _weave_blend_duration: float = 0.0
+var _wire_holding: bool = false
+var _wire_steer_local: Vector2 = Vector2.ZERO
+var _wire_steer_smooth: Vector2 = Vector2.ZERO
+var _upper_one_shot: bool = false
 
 func _ready() -> void:
 	if tool_mount == null and get_parent() != null:
@@ -60,12 +73,17 @@ func bind_model(root: Node3D) -> void:
 	_anim_player = _find_player(root)
 	_skeleton = _find_skeleton(root)
 	_upper_body_bones = _collect_upper_body_bones(_skeleton)
+	_spine_bone = _skeleton.find_bone(&"Spine") if _skeleton != null else -1
+	_chest_bone = _skeleton.find_bone(&"Chest") if _skeleton != null else -1
+	_throw_arm_bone = _skeleton.find_bone(&"UpperArm_L") if _skeleton != null else -1
 	if _anim_player != null:
 		_anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if nature_renderer != null:
 		nature_renderer.bind_model(root)
 	_current_clip = &""
 	_weave_layered = false
+	_wire_holding = false
+	_upper_one_shot = false
 
 func apply_nature(target_nature: Nature) -> void:
 	if nature_renderer != null:
@@ -94,6 +112,10 @@ func has_clip(clip: StringName) -> bool:
 
 func play_locomotion(moving: bool) -> void:
 	if is_cast_releasing():
+		return
+	# T-101 / T-102: wire hold and catch play on the upper-body layer over idle/run.
+	if _weave_layered and (_wire_holding or _upper_one_shot):
+		update_weave_locomotion(moving, _loco_speed)
 		return
 	# T-078: the landing plays out while standing still; any stick input takes over at once.
 	if not moving and is_landing():
@@ -151,6 +173,9 @@ func is_landing() -> bool:
 
 ## Match the run cycle to the actual ground speed. No effect on any other clip.
 func set_locomotion_speed(speed: float) -> void:
+	if _weave_layered:
+		_loco_speed = speed
+		return
 	if _anim_player == null or _combat or _current_clip != &"run" or is_cast_releasing():
 		return
 	_anim_player.speed_scale = run_rate_for(speed)
@@ -165,6 +190,8 @@ func play_dash(duration: float) -> void:
 
 func play_move(move: TaijutsuMove) -> void:
 	_weave_layered = false
+	_wire_holding = false
+	_upper_one_shot = false
 	_cast_release_timer = 0.0
 	_blend_from.clear()
 	_blend_elapsed = 0.0
@@ -241,6 +268,41 @@ func update_weave_locomotion(moving: bool, speed: float) -> void:
 func is_weave_layered() -> bool:
 	return _weave_layered
 
+## T-101: one-shot upper-body catch clip when the returning giant shuriken reaches the hand.
+## Keeps the legs running underneath and returns to locomotion when the clip ends.
+func play_giant_catch() -> void:
+	if not has_clip(&"tool_giant_catch"):
+		return
+	_wire_holding = false
+	_wire_steer_local = Vector2.ZERO
+	_wire_steer_smooth = Vector2.ZERO
+	_upper_one_shot = true
+	_start_weave_layer(&"tool_giant_catch", giant_catch_blend, false)
+
+## T-102: upper-body wire-steer hold layered over locomotion, with additive lean toward steer_local.
+func update_wire_hold(active: bool, moving: bool, speed: float, steer_local: Vector2 = Vector2.ZERO) -> void:
+	if active:
+		_wire_steer_local = steer_local.limit_length(1.0)
+		if not _wire_holding or not _weave_layered or _weave_clip != &"tool_giant_wire_hold":
+			_wire_holding = true
+			_upper_one_shot = false
+			_wire_steer_smooth = _wire_steer_local
+			_start_weave_layer(&"tool_giant_wire_hold", wire_hold_blend, false)
+		update_weave_locomotion(moving, speed)
+	elif _wire_holding:
+		_wire_holding = false
+		_wire_steer_local = Vector2.ZERO
+		_wire_steer_smooth = Vector2.ZERO
+		if _weave_layered and _weave_clip == &"tool_giant_wire_hold":
+			_weave_layered = false
+			_play(&"run" if moving else &"idle", wire_hold_blend, false)
+
+func is_wire_holding() -> bool:
+	return _wire_holding and _weave_layered and _weave_clip == &"tool_giant_wire_hold"
+
+func wire_steer_offset() -> Vector2:
+	return _wire_steer_smooth
+
 func play_cast_release() -> void:
 	_play(&"cast_release", combat_blend, true)
 	_cast_release_timer = cast_release_hold
@@ -308,6 +370,8 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 
 func _play(clip: StringName, blend: float, restart: bool) -> void:
 	_weave_layered = false
+	_wire_holding = false
+	_upper_one_shot = false
 	_combat = false
 	if tool_mount != null:
 		tool_mount.release()
@@ -320,10 +384,13 @@ func _play(clip: StringName, blend: float, restart: bool) -> void:
 		_anim_player.advance(0.0)
 	animation_changed.emit(clip)
 
-func _start_weave_layer(clip: StringName, blend: float) -> void:
+func _start_weave_layer(clip: StringName, blend: float, stow_tools: bool = true) -> void:
 	_cast_release_timer = 0.0
-	if tool_mount != null:
-		tool_mount.stow_all()  # seals need open hands
+	if stow_tools:
+		_wire_holding = false
+		_upper_one_shot = false
+		if tool_mount != null:
+			tool_mount.stow_all()  # seals need open hands
 	_combat = false
 	# Preserve current locomotion phase when entering weave from idle/run.
 	if not _weave_layered:
@@ -349,14 +416,25 @@ func _start_weave_layer(clip: StringName, blend: float) -> void:
 func _tick_weave_layer(delta: float) -> void:
 	if _anim_player == null:
 		return
+	if _wire_holding:
+		_wire_steer_smooth = _wire_steer_smooth.lerp(_wire_steer_local, clampf(wire_steer_smooth_rate * delta, 0.0, 1.0))
 	if has_clip(_loco_clip):
 		var loco_len: float = _anim_player.get_animation(_loco_clip).length
 		if loco_len > 0.0:
 			var rate: float = run_rate_for(_loco_speed) if _loco_clip == &"run" else 1.0
 			_loco_elapsed = fposmod(_loco_elapsed + delta * rate, loco_len)
 	if has_clip(_weave_clip):
-		var weave_len: float = _anim_player.get_animation(_weave_clip).length
-		_weave_elapsed = minf(_weave_elapsed + delta, weave_len)
+		var weave_anim: Animation = _anim_player.get_animation(_weave_clip)
+		var weave_len: float = weave_anim.length
+		if weave_anim.loop_mode != Animation.LOOP_NONE and weave_len > 0.0:
+			_weave_elapsed = fposmod(_weave_elapsed + delta, weave_len)
+		else:
+			_weave_elapsed = minf(_weave_elapsed + delta, weave_len)
+			if _upper_one_shot and weave_len > 0.0 and _weave_elapsed >= weave_len:
+				_upper_one_shot = false
+				_weave_layered = false
+				_play(_loco_clip, locomotion_blend, false)
+				return
 	_weave_blend_elapsed += delta
 	_apply_weave_layer_pose()
 
@@ -384,6 +462,24 @@ func _apply_weave_layer_pose() -> void:
 		if use_blend:
 			target_pose = _weave_blend_from[i].interpolate_with(target_pose, weight)
 		_skeleton.set_bone_pose(bone_idx, target_pose)
+	if _wire_holding and _wire_steer_smooth.length_squared() > 0.0001:
+		_apply_wire_steer_lean()
+
+func _apply_wire_steer_lean() -> void:
+	var yaw: float = deg_to_rad(wire_steer_yaw_degrees) * -_wire_steer_smooth.x
+	var pitch: float = deg_to_rad(wire_steer_pitch_degrees) * _wire_steer_smooth.y
+	if _spine_bone >= 0:
+		var spine_pose: Transform3D = _skeleton.get_bone_pose(_spine_bone)
+		spine_pose.basis = Basis(Vector3.UP, yaw * 0.35) * Basis(Vector3.RIGHT, pitch * 0.4) * spine_pose.basis
+		_skeleton.set_bone_pose(_spine_bone, spine_pose)
+	if _chest_bone >= 0:
+		var chest_pose: Transform3D = _skeleton.get_bone_pose(_chest_bone)
+		chest_pose.basis = Basis(Vector3.UP, yaw * 0.65) * Basis(Vector3.RIGHT, pitch * 0.6) * chest_pose.basis
+		_skeleton.set_bone_pose(_chest_bone, chest_pose)
+	if _throw_arm_bone >= 0:
+		var arm_pose: Transform3D = _skeleton.get_bone_pose(_throw_arm_bone)
+		arm_pose.basis = Basis(Vector3.UP, yaw * 0.45) * arm_pose.basis
+		_skeleton.set_bone_pose(_throw_arm_bone, arm_pose)
 
 func _collect_upper_body_bones(skeleton: Skeleton3D) -> PackedInt32Array:
 	var out: PackedInt32Array = PackedInt32Array()

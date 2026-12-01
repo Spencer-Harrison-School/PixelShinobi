@@ -9,8 +9,8 @@
 script = ExtResource("move")
 id = &"giant_shuriken_sweep"
 display_name = "Giant shuriken sweep"
-animation = &"light_3"
-striking_bone = &"Hand_R"
+animation = &"tool_giant_sweep"
+striking_bone = &"Hand_L"
 contact_family = &"tool"
 hit_sound = ExtResource("sound")
 damage = 9.0
@@ -23,15 +23,15 @@ startup = 0.22
 active = 0.18
 recovery = 0.32
 transition_time = 0.06
-animation_contact = 0.35
-animation_recovery = 0.62
+animation_contact = 0.3
+animation_recovery = 0.56
 lunge = 0.2
 
 [sub_resource type="Resource" id="throw"]
 script = ExtResource("move")
 id = &"giant_shuriken_throw"
 display_name = "Giant shuriken throw"
-animation = &"gp_opening_palm"
+animation = &"tool_giant_throw"
 striking_bone = &"Hand_L"
 damage = 0.0
 chakra_flow = 0.0
@@ -39,6 +39,8 @@ startup = 0.24
 active = 0.06
 recovery = 0.3
 transition_time = 0.06
+animation_contact = 0.4
+animation_recovery = 0.5
 magnetism = 0.0
 
 [sub_resource type="StandardMaterial3D" id="metal"]
@@ -60,6 +62,7 @@ ammo_count = 1
 recharge_time = 8.0
 projectile_scene = ExtResource("projectile")
 projectile_mesh = SubResource("mesh")
+projectile_height = 1.1
 projectile_speed = 6.0
 projectile_lifetime = 6.0
 projectile_damage = 5.0

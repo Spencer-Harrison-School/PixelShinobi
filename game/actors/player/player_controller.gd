@@ -646,9 +646,49 @@ func _update_tool_wire_input() -> void:
 		if not keys.is_zero_approx():
 			stick = keys
 		steering = Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, control_yaw)
+	var wire_active: bool = false
+	var wire_steer: Vector3 = Vector3.ZERO
+	var active_shuriken: GiantShurikenProjectile = null
 	for projectile: NinjaToolProjectile in _tool_projectiles:
 		if is_instance_valid(projectile) and not projectile.is_queued_for_deletion() and projectile is GiantShurikenProjectile:
-			(projectile as GiantShurikenProjectile).set_wire_input(held, steering)
+			var giant: GiantShurikenProjectile = projectile as GiantShurikenProjectile
+			giant.set_wire_input(held, steering)
+			if giant.is_wire_held():
+				wire_active = true
+				wire_steer = giant.wire_steering()
+				active_shuriken = giant
+	_sync_wire_hold_stance(wire_active, wire_steer, active_shuriken)
+
+
+func _sync_wire_hold_stance(wire_active: bool, wire_steer: Vector3, active_shuriken: GiantShurikenProjectile) -> void:
+	if animator == null or state != State.MOVE:
+		return
+	var steer_local: Vector2 = Vector2.ZERO
+	if wire_active:
+		var steer_world: Vector3 = wire_steer
+		if steer_world.is_zero_approx() and active_shuriken != null:
+			var to_tool: Vector3 = active_shuriken.global_position - global_position
+			to_tool.y = 0.0
+			if not to_tool.is_zero_approx():
+				steer_world = to_tool.normalized()
+		var fwd: Vector3 = facing.normalized() if not facing.is_zero_approx() else Vector3.FORWARD
+		var right: Vector3 = fwd.cross(Vector3.UP).normalized()
+		steer_local = Vector2(steer_world.dot(right), steer_world.dot(fwd))
+	var moving: bool = not heading.is_zero_approx()
+	animator.update_wire_hold(wire_active, moving, Vector2(velocity.x, velocity.z).length(), steer_local)
+
+
+## T-101: the returning giant shuriken reached the player. Draw it into the hand (then stow after
+## ToolMount.stow_delay) and play the upper-body catch clip when free to move.
+func on_giant_shuriken_caught() -> void:
+	if state == State.DEAD:
+		return
+	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
+	if mount != null and mount.equipped() == &"giant_shuriken":
+		mount.draw(&"giant_shuriken")
+		mount.release()
+	if state == State.MOVE and animator != null:
+		animator.play_giant_catch()
 
 
 func _can_use_tool() -> bool:
@@ -668,10 +708,10 @@ func _spawn_tool_projectile() -> void:
 	projectile.set_physics_process(false)
 	_tool_projectiles.append(projectile)
 	projectile.global_position = global_position + Vector3.UP * tool_definition.projectile_height
-	# T-097: the throw releases the kunai in the hand; it leaves from the hand at throw height.
+	# T-097 / T-101: the throw releases the tool in the hand; it leaves from the hand at throw height.
 	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
 	var thrown: StringName = mount.rig.ammo_piece if mount != null and mount.rig != null else &""
-	if thrown != &"" and mount.is_drawn(thrown) and not (projectile is GiantShurikenProjectile):
+	if thrown != &"" and mount.is_drawn(thrown):
 		var grip: Node3D = mount.socket(thrown, &"Grip")
 		if grip != null:
 			projectile.global_position = Vector3(grip.global_position.x, projectile.global_position.y, grip.global_position.z)

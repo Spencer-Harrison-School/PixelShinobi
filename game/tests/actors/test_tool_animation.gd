@@ -97,3 +97,100 @@ func test_kunai_throw_clip_is_baked_and_timed() -> void:
 	assert_eq(throw.animation, &"tool_kunai_throw")
 	assert_true(AnimationCatalog.all_clips().has(&"tool_kunai_throw"))
 	assert_almost_eq(throw.animation_contact, 0.4, 0.001, "release frame of the clip")
+
+
+func after_each() -> void:
+	for action: StringName in [GameInput.WIRE, &"aim_right", &"move_right"]:
+		Input.action_release(action)
+
+
+func test_giant_shuriken_clips_are_baked_and_listed() -> void:
+	var model: Node3D = MODEL.instantiate() as Node3D
+	add_child_autofree(model)
+	var anim: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var catalog: Array[StringName] = AnimationCatalog.all_clips()
+	for clip: StringName in [&"tool_giant_sweep", &"tool_giant_throw", &"tool_giant_catch", &"tool_giant_wire_hold"]:
+		assert_true(anim.has_animation(clip), "GLB contains %s" % clip)
+		assert_true(catalog.has(clip), "AnimationCatalog lists %s" % clip)
+	var tool: NinjaToolDef = NinjaToolDef.find(&"giant_shuriken")
+	assert_eq(tool.link_move.animation, &"tool_giant_sweep")
+	assert_almost_eq(tool.link_move.animation_contact, 0.3, 0.001)
+	assert_almost_eq(tool.link_move.animation_recovery, 0.56, 0.001)
+	assert_eq(tool.b_move.animation, &"tool_giant_throw")
+	assert_almost_eq(tool.b_move.animation_contact, 0.4, 0.001)
+	assert_almost_eq(tool.b_move.animation_recovery, 0.5, 0.001)
+
+
+func test_giant_shuriken_sweep_uses_hub_grip_and_resumes_chain() -> void:
+	player.set_ninja_tool(&"giant_shuriken")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_eq(mount.carried_visible(&"giant_shuriken"), 1)
+	assert_true(player.trigger_light_attack())
+	player.taijutsu.advance(player.taijutsu.current_move.total_time() + 0.01)
+	assert_true(player.trigger_tool_link())
+	assert_eq(player.animator.current_animation_name(), &"tool_giant_sweep")
+	assert_true(mount.is_drawn(&"giant_shuriken"), "giant shuriken drawn for sweep")
+	assert_eq(mount.current_grip(&"giant_shuriken").grip_name, &"hub")
+	assert_eq(mount.current_grip(&"giant_shuriken").hand_bone, &"Hand_L")
+	assert_eq(mount.carried_visible(&"giant_shuriken"), 0)
+	player.taijutsu.advance(player.tool_definition.link_move.total_time() + 0.01)
+	assert_true(player.trigger_light_attack())
+	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[1], "X -> Y -> X resumes at light 2")
+
+
+func test_giant_shuriken_throw_releases_real_model_and_catch_plays_on_return() -> void:
+	player.set_ninja_tool(&"giant_shuriken")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_true(player.trigger_tool_throw())
+	assert_eq(player.animator.current_animation_name(), &"tool_giant_throw")
+	assert_true(mount.is_drawn(&"giant_shuriken"), "held in hand during wind-up")
+	player.taijutsu.advance(player.tool_definition.b_move.startup + 0.001)
+	var projectile: GiantShurikenProjectile = _thrown() as GiantShurikenProjectile
+	assert_not_null(projectile, "released on active frame")
+	if projectile == null:
+		return
+	projectile.set_physics_process(false)
+	assert_false(mount.is_drawn(&"giant_shuriken"), "hand lets go on release")
+	var visual: Node3D = projectile.find_child("giant_shuriken", false, false) as Node3D
+	assert_not_null(visual, "real giant_shuriken.glb flies")
+	assert_eq(projectile.wire_rope().start_target, mount.palm(&"Hand_L"), "wire starts at throwing hand palm")
+	assert_eq(projectile.wire_rope().end_target, visual.find_child("Wire", true, false), "wire ends at tool Wire socket")
+	# Finish the throw move into Move, then recall and catch.
+	player.taijutsu.advance(player.tool_definition.b_move.total_time())
+	assert_eq(player.state, PlayerController.State.MOVE)
+	projectile.step(0.3)
+	projectile.begin_return()
+	projectile.step(0.5)
+	assert_eq(player.tool_ammo.available(), 1, "caught shuriken restores ammo")
+	assert_true(mount.is_drawn(&"giant_shuriken"), "caught back into the hand")
+	assert_eq(player.animator.current_animation_name(), &"tool_giant_catch")
+	assert_true(player.animator.is_weave_layered(), "catch plays on upper-body layer")
+	player.animator.tick(0.4)
+	assert_false(player.animator.is_weave_layered(), "catch finishes cleanly back to locomotion")
+
+
+func test_giant_shuriken_wire_hold_layers_over_locomotion_with_steer_and_wire_on_hand() -> void:
+	player.set_ninja_tool(&"giant_shuriken")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_true(player.trigger_tool_throw())
+	player.taijutsu.advance(player.tool_definition.b_move.startup + 0.001)
+	var projectile: GiantShurikenProjectile = _thrown() as GiantShurikenProjectile
+	assert_not_null(projectile)
+	if projectile == null:
+		return
+	player.taijutsu.advance(player.tool_definition.b_move.total_time())
+	player.enable_player_input = true
+	Input.action_press(GameInput.WIRE)
+	Input.action_press(&"aim_right")
+	Input.action_press(&"move_right")
+	player.step_simulation(1.0 / 60.0, false)
+	assert_true(player.animator.is_wire_holding(), "LT enters wire-steer hold stance")
+	assert_eq(player.animator.current_animation_name(), &"tool_giant_wire_hold")
+	assert_true(player.animator.is_weave_layered(), "wire hold layers over locomotion")
+	assert_gt(player.velocity.x, 0.0, "legs keep running while holding wire")
+	assert_gt(player.animator.wire_steer_offset().length(), 0.0, "upper body leans toward steer direction")
+	assert_true(projectile.wire_rope().visible, "wire is visible while held")
+	assert_eq(projectile.wire_rope().start_target, mount.palm(&"Hand_L"), "wire stays pinned to throwing hand")
+	Input.action_release(GameInput.WIRE)
+	player.step_simulation(1.0 / 60.0, false)
+	assert_false(player.animator.is_wire_holding(), "releasing LT exits wire-steer hold")
