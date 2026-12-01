@@ -62,7 +62,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-097 | [Kunai B: throw animation](in-progress/T-097-kunai-throw-animation.md) | claude | T-095, T-082 | review |
 | T-091 | [Fire jutsu: Furnace Breath](in-progress/T-091-furnace-breath.md) | gemini | T-086 | review |
 | T-093 | [Lightning jutsu: Storm Rush](in-progress/T-093-storm-rush.md) | gemini | T-086 | review |
 | T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |
@@ -92,6 +91,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 |---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy, recovery and shared movement](completed/T-063-enemy-telegraphs-and-recovery.md) | codex |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](completed/T-083-giant-shuriken-wire-and-sword.md) | codex |
+| T-097 | [Kunai B: throw animation](completed/T-097-kunai-throw-animation.md) | claude |
 | T-096 | [Kunai Y: stronger melee link animation](completed/T-096-kunai-link-animation.md) | claude |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](completed/T-082-ninja-tools-kunai-shuriken.md) | codex |
 | T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |

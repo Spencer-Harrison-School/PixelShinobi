@@ -1,7 +1,7 @@
 # T-097: Kunai B: throw animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-097-kunai-throw-animation`
 - **Depends on:** T-095, T-082
 
@@ -58,3 +58,4 @@ Hand-keyed animation for throwing a kunai (B), aimed along the left stick.
     after recharge.
   - Tests: three more in `test_tool_animation.gd` (release from the hand with the real model,
     holster follows ammo, clip baked and timed). 454/454.
+- 2026-11-30: the human merged it to main (asked in conversation).
