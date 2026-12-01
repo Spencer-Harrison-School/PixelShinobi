@@ -2,7 +2,7 @@ class_name WallShape
 extends JutsuShape
 ## Wall: a barrier placed in front of the caster, perpendicular to the aim. Its body blocks
 ## movement (world layer). Enemies touching it take the nature's verbs every contact_interval:
-## Ember burns, Tide shoves them away from the wall, Spark stuns. Knockback always points away
+## Fire burns, Water shoves them away from the wall, Lightning stuns. Knockback always points away
 ## from the wall, on the side the enemy is on.
 ## Rank stats: damage (per contact), size (width), lifetime.
 

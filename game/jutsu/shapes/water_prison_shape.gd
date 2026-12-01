@@ -219,7 +219,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _deliver_damage_tick() -> void:
-	var elem: Element.Kind = cast.nature.element if cast.nature != null else Element.Kind.TIDE
+	var elem: Element.Kind = cast.nature.element if cast.nature != null else Element.Kind.WATER
 	for id: int in _spheres.keys().duplicate():
 		if not _spheres.has(id):
 			continue

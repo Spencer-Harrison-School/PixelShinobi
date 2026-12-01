@@ -33,13 +33,13 @@ func test_attack_ids_are_unique_and_after_effects_never_feed_enhancements() -> v
 
 
 func test_secondary_and_ground_patch_hits_are_after_effects() -> void:
-	var spark: Nature = load("res://data/natures/spark.tres")
-	var p: VerbProfile = NatureVerbs.resolve(spark)
+	var lightning: Nature = load("res://data/natures/lightning.tres")
+	var p: VerbProfile = NatureVerbs.resolve(lightning)
 	assert_eq(Hit.class_of(NatureVerbs.make_hit(p, 10.0, Vector3.RIGHT)), Hit.HitClass.DIRECT)
 	var secondary: Dictionary = NatureVerbs.make_secondary_hit(p, 10.0)
 	if not secondary.is_empty():
 		assert_eq(Hit.class_of(secondary), Hit.HitClass.AFTER_EFFECT)
-	var jutsu_profile: VerbProfile = NatureVerbs.resolve(spark)
+	var jutsu_profile: VerbProfile = NatureVerbs.resolve(lightning)
 	jutsu_profile.is_jutsu = true
 	assert_eq(Hit.class_of(NatureVerbs.make_hit(jutsu_profile, 10.0, Vector3.RIGHT)), Hit.HitClass.JUTSU)
 	var patch := GroundPatch.new()

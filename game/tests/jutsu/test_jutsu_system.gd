@@ -4,9 +4,9 @@ extends GutTest
 ## Rush state invulnerability & no-target rule, HitClass.JUTSU + attack_id, and PlayerAnimator hooks.
 
 const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
-const EMBER: Nature = preload("res://data/natures/ember.tres")
-const TIDE: Nature = preload("res://data/natures/tide.tres")
-const SPARK: Nature = preload("res://data/natures/spark.tres")
+const FIRE: Nature = preload("res://data/natures/fire.tres")
+const WATER: Nature = preload("res://data/natures/water.tres")
+const LIGHTNING: Nature = preload("res://data/natures/lightning.tres")
 const STONE: Nature = preload("res://data/natures/stone.tres")
 const MIGHT: ChakraWordDef = preload("res://data/chakra_words/power_might.tres")
 const REACH: ChakraWordDef = preload("res://data/chakra_words/power_reach.tres")
@@ -21,15 +21,15 @@ func before_each() -> void:
 
 
 func test_nature_supplies_slot_one_and_wall_infusion_leave_loadout() -> void:
-	player.set_nature(EMBER)
+	player.set_nature(FIRE)
 	assert_eq(player.carried_jutsu.size(), 1)
 	assert_eq(player.carried_jutsu[0].id, &"furnace_breath")
 
-	player.set_nature(TIDE)
+	player.set_nature(WATER)
 	assert_eq(player.carried_jutsu.size(), 1)
 	assert_eq(player.carried_jutsu[0].id, &"water_prison")
 
-	player.set_nature(SPARK)
+	player.set_nature(LIGHTNING)
 	assert_eq(player.carried_jutsu.size(), 1)
 	assert_eq(player.carried_jutsu[0].id, &"storm_rush")
 
@@ -43,9 +43,9 @@ func test_nature_supplies_slot_one_and_wall_infusion_leave_loadout() -> void:
 
 
 func test_power_words_scale_instant_shape_and_are_used_up_on_cast() -> void:
-	player.set_nature(TIDE)
-	assert_true(player.chakra_word.activate(MIGHT, TIDE))
-	assert_true(player.chakra_word.activate(REACH, TIDE))
+	player.set_nature(WATER)
+	assert_true(player.chakra_word.activate(MIGHT, WATER))
+	assert_true(player.chakra_word.activate(REACH, WATER))
 	assert_eq(player.chakra_word.power_word_count(), 2)
 
 	var dummy := TrainingDummy.new()
@@ -89,7 +89,7 @@ func test_power_words_scale_instant_shape_and_are_used_up_on_cast() -> void:
 
 
 func test_channel_state_walks_with_capped_turn_blocks_offense_and_cancels_on_dash_or_hit_stun() -> void:
-	player.set_nature(EMBER)
+	player.set_nature(FIRE)
 	player.facing = Vector3.FORWARD
 	var chakra_before: float = player.chakra_bar.current
 	assert_true(player.cast_jutsu_slot(0))
@@ -139,8 +139,8 @@ func test_channel_state_walks_with_capped_turn_blocks_offense_and_cancels_on_das
 
 
 func test_rush_no_target_rule_spends_nothing_and_keeps_power_words() -> void:
-	player.set_nature(SPARK)
-	assert_true(player.chakra_word.activate(MIGHT, SPARK))
+	player.set_nature(LIGHTNING)
+	assert_true(player.chakra_word.activate(MIGHT, LIGHTNING))
 	var chakra_before: float = player.chakra_bar.current
 
 	# No enemies in range -> press does nothing, spends no chakra, keeps power words.
@@ -151,7 +151,7 @@ func test_rush_no_target_rule_spends_nothing_and_keeps_power_words() -> void:
 
 
 func test_rush_is_invulnerable_uncancellable_drives_position_and_uses_jutsu_hit_class() -> void:
-	player.set_nature(SPARK)
+	player.set_nature(LIGHTNING)
 	var dummy := TrainingDummy.new()
 	add_child_autofree(dummy)
 	dummy.global_position = Vector3(0.0, 0.0, -5.0)

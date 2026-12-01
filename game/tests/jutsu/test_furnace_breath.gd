@@ -5,7 +5,7 @@ extends GutTest
 
 const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
 const GRUNT_SCENE: PackedScene = preload("res://actors/enemies/grunt.tscn")
-const EMBER: Nature = preload("res://data/natures/ember.tres")
+const FIRE: Nature = preload("res://data/natures/fire.tres")
 const MIGHT: ChakraWordDef = preload("res://data/chakra_words/power_might.tres")
 const REACH: ChakraWordDef = preload("res://data/chakra_words/power_reach.tres")
 
@@ -15,7 +15,7 @@ var player: PlayerController
 func before_each() -> void:
 	player = PLAYER_SCENE.instantiate() as PlayerController
 	player.enable_player_input = false
-	player.set_nature(EMBER)
+	player.set_nature(FIRE)
 	add_child_autofree(player)
 
 
@@ -51,8 +51,8 @@ func test_flame_stream_ticks_at_10_hz_stunlocks_and_deals_high_total_damage() ->
 
 
 func test_might_scales_damage_and_reach_scales_length_and_width() -> void:
-	assert_true(player.chakra_word.activate(MIGHT, EMBER))
-	assert_true(player.chakra_word.activate(REACH, EMBER))
+	assert_true(player.chakra_word.activate(MIGHT, FIRE))
+	assert_true(player.chakra_word.activate(REACH, FIRE))
 	var expected_might: float = player.chakra_word.power_damage_multiplier()
 	var expected_reach: float = player.chakra_word.power_range_multiplier()
 

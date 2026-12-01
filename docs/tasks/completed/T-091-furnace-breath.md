@@ -1,7 +1,7 @@
 # T-091: Fire jutsu: Furnace Breath
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-091-furnace-breath`
 - **Depends on:** T-086
 
@@ -55,3 +55,5 @@ tuning.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 367/367 passing (8665 asserts), including `game/tests/jutsu/test_furnace_breath.gd` and updated `game/tests/jutsu/test_jutsu_system.gd`.
   - Arena (with & without Combustion) and Shader Lab verified clean.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

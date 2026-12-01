@@ -162,7 +162,7 @@ func test_shader_targets_and_nature_switch_keep_live_player_materials_valid() ->
 	var model: Node3D = lab._combat_preview.player.shinobi_model
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_OVERLAY)
 	lab._apply_nature_index(1)
-	assert_eq(lab._combat_preview.player.nature.id, &"tide")
+	assert_eq(lab._combat_preview.player.nature.id, &"water")
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_REPLACE)
 	lab.set_target_mode(ShaderLabController.TargetMode.ATTACK_ARC_ONLY)
 	for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -344,10 +344,10 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
 	assert_eq(lab._natures.size(), 5, "Shader lab exposes all 5 chakra natures")
-	assert_false(lab._lab_sage_hud.visible)
+	assert_false(lab._game_hud.visible)
 
 	lab.set_model_mode(ShaderLabController.ModelMode.CHAKRA_JUTSU)
-	assert_true(lab._lab_sage_hud.visible, "Jutsu & Chakra Words mode shows the horizontal sage scroll HUD")
+	assert_true(lab._game_hud.visible, "Jutsu mode shows the game HUD")
 	assert_true(lab._jutsu_controls.visible)
 	assert_true(preview.chakra_showcase_mode)
 	assert_eq(preview.cluster_targets.size(), 2)
@@ -355,9 +355,9 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 		assert_true(extra.visible)
 		assert_true(extra.is_in_group(&"enemies"))
 
-	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Tide enhancement, and confirm old buff no longer heals.
+	# Switch to Water (index 1), damage player, recover from hit-stun, weave Water enhancement, and confirm old buff no longer heals.
 	lab._apply_nature_index(1)
-	assert_eq(preview.player.nature.id, &"tide")
+	assert_eq(preview.player.nature.id, &"water")
 	preview.damage_player_for_test(30.0)
 	var hp_after_hit: float = preview.player.health
 	assert_lt(hp_after_hit, preview.player.max_health)
@@ -370,9 +370,130 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 	assert_false(summary["triggered"], "Old v0.4 Abyssal Cleave buff is retired in T-084")
 	assert_almost_eq(preview.player.health, hp_after_hit, 0.001)
 
-	# Leaving CHAKRA_JUTSU hides the sage scroll and cluster targets.
+	# Leaving CHAKRA_JUTSU hides the game HUD and cluster targets.
 	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
-	assert_false(lab._lab_sage_hud.visible)
+	assert_false(lab._game_hud.visible)
 	assert_false(preview.chakra_showcase_mode)
 	for extra: SparringPartner in preview.cluster_targets:
 		assert_false(extra.visible)
+
+
+func _find_run_picker(lab: ShaderLabController) -> RunPicker:
+	return lab.ui_root.find_children("*", "RunPicker", true, false)[0] as RunPicker
+
+
+func _stick_left() -> InputEventJoypadMotion:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_LEFT_X
+	motion.axis_value = -0.9
+	return motion
+
+
+func test_stick_drops_focus_a_mouse_click_left_on_the_run_picker() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var bridge: ShaderLabInput = lab.render_controller.get_node("LabInputBridge") as ShaderLabInput
+	var picker: RunPicker = _find_run_picker(lab)
+	# A mouse click on the nature option leaves it focused, as Godot does for FOCUS_ALL controls.
+	picker.nature_option.grab_focus()
+	assert_false(picker.pad_selecting)
+	assert_true(picker.blocks_gameplay_input())
+	bridge._input(_stick_left())
+	assert_false(picker.nature_option.has_focus(), "the stick moves the player, not the picker focus")
+	assert_false(picker.blocks_gameplay_input())
+
+
+func test_start_enters_the_run_picker_and_the_stick_keeps_its_focus() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var bridge: ShaderLabInput = lab.render_controller.get_node("LabInputBridge") as ShaderLabInput
+	var picker: RunPicker = _find_run_picker(lab)
+	picker.focus_first()
+	assert_true(picker.pad_selecting)
+	bridge._input(_stick_left())
+	picker._input(_stick_left())
+	assert_true(picker.nature_option.has_focus(), "Start puts the pad in the picker on purpose")
+
+
+func test_mouse_pick_hands_focus_back_to_the_game() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var picker: RunPicker = _find_run_picker(lab)
+	picker.style_option.grab_focus()
+	picker.select_style(1)
+	assert_false(picker.style_option.has_focus())
+
+
+func test_game_view_shows_the_arena_hud_and_hides_the_lab_panels() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab.set_model_mode(ShaderLabController.ModelMode.GAME_VIEW)
+	assert_true(lab._game_hud.visible)
+	assert_true(lab._combat_preview.enabled)
+	assert_true(lab._combat_preview.chakra_showcase_mode, "Game View fights the enemy cluster")
+	assert_false(lab._left_panel.visible)
+	assert_false(lab._right_panel.visible)
+	assert_eq(lab._game_hud.offset_left, 0.0, "the HUD uses the whole window")
+	lab.set_ui_visible(true)
+	assert_true(lab._left_panel.visible)
+	assert_gte(lab._game_hud.offset_left, ShaderLabController.HUD_LEFT_INSET, "the HUD moves clear of the panels")
+	lab.set_model_mode(ShaderLabController.ModelMode.FLUID_COMBAT)
+	assert_false(lab._game_hud.visible)
+	assert_true(lab._left_panel.visible)
+
+
+func test_leaving_game_view_brings_the_panels_back() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab.set_model_mode(ShaderLabController.ModelMode.GAME_VIEW)
+	lab.set_model_mode(ShaderLabController.ModelMode.CHAKRA_JUTSU)
+	assert_true(lab._left_panel.visible)
+	assert_true(lab._game_hud.visible)
+
+
+func test_word_buttons_apply_each_enhancement_with_its_nature_and_store_power_words() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var player: PlayerController = lab._combat_preview.player
+	var expected: Dictionary = {
+		"res://data/chakra_words/fire_combustion.tres": &"fire",
+		"res://data/chakra_words/water_chakra_flow.tres": &"water",
+		"res://data/chakra_words/lightning_overcharge.tres": &"lightning",
+	}
+	for path: String in expected:
+		var word: ChakraWordDef = load(path) as ChakraWordDef
+		assert_true(lab.apply_lab_word(word), path)
+		assert_eq(player.nature.id, expected[path], "the enhancement switches to its nature")
+		assert_eq(player.chakra_word.enhancement_word(), word)
+	assert_true(lab.apply_lab_word(load("res://data/chakra_words/power_might.tres") as ChakraWordDef))
+	assert_true(lab.apply_lab_word(load("res://data/chakra_words/power_reach.tres") as ChakraWordDef))
+	assert_eq(player.chakra_word.power_word_count(), 2)
+	assert_eq(player.nature.id, &"lightning", "power words keep the nature")
+	assert_eq(lab._game_hud.active_chakra_word_name(), "Overcharge", "the game HUD shows the word")
+
+
+func test_word_panel_has_a_button_per_v05_word() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var labels: PackedStringArray = PackedStringArray()
+	for b: Node in lab._words_controls.find_children("*", "Button", true, false):
+		labels.append((b as Button).text)
+	for expected: String in ["Combustion", "Chakra Flow", "Overcharge", "Might", "Reach"]:
+		assert_has(labels, expected)
+	for label: String in labels:
+		assert_false(label.contains("Stone") or label.contains("Gale"), "no stub enhancements: %s" % label)
+
+
+func test_side_panels_collapse_to_edge_tabs_and_reopen() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	lab.set_model_mode(ShaderLabController.ModelMode.CHAKRA_JUTSU)
+	lab.set_panel_collapsed(true, true)
+	assert_false(lab._left_panel.visible)
+	assert_true(lab._left_tab.visible, "a tab brings the left panel back")
+	assert_eq(lab._game_hud.offset_left, 0.0, "the HUD takes the freed space")
+	lab.set_panel_collapsed(false, true)
+	assert_false(lab._right_panel.visible)
+	assert_true(lab._right_tab.visible)
+	assert_eq(lab._game_hud.offset_right, 0.0)
+	lab.set_ui_visible(false)
+	assert_false(lab._left_tab.visible, "H hides the tabs too")
+	lab.set_ui_visible(true)
+	lab._left_tab.pressed.emit()
+	lab._right_tab.pressed.emit()
+	assert_true(lab._left_panel.visible)
+	assert_true(lab._right_panel.visible)
+	assert_false(lab._left_tab.visible)
+	assert_gte(lab._game_hud.offset_left, lab._left_panel.offset_left + lab._left_panel.size.x)

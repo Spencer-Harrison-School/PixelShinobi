@@ -22,7 +22,14 @@ enum ModelMode {
 	FLUID_COMBAT = 3,
 	CHAKRA_JUTSU = 4,
 	NINJA_TOOLS = 5,
+	## T-107: live combat with the enemy cluster and the arena's CombatHUD, lab panels hidden.
+	GAME_VIEW = 6,
 }
+
+const COMBAT_HUD_SCENE := preload("res://ui/combat_hud.tscn")
+## Left and right panel widths plus margins, so the HUD sits between them when they are shown.
+const HUD_LEFT_INSET := 350.0
+const HUD_RIGHT_INSET := 392.0
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
 const STYLE_PATHS: Array[String] = AnimationCatalog.STYLE_PATHS
@@ -34,9 +41,9 @@ const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri
 const SAKUGA_ROUNDHOUSE_SHADER := "res://render/shaders/lab/attack_sakuga_roundhouse.gdshader"
 
 const NATURE_PATHS: Array[String] = [
-	"res://data/natures/ember.tres",
-	"res://data/natures/tide.tres",
-	"res://data/natures/spark.tres",
+	"res://data/natures/fire.tres",
+	"res://data/natures/water.tres",
+	"res://data/natures/lightning.tres",
 	"res://data/natures/stone.tres",
 	"res://data/natures/gale.tres",
 ]
@@ -86,9 +93,9 @@ var _mixed_check: CheckBox
 var _combat_status: Label
 var _combat_controls: VBoxContainer
 var _jutsu_controls: VBoxContainer
-var _lab_sage_hud: Control
-var _lab_sage_scroll: SageScrollWidget
-var _lab_vitals_label: Label
+## T-107: the arena's real HUD, bound to the lab player (Jutsu and Game View modes).
+var _game_hud: CombatHUD
+var _words_controls: VBoxContainer
 var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
@@ -139,6 +146,11 @@ var _last_reload_text: String = "Watching game/render/shaders/lab/*.gdshader"
 # UI references
 var _left_panel: PanelContainer
 var _right_panel: PanelContainer
+## T-107: each side panel can fold down to a tab at the window edge.
+var _left_collapsed: bool = false
+var _right_collapsed: bool = false
+var _left_tab: Button
+var _right_tab: Button
 var _status_banner: PanelContainer
 var _status_label: Label
 var _status_style: StyleBoxFlat
@@ -264,12 +276,88 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F1:
 				_cycle_resolution()
 			KEY_H:
-				_ui_visible = not _ui_visible
-				if _left_panel != null:
-					_left_panel.visible = _ui_visible
-				if _right_panel != null:
-					_right_panel.visible = _ui_visible
-				_update_lab_sage_hud_layout()
+				set_ui_visible(not _ui_visible)
+	elif event is InputEventJoypadButton:
+		var jb: InputEventJoypadButton = event as InputEventJoypadButton
+		# Back / View shows or hides the lab panels, so a controller can leave Game View.
+		if jb.pressed and jb.button_index == JOY_BUTTON_BACK:
+			set_ui_visible(not _ui_visible)
+
+
+## Shows or hides the lab panels (H, or Back on a controller). The game HUD moves into the space.
+func set_ui_visible(value: bool) -> void:
+	_ui_visible = value
+	_refresh_panels()
+
+
+## T-107: folds one side panel down to a small tab at the window edge, or opens it again.
+func set_panel_collapsed(left: bool, collapsed: bool) -> void:
+	if left:
+		_left_collapsed = collapsed
+	else:
+		_right_collapsed = collapsed
+	_refresh_panels()
+
+
+func _is_left_panel_open() -> bool:
+	return _ui_visible and not _left_collapsed
+
+
+func _is_right_panel_open() -> bool:
+	return _ui_visible and not _right_collapsed and (_review == null or not _review.active)
+
+
+## Applies H / Back (all panels), each panel's collapse state and review mode in one place.
+func _refresh_panels() -> void:
+	if _left_panel != null:
+		_left_panel.visible = _is_left_panel_open()
+	if _right_panel != null:
+		_right_panel.visible = _is_right_panel_open()
+	if _left_tab != null:
+		_left_tab.visible = _ui_visible and _left_collapsed
+	if _right_tab != null:
+		_right_tab.visible = _ui_visible and _right_collapsed and (_review == null or not _review.active)
+	if _status_banner != null:
+		_status_banner.visible = _ui_visible
+	_update_game_hud_layout()
+
+
+## The collapse button in a panel's title row, and the edge tab that brings the panel back.
+func _make_panel_header(parent: VBoxContainer, title: String, left: bool) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var lbl: Label = _make_section_title(title)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var collapse := _make_button("◀" if left else "▶", Color(0.12, 0.16, 0.26, 0.95))
+	collapse.name = "CollapseButton"
+	collapse.size_flags_horizontal = Control.SIZE_SHRINK_END
+	collapse.custom_minimum_size = Vector2(30.0, 0.0)
+	collapse.tooltip_text = "Collapse this panel"
+	collapse.pressed.connect(func() -> void: set_panel_collapsed(left, true))
+	if left:
+		row.add_child(lbl)
+		row.add_child(collapse)
+	else:
+		row.add_child(collapse)
+		row.add_child(lbl)
+
+	var tab := _make_button(("▶  " + title) if left else (title + "  ◀"), Color(0.05, 0.07, 0.12, 0.92))
+	tab.name = "LeftPanelTab" if left else "RightPanelTab"
+	tab.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	tab.tooltip_text = "Open this panel"
+	tab.visible = false
+	tab.set_anchors_preset(Control.PRESET_TOP_LEFT if left else Control.PRESET_TOP_RIGHT)
+	tab.grow_horizontal = Control.GROW_DIRECTION_END if left else Control.GROW_DIRECTION_BEGIN
+	tab.offset_left = 16.0 if left else -16.0
+	tab.offset_right = 16.0 if left else -16.0
+	tab.offset_top = 16.0
+	tab.pressed.connect(func() -> void: set_panel_collapsed(left, false))
+	ui_root.add_child(tab)
+	if left:
+		_left_tab = tab
+	else:
+		_right_tab = tab
 
 
 func set_target_mode(mode: int) -> void:
@@ -281,13 +369,16 @@ func set_target_mode(mode: int) -> void:
 
 
 func _is_combat_mode() -> bool:
-	return _model_mode == ModelMode.FLUID_COMBAT or _model_mode == ModelMode.CHAKRA_JUTSU
+	return _model_mode in [ModelMode.FLUID_COMBAT, ModelMode.CHAKRA_JUTSU, ModelMode.GAME_VIEW]
 
 
 func set_model_mode(mode: int) -> void:
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.NINJA_TOOLS)
+	var was_game_view: bool = _model_mode == ModelMode.GAME_VIEW
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.GAME_VIEW)
 	var combat: bool = _is_combat_mode()
-	var jutsu_mode: bool = (_model_mode == ModelMode.CHAKRA_JUTSU)
+	var game_view: bool = _model_mode == ModelMode.GAME_VIEW
+	# Jutsu mode and Game View both fight the 3-enemy cluster and show the game HUD.
+	var jutsu_mode: bool = _model_mode == ModelMode.CHAKRA_JUTSU or game_view
 	if _review != null and _review.active and _model_mode != ModelMode.SHINOBI_MAGE:
 		set_review_active(false)
 	if camera_controller is ShaderLabCamera:
@@ -313,9 +404,16 @@ func set_model_mode(mode: int) -> void:
 		_combat_controls.visible = combat
 	if _jutsu_controls != null:
 		_jutsu_controls.visible = jutsu_mode
-	if _lab_sage_hud != null:
-		_lab_sage_hud.visible = jutsu_mode
-		_update_lab_sage_hud_layout()
+	if _words_controls != null:
+		(_words_controls.get_parent() as Control).visible = combat
+	if _game_hud != null:
+		_game_hud.visible = jutsu_mode
+	if game_view:
+		set_ui_visible(false)
+	elif was_game_view:
+		set_ui_visible(true)
+	else:
+		_update_game_hud_layout()
 	if _anim_player != null:
 		_anim_player.speed_scale = 0.0 if combat else _playback_speed
 	if _speed_slider != null:
@@ -1056,10 +1154,10 @@ func _sync_nature_colors_to_shaders() -> void:
 		var nat: Nature = _natures[_nature_index]
 		primary = nat.effect_color
 		secondary = primary.lightened(0.55)
-		if nat.id == &"tide":
+		if nat.id == &"water":
 			secondary = Color(0.74, 0.96, 1.0, 1.0)
-		elif nat.id == &"spark":
-			secondary = Color(0.9, 0.84, 1.0, 1.0)  # T-058: Spark is violet, as on the nature sheet
+		elif nat.id == &"lightning":
+			secondary = Color(0.9, 0.84, 1.0, 1.0)  # T-058: Lightning is violet, as on the nature sheet
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat == null:
 			continue
@@ -1301,39 +1399,41 @@ func _build_lab_ui() -> void:
 	l_vbox.add_theme_constant_override("separation", 7)
 	l_scroll.add_child(l_vbox)
 
-	l_vbox.add_child(_make_section_title("LIVE SHADER LAB  •  MODEL & ANIMATIONS"))
-	_review_button = _make_button("ANIMATION REVIEW  (F2)", Color(0.32, 0.22, 0.08, 0.95))
-	_review_button.toggle_mode = true
-	_review_button.toggled.connect(set_review_active)
-	l_vbox.add_child(_review_button)
+	_make_panel_header(l_vbox, "SHADER LAB", true)
 
-	# Model selector
+	# Mode selector
 	var model_row := HBoxContainer.new()
 	model_row.add_theme_constant_override("separation", 6)
 	l_vbox.add_child(model_row)
-	var m_lbl := _make_small_label("Model:")
-	m_lbl.custom_minimum_size = Vector2(62.0, 0.0)
+	var m_lbl := _make_small_label("Mode")
+	m_lbl.custom_minimum_size = Vector2(44.0, 0.0)
 	model_row.add_child(m_lbl)
 	_model_option = OptionButton.new()
 	_model_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_model_option.focus_mode = Control.FOCUS_NONE
-	_model_option.add_item("Shinobi Mage (all clips)", ModelMode.SHINOBI_MAGE)
-	_model_option.add_item("Grunt Enemy Dummy", ModelMode.GRUNT_DUMMY)
-	_model_option.add_item("Attack Slash Arc Only", ModelMode.ARC_ONLY)
-	_model_option.add_item("Fluid Combat / Live Controls", ModelMode.FLUID_COMBAT)
-	_model_option.add_item("Jutsu & Chakra Words", ModelMode.CHAKRA_JUTSU)
-	_model_option.add_item("Ninja Tools & Wire", ModelMode.NINJA_TOOLS)
+	_model_option.add_item("Model · all clips", ModelMode.SHINOBI_MAGE)
+	_model_option.add_item("Model · grunt", ModelMode.GRUNT_DUMMY)
+	_model_option.add_item("Attack slash arc", ModelMode.ARC_ONLY)
+	_model_option.add_item("Combat · live controls", ModelMode.FLUID_COMBAT)
+	_model_option.add_item("Combat · jutsu and words", ModelMode.CHAKRA_JUTSU)
+	_model_option.add_item("Ninja tools and wire", ModelMode.NINJA_TOOLS)
+	_model_option.add_item("Game view · arena HUD", ModelMode.GAME_VIEW)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
+	_review_button = _make_button("Animation review [F2]", Color(0.32, 0.22, 0.08, 0.95))
+	_review_button.toggle_mode = true
+	_review_button.toggled.connect(set_review_active)
+	l_vbox.add_child(_review_button)
 	_build_tool_rig_controls(l_vbox)
 
-	# Nature buttons (all 5 natures: Ember, Tide, Spark, Stone, Gale)
+	# Nature buttons (all 5 natures: Fire, Water, Lightning, Earth, Wind)
+	l_vbox.add_child(_make_small_label("Nature  [Tab]"))
 	var nat_grid := GridContainer.new()
 	nat_grid.columns = 5
 	nat_grid.add_theme_constant_override("h_separation", 4)
 	l_vbox.add_child(nat_grid)
 	_nature_buttons.clear()
-	var nat_names: Array[String] = ["Fire", "Water", "Lightning", "Stone", "Gale"]
+	var nat_names: Array[String] = ["Fire", "Water", "Lightning", "Earth", "Wind"]
 	var nat_colors: Array[Color] = [
 		Color(0.55, 0.22, 0.10, 0.95),
 		Color(0.12, 0.34, 0.55, 0.95),
@@ -1349,17 +1449,17 @@ func _build_lab_ui() -> void:
 		nat_grid.add_child(nb)
 		_nature_buttons.append(nb)
 
+	_build_words_controls(l_vbox)
 	_build_jutsu_mode_controls(l_vbox)
 	_build_combat_controls(l_vbox)
-	_build_animation_list(l_vbox)
-	_build_lab_sage_hud()
+	_build_animation_list(_make_fold(l_vbox, "ANIMATIONS", false))
+	_build_game_hud()
 
-	l_vbox.add_child(HSeparator.new())
-	l_vbox.add_child(_make_section_title("PLAYBACK & CAMERA"))
+	var playback: VBoxContainer = _make_fold(l_vbox, "PLAYBACK & CAMERA", false)
 
 	var play_row := HBoxContainer.new()
 	play_row.add_theme_constant_override("separation", 6)
-	l_vbox.add_child(play_row)
+	playback.add_child(play_row)
 	_play_button = _make_button("Pause [P]", Color(0.16, 0.28, 0.24, 0.95))
 	_play_button.pressed.connect(_toggle_play_pause)
 	play_row.add_child(_play_button)
@@ -1368,7 +1468,7 @@ func _build_lab_ui() -> void:
 	play_row.add_child(_res_button)
 
 	# Speed slider
-	var spd_pair := _make_labeled_slider(l_vbox, "Speed", 0.08, 1.5, 0.02, _playback_speed, "%.2fx" % _playback_speed)
+	var spd_pair := _make_labeled_slider(playback, "Speed", 0.08, 1.5, 0.02, _playback_speed, "%.2fx" % _playback_speed)
 	_speed_slider = spd_pair["slider"] as HSlider
 	_speed_value_lbl = spd_pair["label"] as Label
 	_speed_slider.value_changed.connect(func(v: float) -> void:
@@ -1379,7 +1479,7 @@ func _build_lab_ui() -> void:
 	)
 
 	# Timeline scrubber
-	var scrub_pair := _make_labeled_slider(l_vbox, "Timeline", 0.0, 1.0, 0.01, 0.0, "0%")
+	var scrub_pair := _make_labeled_slider(playback, "Timeline", 0.0, 1.0, 0.01, 0.0, "0%")
 	_scrub_slider = scrub_pair["slider"] as HSlider
 	_scrub_value_lbl = scrub_pair["label"] as Label
 	_scrub_slider.value_changed.connect(func(v: float) -> void:
@@ -1402,7 +1502,7 @@ func _build_lab_ui() -> void:
 	)
 
 	# Camera Zoom slider
-	var zoom_pair := _make_labeled_slider(l_vbox, "Zoom", 3.2, 16.0, 0.2, _profile.ortho_size, "%.1f" % _profile.ortho_size)
+	var zoom_pair := _make_labeled_slider(playback, "Zoom", 3.2, 16.0, 0.2, _profile.ortho_size, "%.1f" % _profile.ortho_size)
 	_zoom_slider = zoom_pair["slider"] as HSlider
 	_zoom_value_lbl = zoom_pair["label"] as Label
 	_zoom_slider.value_changed.connect(func(v: float) -> void:
@@ -1416,10 +1516,9 @@ func _build_lab_ui() -> void:
 	_spin_check.focus_mode = Control.FOCUS_NONE
 	_spin_check.add_theme_font_size_override("font_size", 12)
 	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
-	l_vbox.add_child(_spin_check)
+	playback.add_child(_spin_check)
 
-	l_vbox.add_child(HSeparator.new())
-	l_vbox.add_child(_make_section_title("PIXEL-ART EXPERIMENTS (T-087)"))
+	var experiments: VBoxContainer = _make_fold(l_vbox, "RENDER EXPERIMENTS (T-087)", true)
 	_experiment_checks.clear()
 	for item: Dictionary in EXPERIMENT_TOGGLES:
 		var prop_name: String = String(item["prop"])
@@ -1433,12 +1532,12 @@ func _build_lab_ui() -> void:
 			if _profile != null:
 				_profile.set(prop_name, on)
 		)
-		l_vbox.add_child(cb)
+		experiments.add_child(cb)
 		_experiment_checks[prop_name] = cb
 
 	var fx_row := HBoxContainer.new()
 	fx_row.add_theme_constant_override("separation", 8)
-	l_vbox.add_child(fx_row)
+	experiments.add_child(fx_row)
 	var jolt_cb := CheckBox.new()
 	jolt_cb.text = "Impact Jolt"
 	jolt_cb.button_pressed = _camera_jolt_enabled
@@ -1463,7 +1562,7 @@ func _build_lab_ui() -> void:
 		_apply_target_mode())
 	fx_row.add_child(slash_cb)
 
-	var hint := _make_small_label("[P] Pause · [Tab] Nature · [Alt+Drag] Orbit · Wheel Zoom · [R] Shader · [G] GLB · [H] UI")
+	var hint := _make_small_label("[H] or Back: hide panels · [P] pause · [Tab] nature · Alt+drag orbit · wheel zoom · [R] shaders · [G] GLB")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	l_vbox.add_child(hint)
@@ -1486,7 +1585,8 @@ func _build_lab_ui() -> void:
 	r_vbox.add_theme_constant_override("separation", 7)
 	r_margin.add_child(r_vbox)
 
-	r_vbox.add_child(_make_section_title("HOT-RELOAD SHADER TARGET"))
+	_make_panel_header(r_vbox, "SHADERS", false)
+	r_vbox.add_child(_make_small_label("Hot-reload target"))
 
 	_target_option = OptionButton.new()
 	_target_option.focus_mode = Control.FOCUS_NONE
@@ -1825,17 +1925,9 @@ func _is_live_combat() -> bool:
 ## T-068: the ANIMATIONS list, always visible. One button row per AnimationCatalog section
 ## (base clips, then each style's moves), plus a GLB reload. Clicking plays the clip on the model.
 func _build_animation_list(parent: VBoxContainer) -> void:
-	parent.add_child(HSeparator.new())
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 5)
-	parent.add_child(header)
-	var title: Label = _make_section_title("ANIMATIONS")
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var reload_anim_btn := _make_button("GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
-	reload_anim_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var reload_anim_btn := _make_button("Reload animations from GLB [G]", Color(0.16, 0.28, 0.24, 0.95))
 	reload_anim_btn.pressed.connect(reload_animations_from_glb)
-	header.add_child(reload_anim_btn)
+	parent.add_child(reload_anim_btn)
 	_anim_buttons.clear()
 	for section: Dictionary in AnimationCatalog.sections():
 		var label := Label.new()
@@ -1910,7 +2002,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_combat_controls = VBoxContainer.new()
 	_combat_controls.add_theme_constant_override("separation", 6)
 	parent.add_child(_combat_controls)
-	_combat_controls.add_child(_make_section_title("FLUID MARTIAL ARTS"))
+	_combat_controls.add_child(_make_section_title("COMBAT"))
 	_style_option = OptionButton.new()
 	_style_option.focus_mode = Control.FOCUS_NONE
 	_style_option.add_item("Wind Step · Taekwondo inspired")
@@ -1923,8 +2015,12 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	picker.nature_selected.connect(func(value: Nature) -> void: _apply_nature_index(_natures.find(value)))
 	picker.style_selected.connect(func(value: TaijutsuStyle) -> void: _select_combat_style(STYLE_PATHS.find(value.resource_path)))
 	_combat_controls.add_child(picker)
+	_combat_status = _make_small_label("")
+	_combat_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_combat_status.add_theme_color_override("font_color", Color(0.95, 0.84, 0.62, 1.0))
+	_combat_controls.add_child(_combat_status)
 	_live_check = CheckBox.new()
-	_live_check.text = "Live controls · move, aim and attack"
+	_live_check.text = "Live controls"
 	_live_check.focus_mode = Control.FOCUS_NONE
 	_live_check.button_pressed = true
 	_live_check.toggled.connect(func(value: bool) -> void:
@@ -1946,12 +2042,13 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 			_mixed_check.set_pressed_no_signal(false))
 	_combat_controls.add_child(_move_option)
 	var attacks := HBoxContainer.new()
+	attacks.add_theme_constant_override("separation", 4)
 	_combat_controls.add_child(attacks)
 	var light: Button = _make_button("Light [X / LMB]", Color(0.14, 0.25, 0.30))
 	light.pressed.connect(func() -> void: _combat_preview.request_attack(false))
 	attacks.add_child(light)
 	_mixed_check = CheckBox.new()
-	_mixed_check.text = "Repeat light chain · XXX"
+	_mixed_check.text = "Repeat light chain"
 	_mixed_check.focus_mode = Control.FOCUS_NONE
 	_mixed_check.toggled.connect(func(value: bool) -> void:
 		_combat_preview.set_live_controls(not value)
@@ -1964,12 +2061,14 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	target_ai.focus_mode = Control.FOCUS_NONE
 	target_ai.toggled.connect(func(value: bool) -> void: _combat_preview.target_attacks = value)
 	_combat_controls.add_child(target_ai)
+
+	var tuning: VBoxContainer = _make_fold(_combat_controls, "COMBAT TUNING", true)
 	# T-078: dash smoke and ghost trail (the shared default DashVfxProfile, as in the arena's F2).
 	var dash_vfx: DashVfxProfile = preload("res://render/vfx/default_dash_vfx_profile.tres")
 	var dash_row := HBoxContainer.new()
 	dash_row.add_theme_constant_override("separation", 8)
-	_combat_controls.add_child(dash_row)
-	for item: Array in [["smoke_enabled", "Dash Smoke"], ["ghost_trail_enabled", "Dash Ghost Trail"]]:
+	tuning.add_child(dash_row)
+	for item: Array in [["smoke_enabled", "Dash smoke"], ["ghost_trail_enabled", "Dash ghost trail"]]:
 		var prop: String = item[0]
 		var dash_cb := CheckBox.new()
 		dash_cb.text = item[1]
@@ -1978,48 +2077,31 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 		dash_cb.add_theme_font_size_override("font_size", 12)
 		dash_cb.toggled.connect(func(on: bool) -> void: dash_vfx.set(prop, on))
 		dash_row.add_child(dash_cb)
-	var distance: Dictionary = _make_labeled_slider(_combat_controls, "Place target at range", 0.7, 3.5, 0.05, 1.0, "1.00 m")
+	var distance: Dictionary = _make_labeled_slider(tuning, "Target range", 0.7, 3.5, 0.05, 1.0, "1.00 m")
 	(distance["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
 		_combat_preview.set_distance(value)
 		(distance["label"] as Label).text = "%.2f m" % value)
 	# T-060: global game-speed slider (1.0x..1.35x) for testing faster combat feel (+25% experiment).
-	var game_spd: Dictionary = _make_labeled_slider(_combat_controls, "Game Speed", 1.0, 1.35, 0.05, _game_speed, "%.2fx" % _game_speed)
+	var game_spd: Dictionary = _make_labeled_slider(tuning, "Game speed", 1.0, 1.35, 0.05, _game_speed, "%.2fx" % _game_speed)
 	_game_speed_slider = game_spd["slider"] as HSlider
 	_game_speed_value_lbl = game_spd["label"] as Label
 	_game_speed_slider.value_changed.connect(set_game_speed)
 	# T-060: live movement acceleration tuning slider (kept separate from attack lunge momentum).
 	var init_accel: float = _combat_preview.player.acceleration if _combat_preview != null and _combat_preview.player != null else 150.0
-	var accel_pair: Dictionary = _make_labeled_slider(_combat_controls, "Move Accel", 35.0, 300.0, 5.0, init_accel, "%.0f" % init_accel)
+	var accel_pair: Dictionary = _make_labeled_slider(tuning, "Move acceleration", 35.0, 300.0, 5.0, init_accel, "%.0f" % init_accel)
 	_accel_slider = accel_pair["slider"] as HSlider
 	_accel_value_lbl = accel_pair["label"] as Label
 	_accel_slider.value_changed.connect(func(value: float) -> void:
 		if _combat_preview != null and _combat_preview.player != null:
 			_combat_preview.player.acceleration = value
 		_accel_value_lbl.text = "%.0f" % value)
-	var jutsu_row := HBoxContainer.new()
-	_combat_controls.add_child(jutsu_row)
-	var cast_wall: Button = _make_button("Wall [LB / Q]", Color(0.16, 0.24, 0.30))
-	cast_wall.pressed.connect(func() -> void: _combat_preview.player.cast_jutsu_slot(0))
-	jutsu_row.add_child(cast_wall)
-	var cast_inf: Button = _make_button("Infuse [RB / E]", Color(0.26, 0.19, 0.32))
-	cast_inf.pressed.connect(func() -> void: _combat_preview.cast_infusion())
-	jutsu_row.add_child(cast_inf)
-	var word_row := HBoxContainer.new()
-	_combat_controls.add_child(word_row)
-	var weave_btn: Button = _make_button("Weave Word", Color(0.13, 0.25, 0.28))
-	weave_btn.pressed.connect(func() -> void: _combat_preview.weave_chakra_word(false))
-	word_row.add_child(weave_btn)
-	var reset: Button = _make_button("Reset combat stage", Color(0.16, 0.24, 0.20))
-	reset.pressed.connect(func() -> void: _combat_preview.reset())
-	_combat_controls.add_child(reset)
-	_combat_status = _make_small_label("")
-	_combat_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_combat_controls.add_child(_combat_status)
-	_live_hint = _make_small_label("WASD / L-stick move + aim · Space/A dash
-LMB/X light · RMB/Y link · F/B throw (tools pending)
-LB/Q Wall · RB/E Infuse · Shift/RT + arrows/R-stick weave
-Alt+left drag orbit · P pauses · scroll zooms")
+
+	_live_hint = _make_small_label("L-stick / WASD move · A / Space dash · X / LMB light
+Y / RMB tool link · B / F tool throw · LB / Q jutsu
+Hold RT + R-stick (Shift + arrows) to weave a word
+LT / Ctrl steers the giant shuriken's wire")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_live_hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	_combat_controls.add_child(_live_hint)
 
 func _update_combat_ui() -> void:
@@ -2029,10 +2111,13 @@ func _update_combat_ui() -> void:
 	var move: TaijutsuMove = player.taijutsu.current_move
 	var word_text: String = "none"
 	if player.chakra_word.is_active():
-		word_text = "%s%s %.1fs" % [player.chakra_word.active_word.display_name, " [EMP]" if player.chakra_word.empowered else "", player.chakra_word.remaining]
+		word_text = "%s %.0fs" % [player.chakra_word.active_word.display_name, player.chakra_word.remaining]
+	var power_names: PackedStringArray = PackedStringArray()
+	for w: ChakraWordDef in player.chakra_word.power_words():
+		power_names.append(w.display_name)
 	_combat_status.text = "Move: %s · %s
 Chakra %.0f · contacts %d
-Word: %s · infusion %.1fs" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, word_text, player.infusion.remaining]
+Enhancement: %s · power: %s" % [move.display_name if move != null else "idle", "POSE INSPECTION" if _combat_preview._scrubbed else TaijutsuRouter.Phase.keys()[player.taijutsu.phase], player.chakra_bar.current, _combat_preview.contact_count, word_text, ", ".join(power_names) if not power_names.is_empty() else "none"]
 
 func _physics_process(_delta: float) -> void:
 	if _combat_preview == null or not _is_combat_mode():
@@ -2096,106 +2181,146 @@ func _build_jutsu_mode_controls(parent: VBoxContainer) -> void:
 	_jutsu_controls.add_theme_constant_override("separation", 6)
 	_jutsu_controls.visible = false
 	parent.add_child(_jutsu_controls)
-	_jutsu_controls.add_child(_make_section_title("JUTSU & CHAKRA WORDS (T-072)"))
-	var demo_row := HBoxContainer.new()
-	demo_row.add_theme_constant_override("separation", 5)
-	_jutsu_controls.add_child(demo_row)
-	var trigger_btn: Button = _make_button("Trigger Buff Strike", Color(0.14, 0.34, 0.42))
-	trigger_btn.pressed.connect(func() -> void:
-		if _combat_preview != null:
-			_combat_preview.trigger_active_word_demo())
-	demo_row.add_child(trigger_btn)
-	var hit_btn: Button = _make_button("Take Hit (25)", Color(0.42, 0.16, 0.16))
-	hit_btn.pressed.connect(func() -> void:
-		if _combat_preview != null:
-			_combat_preview.damage_player_for_test(25.0))
-	demo_row.add_child(hit_btn)
-	var note := _make_small_label("3-enemy cluster active for testing Fire AoE, Tide morphing cleave + heal, Spark chain arcs, Stone poise/KB, and Gale bleed gusts.")
+	var note := _make_small_label("Three sparring partners stand in a cluster for enhancement stacks, spreads and multi-target jutsu.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_jutsu_controls.add_child(note)
 
 
-func _build_lab_sage_hud() -> void:
+## T-107: one button per v0.5 chakra word, the same words a weave makes. An enhancement switches
+## the player to its nature first; power words are stored for the next jutsu (two at most).
+func _build_words_controls(parent: VBoxContainer) -> void:
+	_words_controls = _make_fold(parent, "CHAKRA WORDS & JUTSU", false)
+	(_words_controls.get_parent() as Control).visible = false
+	if _combat_preview == null or _combat_preview.player == null:
+		return
+	var player: PlayerController = _combat_preview.player
+	_words_controls.add_child(_make_small_label("Enhancement, 30 s (switches nature)"))
+	var enh_row := HBoxContainer.new()
+	enh_row.add_theme_constant_override("separation", 4)
+	_words_controls.add_child(enh_row)
+	var power_row := HBoxContainer.new()
+	power_row.add_theme_constant_override("separation", 4)
+	for word: ChakraWordDef in player.chakra_word_library:
+		var nature: Nature = _nature_for_word(word)
+		if word.is_enhancement() and (word.enhancement == null or nature == null or nature.jutsu == null):
+			continue # Earth and Wind have no enhancement yet.
+		var bg: Color = Color(0.22, 0.20, 0.14, 0.95)
+		if nature != null:
+			bg = nature.effect_color.darkened(0.55)
+			bg.a = 0.95
+		var btn := _make_button(word.display_name, bg)
+		btn.add_theme_font_size_override("font_size", 11)
+		btn.custom_minimum_size.x = 0.0
+		btn.clip_text = true
+		btn.tooltip_text = ("%s · %s" % [nature.display_name, word.description]) if nature != null else word.description
+		var captured: ChakraWordDef = word
+		btn.pressed.connect(func() -> void: apply_lab_word(captured))
+		if word.is_enhancement():
+			enh_row.add_child(btn)
+		elif word.is_power_word():
+			power_row.add_child(btn)
+	_words_controls.add_child(_make_small_label("Power words (next jutsu)"))
+	_words_controls.add_child(power_row)
+	var clear_btn := _make_button("Clear", Color(0.20, 0.18, 0.20, 0.95))
+	clear_btn.add_theme_font_size_override("font_size", 11)
+	clear_btn.pressed.connect(func() -> void: player.chakra_word.clear())
+	power_row.add_child(clear_btn)
+
+	var jutsu_row := HBoxContainer.new()
+	jutsu_row.add_theme_constant_override("separation", 4)
+	_words_controls.add_child(jutsu_row)
+	var cast_btn := _make_button("Cast jutsu [LB / Q]", Color(0.16, 0.24, 0.30, 0.95))
+	cast_btn.pressed.connect(func() -> void: player.cast_jutsu_slot(0))
+	jutsu_row.add_child(cast_btn)
+	var fill_btn := _make_button("Fill chakra", Color(0.13, 0.25, 0.28, 0.95))
+	fill_btn.pressed.connect(func() -> void: player.chakra_bar.flow(player.chakra_bar.maximum, -1))
+	jutsu_row.add_child(fill_btn)
+	var test_row := HBoxContainer.new()
+	test_row.add_theme_constant_override("separation", 4)
+	_words_controls.add_child(test_row)
+	var hit_btn := _make_button("Take hit (25)", Color(0.42, 0.16, 0.16, 0.95))
+	hit_btn.pressed.connect(func() -> void: _combat_preview.damage_player_for_test(25.0))
+	test_row.add_child(hit_btn)
+	var reset_btn := _make_button("Reset stage", Color(0.16, 0.24, 0.20, 0.95))
+	reset_btn.pressed.connect(func() -> void: _combat_preview.reset())
+	test_row.add_child(reset_btn)
+
+
+## The lab nature a chakra word belongs to (null for generic power words).
+func _nature_for_word(word: ChakraWordDef) -> Nature:
+	if word == null or word.nature_element == Element.Kind.NONE:
+		return null
+	for nat: Nature in _natures:
+		if nat.element == word.nature_element:
+			return nat
+	return null
+
+
+## Activates a chakra word on the lab player as a successful weave would. Returns false when the
+## word cannot be applied (for example an enhancement with no nature in the lab).
+func apply_lab_word(word: ChakraWordDef) -> bool:
+	if word == null or _combat_preview == null or _combat_preview.player == null:
+		return false
+	var player: PlayerController = _combat_preview.player
+	if word.is_enhancement():
+		var nat: Nature = _nature_for_word(word)
+		if nat == null:
+			return false
+		if player.nature != nat:
+			_apply_nature_index(_natures.find(nat))
+	return player.chakra_word.activate(word, player.nature)
+
+
+## T-107: the arena's CombatHUD, bound to the lab player like ArenaWorld binds it.
+func _build_game_hud() -> void:
 	if ui_root == null or _combat_preview == null or _combat_preview.player == null:
 		return
-	_lab_sage_hud = Control.new()
-	_lab_sage_hud.name = "LabSageScrollHUD"
-	_lab_sage_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lab_sage_hud.visible = false
-	ui_root.add_child(_lab_sage_hud)
-
-	_lab_sage_scroll = SageScrollWidget.new()
-	_lab_sage_scroll.name = "LabSageScrollWidget"
-	_lab_sage_scroll.position = Vector2.ZERO
-	_lab_sage_hud.add_child(_lab_sage_scroll)
-
-	var vitals := PanelContainer.new()
-	vitals.name = "LabSageVitals"
-	vitals.position = Vector2(18.0, 174.0)
-	vitals.custom_minimum_size = Vector2(412.0, 0.0)
-	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vitals.add_theme_stylebox_override("panel", _panel_style(Color(0.08, 0.07, 0.08, 0.86), Color(0.72, 0.56, 0.28, 0.62)))
-	_lab_sage_hud.add_child(vitals)
-
-	var vm := _make_margin(8)
-	vitals.add_child(vm)
-	_lab_vitals_label = Label.new()
-	_lab_vitals_label.add_theme_font_size_override("font_size", 13)
-	_lab_vitals_label.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85, 1.0))
-	vm.add_child(_lab_vitals_label)
-
-	var player: PlayerController = _combat_preview.player
-	player.carried_jutsu_changed.connect(func(list: Array[JutsuDef]) -> void:
-		_lab_sage_scroll.set_jutsu_slots(list, player.jutsu_rank))
-	player.chakra_changed.connect(func(cur: float, _maximum: float) -> void:
-		_lab_sage_scroll.set_chakra(cur)
-		_refresh_lab_vitals())
-	player.health_changed.connect(func(_cur: float, _maximum: float) -> void:
-		_refresh_lab_vitals())
-	player.nature_changed.connect(func(nat: Nature) -> void:
-		if nat != null:
-			_lab_sage_scroll.set_nature_color(nat.effect_color)
-		_refresh_lab_vitals())
-	player.available_chakra_words_changed.connect(func(words: Array[ChakraWordDef]) -> void:
-		_lab_sage_scroll.set_available_words(words))
-	player.chakra_word_changed.connect(func(word: ChakraWordDef, empowered: bool, remaining: float, duration: float) -> void:
-		_lab_sage_scroll.set_active_word(word, empowered, remaining, duration)
-		_refresh_lab_vitals())
-	player.jutsu_slot_cast.connect(func(slot_index: int, _jutsu: JutsuDef) -> void:
-		_lab_sage_scroll.flash_slot(slot_index))
-	player.infusion_changed.connect(func(_remaining: float) -> void:
-		_refresh_lab_vitals())
-
-	# Seed initial state.
-	_lab_sage_scroll.set_jutsu_slots(player.carried_jutsu, player.jutsu_rank)
-	_lab_sage_scroll.set_chakra(player.chakra_bar.current)
-	if player.nature != null:
-		_lab_sage_scroll.set_nature_color(player.nature.effect_color)
-	_lab_sage_scroll.set_available_words(player.available_chakra_words())
-	_refresh_lab_vitals()
-	_update_lab_sage_hud_layout()
+	_game_hud = COMBAT_HUD_SCENE.instantiate() as CombatHUD
+	_game_hud.name = "GameHUD"
+	_game_hud.visible = false
+	# R reloads shaders in the lab; the HUD's R / F5 respawn belongs to the arena.
+	_game_hud.set_process_unhandled_key_input(false)
+	ui_root.add_child(_game_hud)
+	# Behind the lab panels, so they stay clickable when shown.
+	ui_root.move_child(_game_hud, 0)
+	_game_hud.bind_player(_combat_preview.player)
+	for panel: Control in [_left_panel, _right_panel]:
+		if panel != null:
+			panel.resized.connect(_update_game_hud_layout)
+	_update_game_hud_layout()
 
 
-func _refresh_lab_vitals() -> void:
-	if _lab_vitals_label == null or _combat_preview == null or _combat_preview.player == null:
+func _update_game_hud_layout() -> void:
+	if _game_hud == null:
 		return
-	var p: PlayerController = _combat_preview.player
-	var nat_name: String = p.nature.display_name.to_upper() if p.nature != null else "NONE"
-	var inf_txt: String = "  ·  INFUSED %.1fs" % p.infusion.remaining if p.infusion.is_active() else ""
-	_lab_vitals_label.text = "%s   |   HP %d/%d   |   CHAKRA %d/%d%s" % [
-		nat_name,
-		roundi(p.health),
-		roundi(p.max_health),
-		roundi(p.chakra_bar.current),
-		roundi(p.chakra_bar.maximum),
-		inf_txt,
-	]
+	# The panels grow with their contents, so clear their real edges (never less than the insets).
+	var left_edge: float = HUD_LEFT_INSET
+	if _left_panel != null:
+		left_edge = maxf(left_edge, _left_panel.offset_left + _left_panel.size.x + 8.0)
+	var right_edge: float = HUD_RIGHT_INSET
+	if _right_panel != null:
+		right_edge = maxf(right_edge, -_right_panel.offset_right + _right_panel.size.x + 8.0)
+	_game_hud.offset_left = left_edge if _is_left_panel_open() else 0.0
+	_game_hud.offset_right = -right_edge if _is_right_panel_open() else 0.0
+	# Below the hot-reload banner while the lab panels are shown.
+	_game_hud.offset_top = 52.0 if _ui_visible else 0.0
+	_game_hud.offset_bottom = 0.0
 
 
-func _update_lab_sage_hud_layout() -> void:
-	if _lab_sage_hud == null:
-		return
-	_lab_sage_hud.position = Vector2(366.0, 58.0) if _ui_visible else Vector2(18.0, 14.0)
+## A titled section that folds away. Returns the box to add the section's controls to.
+func _make_fold(parent: Control, title: String, folded: bool) -> VBoxContainer:
+	var fold := FoldableContainer.new()
+	fold.title = title
+	fold.folded = folded
+	fold.focus_mode = Control.FOCUS_NONE
+	fold.add_theme_font_size_override("font_size", 12)
+	fold.add_theme_color_override("font_color", Color(0.64, 0.80, 1.0, 0.95))
+	parent.add_child(fold)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	fold.add_child(box)
+	return box
+
 
 ## T-094: --capture-tools stills of the Ninja Tools mode at key beats of the wire demo.
 func _run_tools_capture_sequence(directory: String) -> void:
@@ -2276,8 +2401,7 @@ func set_review_active(value: bool) -> void:
 	_review.set_active(value)
 	# The review panel takes the shader panel's place, and the attack effects are hidden so
 	# only the body is judged. Leaving review restores both.
-	if _right_panel != null:
-		_right_panel.visible = _ui_visible and not value
+	_refresh_panels()
 	for vfx: Node3D in [_slash_arc_pivot, _linear_smear_mesh, _dust_root]:
 		if vfx != null:
 			vfx.visible = not value

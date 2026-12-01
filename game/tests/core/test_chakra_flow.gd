@@ -48,8 +48,8 @@ func _make_harness(apply_diminishing: bool = false) -> Dictionary:
 	owner_node.add_child(rules)
 	rules.setup(owner_node, word_state, chakra_bar)
 
-	var nature: Nature = load("res://data/natures/tide.tres")
-	var word_def: ChakraWordDef = (load("res://data/chakra_words/tide_abyssal_cleave.tres") as ChakraWordDef).duplicate(true)
+	var nature: Nature = load("res://data/natures/water.tres")
+	var word_def: ChakraWordDef = (load("res://data/chakra_words/water_chakra_flow.tres") as ChakraWordDef).duplicate(true)
 	var def: ChakraFlowEnhancementDef = word_def.enhancement as ChakraFlowEnhancementDef
 	def.apply_diminishing = apply_diminishing
 
@@ -75,7 +75,7 @@ func _make_enemy(pos: Vector3 = Vector3.ZERO) -> MockEnemy:
 
 
 func _deliver(h: Dictionary, enemy: MockEnemy, hit_class: Hit.HitClass = Hit.HitClass.DIRECT) -> void:
-	var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.TIDE,
+	var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.WATER,
 		enemy.global_position, hit_class, Hit.next_attack_id())
 	h["rules"].stamp_hit(hit)
 	enemy.take_hit(hit)

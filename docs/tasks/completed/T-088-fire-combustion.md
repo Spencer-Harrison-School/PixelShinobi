@@ -1,7 +1,7 @@
 # T-088: Fire enhancement: Combustion
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-088-fire-combustion`
 - **Depends on:** T-085
 
@@ -50,3 +50,5 @@ tuning. Spread Burning across a group and keep it exploding.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 342/342 passing (8494 asserts), including `game/tests/core/test_combustion.gd`.
   - Arena wave verification (5 Grunts, 3 strikes spaced past spread gate): 5 small explosions, 2 spreads (3 targets), 1 large payoff explosion. Shader Lab loads cleanly.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

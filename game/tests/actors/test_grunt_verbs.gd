@@ -5,17 +5,17 @@ extends GutTest
 const GRUNT := preload("res://actors/enemies/grunt.tscn")
 
 var def: EnemyDef
-var ember: Nature
-var tide: Nature
-var spark: Nature
+var fire: Nature
+var water: Nature
+var lightning: Nature
 var world: Node3D
 
 
 func before_all() -> void:
 	def = load("res://data/enemies/grunt.tres")
-	ember = load("res://data/natures/ember.tres")
-	tide = load("res://data/natures/tide.tres")
-	spark = load("res://data/natures/spark.tres")
+	fire = load("res://data/natures/fire.tres")
+	water = load("res://data/natures/water.tres")
+	lightning = load("res://data/natures/lightning.tres")
 
 
 func before_each() -> void:
@@ -35,35 +35,35 @@ func _hit(n: Nature, damage: float, g: Grunt) -> void:
 	g.take_hit(NatureVerbs.make_hit(NatureVerbs.resolve(n), damage, Vector3.RIGHT))
 
 
-func test_ember_hit_burns_and_burn_expires() -> void:
+func test_fire_hit_burns_and_burn_expires() -> void:
 	var g := _grunt()
 	watch_signals(g)
-	_hit(ember, 1.0, g)
+	_hit(fire, 1.0, g)
 	assert_true(g.has_status(StatusSet.BURNING))
 	assert_signal_emitted_with_parameters(g, "status_changed", [StatusSet.BURNING, true])
 	var before := g.health
 	g._update_statuses(1.0)
-	assert_almost_eq(before - g.health, ember.burn_dps, 0.001, "burn ticks on the grunt")
-	g._update_statuses(ember.burn_duration)
+	assert_almost_eq(before - g.health, fire.burn_dps, 0.001, "burn ticks on the grunt")
+	g._update_statuses(fire.burn_duration)
 	assert_false(g.has_status(StatusSet.BURNING))
 	assert_signal_emitted_with_parameters(g, "status_changed", [StatusSet.BURNING, false])
 
 
-func test_tide_hit_soaks_slows_and_pushes() -> void:
+func test_water_hit_soaks_slows_and_pushes() -> void:
 	var g := _grunt()
-	_hit(tide, 1.0, g)
+	_hit(water, 1.0, g)
 	assert_true(g.has_status(StatusSet.SOAKED))
 	assert_true(g.has_status(StatusSet.SLOWED))
-	assert_almost_eq(g.statuses.move_speed_factor(), 1.0 - tide.slow_amount, 0.0001)
+	assert_almost_eq(g.statuses.move_speed_factor(), 1.0 - water.slow_amount, 0.0001)
 	assert_gt(g._impulse.x, 0.0, "knockback reaches the grunt")
 
 
-func test_spark_stun_holds_hit_stun() -> void:
+func test_lightning_stun_holds_hit_stun() -> void:
 	var g := _grunt()
-	_hit(spark, 0.0, g)
+	_hit(lightning, 0.0, g)
 	assert_true(g.has_status(StatusSet.STUNNED))
 	assert_eq(g.state, Grunt.State.HIT_STUN)
-	assert_gte(g._remaining, spark.stun_duration - 0.0001)
+	assert_gte(g._remaining, lightning.stun_duration - 0.0001)
 
 
 func test_grunt_attack_uses_hit_format() -> void:
@@ -79,11 +79,11 @@ func test_grunt_attack_uses_hit_format() -> void:
 	assert_true(Hit.statuses_of(hits[0]) is Array)
 
 
-func test_ember_wall_hits_grunt_and_burns() -> void:
+func test_fire_wall_hits_grunt_and_burns() -> void:
 	var spawner := JutsuSpawner.new()
 	spawner.world = world
 	world.add_child(spawner)
-	var cast := JutsuCast.create(load("res://data/jutsu/wall.tres"), ember)
+	var cast := JutsuCast.create(load("res://data/jutsu/wall.tres"), fire)
 	cast.aim = Vector3.FORWARD
 	var shape := spawner.spawn(cast) as WallShape
 	var g := _grunt(shape.global_position + Vector3(0, 0, -0.5))

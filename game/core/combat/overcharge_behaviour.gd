@@ -56,7 +56,7 @@ func on_payoff(enemy: Node) -> void:
 		StatusSet.ID: StatusSet.STUNNED,
 		StatusSet.DURATION: stun_dur,
 	}]
-	rules.deal_after_effect(enemy, dmg, Vector3.ZERO, statuses, pos + Vector3.UP * 0.9, Element.Kind.SPARK)
+	rules.deal_after_effect(enemy, dmg, Vector3.ZERO, statuses, pos + Vector3.UP * 0.9, Element.Kind.LIGHTNING)
 
 	var vfx: OverchargeVfx = _ensure_vfx()
 	if vfx != null:

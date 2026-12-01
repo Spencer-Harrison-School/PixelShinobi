@@ -190,7 +190,7 @@ func test_giant_throw_sweeps_every_enemy_in_a_crowd_as_direct_hits() -> void:
 
 func test_giant_throw_rehit_interval_and_enhancement_stacks_share_one_attack() -> void:
 	var enemy: Grunt = _enemy(Vector3(0, 0, -2))
-	player.chakra_word.activate(player.chakra_word_library[2], preload("res://data/natures/spark.tres"), false)
+	player.chakra_word.activate(player.chakra_word_library[2], preload("res://data/natures/lightning.tres"), false)
 	await get_tree().physics_frame
 	var projectile: GiantShurikenProjectile = _throw()
 	projectile.definition = projectile.definition.duplicate() as NinjaToolDef

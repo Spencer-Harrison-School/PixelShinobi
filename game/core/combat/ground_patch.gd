@@ -1,6 +1,6 @@
 class_name GroundPatch
 extends Area3D
-## A patch a nature leaves on the ground: Ember's fire patch, Tide's puddle. Spark's ELECTRIFY
+## A patch a nature leaves on the ground: Fire's burning patch, Water's puddle. Lightning's ELECTRIFY
 ## is a stub for milestone 2 (it will electrify existing puddles); it spawns nothing yet.
 ## Every tick_interval it sends one hit to each enemy standing in it, and it frees itself when
 ## its duration runs out. Collision layer 6 (ground_effects), mask 3 (enemies).

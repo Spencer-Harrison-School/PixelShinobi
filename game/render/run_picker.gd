@@ -1,10 +1,10 @@
 class_name RunPicker
 extends VBoxContainer
-## Shared run selections for Shader Lab and arena F2. Tools are selection-only until T-082.
+## Shared run selections (nature, style, tool) for the Shader Lab and the arena F2 panel.
 signal nature_selected(value: Nature)
 signal style_selected(value: TaijutsuStyle)
 
-const NATURES: Array[Nature] = [preload("res://data/natures/ember.tres"), preload("res://data/natures/tide.tres"), preload("res://data/natures/spark.tres")]
+const NATURES: Array[Nature] = [preload("res://data/natures/fire.tres"), preload("res://data/natures/water.tres"), preload("res://data/natures/lightning.tres")]
 const STYLES: Array[TaijutsuStyle] = [preload("res://data/taijutsu/wind_step.tres"), preload("res://data/taijutsu/gentle_palm.tres")]
 const TOOL_IDS: Array[StringName] = [&"kunai", &"shuriken", &"sword", &"giant_shuriken"]
 const TOOL_NAMES: Array[String] = ["Kunai", "Shuriken", "Sword", "Giant shuriken"]
@@ -12,6 +12,10 @@ var player: PlayerController
 var nature_option: OptionButton
 var style_option: OptionButton
 var tool_option: OptionButton
+## True while the picker was entered on purpose (Start / F3, or the arena drawer opening it).
+## Focus that a mouse click leaves behind is dropped on the next controller input, so the left
+## stick moves the player instead of walking through the options (T-107).
+var pad_selecting: bool = false
 
 func _ready() -> void:
 	name = "RunPicker"
@@ -32,8 +36,7 @@ func _ready() -> void:
 	style_option.item_selected.connect(select_style)
 	tool_option.item_selected.connect(select_tool)
 	var hint := Label.new()
-	hint.text = "Tools: selection only; moves coming next.
-Lab picker: F3 / Start to enter or leave."
+	hint.text = "Controller: Start (or F3) to pick with the pad."
 	hint.add_theme_font_size_override("font_size", 11)
 	add_child(hint)
 	_process(0.0)
@@ -65,22 +68,46 @@ func select_nature(index: int) -> void:
 		return
 	player.set_nature(NATURES[index])
 	nature_selected.emit(NATURES[index])
+	_release_mouse_focus()
 
 func select_style(index: int) -> void:
 	if not is_instance_valid(player) or index < 0 or index >= STYLES.size():
 		return
 	player.set_taijutsu_style(STYLES[index])
 	style_selected.emit(STYLES[index])
+	_release_mouse_focus()
 
 func select_tool(index: int) -> void:
 	if not is_instance_valid(player) or index < 0 or index >= TOOL_IDS.size():
 		return
 	player.set_ninja_tool(TOOL_IDS[index])
+	_release_mouse_focus()
 
 
 func focus_first() -> void:
 	if nature_option != null:
+		pad_selecting = true
 		nature_option.grab_focus()
+
+
+func _has_focus_inside() -> bool:
+	var focus: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return focus != null and is_ancestor_of(focus)
+
+
+## A pick made with the mouse hands control straight back to the game.
+func _release_mouse_focus() -> void:
+	if not pad_selecting and _has_focus_inside():
+		get_viewport().gui_get_focus_owner().release_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventJoypadMotion or event is InputEventJoypadButton):
+		return
+	if not _has_focus_inside():
+		pad_selecting = false
+	elif not pad_selecting:
+		get_viewport().gui_get_focus_owner().release_focus()
 
 func blocks_gameplay_input() -> bool:
 	if not is_visible_in_tree():
@@ -103,6 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	if focus != null and is_ancestor_of(focus):
 		focus.release_focus()
+		pad_selecting = false
 	else:
 		focus_first()
 	get_viewport().set_input_as_handled()

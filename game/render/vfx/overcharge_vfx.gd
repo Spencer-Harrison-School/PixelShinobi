@@ -1,7 +1,7 @@
 class_name OverchargeVfx
 extends Node3D
 ## Visuals and voice-limited audio for Lightning's Overcharge enhancement (T-090).
-## Spark is violet everywhere (T-058):
+## Lightning is violet everywhere (T-058):
 ## - Charged pip spark crowns above tagged enemies;
 ## - Growing violet speed tell orbiting the player as Charged enemy count rises;
 ## - Violet lightning strike bolt and spinning stunned ring tell on stack-3 payoff.

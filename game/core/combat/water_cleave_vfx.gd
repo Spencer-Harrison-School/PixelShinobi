@@ -1,6 +1,6 @@
 class_name WaterCleaveVFX
 extends Node3D
-## Procedural morphing water simulation for Tide's Abyssal Cleave chakra word (T-072):
+## Procedural morphing water simulation for Water's old Abyssal Cleave chakra word (T-072):
 ## Coalesces as an organic undulating water blob, morphs smoothly into a pressurized
 ## waterbending cylinder/pseudopod (The Abyss / Avatar style) that sweeps a wide cleave arc,
 ## then dissolves into returning healing droplets.

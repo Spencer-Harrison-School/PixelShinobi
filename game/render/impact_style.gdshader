@@ -2,7 +2,7 @@ shader_type spatial;
 // T-064 style- and nature-matched impact shapes. Camera-facing, hard edged so they survive the
 // low-resolution pixel pass, and kept thin so they frame the struck pose instead of covering it.
 //   style_mode  -1 none, 0 compact chakra pulse (Gentle Palm), 1 directional wind arc (Wind Step)
-//   nature_mode  Element.Kind: 0 none, 1 ember embers, 2 tide splash, 3 spark violet discharge
+//   nature_mode  Element.Kind: 0 none, 1 fire embers, 2 water splash, 3 lightning violet discharge
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 
 uniform int style_mode : hint_range(-1, 1) = 0;

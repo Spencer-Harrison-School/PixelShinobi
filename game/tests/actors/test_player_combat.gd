@@ -77,7 +77,7 @@ func test_weave_pauses_chakra_activates_chakra_word_and_static_button_casts_wall
 	player.chakra_bar.advance(1.0)
 	assert_almost_eq(player.chakra_bar.current, 70.0, 0.001)
 
-	# Flick UP -> RIGHT -> UP (Ember Blaze Detonation Chakra Word) and confirm directional animations.
+	# Flick UP -> RIGHT -> UP (Fire Combustion chakra word) and confirm directional animations.
 	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.UP)
 	assert_eq(player.animator.current_animation_name(), &"weave_up")
 	player._on_weave_sign_added(WeaveInput.Hand.RIGHT, Sign.RIGHT)
@@ -93,7 +93,7 @@ func test_weave_pauses_chakra_activates_chakra_word_and_static_button_casts_wall
 	assert_true(outcome.is_match())
 	assert_false(outcome.empowered)
 	assert_true(player.chakra_word.is_active())
-	assert_eq(player.chakra_word.active_word.id, &"ember_detonation")
+	assert_eq(player.chakra_word.active_word.id, &"fire_combustion")
 	assert_false(player.chakra_bar.weaving)
 	assert_eq(player.state, PlayerController.State.MOVE)
 	assert_false(player.animator.is_weave_layered())
@@ -656,7 +656,7 @@ func test_chain_resets_after_the_idle_window_in_move() -> void:
 
 func test_jutsu_cast_from_recovery_keeps_chain_place() -> void:
 	# Use Water (instant cast) so the cast returns straight to Move and can resume the chain.
-	player.set_nature(preload("res://data/natures/tide.tres"))
+	player.set_nature(preload("res://data/natures/water.tres"))
 	assert_true(player.trigger_light_attack())
 	var move: TaijutsuMove = player.taijutsu.current_move
 	player.taijutsu.advance(move.startup + move.active + move.transition_time)

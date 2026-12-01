@@ -1,7 +1,7 @@
 # T-089: Water enhancement: Chakra Flow
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-089-water-chakra-flow`
 - **Depends on:** T-085
 
@@ -50,3 +50,5 @@ frequent jutsu.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 341/341 passing (8465 asserts), including `game/tests/core/test_chakra_flow.gd`.
   - Arena wave & Shader Lab headless verification clean.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

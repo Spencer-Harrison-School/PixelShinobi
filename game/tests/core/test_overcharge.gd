@@ -72,8 +72,8 @@ func _make_harness() -> Dictionary:
 	owner_node.add_child(rules)
 	rules.setup(owner_node, word_state, chakra_bar)
 
-	var nature: Nature = load("res://data/natures/spark.tres")
-	var word_def: ChakraWordDef = load("res://data/chakra_words/spark_volt_velocity.tres")
+	var nature: Nature = load("res://data/natures/lightning.tres")
+	var word_def: ChakraWordDef = load("res://data/chakra_words/lightning_overcharge.tres")
 	add_child_autofree(owner_node)
 	word_state.activate(word_def, nature)
 	var behaviour: OverchargeBehaviour = rules.active_behaviour() as OverchargeBehaviour
@@ -95,7 +95,7 @@ func _make_enemy(tier: EnemyDef.ReactionResistance = EnemyDef.ReactionResistance
 
 
 func _deliver(h: Dictionary, enemy: MockEnemy) -> void:
-	var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.SPARK,
+	var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.LIGHTNING,
 		enemy.global_position, Hit.HitClass.DIRECT, Hit.next_attack_id())
 	h["rules"].stamp_hit(hit)
 	enemy.take_hit(hit)

@@ -2,8 +2,8 @@ extends GutTest
 ## JutsuSpawner and Wall shape: spawning, rank stats, placement, hits, and nature agnosticism.
 ## (Bullet jutsu was retired in T-072.)
 
-var ember: Nature
-var tide: Nature
+var fire: Nature
+var water: Nature
 var wall: JutsuDef
 var infusion: JutsuDef
 var world: Node3D
@@ -11,8 +11,8 @@ var spawner: JutsuSpawner
 
 
 func before_all() -> void:
-	ember = load("res://data/natures/ember.tres")
-	tide = load("res://data/natures/tide.tres")
+	fire = load("res://data/natures/fire.tres")
+	water = load("res://data/natures/water.tres")
 	wall = load("res://data/jutsu/wall.tres")
 	infusion = load("res://data/jutsu/infusion.tres")
 
@@ -50,23 +50,23 @@ func test_library_jutsu_have_shape_scenes_and_icons() -> void:
 
 func test_spawner_adds_shape_with_cast() -> void:
 	watch_signals(spawner)
-	var shape := spawner.spawn(_cast(wall, ember)) as WallShape
+	var shape := spawner.spawn(_cast(wall, fire)) as WallShape
 	assert_not_null(shape)
 	assert_eq(shape.get_parent(), world)
-	assert_eq(shape.cast.nature, ember)
+	assert_eq(shape.cast.nature, fire)
 	assert_signal_emitted(spawner, "jutsu_spawned")
 
 
 func test_spawner_ignores_missing_scene() -> void:
 	var j := JutsuDef.new()
 	j.id = &"no_scene"
-	assert_null(spawner.spawn(_cast(j, ember)))
+	assert_null(spawner.spawn(_cast(j, fire)))
 	assert_null(spawner.spawn(null))
 
 
 func test_rank_stats_come_from_jutsu_def() -> void:
 	for rank in [1, 2, 3]:
-		var w := spawner.spawn(_cast(wall, tide, rank)) as WallShape
+		var w := spawner.spawn(_cast(wall, water, rank)) as WallShape
 		assert_eq(w.stats, wall.rank_stats(rank), "rank %d" % rank)
 		assert_eq(w.stats.size, wall.rank_stats(rank).size)
 
@@ -87,25 +87,25 @@ func test_wall_pushes_away_on_each_side() -> void:
 
 
 func test_wall_contact_applies_verbs_with_cooldown() -> void:
-	var w := spawner.spawn(_cast(wall, tide, 1, Vector3.RIGHT)) as WallShape
+	var w := spawner.spawn(_cast(wall, water, 1, Vector3.RIGHT)) as WallShape
 	var d := _dummy(w.global_position + Vector3(0.6, 0, 0))
 	var hits: Array[Dictionary] = []
 	d.hit_taken.connect(func(h: Dictionary) -> void: hits.append(h))
 	assert_true(w.try_contact(d))
 	assert_false(w.try_contact(d), "once per contact_interval")
-	assert_gt(Hit.knockback_of(hits[0]).x, 1.0, "Tide shoves it away from the wall")
+	assert_gt(Hit.knockback_of(hits[0]).x, 1.0, "Water shoves it away from the wall")
 	assert_true(d.statuses.has(StatusSet.SOAKED))
 
 
-func test_ember_wall_burns_on_contact_in_physics() -> void:
-	var w := spawner.spawn(_cast(wall, ember, 1, Vector3.FORWARD)) as WallShape
+func test_fire_wall_burns_on_contact_in_physics() -> void:
+	var w := spawner.spawn(_cast(wall, fire, 1, Vector3.FORWARD)) as WallShape
 	var d := _dummy(w.global_position + Vector3(0, 0, -0.6))
 	await wait_physics_frames(4)
 	assert_true(d.statuses.has(StatusSet.BURNING))
 
 
 func test_wall_expires_after_rank_lifetime() -> void:
-	var w := spawner.spawn(_cast(wall, ember, 2)) as WallShape
+	var w := spawner.spawn(_cast(wall, fire, 2)) as WallShape
 	w._physics_process(wall.rank_stats(2).lifetime - 0.1)
 	assert_false(w.is_done())
 	w._physics_process(0.2)

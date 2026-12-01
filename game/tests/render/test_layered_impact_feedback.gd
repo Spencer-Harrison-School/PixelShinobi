@@ -140,7 +140,7 @@ func test_impact_vfx_match_style_and_nature() -> void:
 	_strike(feedback, Hit.Reaction.STUN, {ImpactFeedback.FAMILY: &"kick"})
 	assert_eq(_vfx_modes(feedback), [Vector2i(CombatFeedbackProfile.STYLE_VFX_ARC, 0)] as Array[Vector2i], "Wind Step: wind arc only")
 	feedback.reset()
-	for nature_path: String in ["res://data/natures/ember.tres", "res://data/natures/spark.tres", "res://data/natures/tide.tres"]:
+	for nature_path: String in ["res://data/natures/fire.tres", "res://data/natures/lightning.tres", "res://data/natures/water.tres"]:
 		var nature := load(nature_path) as Nature
 		_strike(feedback, Hit.Reaction.STUN, {ImpactFeedback.FAMILY: &"kick", ImpactFeedback.INFUSION: nature})
 		assert_eq(_vfx_modes(feedback), [Vector2i(CombatFeedbackProfile.STYLE_VFX_ARC, int(nature.element))] as Array[Vector2i], nature_path)
@@ -153,7 +153,7 @@ func test_style_vfx_toggle_restores_ink_splat() -> void:
 	var profile := _profile()
 	profile.style_vfx_enabled = false
 	var feedback := _feedback(profile)
-	_strike(feedback, Hit.Reaction.STUN, {ImpactFeedback.FAMILY: &"hand", ImpactFeedback.INFUSION: load("res://data/natures/ember.tres")})
+	_strike(feedback, Hit.Reaction.STUN, {ImpactFeedback.FAMILY: &"hand", ImpactFeedback.INFUSION: load("res://data/natures/fire.tres")})
 	assert_eq(_vfx_modes(feedback), [Vector2i(-99, 0)] as Array[Vector2i])
 
 

@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_word")
-id = &"spark_volt_velocity"
+id = &"lightning_overcharge"
 display_name = "Overcharge"
 ink_title = "雷遁・充"
 description = "Lightning enhancement (30 s). Hits apply Charged, granting speed and building toward stuns."

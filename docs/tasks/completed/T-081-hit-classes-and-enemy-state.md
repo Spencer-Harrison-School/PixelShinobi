@@ -1,7 +1,7 @@
 # T-081: Hit classes, enemy state and enhancement stacks (core)
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-081-hit-classes-and-enemy-state`
 - **Depends on:** T-079
 
@@ -96,3 +96,5 @@ Not done:
 Behaviour change:
 - **Elites can now be stunned**, at half duration then 4 s immune. Before, they ignored stun
   statuses completely (decision 44).
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

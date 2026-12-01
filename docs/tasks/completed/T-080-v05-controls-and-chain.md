@@ -1,7 +1,7 @@
 # T-080: v0.5 controls, light chain and run picker
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-080-v05-controls-and-chain`
 - **Depends on:** none (design v0.5 §1–§2)
 
@@ -103,3 +103,5 @@ Notes for later:
 
 Still open: **the controller check in the Shader Lab and the arena** (the human). Kept in review
 for that, like T-065.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

@@ -136,7 +136,7 @@ func _trigger_explosion(epicenter: Node, is_large: bool) -> void:
 			dir * knockback_strength,
 			[],
 			hit_pos,
-			Element.Kind.EMBER
+			Element.Kind.FIRE
 		)
 		if is_large and def != null:
 			hit[Hit.REACTION] = def.large_reaction

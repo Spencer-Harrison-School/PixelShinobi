@@ -50,8 +50,8 @@ func _make_harness() -> Dictionary:
 	owner_node.add_child(rules)
 	rules.setup(owner_node, word_state, chakra_bar)
 
-	var nature: Nature = load("res://data/natures/ember.tres")
-	var word_def: ChakraWordDef = load("res://data/chakra_words/ember_detonation.tres")
+	var nature: Nature = load("res://data/natures/fire.tres")
+	var word_def: ChakraWordDef = load("res://data/chakra_words/fire_combustion.tres")
 	add_child_autofree(owner_node)
 	word_state.activate(word_def, nature)
 	var behaviour: CombustionBehaviour = rules.active_behaviour() as CombustionBehaviour
@@ -77,7 +77,7 @@ func _make_enemy(pos: Vector3 = Vector3.ZERO, hp: float = 100.0) -> MockEnemy:
 
 func _deliver_direct(h: Dictionary, enemy: MockEnemy, damage: float = 5.0, attack_id: int = -1) -> void:
 	var id: int = attack_id if attack_id >= 0 else Hit.next_attack_id()
-	var hit: Dictionary = Hit.make(damage, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER,
+	var hit: Dictionary = Hit.make(damage, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE,
 		enemy.global_position, Hit.HitClass.DIRECT, id)
 	h["rules"].stamp_hit(hit)
 	enemy.take_hit(hit)

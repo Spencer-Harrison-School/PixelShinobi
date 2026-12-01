@@ -6,7 +6,7 @@ extends GutTest
 
 const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
 const GRUNT_SCENE: PackedScene = preload("res://actors/enemies/grunt.tscn")
-const TIDE: Nature = preload("res://data/natures/tide.tres")
+const WATER: Nature = preload("res://data/natures/water.tres")
 const MIGHT: ChakraWordDef = preload("res://data/chakra_words/power_might.tres")
 const REACH: ChakraWordDef = preload("res://data/chakra_words/power_reach.tres")
 
@@ -16,7 +16,7 @@ var player: PlayerController
 func before_each() -> void:
 	player = PLAYER_SCENE.instantiate() as PlayerController
 	player.enable_player_input = false
-	player.set_nature(TIDE)
+	player.set_nature(WATER)
 	add_child_autofree(player)
 
 
@@ -75,7 +75,7 @@ func test_trapped_enemy_plays_reactions_in_place_without_moving() -> void:
 	assert_true(weak.control.is_trapped())
 
 	var start_pos: Vector3 = weak.global_position
-	var kick_hit: Dictionary = Hit.make(10.0, Vector3(0.0, 0.0, -8.0), [], player, Element.Kind.TIDE,
+	var kick_hit: Dictionary = Hit.make(10.0, Vector3(0.0, 0.0, -8.0), [], player, Element.Kind.WATER,
 		aim_center, Hit.HitClass.DIRECT, Hit.next_attack_id())
 	kick_hit[Hit.REACTION] = Hit.Reaction.FLYBACK
 	kick_hit[Hit.TRANSLATION] = 2.5
@@ -90,8 +90,8 @@ func test_trapped_enemy_plays_reactions_in_place_without_moving() -> void:
 
 
 func test_might_scales_tick_damage_and_reach_scales_radius() -> void:
-	assert_true(player.chakra_word.activate(MIGHT, TIDE))
-	assert_true(player.chakra_word.activate(REACH, TIDE))
+	assert_true(player.chakra_word.activate(MIGHT, WATER))
+	assert_true(player.chakra_word.activate(REACH, WATER))
 	var expected_might: float = player.chakra_word.power_damage_multiplier()
 	var expected_reach: float = player.chakra_word.power_range_multiplier()
 
