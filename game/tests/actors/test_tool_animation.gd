@@ -50,3 +50,50 @@ func test_kunai_link_is_heavier_than_a_light_and_the_chain_resumes() -> void:
 	player.taijutsu.advance(link.total_time() + 0.01)
 	assert_true(player.trigger_light_attack())
 	assert_eq(player.taijutsu.current_move, player.taijutsu_style.moves[1], "X -> Y -> X resumes at light 2")
+
+
+func _thrown() -> NinjaToolProjectile:
+	for node: Node in world.get_children():
+		if node is NinjaToolProjectile:
+			return node as NinjaToolProjectile
+	return null
+
+
+func test_kunai_throw_releases_the_drawn_kunai_from_the_hand() -> void:
+	player.set_ninja_tool(&"kunai")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_eq(mount.carried_visible(&"kunai"), 3)
+	assert_true(player.trigger_tool_throw())
+	assert_eq(player.animator.current_animation_name(), &"tool_kunai_throw")
+	assert_true(mount.is_drawn(&"kunai"), "the kunai is in hand for the wind-up")
+	assert_eq(mount.carried_visible(&"kunai"), 2)
+	var hand_at: Vector3 = mount.socket(&"kunai", &"Grip").global_position
+	player.taijutsu.advance(player.tool_definition.b_move.startup + 0.001)
+	var projectile: NinjaToolProjectile = _thrown()
+	assert_not_null(projectile, "released on the active frame")
+	if projectile == null:
+		return
+	projectile.set_physics_process(false)
+	assert_false(mount.is_drawn(&"kunai"), "the hand lets go")
+	assert_not_null(projectile.find_child("kunai", false, false), "the real kunai flies")
+	var flat := Vector2(projectile.global_position.x - hand_at.x, projectile.global_position.z - hand_at.z)
+	assert_lt(flat.length(), 0.001, "leaves from the hand")
+	assert_almost_eq(projectile.global_position.y, player.tool_definition.projectile_height, 0.001)
+	assert_eq(mount.carried_visible(&"kunai"), 2, "two left in the holster")
+
+
+func test_holster_follows_ammo() -> void:
+	player.set_ninja_tool(&"kunai")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	player.tool_ammo.spend()
+	player.tool_ammo.spend()
+	assert_eq(mount.carried_visible(&"kunai"), 1)
+	player.tool_ammo.advance(player.tool_definition.recharge_time + 0.01)
+	assert_eq(mount.carried_visible(&"kunai"), 3, "recharged items come back to the holster")
+
+
+func test_kunai_throw_clip_is_baked_and_timed() -> void:
+	var throw: TaijutsuMove = NinjaToolDef.find(&"kunai").b_move
+	assert_eq(throw.animation, &"tool_kunai_throw")
+	assert_true(AnimationCatalog.all_clips().has(&"tool_kunai_throw"))
+	assert_almost_eq(throw.animation_contact, 0.4, 0.001, "release frame of the clip")

@@ -27,3 +27,4 @@ script = ExtResource("6_jeekd")
 tool_id = &"giant_shuriken"
 pieces = Array[ExtResource("1_wfg6q")]([SubResource("Resource_m3rve")])
 wire_piece = &"giant_shuriken"
+ammo_piece = &"giant_shuriken"

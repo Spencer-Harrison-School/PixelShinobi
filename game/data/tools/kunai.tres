@@ -31,16 +31,16 @@ lunge = 0.25
 script = ExtResource("move")
 id = &"kunai_throw"
 display_name = "Kunai throw"
-animation = &"gp_opening_palm"
+animation = &"tool_kunai_throw"
 striking_bone = &"Hand_L"
 damage = 0.0
 chakra_flow = 0.0
-startup = 0.1
+startup = 0.12
 active = 0.03
-recovery = 0.16
+recovery = 0.22
 transition_time = 0.02
-animation_contact = 0.43
-animation_recovery = 0.56
+animation_contact = 0.4
+animation_recovery = 0.48
 magnetism = 0.0
 
 [sub_resource type="StandardMaterial3D" id="metal"]
@@ -65,4 +65,5 @@ projectile_mesh = SubResource("mesh")
 projectile_speed = 18.0
 projectile_lifetime = 0.6
 projectile_damage = 6.0
+projectile_height = 1.1
 projectile_chakra_flow = 5.0

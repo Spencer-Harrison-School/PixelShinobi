@@ -56,6 +56,9 @@ func _ready() -> void:
 	if controller != null:
 		if controller.has_signal(&"tool_changed"):
 			controller.connect(&"tool_changed", _on_tool_changed)
+		# T-097: the holder shows what the player has left.
+		if controller.has_signal(&"tool_ammo_changed"):
+			controller.connect(&"tool_ammo_changed", _on_ammo_changed)
 		var current: Variant = controller.get(&"ninja_tool")
 		if current != null and String(current) != "":
 			tool_id = StringName(String(current))
@@ -98,6 +101,9 @@ func equip(id: StringName) -> bool:
 		return false
 	for piece: ToolPiece in rig.pieces:
 		_build_carry(piece)
+	var ammo: Variant = controller.get(&"tool_ammo") if controller != null else null
+	if ammo is ToolAmmo:
+		_on_ammo_changed((ammo as ToolAmmo).available(), 0)
 	tool_equipped.emit(id)
 	return true
 
@@ -302,6 +308,12 @@ func _any_drawn() -> bool:
 
 
 # ------------------------------------------------------------------------------- internals
+
+
+func _on_ammo_changed(available: int, _capacity: int) -> void:
+	if rig != null and rig.ammo_piece != &"":
+		# `available` still counts a drawn, unthrown item; set_stock counts the drawn one too.
+		set_stock(rig.ammo_piece, available)
 
 
 func _on_tool_changed(id: StringName) -> void:
