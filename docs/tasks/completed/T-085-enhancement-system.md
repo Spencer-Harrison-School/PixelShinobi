@@ -1,7 +1,7 @@
 # T-085: Enhancement system scaffolding
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-085-enhancement-system`
 - **Depends on:** T-081, T-084
 
