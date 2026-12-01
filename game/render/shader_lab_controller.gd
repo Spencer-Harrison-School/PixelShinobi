@@ -21,6 +21,7 @@ enum ModelMode {
 	ARC_ONLY = 2,
 	FLUID_COMBAT = 3,
 	CHAKRA_JUTSU = 4,
+	NINJA_TOOLS = 5,
 }
 
 const IMPACT_SHADER := "res://render/impact_burst.gdshader"
@@ -91,6 +92,7 @@ var _lab_vitals_label: Label
 var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
+var _tools_preview: ShaderLabToolsPreview
 var _anim_player: AnimationPlayer
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
@@ -157,6 +159,7 @@ var _syncing_scrub: bool = false
 var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
+var _capture_tools: bool = false
 var _experiment_checks: Dictionary = {} # prop_name -> CheckBox
 ## Animation review mode (T-040): scrub, step, onion skins and frame notes.
 var _review: ShaderLabReview
@@ -274,7 +277,7 @@ func _is_combat_mode() -> bool:
 
 
 func set_model_mode(mode: int) -> void:
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.CHAKRA_JUTSU)
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.NINJA_TOOLS)
 	var combat: bool = _is_combat_mode()
 	var jutsu_mode: bool = (_model_mode == ModelMode.CHAKRA_JUTSU)
 	if _review != null and _review.active and _model_mode != ModelMode.SHINOBI_MAGE:
@@ -287,6 +290,11 @@ func set_model_mode(mode: int) -> void:
 		_shinobi_instance.visible = (_model_mode == ModelMode.SHINOBI_MAGE)
 	if _grunt_dummy != null:
 		_grunt_dummy.visible = (_model_mode == ModelMode.GRUNT_DUMMY)
+	var tools_mode: bool = (_model_mode == ModelMode.NINJA_TOOLS)
+	if model_turntable != null:
+		model_turntable.visible = not tools_mode
+	if _tools_preview != null:
+		_tools_preview.visible = tools_mode
 	if _combat_preview != null:
 		_combat_preview.set_chakra_showcase_mode(jutsu_mode)
 		_combat_preview.set_enabled(combat)
@@ -404,6 +412,13 @@ func _spawn_models_and_vfx() -> void:
 	_grunt_dummy = _build_grunt_dummy()
 	_grunt_dummy.visible = false
 	model_turntable.add_child(_grunt_dummy)
+
+	# 2b. Ninja tool models and the wire demo (T-094). Not on the turntable: it spins on its own.
+	_tools_preview = ShaderLabToolsPreview.new()
+	_tools_preview.name = "NinjaToolsPreview"
+	_tools_preview.visible = false
+	add_child(_tools_preview)
+	_tools_preview.setup(_profile)
 
 	# 3. Sweeping 3D Crescent Attack Slash Arc attached to the turntable.
 	_slash_arc_pivot = Node3D.new()
@@ -1107,6 +1122,8 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 func _update_animation_and_attack_progress(delta: float) -> void:
 	if _review != null and _review.active:
 		return
+	if _model_mode == ModelMode.NINJA_TOOLS:
+		return  # the tools preview runs its own loop; no clip plays
 	if _is_combat_mode():
 		_update_fluid_attack_progress()
 		return
@@ -1292,6 +1309,7 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Attack Slash Arc Only", ModelMode.ARC_ONLY)
 	_model_option.add_item("Fluid Combat / Live Controls", ModelMode.FLUID_COMBAT)
 	_model_option.add_item("Jutsu & Chakra Words", ModelMode.CHAKRA_JUTSU)
+	_model_option.add_item("Ninja Tools & Wire", ModelMode.NINJA_TOOLS)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
 
@@ -1717,6 +1735,8 @@ func _parse_cli_args() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--capture-fluid":
 			_capture_fluid = true
+		if arg == "--capture-tools":
+			_capture_tools = true
 		if arg.begins_with("--capture-dir="):
 			_capture_dir = arg.trim_prefix("--capture-dir=").strip_edges()
 
@@ -1729,6 +1749,10 @@ func _run_capture_sequence() -> void:
 	DirAccess.make_dir_recursive_absolute(abs_dir)
 	if _capture_fluid:
 		await _run_fluid_capture_sequence(abs_dir)
+		get_tree().quit(0)
+		return
+	if _capture_tools:
+		await _run_tools_capture_sequence(abs_dir)
 		get_tree().quit(0)
 		return
 
@@ -2146,6 +2170,30 @@ func _update_lab_sage_hud_layout() -> void:
 	if _lab_sage_hud == null:
 		return
 	_lab_sage_hud.position = Vector2(366.0, 58.0) if _ui_visible else Vector2(18.0, 14.0)
+
+## T-094: --capture-tools stills of the Ninja Tools mode at key beats of the wire demo.
+func _run_tools_capture_sequence(directory: String) -> void:
+	set_model_mode(ModelMode.NINJA_TOOLS)
+	_ui_visible = false
+	if _left_panel != null:
+		_left_panel.visible = false
+	if _right_panel != null:
+		_right_panel.visible = false
+	_profile.ortho_size = 5.0
+	_tools_preview.process_mode = Node.PROCESS_MODE_DISABLED
+	var beats: Array[Dictionary] = [
+		{"file": "01_rack_and_throw.png", "t": 0.7},
+		{"file": "02_wrap_before_bite.png", "t": 1.4},
+		{"file": "03_bite_whip.png", "t": 1.62},
+		{"file": "04_settled.png", "t": 3.3},
+		{"file": "05_pull_back.png", "t": 4.1},
+	]
+	for b: Dictionary in beats:
+		_tools_preview.seek(float(b["t"]))
+		await _wait_frames(4)
+		get_tree().root.get_texture().get_image().save_png(directory.path_join(String(b["file"])))
+	print("ShaderLabController: ninja tools captures complete in ", directory)
+
 
 func _run_fluid_capture_sequence(directory: String) -> void:
 	await _wait_frames(12)
