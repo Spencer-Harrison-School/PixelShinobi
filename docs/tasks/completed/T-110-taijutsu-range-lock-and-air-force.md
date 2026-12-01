@@ -1,7 +1,7 @@
 # T-110: Hades-style taijutsu targeting, longer reach and air-force attack effects
 
 - **Owner:** claude (reassigned from codex at the human's request, 2026-12-01)
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-110-taijutsu-range-lock-and-air-force`
 - **Depends on:** T-108
 
@@ -13,7 +13,7 @@ Make taijutsu more forgiving and satisfying by at least doubling its effective r
 
 For the move being started, let **R** be its authored maximum attack range, measured horizontally from the player:
 
-- The outer zone is a **120-degree total cone** centered on the requested facing (60 degrees to either side), extending to R.
+- The outer zone is a **225-degree total cone** centered on the requested facing (112.5 degrees to either side), extending to R.
 - The inner zone is a **360-degree circle of radius 0.5 R**. An enemy in this circle can be selected even behind the player; turn the player to face it when the attack starts.
 - Eligible targets are the union of those zones. Select the **nearest enemy**, with deterministic tie-breaking. Close targets naturally take priority over farther targets in the front cone; angle does not outrank distance within the eligible set.
 - Acquire/commit the direction at attack start; each next chain move can choose a new target. With no target, attack in the requested direction as normal.
@@ -42,7 +42,7 @@ For the move being started, let **R** be its authored maximum attack range, meas
 - [x] Shared selector/hitbox changes do not unintentionally widen tool links/throws, enemy attacks or jutsu. Check both styles, all chain moves, tools between light inputs, and attack-speed modifiers.
 - [x] Pure tests cover cone edges, half-range rear/side targets, exact maximum range, just-outside boundaries, nearest-target and tie selection, target removal, no-target behavior and blocked targets. Scene integration verifies turning plus actual contacts at the new range without duplicate damage.
 - [x] Extend the existing Shader Lab to inspect the cone, inner circle and actual hit reach; verify the same behavior and readable air-force/impact effects in the arena. No standalone test scene.
-- [ ] Full GUT and import pass; provide Shader Lab/arena captures and independent review before merge.
+- [x] Full GUT and import pass; provide Shader Lab/arena captures and independent review before merge.
 
 ## Notes
 
@@ -53,7 +53,7 @@ For the move being started, let **R** be its authored maximum attack range, meas
 
 ## Outcome (claude, 2026-12-01)
 
-Full GUT and import pass (518 tests). The "freed object" errors from `WaterPrisonShape` and `StormRushShape` teardown also happen on `main`, and their count varies from run to run. Captures are done. **Independent review is still needed before merge.**
+Full GUT and import pass (518 tests). The "freed object" errors from `WaterPrisonShape` and `StormRushShape` teardown also happen on `main`, and their count varies from run to run. Captures are done. The 225-degree follow-up validation and independent review are recorded below.
 
 ### Reach: measured, then at least doubled
 
@@ -72,8 +72,8 @@ Full GUT and import pass (518 tests). The "freed object" errors from `WaterPriso
 
 ### How it works
 
-- **Data (`TaijutsuMove`, group "Reach and air force"):** `pressure_reach` is R. Also `pressure_width`, `pressure_height`, `pressure_start`, `air_force_shape` (kick sweep or palm burst), `air_force_sweep` (crossing side), `air_force_travel` and `air_force_linger`. `pressure_reach = 0` (the default) keeps a move limb-only, so every ninja-tool move is unchanged. `TaijutsuStyle` adds `lock_cone_degrees = 120` and `lock_inner_fraction = 0.5`. Validation rejects bad pressure data.
-- **Selection (`TaijutsuSelector.lock_target`, pure):** an enemy is eligible in the 120-degree front cone out to R, or anywhere within R/2. Both edges are inclusive. The nearest eligible enemy wins. A tie within 1 mm goes to the smaller angle from the requested direction, then to the lower index. An optional `is_clear` callback rejects blocked candidates, checking nearest first. The lock is acquired at move start, and every chain move chooses again. The player faces the target fully and immediately.
+- **Data (`TaijutsuMove`, group "Reach and air force"):** `pressure_reach` is R. Also `pressure_width`, `pressure_height`, `pressure_start`, `air_force_shape` (kick sweep or palm burst), `air_force_sweep` (crossing side), `air_force_travel` and `air_force_linger`. `pressure_reach = 0` (the default) keeps a move limb-only, so every ninja-tool move is unchanged. `TaijutsuStyle` adds `lock_cone_degrees = 225` and `lock_inner_fraction = 0.5`. Validation rejects bad pressure data.
+- **Selection (`TaijutsuSelector.lock_target`, pure):** an enemy is eligible in the 225-degree front cone out to R, or anywhere within R/2. Both edges are inclusive. The nearest eligible enemy wins. A tie within 1 mm goes to the smaller angle from the requested direction, then to the lower index. An optional `is_clear` callback rejects blocked candidates, checking nearest first. The lock is acquired at move start, and every chain move chooses again. The player faces the target fully and immediately.
 - **Eligibility (`PlayerController.is_lockable`):** an enemy must be alive (not a `Grunt` in `DEAD`), on the enemy collision layer, not queued for deletion, and not opted out by an `is_targetable()` method. A ray at chest height must not cross world geometry (layer 1).
 - **Damage volume (`MeleeHitbox.pressure_box`):** one unscaled lane box from `pressure_start` out to R along the committed direction. It is anchored where the strike started, so selection, damage and VFX all measure R from the same point. The lane is cut short where a wall stands (`_clear_reach`), and each pressure hit needs a clear sight line. Limb boxes and the lane go through one query and one `RehitTracker`, with one attack id per swing, so an enemy can't be hit twice.
 - **Timing (gameplay owns it):** the lane grows from contact with the authored `air_force_travel` curve (`TaijutsuMove.pressure_extent`). A far enemy is hit on the frame the air reaches it. The VFX reads the same function, so its front crosses the enemy on that frame. The first capture pass showed the far enemy flashing before the effect arrived, which is why I changed this.
@@ -97,7 +97,7 @@ Full GUT and import pass (518 tests). The "freed object" errors from `WaterPriso
 
 Combat mode has a new **Show taijutsu reach** check:
 
-- amber: the 120-degree cone to R
+- amber: the 225-degree cone to R
 - cyan: the 360-degree circle at R/2
 - white: the real, wall-capped hit lane of the strike under way
 - red: the locked enemy
@@ -121,3 +121,13 @@ Two existing tests now reflect the new contract:
 
 - `data/taijutsu/*.tres` now carry the new pressure fields. The locked combat doc section 2 still describes the old narrow cone; decision 48 covers the change until the docs are reconciled.
 - The kick sweep sides are authored as `light_1` +1, `light_2` -1 and `light_3` -1 (the spinning back kick crosses left to right). Flip them in data if the clips read the other way.
+
+## Human-requested snap-angle follow-up (2026-12-01)
+
+- User requested a 225-degree total taijutsu snap sector on main, widening the original 120-degree sector to 112.5 degrees either side of facing. Applied to both Wind Step and Gentle Palm, with explicit authored resource values and the default kept aligned.
+- Half-range full-circle targeting, nearest selection, obstruction, attack reach and gameplay timing remain unchanged. Shader Lab overlay reads the style value; its tooltip now reports 225 degrees.
+- Follow-up branch: `codex/T-110-snap-225` (separate worktree, preserving the original implementation branch).
+- Boundary regressions now cover full-range targets at both inclusive 112.5-degree edges, rejection at 112.6 degrees, both sides/rear quarters, and real Wind Step/Gentle Palm contacts at opposite edges. The older outside-cone fixture now uses a 121-degree enemy beyond the inner circle.
+- Independent review `review_t109` found no actionable findings in the angle follow-up, including final tooltip/fallback consistency and the corrected older test fixture.
+- Forward+/Vulkan captures from the existing helper show widened-edge strikes locking and landing in both Shader Lab and arena. Captures are in `C:/Users/Spenc/AppData/Local/Temp/t110-snap225-captures`; no graphical script errors, same pre-existing shutdown texture warnings.
+- Follow-up validation: Godot 4.7.2 import passed; full GUT **525/525 tests, 9,817 assertions**. Human explicitly requested this tuning on main; merged after independent review. Ticket closed with both the original implementation and snap-angle follow-up on main.

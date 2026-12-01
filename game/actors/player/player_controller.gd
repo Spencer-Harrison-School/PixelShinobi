@@ -1368,7 +1368,7 @@ func _acquire_lock_target(move: TaijutsuMove, requested: Vector3) -> Node3D:
 	var positions: Array[Vector3] = []
 	for node: Node3D in candidates:
 		positions.append(node.global_position)
-	var cone: float = taijutsu_style.lock_cone_degrees if taijutsu_style != null else 120.0
+	var cone: float = taijutsu_style.lock_cone_degrees if taijutsu_style != null else 225.0
 	var inner: float = taijutsu_style.lock_inner_fraction if taijutsu_style != null else 0.5
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var index: int = TaijutsuSelector.lock_target(global_position, requested, positions, move.pressure_reach,

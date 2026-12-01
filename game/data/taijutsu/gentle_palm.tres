@@ -119,4 +119,5 @@ id = &"gentle_palm"
 display_name = "Gentle Palm"
 description = "Baguazhang-inspired circular stepping, waist-led palm changes and sudden force."
 input_buffer = 0.3
+lock_cone_degrees = 225.0
 moves = Array[ExtResource("1")]([SubResource("gp_opening_palm"), SubResource("gp_piercing_palm"), SubResource("gp_double_palm")])

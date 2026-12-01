@@ -55,7 +55,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-110 | [Hades-style taijutsu targeting, longer reach and air-force effects](in-progress/T-110-taijutsu-range-lock-and-air-force.md) | claude | T-108 | review |
 
 ## Cancelled
 
@@ -72,6 +71,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-110 | [Hades-style taijutsu targeting (225-degree snap), longer reach and air-force effects](completed/T-110-taijutsu-range-lock-and-air-force.md) | claude / codex |
 | T-109 | [Powerful running arm swings and impactful starts/stops](completed/T-109-powerful-run-arm-swing.md) | codex |
 | T-108 | [Weapon cohesion pass and two-second giant-shuriken hold](completed/T-108-weapon-cohesion-pass.md) | codex |
 | T-107 | [Shader Lab usability and HUD shortcuts](completed/T-107-shader-lab-usability.md) | claude / codex |
