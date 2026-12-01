@@ -4,13 +4,16 @@ extends JutsuShape
 ## - 3 s continuous flame stream from the front of the character using the CHANNEL state.
 ## - Player keeps walking while facing turns at a slowed rate; the flame spine bends smoothly
 ##   with the turn and lights the ground with an OmniLight3D.
+## - Leverages the shared volumetric cloud/smoke shader (`render/vfx/dash_smoke.gdshader`) for
+##   both a world-space billowing GPUParticles3D flame jet and core 3D cloud plumes along the
+##   bending spine so the stream reads as one continuous flow at pixel scale.
 ## - Ticks at ~10/s (rehit_interval = 0.1 s) as JUTSU-class hits with STUN reactions (stunlocking
 ##   weak enemies). Combustion's 0.25 s enhancement-hit interval & 0.5 s spread gate pace cascades.
 ## - Might scales damage; Reach scales length and width. Dash or hit-stun cancels immediately.
 
 signal expired
 
-const STREAM_SHADER: Shader = preload("res://render/vfx/furnace_breath_stream.gdshader")
+const CLOUD_SHADER: Shader = preload("res://render/vfx/dash_smoke.gdshader")
 const START_SFX: AudioStream = preload("res://audio/jutsu/furnace_breath_start.wav")
 const LOOP_SFX: AudioStreamWAV = preload("res://audio/jutsu/furnace_breath_loop.wav")
 const END_SFX: AudioStream = preload("res://audio/jutsu/furnace_breath_end.wav")
@@ -33,7 +36,9 @@ var _done: bool = false
 var _rehit := RehitTracker.new()
 var _spine_dirs: Array[Vector3] = []
 var _plumes: Array[MeshInstance3D] = []
-var _plume_mats: Array[ShaderMaterial] = []
+var _cloud_material: ShaderMaterial
+var _flame_particles: GPUParticles3D
+var _particle_process: ParticleProcessMaterial
 var _ground_light: OmniLight3D
 var _audio_oneshot: AudioStreamPlayer3D
 var _audio_loop: AudioStreamPlayer3D
@@ -59,33 +64,115 @@ func _ready() -> void:
 	_setup_audio()
 
 
+func _build_cloud_material(fire_col: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = CLOUD_SHADER
+
+	# Hot yellow-white ignition -> vivid Fire orange body -> deep crimson-ember dissipation.
+	var colors := Gradient.new()
+	colors.set_color(0, Color(1.0, 0.95, 0.72, 1.0))
+	colors.set_color(1, Color(0.55, 0.11, 0.05, 1.0))
+	colors.add_point(0.32, fire_col)
+	var color_tex := GradientTexture1D.new()
+	color_tex.gradient = colors
+
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+	noise.frequency = 0.085
+	var noise_tex := NoiseTexture2D.new()
+	noise_tex.noise = noise
+	noise_tex.seamless = true
+	noise_tex.width = 64
+	noise_tex.height = 64
+
+	var alpha := Curve.new()
+	alpha.add_point(Vector2(0.0, 0.12))
+	alpha.add_point(Vector2(0.5, 0.72))
+	alpha.add_point(Vector2(1.0, 1.0))
+	var alpha_tex := CurveTexture.new()
+	alpha_tex.curve = alpha
+
+	mat.set_shader_parameter("smoke_color", Color(1.0, 0.78, 0.45, 0.96))
+	mat.set_shader_parameter("color_gradient", color_tex)
+	mat.set_shader_parameter("voronoi_noise", noise_tex)
+	mat.set_shader_parameter("alpha_curve", alpha_tex)
+	mat.set_shader_parameter("fresnel_power", 1.05)
+	mat.set_shader_parameter("voronoi_scale", 3.2)
+	mat.set_shader_parameter("voronoi_speed", 1.35)
+	mat.set_shader_parameter("emission_power", 2.35)
+	return mat
+
+
 func _build_visuals() -> void:
 	var fire_col: Color = verbs.effect_color if verbs != null else Color(1.0, 0.48, 0.24, 1.0)
+	_cloud_material = _build_cloud_material(fire_col)
+
+	# 1. Core volumetric 3D cloud-shader spheres along the bending spine for instant continuous read.
+	var base_sphere := SphereMesh.new()
+	base_sphere.radius = 0.5
+	base_sphere.height = 1.0
+	base_sphere.radial_segments = 10
+	base_sphere.rings = 6
+	base_sphere.material = _cloud_material
 	for i: int in range(SPINE_SEGMENTS):
 		var flow_t: float = float(i) / float(maxi(1, SPINE_SEGMENTS - 1))
 		var plume := MeshInstance3D.new()
 		plume.top_level = true
 		plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var quad := QuadMesh.new()
-		var size: float = lerpf(effective_width * 0.55, effective_width * 1.15, flow_t)
-		quad.size = Vector2(size, size)
-		plume.mesh = quad
-
-		var mat := ShaderMaterial.new()
-		mat.shader = STREAM_SHADER
-		mat.render_priority = 9
-		mat.set_shader_parameter("fire_color", fire_col)
-		mat.set_shader_parameter("core_color", Color(1.0, 0.94, 0.68, 1.0))
-		mat.set_shader_parameter("rim_color", Color(0.24, 0.06, 0.04, 1.0))
-		mat.set_shader_parameter("flow_t", flow_t)
-		mat.set_shader_parameter("time_sec", 0.0)
-		mat.set_shader_parameter("fade_alpha", 1.0)
-		plume.material_override = mat
+		plume.mesh = base_sphere
+		var s: float = lerpf(effective_width * 0.36, effective_width * 0.85, flow_t)
+		plume.scale = Vector3(s, s * 0.82, s)
 		add_child(plume)
 		_plumes.append(plume)
-		_plume_mats.append(mat)
 
-	# Dynamic ground fire light that sweeps with the stream.
+	# 2. World-space billowing flame cloud GPUParticles3D using the same cloud shader.
+	#    Emitted puffs travel along the current facing and bend naturally in world space as you turn.
+	var particle_lifetime: float = 0.42
+	var jet_speed: float = maxf(4.0, (effective_length * 1.15) / particle_lifetime)
+	_particle_process = ParticleProcessMaterial.new()
+	_particle_process.direction = _caster_facing()
+	_particle_process.spread = 11.0
+	_particle_process.flatness = 0.65
+	_particle_process.initial_velocity_min = jet_speed * 0.82
+	_particle_process.initial_velocity_max = jet_speed * 1.12
+	_particle_process.damping_min = 1.6
+	_particle_process.damping_max = 2.6
+	_particle_process.gravity = Vector3(0.0, 1.4, 0.0)
+	_particle_process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	_particle_process.emission_sphere_radius = 0.16
+	_particle_process.scale_min = effective_width * 0.38
+	_particle_process.scale_max = effective_width * 0.78
+
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.35))
+	grow.add_point(Vector2(0.4, 1.05))
+	grow.add_point(Vector2(1.0, 1.35))
+	grow.max_value = 1.5
+	var grow_tex := CurveTexture.new()
+	grow_tex.curve = grow
+	_particle_process.scale_curve = grow_tex
+
+	# Alpha encodes particle age so dash_smoke.gdshader dissolves each fire cloud cleanly.
+	var age_grad := Gradient.new()
+	age_grad.set_color(0, Color(1, 1, 1, 0.04))
+	age_grad.set_color(1, Color(1, 1, 1, 0.98))
+	var age_tex := GradientTexture1D.new()
+	age_tex.gradient = age_grad
+	_particle_process.color_ramp = age_tex
+
+	_flame_particles = GPUParticles3D.new()
+	_flame_particles.name = "FurnaceBreathClouds"
+	_flame_particles.top_level = true
+	_flame_particles.local_coords = false
+	_flame_particles.amount = 52
+	_flame_particles.lifetime = particle_lifetime
+	_flame_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_flame_particles.process_material = _particle_process
+	_flame_particles.draw_pass_1 = base_sphere
+	add_child(_flame_particles)
+	_flame_particles.emitting = true
+
+	# 3. Dynamic ground fire light that sweeps with the stream.
 	_ground_light = OmniLight3D.new()
 	_ground_light.top_level = true
 	_ground_light.light_color = fire_col
@@ -145,6 +232,8 @@ func _finish(was_cancelled: bool) -> void:
 	if _done:
 		return
 	_done = true
+	if _flame_particles != null and is_instance_valid(_flame_particles):
+		_flame_particles.emitting = false
 	if _audio_loop != null and is_instance_valid(_audio_loop):
 		_audio_loop.stop()
 	if _audio_oneshot != null and is_instance_valid(_audio_oneshot) and is_inside_tree():
@@ -198,6 +287,7 @@ func _segment_position(index: int) -> Vector3:
 
 
 func _update_visual_positions() -> void:
+	var dir: Vector3 = _caster_facing()
 	var fade: float = 1.0
 	if age < 0.12:
 		fade = clampf(age / 0.12, 0.2, 1.0)
@@ -206,11 +296,16 @@ func _update_visual_positions() -> void:
 	for i: int in range(_plumes.size()):
 		var plume: MeshInstance3D = _plumes[i]
 		if is_instance_valid(plume):
+			var flow_t: float = float(i) / float(maxi(1, SPINE_SEGMENTS - 1))
+			var pulse: float = 0.92 + 0.14 * sin(age * 18.0 - flow_t * 7.0)
+			var s: float = lerpf(effective_width * 0.34, effective_width * 0.78, flow_t) * pulse * fade
 			plume.global_position = _segment_position(i)
-		var mat: ShaderMaterial = _plume_mats[i]
-		if mat != null:
-			mat.set_shader_parameter("time_sec", age)
-			mat.set_shader_parameter("fade_alpha", fade)
+			plume.scale = Vector3(s, s * 0.82, s)
+			plume.rotation.y = age * 3.5 + float(i) * 0.7
+	if _flame_particles != null and is_instance_valid(_flame_particles):
+		_flame_particles.global_position = global_position + dir * 0.55 + Vector3.UP * 1.15
+		if _particle_process != null:
+			_particle_process.direction = dir
 	if _ground_light != null and is_instance_valid(_ground_light):
 		var mid_pos: Vector3 = _segment_position(SPINE_SEGMENTS / 2)
 		_ground_light.global_position = Vector3(mid_pos.x, global_position.y + 0.9, mid_pos.z)
