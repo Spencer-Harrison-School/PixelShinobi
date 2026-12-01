@@ -52,9 +52,6 @@ Shared-file rules, so the lanes don't collide:
 |---|---|---|---|
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
 | T-099 | [Shuriken B: rapid throw animation](todo/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 |
-| T-100 | [Giant shuriken Y: wide sweep animation](todo/T-100-giant-shuriken-sweep-animation.md) | claude | T-095, T-083 |
-| T-101 | [Giant shuriken B: slow throw and catch animations](todo/T-101-giant-shuriken-throw-animation.md) | claude | T-095, T-083 |
-| T-102 | [Giant shuriken LT: wire-steer stance](todo/T-102-giant-shuriken-wire-stance.md) | claude | T-095, T-083 |
 | T-103 | [Sword Y: main-blade (jian) strike animation](todo/T-103-sword-strike-animation.md) | claude | T-095, T-083 |
 | T-104 | [Sword B: twin spin animation](todo/T-104-sword-twin-spin-animation.md) | claude | T-095, T-083 |
 
@@ -89,6 +86,9 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-102 | [Giant shuriken LT: wire-steer stance](completed/T-102-giant-shuriken-wire-stance.md) | gemini |
+| T-101 | [Giant shuriken B: slow throw and catch animations](completed/T-101-giant-shuriken-throw-animation.md) | gemini |
+| T-100 | [Giant shuriken Y: wide sweep animation](completed/T-100-giant-shuriken-sweep-animation.md) | gemini |
 | T-063 | [Readable enemy telegraphs, threat hierarchy, recovery and shared movement](completed/T-063-enemy-telegraphs-and-recovery.md) | codex |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](completed/T-083-giant-shuriken-wire-and-sword.md) | codex |
 | T-097 | [Kunai B: throw animation](completed/T-097-kunai-throw-animation.md) | claude |

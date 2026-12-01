@@ -21,6 +21,11 @@ const TOOL_PATHS: Array[String] = [
 	"res://data/tools/giant_shuriken.tres",
 	"res://data/tools/sword.tres",
 ]
+## Non-move tool clips (catch, wire-steer hold) that also live in the "Ninja tools" section.
+const TOOL_EXTRA_CLIPS: Array[StringName] = [
+	&"tool_giant_catch",
+	&"tool_giant_wire_hold",
+]
 ## Review-only clips (motion-capture references for the review overlay); not gameplay clips.
 const REVIEW_PREFIX: String = "mocap_"
 
@@ -49,6 +54,9 @@ static func sections() -> Array[Dictionary]:
 		for move: TaijutsuMove in [tool.link_move, tool.b_move]:
 			if move != null and not tool_clips.has(move.animation):
 				tool_clips.append(move.animation)
+	for clip: StringName in TOOL_EXTRA_CLIPS:
+		if not tool_clips.has(clip):
+			tool_clips.append(clip)
 	out.append({"title": "Ninja tools", "clips": tool_clips})
 	return out
 
