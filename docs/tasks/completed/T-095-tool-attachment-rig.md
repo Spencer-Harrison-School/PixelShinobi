@@ -1,7 +1,7 @@
 # T-095: Ninja tool attachment rig: grips, carry spots and wire hookup
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-095-tool-attachment-rig`
 - **Depends on:** T-094
 
@@ -96,3 +96,4 @@ re-solving attachment. The sword is the jian + ninjato pair (decision 45).
     (blades hang where the clip puts the hand); weave clips need open hands, so T-096+ should
     `stow` or lower the grip before a weave.
   - Tests: `game/tests/actors/test_tool_mount.gd` (13 tests).
+- 2026-11-30: the human merged it to main without a second-agent review (asked in conversation).
