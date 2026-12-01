@@ -55,7 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude | — | review |
+| T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude / codex | — | review |
 
 ## Cancelled
 
