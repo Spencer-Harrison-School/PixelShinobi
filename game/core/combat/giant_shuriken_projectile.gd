@@ -43,7 +43,7 @@ func _ready() -> void:
 
 ## T-101: fly the detached giant shuriken flat in the XZ plane (its blades are already in XZ)
 ## and pin the wire end to its Wire socket.
-func set_visual(model: Node3D) -> void:
+func set_visual(model: Node3D, _point_forward: bool = true, _spin: float = 0.0) -> void:
 	if model == null:
 		return
 	if _mesh != null:

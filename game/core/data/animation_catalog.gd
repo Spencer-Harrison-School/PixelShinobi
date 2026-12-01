@@ -52,13 +52,6 @@ static func sections() -> Array[Dictionary]:
 		if tool == null:
 			continue
 		for move: TaijutsuMove in [tool.link_move, tool.b_move]:
-<<<<<<< HEAD
-			if move != null and not tool_clips.has(move.animation):
-				tool_clips.append(move.animation)
-	for clip: StringName in TOOL_EXTRA_CLIPS:
-		if not tool_clips.has(clip):
-			tool_clips.append(clip)
-=======
 			if move == null:
 				continue
 			# T-104: a twin spin plays a startup, a looping spin and a recovery clip.
@@ -69,7 +62,9 @@ static func sections() -> Array[Dictionary]:
 			for clip: StringName in clips:
 				if not tool_clips.has(clip):
 					tool_clips.append(clip)
->>>>>>> claude/T-104-sword-twin-spin-animation
+	for clip: StringName in TOOL_EXTRA_CLIPS:
+		if not tool_clips.has(clip):
+			tool_clips.append(clip)
 	out.append({"title": "Ninja tools", "clips": tool_clips})
 	return out
 
