@@ -1,7 +1,7 @@
 # T-104: Sword B: twin spin animation
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-104-sword-twin-spin-animation`
 - **Depends on:** T-095, T-083
 
@@ -53,3 +53,4 @@ Hand-keyed animation for the twin spin: both blades (jian and ninjato) sweep in 
   - **Arena:** start 8 frames, loop 37, end 17 at 60 Hz; travels 2.0 m (half the 4 m dash).
   - Tests: one more in `test_tool_animation.gd` (clips listed, two turns per active window,
     each phase plays its clip, the loop wraps). 461/461.
+- 2026-11-30: the human merged it to main (asked in conversation).
