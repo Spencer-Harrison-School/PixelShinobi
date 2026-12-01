@@ -104,7 +104,7 @@ func test_miss_lands_and_walking_near_it_pulls_and_picks_it_up() -> void:
 
 func test_x_y_x_and_x_b_x_resume_light_two_for_both_styles() -> void:
 	for style_path: String in ["wind_step", "gentle_palm"]:
-		for tool_id: StringName in [&"kunai", &"shuriken"]:
+		for tool_id: StringName in [&"kunai", &"shuriken", &"sword", &"giant_shuriken"]:
 			for throw_action: bool in [false, true]:
 				player.set_taijutsu_style(load("res://data/taijutsu/%s.tres" % style_path) as TaijutsuStyle)
 				player.set_ninja_tool(tool_id)

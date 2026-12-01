@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="NinjaToolDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/data/ninja_tool_def.gd" id="tool"]
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="move"]
+[ext_resource type="AudioStream" path="res://audio/hits/hit_1.wav" id="sound"]
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("move")
+id = &"sword_link"
+display_name = "Main-blade strike"
+animation = &"gp_piercing_palm"
+striking_bone = &"Hand_R"
+contact_family = &"tool"
+hit_sound = ExtResource("sound")
+damage = 12.0
+reaction = 1
+hit_translation = 0.12
+hitbox_size = Vector3(0.8, 0.8, 1.6)
+hitbox_offset = Vector3(0, 0.9, -1.5)
+extra_hitboxes = Array[AABB]([AABB(-0.65, 0.2, -2.7, 1.3, 1.4, 2.1)])
+chakra_flow = 5.0
+startup = 0.2
+active = 0.14
+recovery = 0.34
+transition_time = 0.06
+lunge = 0.3
+
+[sub_resource type="Curve" id="travel"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18918919, 0), 0.0, 1.2333333, 0, 0, Vector2(1, 1), 1.2333333, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Resource" id="spin"]
+script = ExtResource("move")
+id = &"sword_twin_spin"
+display_name = "Twin spin"
+animation = &"light_3"
+striking_bone = &"Hand_R"
+contact_family = &"tool"
+hit_sound = ExtResource("sound")
+damage = 4.0
+reaction = 0
+chakra_flow = 5.0
+startup = 0.14
+active = 0.6
+recovery = 0.28
+transition_time = 0.06
+animation_contact = 0.2
+animation_recovery = 0.85
+lunge = 1.0
+travel_curve = SubResource("travel")
+magnetism = 0.0
+
+[resource]
+script = ExtResource("tool")
+id = &"sword"
+display_name = "Sword"
+link_move = SubResource("link")
+b_move = SubResource("spin")
+b_action = 1
+ammo_count = 1
+recharge_time = 2.75
+spin_dash_fraction = 0.5
+spin_radius = 1.5
+spin_height = 0.9
+spin_rehit_interval = 0.2

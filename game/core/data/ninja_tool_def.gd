@@ -30,6 +30,21 @@ enum BAction { THROW, TWIN_SPIN }
 @export var floor_height: float = 0.12
 @export var fall_speed: float = 5.0
 
+@export_group("Wire flight")
+@export var wire_enabled: bool = false
+## Radians per second at full right-stick tilt; steering never snaps the heading.
+@export var wire_turn_rate: float = 2.8
+@export var flight_drag: float = 0.45
+@export var minimum_flight_speed: float = 0.8
+@export var return_speed: float = 14.0
+@export var projectile_rehit_interval: float = 0.35
+
+@export_group("Twin spin")
+@export var spin_dash_fraction: float = 0.5
+@export var spin_radius: float = 1.5
+@export var spin_height: float = 0.9
+@export var spin_rehit_interval: float = 0.2
+
 
 static func find(tool_id: StringName) -> NinjaToolDef:
 	# The picker stores stable ids; new content resolves by its resource filename.

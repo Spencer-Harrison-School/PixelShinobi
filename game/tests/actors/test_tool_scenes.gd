@@ -22,19 +22,23 @@ func _exercise_tool(player: PlayerController, picker: RunPicker, index: int) -> 
 	assert_true(player.trigger_tool_throw())
 	player.taijutsu.advance(player.tool_definition.b_move.startup + 0.001)
 	assert_eq(player.tool_ammo.available(), capacity - 1)
-	assert_eq(player._tool_projectiles.size(), 1)
-	assert_false(player._tool_projectiles[0].is_physics_processing(), "adapter owns projectile clock")
+	if player.tool_definition.b_action == NinjaToolDef.BAction.THROW:
+		assert_eq(player._tool_projectiles.size(), 1)
+		assert_false(player._tool_projectiles[0].is_physics_processing(), "adapter owns projectile clock")
+	else:
+		assert_true(player.is_invulnerable(), "twin spin activates from the real picker")
+		assert_eq(player._tool_projectiles.size(), 0)
 	player.step_simulation(player.tool_definition.recharge_time + 0.01, false)
 	assert_eq(player.tool_ammo.available(), capacity)
 
 
-func test_arena_run_picker_activates_kunai_and_shuriken_with_ammo_hud() -> void:
+func test_arena_run_picker_activates_all_tools_with_ammo_hud() -> void:
 	var arena: Node = (load("res://rooms/arena_main.tscn") as PackedScene).instantiate()
 	add_child_autofree(arena)
 	_freeze(arena)
 	var world: ArenaMainController = arena.get_node("WorldViewport/ArenaWorld") as ArenaMainController
 	assert_not_null(world)
-	for index: int in [0, 1]:
+	for index: int in [0, 1, 2, 3]:
 		_exercise_tool(world.player, world.visual_settings_panel._run_picker, index)
 		assert_true(world.combat_hud._ammo_label.text.contains("%d / %d" % [world.player.tool_ammo.capacity, world.player.tool_ammo.capacity]))
 
@@ -49,7 +53,7 @@ func test_shader_lab_picker_and_pause_use_the_player_tool_clock() -> void:
 	_freeze(scene)
 	var picker := RunPicker.new()
 	scene.add_child(picker)
-	for index: int in [0, 1]:
+	for index: int in [0, 1, 2, 3]:
 		_exercise_tool(preview.player, picker, index)
 	preview.player.taijutsu.cancel_all()
 	preview.player._set_state(PlayerController.State.MOVE)
