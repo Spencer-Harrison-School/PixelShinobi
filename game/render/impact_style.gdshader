@@ -64,7 +64,7 @@ void fragment() {
 		float ring2 = band(r - radius2, mix(0.05, 0.012, late) * 0.5) * step(0.18, progress);
 		shape = max(shape, ring2);
 		core = step(r, 0.24 * (1.0 - progress * 4.0)) * step(progress, 0.22);
-		shape_color = mix(style_color.rgb, vec3(1.0), 0.45);
+		shape_color = mix(style_color.rgb, vec3(1.0), 0.15);
 	} else if (style_mode == 1) {
 		// Directional wind arc: a tapered crescent ahead of the contact, bowing along the strike
 		// and sweeping from one side to the other, plus three thin speed lines behind it.
@@ -93,7 +93,7 @@ void fragment() {
 			float line = band(across - offset, 0.016) * step(head - length_, along) * step(along, head);
 			shape = max(shape, line);
 		}
-		shape_color = mix(vec3(0.88, 0.98, 0.96), style_color.rgb, 0.22);
+		shape_color = mix(style_color.rgb, vec3(1.0), 0.12);
 	}
 
 	float spark = 0.0;

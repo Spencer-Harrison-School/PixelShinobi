@@ -170,6 +170,7 @@ var _strike_reach: float = 0.0
 var _lock_target: Node3D
 ## T-110: true from contact until the strike's air front has reached its reach.
 var _pressure_live: bool = false
+var transformation: EnhancementTransformation
 var air_force_vfx: TaijutsuAirForceVfx
 var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
@@ -256,6 +257,10 @@ func _ready() -> void:
 	dash_vfx.name = "DashVfx"
 	add_child(dash_vfx)
 	dash_vfx.setup(self, shinobi_model, dash_vfx_profile)
+	transformation = EnhancementTransformation.new()
+	transformation.name = "EnhancementTransformation"
+	add_child(transformation)
+	transformation.setup(self)
 	set_nature(nature)
 	health_changed.emit(health, max_health)
 	chakra_changed.emit(chakra_bar.current, chakra_bar.maximum)
@@ -454,8 +459,8 @@ func set_nature(new_nature: Nature) -> void:
 	if nature != null and nature.jutsu != null:
 		nature_loadout.append(nature.jutsu)
 	set_carried_jutsu(nature_loadout)
-	if animator != null and nature != null:
-		animator.apply_nature(nature)
+	if transformation != null:
+		transformation.reset()
 	var eff_col: Color = nature.effect_color if nature != null else Color(0.7, 0.75, 0.8)
 	if overhead_weave != null:
 		overhead_weave.set_effect_color(eff_col)
@@ -1242,8 +1247,8 @@ func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	_pressure_live = move.has_pressure()
 	if move.has_pressure() and air_force_vfx != null:
 		var limb: Vector3 = animator.strike_position(move.striking_bone) if animator != null else global_position + Vector3.UP
-		var tint: Color = infusion.nature.effect_color if infusion.is_active() else Color(0.95, 0.96, 0.93)
-		air_force_vfx.trigger(move, limb, _strike_origin, _strike_aim, _strike_reach, tint, 0.35 if infusion.is_active() else 0.0)
+		var tint: Color = nature.effect_color if nature != null else Color(0.95, 0.96, 0.93)
+		air_force_vfx.trigger(move, limb, _strike_origin, _strike_aim, _strike_reach, tint, 1.0)
 	_check_melee_hits()
 
 

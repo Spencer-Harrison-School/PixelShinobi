@@ -88,6 +88,7 @@ func _exit_tree() -> void:
 
 
 func bind_model(root: Node3D) -> void:
+	var was_stylized: bool = _stylized_active
 	# Restore original materials before re-binding so stylized overrides aren't captured as originals.
 	if _bound_root != null and not _original_materials.is_empty():
 		set_stylized_enabled(false)
@@ -102,6 +103,7 @@ func bind_model(root: Node3D) -> void:
 		return
 	_discover_slots_recursive(root)
 	_sync_profile_to_slots()
+	set_stylized_enabled(was_stylized)
 
 
 func apply_nature(target_nature: Nature) -> void:
@@ -169,6 +171,8 @@ func set_stylized_enabled(enabled: bool) -> void:
 	_stylized_active = enabled
 	if enabled:
 		for binding: Dictionary in _slot_bindings:
+			if not is_instance_valid(binding["mesh_instance"]):
+				continue
 			var mi: MeshInstance3D = binding["mesh_instance"] as MeshInstance3D
 			var surf_idx: int = int(binding["surface"])
 			var slot_name: String = String(binding["slot"])
@@ -176,6 +180,8 @@ func set_stylized_enabled(enabled: bool) -> void:
 				mi.set_surface_override_material(surf_idx, _slot_materials[slot_name])
 	else:
 		for orig: Dictionary in _original_materials:
+			if not is_instance_valid(orig["mesh_instance"]):
+				continue
 			var mi: MeshInstance3D = orig["mesh_instance"] as MeshInstance3D
 			var surf_idx: int = int(orig["surface"])
 			var mat: Material = orig["material"] as Material

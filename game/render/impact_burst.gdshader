@@ -107,7 +107,7 @@ void fragment() {
 	if (ink < 0.5 && flash < 0.5 && rim < 0.5) {
 		discard;
 	}
-	vec3 color = flash > 0.5 ? mix(vec3(1.0), impact_color.rgb, 0.35) : (ink > 0.5 ? ink_color.rgb : outline_color.rgb);
+	vec3 color = flash > 0.5 ? mix(vec3(1.0), impact_color.rgb, 0.35) : (ink > 0.5 ? mix(ink_color.rgb, impact_color.rgb, 0.72) : mix(outline_color.rgb, impact_color.rgb, 0.5));
 	ALBEDO = color;
 	ALPHA = 1.0;
 }
