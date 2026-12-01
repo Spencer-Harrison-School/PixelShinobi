@@ -1,7 +1,7 @@
 # T-108: Weapon Cohesion Pass (Kunai Wire Pull, Shuriken Fan, Giant Shuriken Hold & Speed, Sword 3-Hit Combo & Ink Trails)
 
 - **Owner:** codex (continuing gemini's work at the human's request)
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-108-weapon-cohesion-pass`
 - **Depends on:** T-106
 
@@ -50,9 +50,15 @@ Give all four ninja tools distinct, high-juice v0.5 combat identities as specifi
 - Giant-shuriken Y arcs into the authored frontal hold, spins the model while held and repeats direct-hit contacts through the existing re-hit tracker. Release ends damage and enters recovery (including releases before startup connects); dash and other interrupts use normal cancellation. Router phase boundaries preserve buffers, animation recovery timing and total travel even in large/accelerated ticks.
 - Sword Y cycles three authored double-blade strikes. Both jian and ninjato draw for all three; repeated buffered presses cannot skip a step. Idle resets the tool combo while tool actions preserve the taijutsu chain. Both real blade tips trace short black ribbons with white outlines during the cut. Trails clear on interruption and selection changes.
 - Godot 4.7.2 headless import completed successfully; new script/shader UID files included.
-- Full GUT: **491/491 passing, 9,626 assertions**, including 12 new weapon regressions. Existing animation and recharge expectations updated for the changed behavior/tuning.
+- Full GUT: **493/493 passing, 9,638 assertions**, including 14 new weapon regressions. Existing animation and recharge expectations updated for the changed behavior/tuning.
 - Forward+/Vulkan captures inspected in **both Shader Lab and arena** for kunai wire/yank, six-item fan, giant hold and all three sword strikes. Reproduce with `game/tests/capture_t108_weapons.gd`; PNGs are outside the repo in `C:/Users/Spenc/Projects/PixelMages-T108-captures`.
 - Independent agent review (`review_t108`) completed with **no remaining actionable findings** after fixing held-release animation time, buffered held starts and aggregate travel reporting.
 - Existing headless cleanup logs include null-material messages and WaterPrison freed-object casts; these also occur on the separate main-based T-107 worktree (479/479 tests pass there). Graphical capture shutdown reports the same seven texture RIDs in both worktrees. No runtime script errors in the graphical captures.
 - Preserved unrelated pre-existing audio, mocap, poses, sounds and tool-preview changes; they are excluded from this ticket's commit.
-- Ready for human controller/feel review and merge. No merge performed. T-107's small HUD follow-up is isolated on `codex/T-107-lab-hints` in `C:/Users/Spenc/Projects/PixelMages-T-107`.
+- Merged into main on 2026-12-01 at the human's explicit request, after independent review of the two-second cap and verification in both scenes. T-107's small HUD follow-up is isolated on `codex/T-107-lab-hints` in `C:/Users/Spenc/Projects/PixelMages-T-107`.
+
+## Merge outcome (2026-12-01)
+
+The giant-shuriken active hold is capped at 2.0 actor seconds, independent of attack-speed buffs. Timeout ends damage and enters normal recovery; the same held Y input never repeats the attack. Focused weapon tests: 14/14. Full suite before merge: 493/493, 9,638 assertions. Forward+/Vulkan captures verify the hold and automatic stop in the Shader Lab and arena. Independent review found no actionable issues. Main merge: ee61e3d.
+
+Combined main verification after merging T-107 and T-108: headless import succeeds; full GUT **493/493, 9,642 assertions** (the four extra assertions are the T-107 HUD checks). Existing cleanup warnings noted above remain.

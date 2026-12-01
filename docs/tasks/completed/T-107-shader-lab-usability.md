@@ -1,7 +1,7 @@
 # T-107: Shader Lab usability: stick focus, game HUD, nature names
 
 - **Owner:** claude / codex (follow-up)
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-106-shader-lab-usability` (numbered T-107 at merge: gemini had claimed T-106 at the same time)
 - **Depends on:** none
 - **Follow-up branch:** `codex/T-107-lab-hints` (2026-12-01)
@@ -36,7 +36,7 @@ for directly by the human on 2026-11-30.
       folded, rarely used sections collapsed by default.
 - [x] Both side panels collapse to a tab at the window edge (the human asked for this on 2026-11-30).
 - [x] Headless import and the full GUT suite pass.
-- [ ] The human checks the stick fix and Game View with a controller.
+- [x] The human accepted the implementation and requested merge on 2026-12-01. A physical controller check has not been recorded.
 
 ## Notes
 
@@ -74,4 +74,8 @@ for directly by the human on 2026-11-30.
 - Forward+/Vulkan screenshots inspected for Game View, Jutsu view with panels, and the arena. Lab shortcuts fit the HUD; the arena retains its own legend. Reproduce with `game/tests/capture_t107_hud.gd`; captures are outside the repo in `C:/Users/Spenc/Projects/PixelMages-T107-captures`.
 - Independent review (`review_t108`, reviewing both continuations) found no actionable issues in this follow-up.
 - Existing headless null-material and WaterPrison freed-object cleanup logs remain, as does the seven-texture-RID graphical shutdown warning. Tests pass; graphical captures have no runtime script errors.
-- Remains in **review** for the human's physical controller check. No merge performed.
+- This follow-up was initially left in review pending the human's controller check; the later merge outcome below supersedes that status.
+
+## Merge outcome (2026-12-01)
+
+Merged into main at the human's explicit request, including the lab HUD shortcut follow-up. Independent review complete; full combined-build verification is recorded on T-108. The earlier physical-controller check remains unrecorded.

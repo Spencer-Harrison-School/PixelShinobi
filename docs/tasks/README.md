@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-109**). Agents update the status in
+to make a new one, using the next unused number (next: **T-111**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -13,9 +13,8 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The build on
-`main` still plays v0.4 until round 1 lands: T-079 to T-086 build the systems, and T-088 to T-093
-finish each enhancement and jutsu, including animation, sound and tuning.
+Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The v0.5 controls,
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-108. T-109 and T-110 plan the next locomotion and taijutsu feel improvements.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -50,13 +49,13 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
+| T-109 | [Powerful running arm swings and impactful starts/stops](todo/T-109-powerful-run-arm-swing.md) | claude | T-108 |
+| T-110 | [Hades-style taijutsu targeting, longer reach and air-force effects](todo/T-110-taijutsu-range-lock-and-air-force.md) | codex | T-108 |
 
 ## In Progress
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-108 | [Weapon cohesion pass: kunai wire pull, shuriken fan, giant shuriken hold, sword 3-hit combo + ink trails](in-progress/T-108-weapon-cohesion-pass.md) | codex | T-106 | review |
-| T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude / codex | — | review |
 
 ## Cancelled
 
@@ -73,6 +72,8 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-108 | [Weapon cohesion pass and two-second giant-shuriken hold](completed/T-108-weapon-cohesion-pass.md) | codex |
+| T-107 | [Shader Lab usability and HUD shortcuts](completed/T-107-shader-lab-usability.md) | claude / codex |
 | T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](completed/T-106-v05-cohesion-pass.md) | gemini |
 | T-091 | [Fire jutsu: Furnace Breath](completed/T-091-furnace-breath.md) | gemini |
 | T-093 | [Lightning jutsu: Storm Rush](completed/T-093-storm-rush.md) | gemini |
