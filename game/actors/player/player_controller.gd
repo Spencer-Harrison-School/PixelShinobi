@@ -284,7 +284,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	# The chain's idle window only counts in Move (combat-model.md §5).
 	if state == State.MOVE:
 		taijutsu.advance_chain_clock(delta)
-	taijutsu.advance(delta * _attack_speed_multiplier)
+	var attack_rate: float = effective_attack_playback_rate()
+	taijutsu.advance(delta * attack_rate, delta)
 
 	var desired: Vector3 = Vector3.ZERO
 	match state:
@@ -314,7 +315,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				facing = heading.normalized()
 			desired = _strike_aim * (taijutsu.travel_delta + _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
-				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * _attack_speed_multiplier)
+				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * attack_rate)
 			if taijutsu.is_active():
 				_check_melee_hits()
 		State.WEAVE:
@@ -495,6 +496,14 @@ func move_speed_multiplier() -> float:
 
 func attack_speed_multiplier() -> float:
 	return _attack_speed_multiplier
+
+
+## Playback-rate cap applied under the uncapped attack-speed stat (T-090) so sakuga clips,
+## contact timing, hit stop, and input buffering stay readable at high Charged enemy counts.
+func effective_attack_playback_rate() -> float:
+	if animator != null:
+		return animator.clamp_attack_rate(_attack_speed_multiplier)
+	return clampf(_attack_speed_multiplier, 0.1, 2.2)
 
 
 func effective_move_speed() -> float:

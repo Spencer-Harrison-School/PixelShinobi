@@ -55,7 +55,6 @@ Shared-file rules, so the lanes don't collide:
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
 | T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | gemini | T-085 |
 | T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | gemini | T-085 |
-| T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | gemini | T-085 |
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
 | T-092 | [Water jutsu: Water Prison](todo/T-092-water-prison.md) | gemini | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
@@ -74,6 +73,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
