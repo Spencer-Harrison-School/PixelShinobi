@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-095**). Agents update the status in
+to make a new one, using the next unused number (next: **T-105**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -39,6 +39,16 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
 | T-092 | [Water jutsu: Water Prison](todo/T-092-water-prison.md) | claude | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
+| T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](todo/T-095-tool-attachment-rig.md) | claude | T-094 |
+| T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
+| T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
+| T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
+| T-099 | [Shuriken B: rapid throw animation](todo/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 |
+| T-100 | [Giant shuriken Y: wide sweep animation](todo/T-100-giant-shuriken-sweep-animation.md) | claude | T-095, T-083 |
+| T-101 | [Giant shuriken B: slow throw and catch animations](todo/T-101-giant-shuriken-throw-animation.md) | claude | T-095, T-083 |
+| T-102 | [Giant shuriken LT: wire-steer stance](todo/T-102-giant-shuriken-wire-stance.md) | claude | T-095, T-083 |
+| T-103 | [Sword Y: main-blade (jian) strike animation](todo/T-103-sword-strike-animation.md) | claude | T-095, T-083 |
+| T-104 | [Sword B: twin spin animation](todo/T-104-sword-twin-spin-animation.md) | claude | T-095, T-083 |
 
 ## In Progress
 
