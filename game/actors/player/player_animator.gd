@@ -252,7 +252,16 @@ func play_channel_loop() -> void:
 	last_jutsu_hook = &"channel_loop"
 	_cast_release_timer = 0.0
 	var clip: StringName = &"channel_loop" if has_clip(&"channel_loop") else &"cast_release"
-	_play(clip, combat_blend, false)
+	if not _weave_layered or _weave_clip != clip:
+		_start_weave_layer(clip, 0.06)
+	var parent_body: Node = get_parent()
+	var moving: bool = false
+	var speed: float = 0.0
+	if parent_body is CharacterBody3D:
+		var v: Vector3 = (parent_body as CharacterBody3D).velocity
+		speed = Vector2(v.x, v.z).length()
+		moving = speed > 0.25
+	update_weave_locomotion(moving, speed)
 
 func play_rush() -> void:
 	last_jutsu_hook = &"rush"

@@ -119,7 +119,7 @@ func test_channel_state_walks_with_capped_turn_blocks_offense_and_cancels_on_das
 	assert_gt(player.global_position.distance_to(start_pos), 0.0, "Player keeps walking while channelling")
 
 	# Dash cancels channel and chakra stays spent.
-	var shape_ref: PlaceholderChannelShape = player._channel_shape as PlaceholderChannelShape
+	var shape_ref: FurnaceBreathShape = player._channel_shape as FurnaceBreathShape
 	assert_not_null(shape_ref)
 	assert_true(player.start_dash(), "Dash must cancel channel")
 	assert_eq(player.state, PlayerController.State.DASH)
@@ -132,7 +132,7 @@ func test_channel_state_walks_with_capped_turn_blocks_offense_and_cancels_on_das
 	player._set_state(PlayerController.State.MOVE)
 	assert_true(player.cast_jutsu_slot(0))
 	assert_eq(player.state, PlayerController.State.CHANNEL)
-	var shape_ref2: PlaceholderChannelShape = player._channel_shape as PlaceholderChannelShape
+	var shape_ref2: FurnaceBreathShape = player._channel_shape as FurnaceBreathShape
 	player.take_hit(Hit.make(5.0))
 	assert_eq(player.state, PlayerController.State.HIT_STUN, "Hit-stun must end channel")
 	assert_true(shape_ref2.cancelled, "Channel shape must be cancelled on hit-stun")
