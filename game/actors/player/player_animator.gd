@@ -236,7 +236,8 @@ func play_cast_start() -> void:
 	last_jutsu_hook = &"cast_start"
 	var clip: StringName = &"cast_start" if has_clip(&"cast_start") else &"cast_release"
 	_play(clip, combat_blend, true)
-	_cast_release_timer = cast_release_hold
+	var clip_len: float = _anim_player.get_animation(clip).length if _anim_player != null and _anim_player.has_animation(clip) else cast_release_hold
+	_cast_release_timer = maxf(cast_release_hold, clip_len)
 
 func play_channel_loop() -> void:
 	last_jutsu_hook = &"channel_loop"

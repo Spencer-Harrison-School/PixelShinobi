@@ -50,12 +50,12 @@ func test_power_words_scale_instant_shape_and_are_used_up_on_cast() -> void:
 
 	var dummy := TrainingDummy.new()
 	add_child_autofree(dummy)
-	# Place dummy directly at cast center (3.0 * reach_scale along Vector3.FORWARD = -Z).
+	# Place dummy directly at cast center (WaterPrisonShape cast_distance * reach_scale along -Z).
 	var expected_reach: float = player.chakra_word.power_range_multiplier()
 	var expected_might: float = player.chakra_word.power_damage_multiplier()
 	assert_gt(expected_might, 1.0)
 	assert_gt(expected_reach, 1.0)
-	dummy.global_position = Vector3(0.0, 0.0, -3.0 * expected_reach)
+	dummy.global_position = Vector3(0.0, 0.0, -3.2 * expected_reach)
 
 	var recorded_hits: Array[Dictionary] = []
 	dummy.hit_taken.connect(func(h: Dictionary) -> void: recorded_hits.append(h))
@@ -75,7 +75,7 @@ func test_power_words_scale_instant_shape_and_are_used_up_on_cast() -> void:
 	assert_almost_eq(cast.damage_scale(), expected_might, 0.001)
 	assert_almost_eq(cast.range_scale(), expected_reach, 0.001)
 
-	var shape: PlaceholderInstantShape = spawned_shapes[0] as PlaceholderInstantShape
+	var shape: WaterPrisonShape = spawned_shapes[0] as WaterPrisonShape
 	assert_not_null(shape)
 	assert_almost_eq(shape.effective_radius, cast.stats().size * expected_reach, 0.001)
 	assert_almost_eq(shape.effective_damage, cast.stats().damage * expected_might, 0.001)
