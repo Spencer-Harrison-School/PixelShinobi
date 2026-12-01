@@ -1,7 +1,7 @@
 # T-078: Dash rework: powerful lunge, purple smoke puff and ghost trail
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-078-dash-lunge-smoke-trail`
 - **Depends on:** T-059 (ninja run), T-060 (dash cancels)
 
@@ -284,3 +284,5 @@ close-up. The human asked for this branch to be merged to `main`.
 **2026-11-30, claude.** Dash cooldown, at the human's request: the next dash is allowed **0.4 s
 after the previous press** (it was 0.16 s dash + 0.5 s cooldown = 0.66 s). `dash_cooldown` now
 means press-to-press time (never shorter than the dash itself). Test added; the suite passes (268).
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

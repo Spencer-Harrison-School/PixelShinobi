@@ -1,7 +1,7 @@
 # T-090: Lightning enhancement: Overcharge
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-090-lightning-overcharge`
 - **Depends on:** T-085
 
@@ -56,3 +56,5 @@ speed, then cash out stuns.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 341/341 passing (8473 asserts), including `game/tests/core/test_overcharge.gd`.
   - Arena wave verification (5 Grunts tagged → 1.40× move, 1.60× attack; payoff stuns Grunt via `EnemyControl` and drops count to 4 → 1.32× move, 1.48× attack) and Shader Lab load clean.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

@@ -1,7 +1,7 @@
 # T-038: Animation and combat feel in the shader lab
 
 - **Owner:** claude
-- **Status:** in-progress
+- **Status:** done
 - **Branch:** `claude/T-038-animation-combat-feel`
 - **Depends on:** T-036 (fluid combat in the shader lab)
 
@@ -104,3 +104,5 @@ To be refined with the human. Carried over from closed tickets, none verified ye
 - 2026-11-29 (claude, T-077): the standalone labs are gone. Review everything in the Shader Lab
   (Fluid Combat mode for the actual model against the sparring partner, F2 for review mode) and
   confirm in the arena (`rooms/arena_main.tscn`). New tooling extends the Shader Lab.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

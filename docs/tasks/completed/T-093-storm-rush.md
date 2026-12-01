@@ -1,7 +1,7 @@
 # T-093: Lightning jutsu: Storm Rush
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-093-storm-rush`
 - **Depends on:** T-086
 
@@ -53,3 +53,5 @@ tuning.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 414/414 passing (9011 asserts), including `game/tests/jutsu/test_storm_rush.gd` and updated `game/tests/jutsu/test_jutsu_system.gd`.
   - Arena (with & without Overcharge) and Shader Lab verified clean.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

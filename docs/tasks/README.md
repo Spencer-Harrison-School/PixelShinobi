@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-106**). Agents update the status in
+to make a new one, using the next unused number (next: **T-107**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,24 +55,14 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-091 | [Fire jutsu: Furnace Breath](in-progress/T-091-furnace-breath.md) | gemini | T-086 | review |
-| T-093 | [Lightning jutsu: Storm Rush](in-progress/T-093-storm-rush.md) | gemini | T-086 | review |
-| T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |
-| T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
-| T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |
-| T-092 | [Water jutsu: Water Prison](in-progress/T-092-water-prison.md) | gemini | T-086 | review |
-| T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
-| T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
-| T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
-| T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
-| T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
-| T-078 | [Dash rework: powerful lunge, skid stop, purple smoke and ghost trail](in-progress/T-078-dash-lunge-smoke-ghost-trail.md) | claude | T-059, T-060 | review |
+| T-106 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-106-shader-lab-usability.md) | claude | — | in-progress |
 
 ## Cancelled
 
 | ID | Task | Owner |
 |---|---|---|
 | T-028 | [Learnable hand-sign gestures and prepared ninjutsu](cancelled/T-028-gesture-weaving.md) (superseded by decision 39) | codex |
+| T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](cancelled/T-041-mocap-kick-pilot.md) | claude |
 | T-037 | [Cloth-ready poncho and scarf (real cloth simulation)](cancelled/T-037-cloth-ready-garments.md) | claude |
 | T-066 | Dynamic camera framing (dropped; the human keeps the static camera) | — |
 
@@ -82,6 +72,17 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-091 | [Fire jutsu: Furnace Breath](completed/T-091-furnace-breath.md) | gemini |
+| T-093 | [Lightning jutsu: Storm Rush](completed/T-093-storm-rush.md) | gemini |
+| T-088 | [Fire enhancement: Combustion](completed/T-088-fire-combustion.md) | gemini |
+| T-089 | [Water enhancement: Chakra Flow](completed/T-089-water-chakra-flow.md) | gemini |
+| T-090 | [Lightning enhancement: Overcharge](completed/T-090-lightning-overcharge.md) | gemini |
+| T-092 | [Water jutsu: Water Prison](completed/T-092-water-prison.md) | gemini |
+| T-080 | [v0.5 controls, light chain and run picker](completed/T-080-v05-controls-and-chain.md) | codex / claude |
+| T-081 | [Hit classes, enemy state and enhancement stacks (core)](completed/T-081-hit-classes-and-enemy-state.md) | claude |
+| T-038 | [Animation and combat feel in the shader lab](completed/T-038-animation-combat-feel.md) | claude |
+| T-065 | [Melee aim assist and forgiving player hitboxes](completed/T-065-melee-aim-assist-and-hitboxes.md) | claude |
+| T-078 | [Dash rework: powerful lunge, skid stop, purple smoke and ghost trail](completed/T-078-dash-lunge-smoke-ghost-trail.md) | claude |
 | T-102 | [Giant shuriken LT: wire-steer stance](completed/T-102-giant-shuriken-wire-stance.md) | gemini |
 | T-101 | [Giant shuriken B: slow throw and catch animations](completed/T-101-giant-shuriken-throw-animation.md) | gemini |
 | T-100 | [Giant shuriken Y: wide sweep animation](completed/T-100-giant-shuriken-sweep-animation.md) | gemini |

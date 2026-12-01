@@ -1,7 +1,7 @@
 # T-041: Motion-capture pilot: light_1 from a real roundhouse kick
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** cancelled
 - **Branch:** `claude/T-041-mocap-kick-pilot`
 - **Depends on:** T-038
 
@@ -66,3 +66,5 @@ Agreed with the human on 2026-11-28.
 - 2026-11-29 (claude, T-067): judge the mocap clip by section 9 of [`docs/tech/combat-animation-principles.md`](../../tech/combat-animation-principles.md) at game zoom (pose strength, overlap, readability), not by how closely it matches the performer. See section 11.
 - 2026-11-29 (claude, T-077): still waiting on the human's comparison. Use Shader Lab review
   mode (F2) for `mocap_light_1` next to `light_1`.
+
+- 2026-11-30 (claude, board): cancelled by the human. Mocap is not being pursued for the chain; `mocap_light_1` stays in the GLB as a reference clip only.

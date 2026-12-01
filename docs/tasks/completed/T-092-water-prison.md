@@ -1,7 +1,7 @@
 # T-092: Water jutsu: Water Prison
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-092-water-prison`
 - **Depends on:** T-086
 
@@ -55,3 +55,5 @@ tuning.
   - `godot --headless --path game --import` clean.
   - Full GUT suite: 341/341 passing (8473 asserts), including `game/tests/jutsu/test_water_prison.gd` and updated `game/tests/jutsu/test_jutsu_system.gd`.
   - Arena playtest (with & without Chakra Flow: 3/3 Grunts trapped and floating, ticks dealing after-effect damage) and Shader Lab load clean.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.

@@ -1,7 +1,7 @@
 # T-065: Melee aim assist and forgiving player hitboxes
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-065-melee-aim-assist`
 - **Depends on:** T-060
 
@@ -77,3 +77,5 @@ action" pillar). Player attacks get generous hitboxes; enemy attacks get precise
   controller check in the arena. Move it to `completed/` when that's done.
 
 - 2026-11-30 (Codex, T-080): switching requested direction to left-stick/facing. Preserving assist and magnetism; strikes commit at start. Based on merged main in isolated T-080 worktree.
+
+- 2026-11-30 (claude, board): the human accepted this ticket as done. Moved to `completed/`.
