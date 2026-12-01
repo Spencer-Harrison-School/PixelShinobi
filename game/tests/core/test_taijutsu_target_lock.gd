@@ -1,5 +1,5 @@
 extends GutTest
-## T-110: taijutsu target lock (120-degree front cone to R, full circle to R/2, nearest wins),
+## T-110: taijutsu target lock (225-degree facing-centered cone to R, full circle to R/2, nearest wins),
 ## doubled reach carried by air pressure, wall obstruction, shared hit identity and the
 ## air-force effect's extent and timing.
 
@@ -17,7 +17,7 @@ const R: float = 4.0
 
 
 func _lock(targets: Array[Vector3], requested: Vector3 = Vector3.FORWARD, is_clear: Callable = Callable()) -> int:
-	return TaijutsuSelector.lock_target(Vector3.ZERO, requested, targets, R, 120.0, 0.5, is_clear)
+	return TaijutsuSelector.lock_target(Vector3.ZERO, requested, targets, R, 225.0, 0.5, is_clear)
 
 
 func _at(degrees: float, distance: float) -> Vector3:
@@ -28,10 +28,17 @@ func _at(degrees: float, distance: float) -> Vector3:
 # --- Pure selection ------------------------------------------------------------------------
 
 func test_cone_edges_reach_full_range() -> void:
-	assert_eq(_lock([_at(59.9, 3.9)]), 0, "inside the cone near full range")
-	assert_eq(_lock([_at(-60.0, 3.0)]), 0, "exactly on the cone edge is eligible")
-	assert_eq(_lock([_at(61.0, 3.0)]), -1, "just outside the cone, beyond the inner circle")
-	assert_eq(_lock([_at(-61.0, 2.1)]), -1, "outside the cone just past half range")
+	assert_eq(_lock([_at(112.4, 3.9)]), 0, "inside the cone near full range")
+	assert_eq(_lock([_at(-112.5, 3.0)]), 0, "exactly on the cone edge is eligible")
+	assert_eq(_lock([_at(112.6, 3.0)]), -1, "just outside the cone, beyond the inner circle")
+	assert_eq(_lock([_at(-112.6, 2.1)]), -1, "outside the cone just past half range")
+
+
+func test_widened_sector_includes_both_sides_and_rear_quarters() -> void:
+	for angle: float in [-112.5, -100.0, -90.0, 90.0, 100.0, 112.5]:
+		assert_eq(_lock([_at(angle, R)]), 0, "Eligible at %.1f degrees through full reach" % angle)
+	for angle: float in [-112.6, 112.6, -135.0, 135.0, 180.0]:
+		assert_eq(_lock([_at(angle, R)]), -1, "Outside sector at %.1f degrees" % angle)
 
 
 func test_inner_circle_selects_rear_and_side_targets() -> void:
@@ -53,7 +60,7 @@ func test_nearest_eligible_target_wins_over_angle() -> void:
 	# A close enemy behind beats one in front.
 	assert_eq(_lock([_at(0.0, 1.6), _at(170.0, 1.0)]), 1)
 	# Ineligible targets never win, however near they are to the requested direction.
-	assert_eq(_lock([_at(100.0, 2.5), _at(10.0, 3.5)]), 1)
+	assert_eq(_lock([_at(140.0, 2.5), _at(10.0, 3.5)]), 1)
 
 
 func test_ties_break_deterministically() -> void:
@@ -68,7 +75,7 @@ func test_ties_break_deterministically() -> void:
 func test_no_targets_and_invalid_inputs() -> void:
 	assert_eq(_lock([]), -1)
 	assert_eq(_lock([Vector3.INF]), -1)
-	assert_eq(TaijutsuSelector.lock_target(Vector3.ZERO, Vector3.FORWARD, [_at(0.0, 1.0)] as Array[Vector3], 0.0, 120.0, 0.5), -1)
+	assert_eq(TaijutsuSelector.lock_target(Vector3.ZERO, Vector3.FORWARD, [_at(0.0, 1.0)] as Array[Vector3], 0.0, 225.0, 0.5), -1)
 	# A zero requested direction falls back to forward rather than failing.
 	assert_eq(_lock([_at(0.0, 3.0)], Vector3.ZERO), 0)
 
@@ -109,7 +116,7 @@ func test_pressure_box_ends_at_the_reach() -> void:
 func test_both_styles_at_least_double_their_measured_reach() -> void:
 	for style: TaijutsuStyle in [WIND, PALM]:
 		assert_eq(style.validation_errors(), PackedStringArray())
-		assert_almost_eq(style.lock_cone_degrees, 120.0, 0.001)
+		assert_almost_eq(style.lock_cone_degrees, 225.0, 0.001)
 		assert_almost_eq(style.lock_inner_fraction, 0.5, 0.001)
 		for move: TaijutsuMove in style.moves:
 			assert_true(move.has_pressure(), "%s carries air pressure" % move.id)
@@ -249,8 +256,16 @@ func test_rear_target_inside_half_range_turns_the_player_and_lands() -> void:
 func test_cone_edge_target_at_full_range_is_locked_and_hit() -> void:
 	var player: PlayerController = _stage(WIND, 0)
 	var reach: float = WIND.moves[0].pressure_reach
-	var at: Vector3 = _at(-59.0, reach)
+	var at: Vector3 = _at(-112.5, reach)
 	var grunt: Grunt = _grunt(at)
+	var contacts: Dictionary = await _strike(player)
+	assert_eq(player._lock_target, grunt)
+	assert_eq(int(contacts.get(grunt.get_instance_id(), 0)), 1)
+
+
+func test_palm_snaps_to_the_other_widened_edge_and_hits() -> void:
+	var player: PlayerController = _stage(PALM, 0)
+	var grunt: Grunt = _grunt(_at(112.5, PALM.moves[0].pressure_reach))
 	var contacts: Dictionary = await _strike(player)
 	assert_eq(player._lock_target, grunt)
 	assert_eq(int(contacts.get(grunt.get_instance_id(), 0)), 1)

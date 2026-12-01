@@ -2066,7 +2066,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	# T-110: inspect the taijutsu lock cone (amber), half-range circle (cyan) and hit lane (white).
 	_reach_check = CheckBox.new()
 	_reach_check.text = "Show taijutsu reach"
-	_reach_check.tooltip_text = "Amber: 120° lock cone to R · cyan: 360° lock circle at R/2 · white: the strike's real hit lane · red: locked enemy"
+	_reach_check.tooltip_text = "Amber: 225° lock cone to R · cyan: 360° lock circle at R/2 · white: the strike's real hit lane · red: locked enemy"
 	_reach_check.focus_mode = Control.FOCUS_NONE
 	_reach_check.toggled.connect(func(value: bool) -> void: _combat_preview.set_show_reach(value))
 	_combat_controls.add_child(_reach_check)

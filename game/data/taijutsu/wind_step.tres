@@ -118,4 +118,5 @@ id = &"wind_step"
 display_name = "Wind Step"
 description = "Taekwondo-inspired fast kicks and powerful turns."
 input_buffer = 0.3
+lock_cone_degrees = 225.0
 moves = Array[ExtResource("1")]([SubResource("light_1"), SubResource("light_2"), SubResource("light_3")])

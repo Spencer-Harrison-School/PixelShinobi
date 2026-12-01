@@ -1,7 +1,7 @@
 class_name TaijutsuReachOverlay
 extends MeshInstance3D
 ## T-110 inspection overlay (Shader Lab): draws a player's taijutsu lock zones and real hit reach
-## on the floor from the same data gameplay uses. Amber: the 120-degree front cone out to the
+## on the floor from the same data gameplay uses. Amber: the 225-degree facing-centered cone out to the
 ## move's pressure_reach R. Cyan: the full circle at lock_inner_fraction * R. White: the
 ## committed pressure lane (MeleeHitbox.pressure_box, wall-capped) while a strike is under way.
 ## Red ring: the locked enemy. Presentation only.
@@ -58,7 +58,7 @@ func refresh() -> void:
 	origin.y += floor_height
 	var reach: float = move.pressure_reach
 	var style: TaijutsuStyle = player.taijutsu_style
-	var half_cone: float = deg_to_rad((style.lock_cone_degrees if style != null else 120.0) * 0.5)
+	var half_cone: float = deg_to_rad((style.lock_cone_degrees if style != null else 225.0) * 0.5)
 	var inner: float = reach * (style.lock_inner_fraction if style != null else 0.5)
 	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
 	# Front cone: two edges and the far arc at R.

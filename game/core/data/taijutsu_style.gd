@@ -27,7 +27,7 @@ enum ComboInput { LIGHT, HEAVY }
 ## Moves with a pressure_reach use this lock instead of the T-065 assist above.
 ## Total angle (degrees) of the front cone, centered on the requested direction, that reaches
 ## out to each move's full pressure_reach.
-@export_range(0.0, 360.0, 1.0) var lock_cone_degrees: float = 120.0
+@export_range(0.0, 360.0, 1.0) var lock_cone_degrees: float = 225.0
 ## Fraction of each move's pressure_reach inside which enemies are selectable in every
 ## direction, even behind the player.
 @export_range(0.0, 1.0, 0.05) var lock_inner_fraction: float = 0.5

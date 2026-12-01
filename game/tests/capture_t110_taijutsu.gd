@@ -6,9 +6,9 @@ var output: String = "user://t110_captures"
 
 ## [style path, move index, hit?, lock angle (degrees, + = right), distance as a fraction of R]
 const CASES: Array = [
-	["res://data/taijutsu/wind_step.tres", 0, true, 35.0, 0.85],
+	["res://data/taijutsu/wind_step.tres", 0, true, 112.5, 0.85],
 	["res://data/taijutsu/wind_step.tres", 2, true, -20.0, 0.92],
-	["res://data/taijutsu/gentle_palm.tres", 0, true, 25.0, 0.9],
+	["res://data/taijutsu/gentle_palm.tres", 0, true, -112.5, 0.9],
 	["res://data/taijutsu/gentle_palm.tres", 2, false, 0.0, 0.0],
 ]
 
