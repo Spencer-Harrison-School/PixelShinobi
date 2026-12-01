@@ -1,7 +1,7 @@
 # T-082: Ninja tools 1: tool data, ammo, kunai and shuriken
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-082-ninja-tools-kunai-shuriken`
 - **Depends on:** T-080, T-081
 
@@ -96,3 +96,5 @@ Review notes and follow-up:
   the legends.
 - Human merges. Leave this ticket in review until then. Per the lane dependency rule, T-083
   starts after T-082 is merged; T-063 follows T-083.
+- 2026-11-30 (claude, review and merge): reviewed against the done criteria and merged to main
+  at the human's request.

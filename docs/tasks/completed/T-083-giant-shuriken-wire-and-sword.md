@@ -1,7 +1,7 @@
 # T-083: Ninja tools 2: giant shuriken with wire, sword with twin spin
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-083-giant-shuriken-wire-and-sword`
 - **Depends on:** T-082
 
@@ -103,3 +103,10 @@ Validation and remaining human checks:
   Render adapter files are outside this ticket's scope. The graphical capture process reports
   7 texture RIDs at shutdown; captures render correctly with no runtime script errors.
 - Human merges. Keep the ticket in review until merge.
+
+- 2026-11-30 (claude, review and merge): reviewed against the done criteria and merged to main
+  at the human's request. Merge reconciled with T-090: `step_simulation` advances swing hits,
+  travel and the router at `effective_attack_playback_rate()` (Overcharge's clamped rate, max
+  2.2x) with the buffer on real time. Two accelerated-spin tests adapted to the cap: the
+  one-tick spin test lifts the animator's cap for itself; the redirect test steps 0.1 s of
+  attack time at the capped rate. 411/411.
