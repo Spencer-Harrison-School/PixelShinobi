@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="NinjaToolDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/data/ninja_tool_def.gd" id="tool"]
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="move"]
+[ext_resource type="PackedScene" path="res://core/combat/giant_shuriken_projectile.tscn" id="projectile"]
+[ext_resource type="AudioStream" path="res://audio/hits/hit_2.wav" id="sound"]
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("move")
+id = &"giant_shuriken_sweep"
+display_name = "Giant shuriken sweep"
+animation = &"light_3"
+striking_bone = &"Hand_R"
+contact_family = &"tool"
+hit_sound = ExtResource("sound")
+damage = 9.0
+reaction = 1
+hit_translation = 0.15
+hitbox_size = Vector3(1.2, 0.8, 1.3)
+extra_hitboxes = Array[AABB]([AABB(-1.9, 0.2, -2.2, 3.8, 1.4, 2.6)])
+chakra_flow = 5.0
+startup = 0.22
+active = 0.18
+recovery = 0.32
+transition_time = 0.06
+animation_contact = 0.35
+animation_recovery = 0.62
+lunge = 0.2
+
+[sub_resource type="Resource" id="throw"]
+script = ExtResource("move")
+id = &"giant_shuriken_throw"
+display_name = "Giant shuriken throw"
+animation = &"gp_opening_palm"
+striking_bone = &"Hand_L"
+damage = 0.0
+chakra_flow = 0.0
+startup = 0.24
+active = 0.06
+recovery = 0.3
+transition_time = 0.06
+magnetism = 0.0
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.65, 0.72, 0.8, 1)
+metallic = 0.65
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("metal")
+size = Vector3(1.3, 0.07, 0.22)
+
+[resource]
+script = ExtResource("tool")
+id = &"giant_shuriken"
+display_name = "Giant shuriken"
+link_move = SubResource("link")
+b_move = SubResource("throw")
+ammo_count = 1
+recharge_time = 8.0
+projectile_scene = ExtResource("projectile")
+projectile_mesh = SubResource("mesh")
+projectile_speed = 6.0
+projectile_lifetime = 6.0
+projectile_damage = 5.0
+projectile_chakra_flow = 5.0
+projectile_reaction = 1
+enemy_radius = 0.8
+world_radius = 0.15
+wire_enabled = true
+wire_turn_rate = 2.8
+flight_drag = 0.45
+minimum_flight_speed = 0.8
+return_speed = 14.0
+projectile_rehit_interval = 0.35

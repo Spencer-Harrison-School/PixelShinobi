@@ -51,7 +51,6 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
-| T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
 | T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | gemini | T-085 |
 | T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | gemini | T-085 |
 | T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | gemini | T-085 |
@@ -73,6 +72,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](in-progress/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 | review |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](in-progress/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |

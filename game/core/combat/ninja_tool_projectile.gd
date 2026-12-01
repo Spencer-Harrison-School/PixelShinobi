@@ -3,7 +3,7 @@ extends Node3D
 ## Swept, two-volume collision prevents fast throws tunnelling or snagging on corners.
 ## Flight -> stuck / floor pickup. The pure ammo clock owns the item's lifetime.
 
-enum State { FLIGHT, STUCK, FLOOR }
+enum State { FLIGHT, STUCK, FLOOR, RETURN }
 
 var definition: NinjaToolDef
 var ammo: ToolAmmo

@@ -143,6 +143,8 @@ var _attack_speed_multiplier: float = 1.0
 
 var _feedback: ImpactFeedback
 var _strike_aim: Vector3 = Vector3.FORWARD
+## Per-segment displacement survives phase boundaries and buffered redirects within a tick.
+var _attack_travel: Vector3 = Vector3.ZERO
 ## T-065: this strike's magnetism pull (meters) and how much of it has been travelled.
 var _strike_pull: float = 0.0
 var _pull_applied: float = 0.0
@@ -200,6 +202,8 @@ func _ready() -> void:
 	taijutsu.active_started.connect(_on_taijutsu_active_started)
 	taijutsu.active_ended.connect(_on_taijutsu_active_ended)
 	taijutsu.move_finished.connect(_on_taijutsu_move_finished)
+	taijutsu.travel_advanced.connect(_on_attack_travel)
+	taijutsu.can_start_tool = _can_start_tool_move
 	tool_ammo.changed.connect(func(count: int, capacity: int) -> void: tool_ammo_changed.emit(count, capacity))
 	set_ninja_tool(StringName(ninja_tool))
 
@@ -261,6 +265,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	# The actor owns this clock so Shader Lab pause, speed and substeps also control tools.
 	# Inventory and flight ignore local hit stop and attack-speed multipliers.
 	tool_ammo.advance(delta)
+	_update_tool_wire_input()
 	for index: int in range(_tool_projectiles.size() - 1, -1, -1):
 		var projectile: NinjaToolProjectile = _tool_projectiles[index]
 		if not is_instance_valid(projectile) or projectile.is_queued_for_deletion():
@@ -311,6 +316,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	# The chain's idle window only counts in Move (combat-model.md §5).
 	if state == State.MOVE:
 		taijutsu.advance_chain_clock(delta)
+	_swing_hits.advance(delta * _attack_speed_multiplier)
+	_attack_travel = Vector3.ZERO
 	taijutsu.advance(delta * _attack_speed_multiplier)
 
 	var desired: Vector3 = Vector3.ZERO
@@ -339,7 +346,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			# Left stick steers the next strike; the current strike remains committed.
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = _strike_aim * (taijutsu.travel_delta + _pull_delta()) / maxf(delta, 0.000001)
+			desired = (_attack_travel + _strike_aim * _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * _attack_speed_multiplier)
 			if taijutsu.is_active():
@@ -369,8 +376,16 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			if _hit_stun_remaining <= 0.0:
 				_set_state(State.MOVE)
 
+	var completed_attack_travel: bool = state == State.MOVE and not _attack_travel.is_zero_approx()
+	if completed_attack_travel:
+		desired = _attack_travel / maxf(delta, 0.000001)
 	if state != State.RUSH:
 		_apply_gravity_and_slide(delta, desired, rate)
+	if completed_attack_travel:
+		# This was the final attack segment, not locomotion momentum for the next frame.
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_attack_travel = Vector3.ZERO
 
 	if state == State.DASH and _dash_remaining <= 0.0:
 		is_dashing = false
@@ -446,6 +461,8 @@ func start_dash() -> bool:
 		return false
 	if state == State.ATTACK and not taijutsu.can_dash_cancel():
 		return false
+	if _is_twin_spin() and taijutsu.phase != TaijutsuRouter.Phase.RECOVERY:
+		return false
 
 	# T-060 / T-086: Dash cancels attack startup, active frames, recovery, hit-stop, weaves, or channelled jutsu.
 	clear_impact_slowdown()
@@ -481,6 +498,8 @@ func start_dash() -> bool:
 
 func is_invulnerable() -> bool:
 	if state == State.RUSH:
+		return true
+	if _is_twin_spin() and taijutsu.is_active():
 		return true
 	return is_dashing and _dash_elapsed < dash_invulnerability_window
 
@@ -594,9 +613,33 @@ func trigger_tool_link() -> bool:
 func trigger_tool_throw() -> bool:
 	if not _can_use_tool() or tool_definition.b_move == null or tool_ammo.available() <= 0:
 		return false
-	if tool_definition.b_action != NinjaToolDef.BAction.THROW or tool_definition.projectile_scene == null:
+	if tool_definition.b_action == NinjaToolDef.BAction.THROW and tool_definition.projectile_scene == null:
 		return false
 	return taijutsu.request_tool(tool_definition.b_move)
+
+
+func _can_start_tool_move(move: TaijutsuMove) -> bool:
+	return tool_definition != null and (move != tool_definition.b_move or tool_ammo.available() > 0)
+
+
+func _is_twin_spin() -> bool:
+	return state == State.ATTACK and tool_definition != null and tool_definition.b_action == NinjaToolDef.BAction.TWIN_SPIN and taijutsu.current_move == tool_definition.b_move
+
+
+func _update_tool_wire_input() -> void:
+	# Read continuous input on every lab substep. The right stick is independent of movement
+	# and committed attack aim. Keyboard equivalent: Ctrl + arrows.
+	var held: bool = enable_player_input and Input.is_action_pressed(GameInput.WIRE) and not menu_blocks_input() and state != State.DEAD
+	var steering: Vector3 = Vector3.ZERO
+	if held and state != State.WEAVE:
+		var stick: Vector2 = Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down")
+		var keys: Vector2 = Input.get_vector(GameInput.SIGN_LEFT, GameInput.SIGN_RIGHT, GameInput.SIGN_UP, GameInput.SIGN_DOWN)
+		if not keys.is_zero_approx():
+			stick = keys
+		steering = Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, control_yaw)
+	for projectile: NinjaToolProjectile in _tool_projectiles:
+		if is_instance_valid(projectile) and not projectile.is_queued_for_deletion() and projectile is GiantShurikenProjectile:
+			(projectile as GiantShurikenProjectile).set_wire_input(held, steering)
 
 
 func _can_use_tool() -> bool:
@@ -842,7 +885,7 @@ func _poll_combat_inputs() -> void:
 
 func _apply_gravity_and_slide(delta: float, desired: Vector3, rate: float) -> void:
 	_impulse = _impulse.move_toward(Vector3.ZERO, knockback_drag * delta)
-	if state == State.DASH or state == State.ATTACK:
+	if state == State.DASH or state == State.ATTACK or (state == State.MOVE and not _attack_travel.is_zero_approx()):
 		velocity.x = desired.x
 		velocity.z = desired.z
 	else:
@@ -877,12 +920,14 @@ func _check_melee_hits() -> void:
 	var move: TaijutsuMove = taijutsu.current_move
 	if move == null or not is_inside_tree():
 		return
-	if tool_definition != null and move == tool_definition.b_move:
+	if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.THROW:
 		return # Throws release a projectile; they never also deal a melee hit.
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var strike_position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else Vector3.INF
 	var box_scale: float = taijutsu_style.hitbox_scale if taijutsu_style != null else 1.0
 	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()], strike_position, box_scale)
+	if _is_twin_spin():
+		targets = _spin_targets(space)
 	for target: Node3D in targets:
 		var tid: int = target.get_instance_id()
 		var first_contact: bool = not _swing_hits.has_hit_any()
@@ -912,6 +957,22 @@ func _check_melee_hits() -> void:
 		move_hit.emit(move, target, gain)
 
 
+func _spin_targets(space: PhysicsDirectSpaceState3D) -> Array[Node3D]:
+	var shape := CylinderShape3D.new()
+	shape.radius = tool_definition.spin_radius
+	shape.height = tool_definition.spin_height * 2.0
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = global_position + Vector3.UP * tool_definition.spin_height
+	query.collision_mask = JutsuShape.LAYER_ENEMIES
+	var targets: Array[Node3D] = []
+	for contact: Dictionary in space.intersect_shape(query, 64):
+		var target: Node3D = contact["collider"] as Node3D
+		if target != null and target.has_method("take_hit"):
+			targets.append(target)
+	return targets
+
+
 func _apply_contact_slowdown(target: Node3D, strength: CombatFeedbackProfile.Impact) -> void:
 	apply_impact_slowdown(strength)
 	if target is Grunt and (target as Grunt).state != Grunt.State.DEAD:
@@ -920,6 +981,13 @@ func _apply_contact_slowdown(target: Node3D, strength: CombatFeedbackProfile.Imp
 
 func apply_jutsu_contact_slowdown(target: Node3D) -> void:
 	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.JUTSU)
+
+
+func _on_attack_travel(move: TaijutsuMove, distance: float) -> void:
+	if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.TWIN_SPIN:
+		# Authored travel is normalized; the actual distance follows the current dash tuning.
+		distance *= dash_distance * tool_definition.spin_dash_fraction / maxf(move.lunge, 0.000001)
+	_attack_travel += _strike_aim * distance
 
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
@@ -943,6 +1011,7 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	if visual != null:
 		visual.rotation.y = atan2(_strike_aim.x, _strike_aim.z)
 	_swing_hits.reset()
+	_swing_hits.interval = tool_definition.spin_rehit_interval if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.TWIN_SPIN else INF
 	_swing_attack_id = Hit.next_attack_id()
 	_set_state(State.ATTACK)
 	if animator != null:
@@ -955,8 +1024,13 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	time_scale_channel.clear(&"anticipation")
 	if tool_definition != null and move == tool_definition.b_move:
-		_spawn_tool_projectile()
-		return
+		if tool_definition.b_action == NinjaToolDef.BAction.THROW:
+			_spawn_tool_projectile()
+			return
+		if tool_ammo.spend() < 0:
+			taijutsu.cancel_all(true)
+			_set_state(State.MOVE)
+			return
 	if animator != null:
 		animator.sync_move(move, move.startup, 0.0)
 	_swing_hits.reset()
@@ -1239,7 +1313,7 @@ func _update_buff_aura_vfx(delta: float) -> void:
 
 func _sync_weave_lock() -> void:
 	if weave_input != null:
-		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD, State.CHANNEL, State.RUSH])
+		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD, State.CHANNEL, State.RUSH] or (_is_twin_spin() and taijutsu.phase != TaijutsuRouter.Phase.RECOVERY))
 
 
 ## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling

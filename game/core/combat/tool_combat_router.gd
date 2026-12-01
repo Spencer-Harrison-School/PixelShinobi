@@ -5,6 +5,8 @@ extends TaijutsuRouter
 
 var _tool_buffer: TaijutsuMove
 var _tool_buffer_remaining: float = 0.0
+## The actor rechecks inventory when a buffered B actually starts.
+var can_start_tool: Callable
 
 
 func request_tool(move: TaijutsuMove) -> bool:
@@ -32,7 +34,9 @@ func cancel_all(preserve_chain: bool = false) -> void:
 
 func _consume_buffer() -> bool:
 	if _tool_buffer != null and _tool_buffer_remaining > 0.0:
-		return start_tool(_tool_buffer)
+		var pending: TaijutsuMove = _tool_buffer
+		_clear_tool_buffer()
+		return start_tool(pending)
 	return super._consume_buffer()
 
 
@@ -50,6 +54,8 @@ func _clear_tool_buffer() -> void:
 
 func start_tool(move: TaijutsuMove) -> bool:
 	if move == null or (is_attacking() and not is_cancel_window_open()):
+		return false
+	if can_start_tool.is_valid() and not can_start_tool.call(move):
 		return false
 	if is_active():
 		active_ended.emit(current_move)

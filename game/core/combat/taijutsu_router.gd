@@ -6,6 +6,8 @@ signal move_started(move: TaijutsuMove)
 signal active_started(move: TaijutsuMove)
 signal active_ended(move: TaijutsuMove)
 signal move_finished(move: TaijutsuMove)
+## Emitted before a phase boundary can finish this move or start a redirected follow-up.
+signal travel_advanced(move: TaijutsuMove, distance: float)
 
 var style: TaijutsuStyle
 var phase: Phase = Phase.IDLE
@@ -139,7 +141,10 @@ func advance(delta: float) -> void:
 		if is_cancel_window_open() and _consume_buffer():
 			continue
 		var step: float = minf(remaining, maxf(duration - phase_elapsed, 0.0))
-		travel_delta += current_move.travel_at(move_elapsed + step) - current_move.travel_at(move_elapsed)
+		var distance: float = current_move.travel_at(move_elapsed + step) - current_move.travel_at(move_elapsed)
+		travel_delta += distance
+		if not is_zero_approx(distance):
+			travel_advanced.emit(current_move, distance)
 		phase_elapsed += step
 		move_elapsed += step
 		remaining -= step
