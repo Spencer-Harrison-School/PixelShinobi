@@ -11,6 +11,8 @@ var can_start_tool: Callable
 var held_tool_move: TaijutsuMove
 var hold_tool_active: bool = false
 var held_elapsed: float = 0.0
+var held_duration_limit: float = INF
+var _held_time: float = 0.0
 
 
 func advance(delta: float, buffer_delta: float = -1.0) -> void:
@@ -34,13 +36,24 @@ func advance(delta: float, buffer_delta: float = -1.0) -> void:
 			move_elapsed = current_move.startup + current_move.active
 		if current_move == held_tool_move and is_active():
 			if hold_tool_active:
-				held_elapsed += remaining
-				_expire_buffer(remaining * buffer_scale)
+				var hold_step: float = remaining
+				if buffer_scale > 0.0:
+					hold_step = minf(remaining, maxf(0.0, held_duration_limit - _held_time) / buffer_scale)
+				held_elapsed += hold_step
+				_held_time += hold_step * buffer_scale
+				_expire_buffer(hold_step * buffer_scale)
+				remaining -= hold_step
+				if _held_time + 0.000001 < held_duration_limit:
+					travel_delta = total_travel
+					return
+			# Release discards the remaining forward step and ends damage immediately.
+			phase = Phase.RECOVERY
+			phase_elapsed = 0.0
+			move_elapsed = current_move.startup + current_move.active
+			active_ended.emit(current_move)
+			if remaining <= 0.000001:
 				travel_delta = total_travel
 				return
-			# Release discards the remaining forward step and ends damage immediately.
-			phase_elapsed = current_move.active
-			move_elapsed = current_move.startup + current_move.active
 		if is_cancel_window_open() and _consume_buffer():
 			continue
 		var boundary: float = current_move.startup
@@ -107,6 +120,7 @@ func start_tool(move: TaijutsuMove) -> bool:
 		active_ended.emit(current_move)
 	current_move = move
 	held_elapsed = 0.0
+	_held_time = 0.0
 	phase = Phase.STARTUP
 	phase_elapsed = 0.0
 	move_elapsed = 0.0

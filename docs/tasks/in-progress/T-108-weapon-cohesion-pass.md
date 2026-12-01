@@ -37,6 +37,8 @@ Give all four ninja tools distinct, high-juice v0.5 combat identities as specifi
 
 ## Notes
 
+- 2026-12-01 follow-up requested by the human: giant-shuriken Y automatically stops after at most 2 seconds of active spinning in actor time (independent of attack-speed buffs); keeping Y held does not repeat it. Release and press again to start another attack. User also authorized committing and merging T-107/T-108 to main.
+
 - Requested directly by the human on 2026-11-30 following T-106 merge.
 - 2026-12-01: Codex took over the existing branch and uncommitted changes at the human's request. Original working diff backed up outside the repo. Router scope approved for held attack timing and input buffering. Unrelated audio, mocap and preview changes will be preserved.
 

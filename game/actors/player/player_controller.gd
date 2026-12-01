@@ -325,6 +325,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	_swing_hits.advance(delta * attack_rate)
 	_attack_travel = Vector3.ZERO
 	taijutsu.held_tool_move = tool_definition.link_move if tool_definition != null and tool_definition.link_hold_spin else null
+	taijutsu.held_duration_limit = tool_definition.link_hold_max_duration if tool_definition != null else INF
 	taijutsu.hold_tool_active = enable_player_input and not menu_blocks_input() and Input.is_action_pressed(GameInput.TOOL_LINK)
 	taijutsu.advance(delta * attack_rate, delta)
 

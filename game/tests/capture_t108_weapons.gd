@@ -86,10 +86,16 @@ func _run() -> void:
 			elif tool == &"giant_shuriken":
 				player.trigger_tool_link()
 				player.taijutsu.held_tool_move = player.tool_definition.link_move
+				player.taijutsu.held_duration_limit = player.tool_definition.link_hold_max_duration
 				player.taijutsu.hold_tool_active = true
 				player.taijutsu.advance(0.7)
 				player.animator.sync_tool_hold(player.tool_definition, player.taijutsu.held_elapsed)
 				await _save(prefix + "_giant_hold")
+				player.taijutsu.advance(2.5)
+				assert(not player.taijutsu.is_attacking(), "The held attack must time out without another Y press")
+				player.animator.play_locomotion(false)
+				player.animator.tick(0.1)
+				await _save(prefix + "_giant_timeout")
 			else:
 				for combo: int in 3:
 					player.trigger_tool_link()

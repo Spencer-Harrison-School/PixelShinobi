@@ -26,6 +26,8 @@ enum BAction { THROW, TWIN_SPIN }
 @export var link_hold_clip: StringName = &""
 @export var link_hold_rehit_interval: float = 0.22
 @export var link_hold_spin_speed: float = 28.0
+## Active hold time in actor seconds; attack-speed buffs never extend or shorten it.
+@export var link_hold_max_duration: float = 2.0
 ## WireRope slack for taut wire physics (smaller = tighter).
 @export_range(0.005, 0.25, 0.005) var wire_slack: float = 0.015
 ## Pieces whose `Tip` sockets trace ink-black + white-outline slash trails during attacks.

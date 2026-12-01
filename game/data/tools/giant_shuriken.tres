@@ -77,6 +77,7 @@ minimum_flight_speed = 0.8
 return_speed = 22.0
 projectile_rehit_interval = 0.35
 link_hold_spin = true
+link_hold_max_duration = 2.0
 link_hold_clip = &"tool_giant_sweep_hold"
 link_hold_rehit_interval = 0.22
 link_hold_spin_speed = 28.0

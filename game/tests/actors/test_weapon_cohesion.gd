@@ -144,9 +144,10 @@ func test_giant_hold_survives_large_ticks_and_release_ends_damage() -> void:
 	player.trigger_tool_link()
 	player.taijutsu.held_tool_move = player.tool_definition.link_move
 	player.taijutsu.hold_tool_active = true
-	player.taijutsu.advance(4.0)
+	player.taijutsu.held_duration_limit = player.tool_definition.link_hold_max_duration
+	player.taijutsu.advance(1.5)
 	assert_true(player.taijutsu.is_active())
-	assert_gt(player.taijutsu.held_elapsed, 3.0)
+	assert_gt(player.taijutsu.held_elapsed, 1.0)
 	assert_eq(player.tool_ammo.available(), 1, "held melee does not spend thrown ammo")
 	player.taijutsu.hold_tool_active = false
 	player.taijutsu.advance(0.001)
@@ -154,6 +155,41 @@ func test_giant_hold_survives_large_ticks_and_release_ends_damage() -> void:
 	assert_gte(player.taijutsu.move_elapsed, player.tool_definition.link_move.startup + player.tool_definition.link_move.active)
 	assert_false(player.taijutsu.is_active())
 	assert_true(player.start_dash(), "dash cancels release recovery")
+
+
+func test_giant_hold_caps_at_two_actor_seconds_at_any_attack_speed() -> void:
+	for rate: float in [1.0, 2.2]:
+		player.set_ninja_tool(&"giant_shuriken")
+		player.taijutsu.cancel_all()
+		player._set_state(PlayerController.State.MOVE)
+		player.trigger_tool_link()
+		player.taijutsu.held_tool_move = player.tool_definition.link_move
+		player.taijutsu.held_duration_limit = player.tool_definition.link_hold_max_duration
+		player.taijutsu.hold_tool_active = true
+		player.taijutsu.advance(player.tool_definition.link_move.startup)
+		player.taijutsu.advance(1.99 * rate, 1.99)
+		assert_true(player.taijutsu.is_active())
+		player.taijutsu.advance(0.01 * rate, 0.01)
+		assert_eq(player.taijutsu.phase, TaijutsuRouter.Phase.RECOVERY)
+		assert_almost_eq(player.taijutsu._held_time, 2.0, 0.00001)
+		player.taijutsu.advance(5.0)
+		assert_false(player.taijutsu.is_attacking(), "holding the same press never repeats the attack")
+
+
+func test_continuous_y_times_out_and_new_press_can_start_another_hold() -> void:
+	player.set_ninja_tool(&"giant_shuriken")
+	player.enable_player_input = true
+	Input.action_press(GameInput.TOOL_LINK)
+	player.trigger_tool_link()
+	player.step_simulation(3.0, false)
+	assert_false(player.taijutsu.is_attacking())
+	player.step_simulation(1.0, false)
+	assert_false(player.taijutsu.is_attacking())
+	Input.action_release(GameInput.TOOL_LINK)
+	Input.action_press(GameInput.TOOL_LINK)
+	assert_true(player.trigger_tool_link())
+	player.step_simulation(player.tool_definition.link_move.startup + 0.1, false)
+	assert_true(player.taijutsu.is_active(), "a fresh press starts a new hold")
 
 
 func test_giant_release_during_startup_never_delivers_a_late_contact() -> void:
