@@ -54,10 +54,31 @@ func _option(label: String) -> OptionButton:
 	row.add_child(option)
 	return option
 
+var _bound_player: PlayerController
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group(&"player") as PlayerController
 	if player == null or nature_option == null:
+		return
+	if player != _bound_player:
+		_bind_player_signals(player)
+		_sync_options()
+
+func _bind_player_signals(target: PlayerController) -> void:
+	_bound_player = target
+	if not target.nature_changed.is_connected(_on_player_pick_changed):
+		target.nature_changed.connect(_on_player_pick_changed)
+	if not target.style_changed.is_connected(_on_player_pick_changed):
+		target.style_changed.connect(_on_player_pick_changed)
+	if not target.tool_changed.is_connected(_on_player_pick_changed):
+		target.tool_changed.connect(_on_player_pick_changed)
+
+func _on_player_pick_changed(_unused: Variant = null) -> void:
+	_sync_options()
+
+func _sync_options() -> void:
+	if not is_instance_valid(player) or nature_option == null:
 		return
 	nature_option.select(NATURES.find(player.nature))
 	style_option.select(STYLES.find(player.taijutsu_style))

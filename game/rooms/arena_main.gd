@@ -14,8 +14,6 @@ const NATURE_PATHS: Array[String] = [
 	"res://data/natures/fire.tres",
 	"res://data/natures/water.tres",
 	"res://data/natures/lightning.tres",
-	"res://data/natures/stone.tres",
-	"res://data/natures/gale.tres",
 ]
 
 @export var render_controller: PixelRenderController

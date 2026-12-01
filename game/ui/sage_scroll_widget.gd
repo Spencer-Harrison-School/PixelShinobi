@@ -308,17 +308,16 @@ func _draw_jutsu_slots(area: Rect2) -> void:
 			cost_col
 		)
 
-		# Short jutsu ink caption beneath the icon.
+		# Short jutsu ink caption beneath the icon (shrink slightly for longer 2-word names instead of truncating).
 		var short_name: String = jutsu.display_name
-		if short_name.length() > 11:
-			short_name = short_name.split(" ")[-1]
+		var caption_size: int = 10 if short_name.length() > 11 else 12
 		draw_string(
 			_ink_font,
 			Vector2(slot_rect.position.x + 2.0, slot_rect.end.y - 3.0),
 			short_name,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			slot_rect.size.x - 4.0,
-			12,
+			caption_size,
 			INK_BLACK if affordable else Color(0.28, 0.24, 0.20, 0.50)
 		)
 

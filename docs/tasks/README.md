@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-108**; T-106 is gemini's cohesion pass). Agents update the status in
+to make a new one, using the next unused number (next: **T-108**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -72,6 +72,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](completed/T-106-v05-cohesion-pass.md) | gemini |
 | T-091 | [Fire jutsu: Furnace Breath](completed/T-091-furnace-breath.md) | gemini |
 | T-093 | [Lightning jutsu: Storm Rush](completed/T-093-storm-rush.md) | gemini |
 | T-088 | [Fire enhancement: Combustion](completed/T-088-fire-combustion.md) | gemini |

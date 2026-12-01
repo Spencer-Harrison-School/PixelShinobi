@@ -60,6 +60,8 @@ func on_payoff(enemy: Node) -> void:
 
 	# Light single-target water damage as an after-effect (never re-triggers enhancements).
 	rules.deal_after_effect(enemy, dmg, dir * kb, [], pos + Vector3.UP * 0.9, Element.Kind.WATER)
+	if rules.owner_actor != null and is_instance_valid(rules.owner_actor) and rules.owner_actor.has_method(&"deliver_jutsu_feedback") and enemy is Node3D:
+		rules.owner_actor.call(&"deliver_jutsu_feedback", enemy as Node3D, pos + Vector3.UP * 0.9, dir, dmg, Hit.Reaction.STAGGER, true)
 
 	# Large chakra burst (always full, never diminished).
 	var granted: float = rules.grant_bonus_chakra(burst, enemy.get_instance_id(), false)

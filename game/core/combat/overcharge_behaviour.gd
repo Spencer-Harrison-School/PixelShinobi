@@ -57,6 +57,8 @@ func on_payoff(enemy: Node) -> void:
 		StatusSet.DURATION: stun_dur,
 	}]
 	rules.deal_after_effect(enemy, dmg, Vector3.ZERO, statuses, pos + Vector3.UP * 0.9, Element.Kind.LIGHTNING)
+	if rules.owner_actor != null and is_instance_valid(rules.owner_actor) and rules.owner_actor.has_method(&"deliver_jutsu_feedback") and enemy is Node3D:
+		rules.owner_actor.call(&"deliver_jutsu_feedback", enemy as Node3D, pos + Vector3.UP * 0.9, Vector3.DOWN, dmg, Hit.Reaction.STAGGER, true)
 
 	var vfx: OverchargeVfx = _ensure_vfx()
 	if vfx != null:

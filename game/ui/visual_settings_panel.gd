@@ -205,7 +205,7 @@ func _build_ui() -> void:
 	_drawer_panel.offset_left = -360.0
 	_drawer_panel.offset_top = 60.0
 	_drawer_panel.offset_right = -20.0
-	_drawer_panel.offset_bottom = -112.0
+	_drawer_panel.offset_bottom = -124.0
 	_drawer_panel.visible = _is_open
 	_drawer_panel.add_theme_stylebox_override("panel", _panel_style(Color(0.05, 0.07, 0.12, 0.92)))
 	add_child(_drawer_panel)
@@ -461,7 +461,7 @@ func _update_header_button() -> void:
 			if bool(_profile.get(String(prop_name))):
 				active += 1
 	var arrow: String = "▼" if _is_open else "▶"
-	_toggle_button.text = "%s [F2] VISUALS (%d/%d)" % [arrow, active, total]
+	_toggle_button.text = "%s [F2] RUN + VISUALS (%d/%d)" % [arrow, active, total]
 
 
 func _make_small_button(label_text: String, bg: Color) -> Button:
@@ -503,5 +503,9 @@ func blocks_gameplay_input() -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		toggle_panel()
+		get_viewport().set_input_as_handled()
+	elif _is_open and ((event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
+		or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE)):
 		toggle_panel()
 		get_viewport().set_input_as_handled()
