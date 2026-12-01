@@ -2276,6 +2276,7 @@ func _build_game_hud() -> void:
 	if ui_root == null or _combat_preview == null or _combat_preview.player == null:
 		return
 	_game_hud = COMBAT_HUD_SCENE.instantiate() as CombatHUD
+	_game_hud.shader_lab_controls = true
 	_game_hud.name = "GameHUD"
 	_game_hud.visible = false
 	# R reloads shaders in the lab; the HUD's R / F5 respawn belongs to the arena.

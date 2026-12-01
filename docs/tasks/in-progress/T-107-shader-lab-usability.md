@@ -1,9 +1,10 @@
 # T-107: Shader Lab usability: stick focus, game HUD, nature names
 
-- **Owner:** claude
+- **Owner:** claude / codex (follow-up)
 - **Status:** review
 - **Branch:** `claude/T-106-shader-lab-usability` (numbered T-107 at merge: gemini had claimed T-106 at the same time)
 - **Depends on:** none
+- **Follow-up branch:** `codex/T-107-lab-hints` (2026-12-01)
 
 ## Goal
 
@@ -17,7 +18,7 @@ for directly by the human on 2026-11-30.
 - Nature and chakra-word data and every reference to them in `game/` (the rename)
 - `game/tests/`
 - `docs/decisions.md` (a PROPOSED row for the rename)
-- `docs/tasks/in-progress/T-106-shader-lab-usability.md`, `docs/tasks/README.md`
+- `docs/tasks/in-progress/T-107-shader-lab-usability.md`, `docs/tasks/README.md`
 
 ## Done when
 
@@ -38,6 +39,8 @@ for directly by the human on 2026-11-30.
 - [ ] The human checks the stick fix and Game View with a controller.
 
 ## Notes
+
+- 2026-12-01 (Codex): continued at the human's request in a separate worktree. The original T-107 implementation is already merged. Corrected the remaining Game View/Jutsu HUD legend to show the lab's F3/Start picker, H/View panels, P pause, and R shader reload instead of arena-only F2/respawn hints. Physical controller acceptance remains with the human.
 
 - 2026-11-30 (claude), ready for review on `claude/T-106-shader-lab-usability`:
   - **Stick bug, the cause:** the RunPicker's options use `FOCUS_ALL`, so a mouse click left one
@@ -64,3 +67,11 @@ for directly by the human on 2026-11-30.
     to cast a freed object" errors, 57 before the lab changes, so they are not from this work.
   - Small leftover: the arena HUD's controls box still lists `[R] Respawn` and `[F2/Start]`, which
     are arena-only.
+
+## Follow-up validation (Codex, 2026-12-01)
+
+- Godot 4.7.2 headless import succeeds; full GUT **479/479**, 9,561 assertions. Focused Shader Lab suite **27/27**, 243 assertions, including the lab-specific legend checks.
+- Forward+/Vulkan screenshots inspected for Game View, Jutsu view with panels, and the arena. Lab shortcuts fit the HUD; the arena retains its own legend. Reproduce with `game/tests/capture_t107_hud.gd`; captures are outside the repo in `C:/Users/Spenc/Projects/PixelMages-T107-captures`.
+- Independent review (`review_t108`, reviewing both continuations) found no actionable issues in this follow-up.
+- Existing headless null-material and WaterPrison freed-object cleanup logs remain, as does the seven-texture-RID graphical shutdown warning. Tests pass; graphical captures have no runtime script errors.
+- Remains in **review** for the human's physical controller check. No merge performed.

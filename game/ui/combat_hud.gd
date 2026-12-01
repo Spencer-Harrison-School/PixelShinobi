@@ -19,6 +19,8 @@ const SIGN_GLYPHS: PackedStringArray = ["↑", "→", "↓", "←"]
 @export var insufficient_flash_duration: float = 0.42
 @export var fizzle_shake_duration: float = 0.36
 @export var fizzle_shake_amplitude: float = 10.0
+## The lab owns different panel and reload shortcuts from the arena.
+@export var shader_lab_controls: bool = false
 
 var _current_chakra: float = 100.0
 var _max_chakra: float = 100.0
@@ -580,7 +582,7 @@ func _build_layout() -> void:
 	controls_panel.name = "ControlsPanel"
 	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	controls_panel.offset_left = -560.0
-	controls_panel.offset_top = -116.0
+	controls_panel.offset_top = -136.0 if shader_lab_controls else -116.0
 	controls_panel.offset_right = -20.0
 	controls_panel.offset_bottom = -20.0
 	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -601,7 +603,8 @@ func _build_layout() -> void:
 		"Move + aim: WASD / L-Stick   Dash: Space / A\n"
 		+ "Strike: LMB/X (Light)  RMB/Y (Tool link)  F/B (Throw/Spin)   Jutsu: LB/Q/1 & RB/E/2\n"
 		+ "Weave: Shift/RT + Arrows/R-Stick  ·  Wire: Ctrl/LT + Arrows/R-Stick\n"
-		+ "[Tab] Nature   [F1] Res   [F2/Start] Run picks + Visuals   [R] Respawn"
+		+ ("[F3/Start] Run picks   [H/View] Panels   [P] Pause\n[Tab] Nature   [F1] Res   [R] Reload shaders" if shader_lab_controls
+			else "[Tab] Nature   [F1] Res   [F2/Start] Run picks + Visuals   [R] Respawn")
 	)
 	c_margin.add_child(_controls_label)
 
