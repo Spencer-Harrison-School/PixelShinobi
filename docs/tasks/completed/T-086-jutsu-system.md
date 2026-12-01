@@ -1,7 +1,7 @@
 # T-086: Jutsu system scaffolding
 
 - **Owner:** gemini
-- **Status:** review
+- **Status:** done
 - **Branch:** `gemini/T-086-jutsu-system`
 - **Depends on:** T-081, T-084
 
