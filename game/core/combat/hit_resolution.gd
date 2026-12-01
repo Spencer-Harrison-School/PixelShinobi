@@ -27,6 +27,7 @@ static func report(enemy: Node, hit: Dictionary, result: Dictionary) -> void:
 	var source: Variant = hit.get(Hit.SOURCE)
 	if source is Object and is_instance_valid(source) and (source as Object).has_method(&"on_hit_resolved"):
 		(source as Object).call(&"on_hit_resolved", enemy, hit, result)
+	ToolStuckItems.resolve(enemy, hit, result)
 
 
 ## Applies the hit's crowd-control statuses (stun, trap) to `control` and the rest to
