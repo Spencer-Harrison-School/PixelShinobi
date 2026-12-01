@@ -60,6 +60,7 @@ const EXPERIMENT_TOGGLES: Array[Dictionary] = [
 	{"prop": "supersample_2x_enabled", "label": "2x Supersample Downsample"},
 	{"prop": "texel_snapping_enabled", "label": "Texel Grid Light Snapping"},
 	{"prop": "hybrid_bloom_enabled", "label": "Hybrid Native-Res Bloom"},
+	{"prop": "screentone_enabled", "label": "Manga Screentone (T-112)"},
 ]
 
 @export var render_controller: PixelRenderController

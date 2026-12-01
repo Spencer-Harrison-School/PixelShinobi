@@ -595,3 +595,136 @@ enum IndirectLightMode {
 			return
 		dither_strength = clamped
 		emit_changed()
+
+@export_group("Manga Screentone (T-112)")
+## Printed-comic post-process on the world render (render/shaders/manga_screentone_post.gdshader):
+## flat tone bands, screentone dots in dark areas and ink outlines. It runs at internal
+## resolution, so the UI is never toned.
+## Defaults are a subtle pass tuned for our dark scenes (human request). The shader's stock
+## printed-page look is tone_strength 1, keep_color 0.35, tone_steps 3, pattern_size 6,
+## pattern_reach 0.5, pattern_strength 0.9, outline_strength 0.8, outline_threshold 0.18.
+@export var screentone_enabled: bool = true:
+	set(value):
+		if screentone_enabled == value:
+			return
+		screentone_enabled = value
+		emit_changed()
+
+## How much the flat paper toning replaces the scene: 0 keeps the original image (only dots and
+## outlines on top), 1 is the full printed-page look.
+@export_range(0.0, 1.0, 0.01) var screentone_tone_strength: float = 0.25:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(screentone_tone_strength, clamped):
+			return
+		screentone_tone_strength = clamped
+		emit_changed()
+
+## 0 = black ink on paper, 1 = keep the scene colours under the pattern.
+@export_range(0.0, 1.0, 0.01) var screentone_keep_color: float = 0.8:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(screentone_keep_color, clamped):
+			return
+		screentone_keep_color = clamped
+		emit_changed()
+
+@export var screentone_paper_color: Color = Color(0.97, 0.96, 0.92, 1.0):
+	set(value):
+		if screentone_paper_color == value:
+			return
+		screentone_paper_color = value
+		emit_changed()
+
+@export var screentone_ink_color: Color = Color(0.06, 0.06, 0.08, 1.0):
+	set(value):
+		if screentone_ink_color == value:
+			return
+		screentone_ink_color = value
+		emit_changed()
+
+## Flat tone steps the picture is cut into.
+@export_range(2, 6, 1) var screentone_tone_steps: int = 4:
+	set(value):
+		var clamped := clampi(value, 2, 6)
+		if screentone_tone_steps == clamped:
+			return
+		screentone_tone_steps = clamped
+		emit_changed()
+
+@export_range(0.5, 1.5, 0.01) var screentone_brightness: float = 1.0:
+	set(value):
+		var clamped := clampf(value, 0.5, 1.5)
+		if is_equal_approx(screentone_brightness, clamped):
+			return
+		screentone_brightness = clamped
+		emit_changed()
+
+## 0 none, 1 dots, 2 lines, 3 crosshatch.
+@export_enum("None", "Dots", "Lines", "Crosshatch") var screentone_pattern: int = 1:
+	set(value):
+		var clamped := clampi(value, 0, 3)
+		if screentone_pattern == clamped:
+			return
+		screentone_pattern = clamped
+		emit_changed()
+
+## Internal-resolution pixels per pattern cell.
+@export_range(3.0, 24.0, 0.5) var screentone_pattern_size: float = 3.0:
+	set(value):
+		var clamped := clampf(value, 3.0, 24.0)
+		if is_equal_approx(screentone_pattern_size, clamped):
+			return
+		screentone_pattern_size = clamped
+		emit_changed()
+
+@export_range(0.0, 180.0, 1.0, "suffix:deg") var screentone_pattern_angle: float = 45.0:
+	set(value):
+		var clamped := clampf(value, 0.0, 180.0)
+		if is_equal_approx(screentone_pattern_angle, clamped):
+			return
+		screentone_pattern_angle = clamped
+		emit_changed()
+
+## How bright an area can be and still get the pattern.
+@export_range(0.05, 1.0, 0.01) var screentone_pattern_reach: float = 0.18:
+	set(value):
+		var clamped := clampf(value, 0.05, 1.0)
+		if is_equal_approx(screentone_pattern_reach, clamped):
+			return
+		screentone_pattern_reach = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var screentone_pattern_strength: float = 0.35:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(screentone_pattern_strength, clamped):
+			return
+		screentone_pattern_strength = clamped
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var screentone_outline_strength: float = 0.35:
+	set(value):
+		var clamped := clampf(value, 0.0, 1.0)
+		if is_equal_approx(screentone_outline_strength, clamped):
+			return
+		screentone_outline_strength = clamped
+		emit_changed()
+
+## Lower draws more lines.
+@export_range(0.01, 1.0, 0.01) var screentone_outline_threshold: float = 0.3:
+	set(value):
+		var clamped := clampf(value, 0.01, 1.0)
+		if is_equal_approx(screentone_outline_threshold, clamped):
+			return
+		screentone_outline_threshold = clamped
+		emit_changed()
+
+## Internal-resolution pixels.
+@export_range(0.5, 3.0, 0.1) var screentone_outline_width: float = 1.0:
+	set(value):
+		var clamped := clampf(value, 0.5, 3.0)
+		if is_equal_approx(screentone_outline_width, clamped):
+			return
+		screentone_outline_width = clamped
+		emit_changed()
