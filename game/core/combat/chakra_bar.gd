@@ -63,6 +63,16 @@ func flow_hit(target_id: int) -> float:
 	return flow(maxf(0.0, flow_per_hit), target_id)
 
 
+## Bonus chakra entry point for enhancements (e.g. Water's Chakra Flow, T-085).
+## When `apply_diminishing` is false, skips the per-target ×0.65 diminishing curve.
+func grant_bonus(amount: float, target_id: int = 0, apply_diminishing: bool = false) -> float:
+	if _weaving or not is_finite(amount) or amount <= 0.0:
+		return 0.0
+	if apply_diminishing:
+		return flow(amount, target_id)
+	return _add(amount)
+
+
 func spend(cost: float) -> bool:
 	if not is_finite(cost) or cost < 0.0:
 		return false

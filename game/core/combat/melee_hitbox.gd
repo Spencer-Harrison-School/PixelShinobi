@@ -64,7 +64,7 @@ static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector
 
 static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D, aim: Vector3,
 		source: Node, _world_parent: Node = null, contact_position: Vector3 = Vector3.INF, infusion: InfusionState = null,
-		attack_id: int = 0) -> void:
+		attack_id: int = 0, enhancement: EnhancementDef = null) -> void:
 	if move == null or target == null or not target.has_method("take_hit"):
 		return
 	var flat_dir: Vector3 = Vector3(aim.x, 0.0, aim.z)
@@ -84,6 +84,10 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 	if move.reaction >= 0:
 		hit[Hit.REACTION] = move.reaction
 		hit[Hit.TRANSLATION] = move.hit_translation
+	if enhancement != null and enhancement.is_valid():
+		hit[Hit.STACK] = enhancement.stack_id
+		hit[Hit.STACK_DECAY] = enhancement.decay_time
+		hit[Hit.STACK_COLOR] = enhancement.pip_color
 	if infusion != null and infusion.is_active():
 		var verbs: VerbProfile = NatureVerbs.for_infusion(infusion.nature, infusion.definition.effect_strength)
 		var metadata: Dictionary = {Hit.DIRECTION: dir, Hit.STRENGTH: hit[Hit.STRENGTH], Hit.CONTACT_FAMILY: move.contact_family, Hit.POSITION: at,
@@ -91,6 +95,10 @@ static func deliver_move_hit(move: TaijutsuMove, _nature: Nature, target: Node3D
 		if hit.has(Hit.REACTION):
 			metadata[Hit.REACTION] = move.reaction
 			metadata[Hit.TRANSLATION] = move.hit_translation
+		if enhancement != null and enhancement.is_valid():
+			metadata[Hit.STACK] = enhancement.stack_id
+			metadata[Hit.STACK_DECAY] = enhancement.decay_time
+			metadata[Hit.STACK_COLOR] = enhancement.pip_color
 		var extra_push: float = move.knockback if move.reaction < 0 else 0.0
 		NatureVerbs.deliver(verbs, move.damage, target, dir, source, extra_push, [], infusion.definition.effect_strength, metadata)
 		if _world_parent != null:

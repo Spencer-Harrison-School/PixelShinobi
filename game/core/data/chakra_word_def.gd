@@ -27,6 +27,8 @@ var twin_recipe: Array[int] = []
 
 @export_group("Enhancement")
 @export var duration: float = 30.0
+## The enhancement rules/stack definition activated while this word is running (T-085).
+@export var enhancement: EnhancementDef
 
 @export_group("Power Word")
 ## Multiplier applied to the next jutsu's damage (1.0 = no change, 1.25 = +25%).

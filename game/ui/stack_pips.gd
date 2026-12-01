@@ -7,6 +7,8 @@ const FILLED := "●"
 const EMPTY := "○"
 
 var max_stacks: int = 3
+var current_count: int = 0
+var current_color: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -21,13 +23,22 @@ func _ready() -> void:
 
 
 func show_stacks(count: int, color: Color) -> void:
-	if count <= 0:
+	current_count = maxi(0, count)
+	current_color = color
+	if current_count <= 0:
 		visible = false
 		return
-	var filled: int = mini(count, max_stacks)
+	var filled: int = mini(current_count, max_stacks)
 	text = FILLED.repeat(filled) + EMPTY.repeat(maxi(0, max_stacks - filled))
 	modulate = color
 	visible = true
+
+
+func show_for_stacks(stacks: EnhancementStacks) -> void:
+	if stacks == null:
+		show_stacks(0, Color.WHITE)
+		return
+	show_stacks(stacks.count, stacks.color)
 
 
 ## Adds pips above `owner_node` at `height` and returns them.
