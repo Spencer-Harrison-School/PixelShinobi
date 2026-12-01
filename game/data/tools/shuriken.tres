@@ -31,16 +31,16 @@ lunge = 0.15
 script = ExtResource("move")
 id = &"shuriken_throw"
 display_name = "Shuriken throw"
-animation = &"gp_opening_palm"
+animation = &"tool_shuriken_throw"
 striking_bone = &"Hand_L"
 damage = 0.0
 chakra_flow = 0.0
-startup = 0.05
+startup = 0.06
 active = 0.03
-recovery = 0.08
+recovery = 0.09
 transition_time = 0.02
-animation_contact = 0.43
-animation_recovery = 0.56
+animation_contact = 0.36
+animation_recovery = 0.52
 magnetism = 0.0
 
 [sub_resource type="StandardMaterial3D" id="metal"]

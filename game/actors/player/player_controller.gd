@@ -715,7 +715,8 @@ func _spawn_tool_projectile() -> void:
 		var grip: Node3D = mount.socket(thrown, &"Grip")
 		if grip != null:
 			projectile.global_position = Vector3(grip.global_position.x, projectile.global_position.y, grip.global_position.z)
-		projectile.set_visual(mount.detach(thrown, projectile))
+		var piece: ToolPiece = mount.rig.piece(thrown)
+		projectile.set_visual(mount.detach(thrown, projectile), piece.flight_point_forward, piece.flight_spin)
 	projectile.look_at(projectile.global_position + _strike_aim, Vector3.UP)
 
 

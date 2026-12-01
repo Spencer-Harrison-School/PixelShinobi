@@ -11,6 +11,13 @@ extends Resource
 ## T-096: move ids (NinjaToolDef link and B moves) that bring this piece into the hand.
 @export var moves: Array[StringName] = []
 
+@export_group("Thrown")
+## T-099: when thrown, fly point-first (blade +Y along the flight: kunai) or flat as it lies
+## (shuriken). 
+@export var flight_point_forward: bool = true
+## Spin about the model's own +Y while in flight, radians per second (a flat star spins).
+@export var flight_spin: float = 0.0
+
 @export_group("Carry")
 ## Bone the carry spot rides on (`Chest`, `Hips`, `Thigh_R`, ...).
 @export var carry_bone: StringName = &"Chest"

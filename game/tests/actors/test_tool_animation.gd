@@ -216,3 +216,37 @@ func test_tool_strikes_come_from_the_hand_that_holds_the_tool() -> void:
 		var tool: NinjaToolDef = NinjaToolDef.find(tool_id)
 		assert_eq(tool.link_move.striking_bone, &"Hand_L", "%s link" % tool_id)
 		assert_eq(tool.b_move.striking_bone, &"Hand_L", "%s throw" % tool_id)
+
+
+func test_shuriken_throw_flies_the_star_flat_and_spinning() -> void:
+	player.set_ninja_tool(&"shuriken")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_true(player.trigger_tool_throw())
+	assert_eq(player.animator.current_animation_name(), &"tool_shuriken_throw")
+	assert_true(mount.is_drawn(&"shuriken"))
+	player.taijutsu.advance(player.tool_definition.b_move.startup + 0.001)
+	var projectile: NinjaToolProjectile = _thrown()
+	assert_not_null(projectile)
+	if projectile == null:
+		return
+	projectile.set_physics_process(false)
+	var star: Node3D = projectile.find_child("shuriken", false, false) as Node3D
+	assert_not_null(star, "the real star flies")
+	if star == null:
+		return
+	assert_gt(star.global_basis.y.normalized().dot(Vector3.UP), 0.99, "flat: its face points up")
+	var before: Basis = star.basis
+	projectile.step(1.0 / 60.0)
+	assert_gt(star.basis.x.angle_to(before.x), 0.3, "spins in flight")
+	assert_gt(star.global_basis.y.normalized().dot(Vector3.UP), 0.99, "still flat while spinning")
+
+
+func test_shuriken_throws_chain_back_to_back() -> void:
+	player.set_ninja_tool(&"shuriken")
+	var throw: TaijutsuMove = player.tool_definition.b_move
+	assert_true(throw.total_time() < 0.25, "short enough to spam")
+	for i: int in 3:
+		assert_true(player.trigger_tool_throw(), "throw %d" % i)
+		assert_eq(player.animator.current_animation_name(), &"tool_shuriken_throw")
+		player.taijutsu.advance(throw.total_time() + 0.001)
+	assert_eq(player.tool_ammo.available(), player.tool_definition.ammo_count - 3)

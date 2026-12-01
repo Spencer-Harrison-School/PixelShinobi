@@ -636,6 +636,39 @@ SHURIKEN_SLASH_KEYS = [
     (1.0, SHURIKEN_GUARD, "inout"),
 ]
 
+# ------------------------------------------------------------------------------- shuriken throw (T-099)
+
+# A flat backhand flick built to chain into itself: it starts and ends cocked (the star by the off
+# shoulder, palm down, forearm across the chest), flicks out to full reach on the release frame
+# with the palm still down so the star leaves flat, and snaps straight back.
+SHURIKEN_READY = pose(
+    SHURIKEN_GUARD,
+    root_loc=(0.0, 0.01, -0.035),
+    Chest=(1.0, 0.0, -6.0),
+    Neck=(-2.0, 0.0, 5.0),
+    Clavicle_R=(0.0, -3.0, 2.0),
+    hand_R=_star_hand((-0.1, -0.3, 1.38), (0.32, -0.22, 1.18), (-0.92, -0.35, 0.1)),
+)
+SHURIKEN_FLICK = pose(
+    SHURIKEN_READY,
+    root_loc=(0.0, -0.025, -0.04),
+    Hips=(3.0, 0.0, -2.0),
+    Chest=(4.0, 0.0, 4.0),
+    Neck=(-4.0, 0.0, -2.0),
+    Clavicle_R=(0.0, -4.0, 6.0),
+    hand_R=_star_hand((0.2, -0.64, 1.4), (0.48, -0.26, 1.24), (0.35, -0.93, 0.05)),
+    cloth_impulse=0.5,
+)
+
+SHURIKEN_THROW_DURATION = 0.2
+# Fractions match game/data/tools/shuriken.tres: release at 0.36, recovery from 0.52.
+SHURIKEN_THROW_KEYS = [
+    (0.0, SHURIKEN_READY, "linear"),
+    (0.36, SHURIKEN_FLICK, "out"),
+    (0.52, SHURIKEN_FLICK, "hold"),
+    (1.0, SHURIKEN_READY, "inout"),
+]
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
@@ -646,4 +679,5 @@ def build_clips(rig):
         ("tool_giant_catch", GIANT_CATCH_DURATION, False, keyed(rig, GIANT_CATCH_KEYS), False),
         ("tool_giant_wire_hold", GIANT_WIRE_HOLD_DURATION, True, keyed(rig, GIANT_WIRE_HOLD_KEYS), False),
         ("tool_shuriken_slash", SHURIKEN_SLASH_DURATION, False, keyed(rig, SHURIKEN_SLASH_KEYS), False),
+        ("tool_shuriken_throw", SHURIKEN_THROW_DURATION, False, keyed(rig, SHURIKEN_THROW_KEYS), False),
     ]
