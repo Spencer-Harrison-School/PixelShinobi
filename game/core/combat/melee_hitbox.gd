@@ -37,13 +37,41 @@ static func move_boxes(origin: Vector3, aim: Vector3, move: TaijutsuMove,
 	return boxes
 
 
+## T-110: the move's air-pressure lane as {transform, size}, or {} for a limb-only move. It runs
+## along `aim` from move.pressure_start to `reach` ahead of `strike_origin` (the feet where the
+## strike started), capped at the authored pressure_reach. It is never scaled, so its far face
+## is exactly the reach: an enemy whose center stands there is still overlapped by its body.
+static func pressure_box(strike_origin: Vector3, aim: Vector3, move: TaijutsuMove, reach: float = -1.0) -> Dictionary:
+	if move == null or not move.has_pressure():
+		return {}
+	var far: float = move.pressure_reach if reach < 0.0 else minf(reach, move.pressure_reach)
+	var length: float = far - move.pressure_start
+	if length <= 0.01:
+		return {}
+	var basis: Basis = hitbox_transform(strike_origin, aim, move).basis
+	var height: float = move.pressure_height.y - move.pressure_height.x
+	var center: Vector3 = Vector3(0.0, move.pressure_height.x + height * 0.5, -(move.pressure_start + length * 0.5))
+	return {"transform": Transform3D(basis, strike_origin + basis * center),
+		"size": Vector3(move.pressure_width, height, length)}
+
+
 static func query_enemies(space_state: PhysicsDirectSpaceState3D, origin: Vector3, aim: Vector3,
 		move: TaijutsuMove, exclude: Array[RID] = [], contact_position: Vector3 = Vector3.INF,
 		size_scale: float = 1.0) -> Array[Node3D]:
+	if move == null:
+		return [] as Array[Node3D]
+	return query_boxes(space_state, move_boxes(origin, aim, move, contact_position, size_scale), exclude)
+
+
+## Enemies (each once) overlapping any of `boxes` ({transform, size}).
+static func query_boxes(space_state: PhysicsDirectSpaceState3D, boxes: Array[Dictionary],
+		exclude: Array[RID] = []) -> Array[Node3D]:
 	var hits: Array[Node3D] = []
-	if space_state == null or move == null:
+	if space_state == null:
 		return hits
-	for box: Dictionary in move_boxes(origin, aim, move, contact_position, size_scale):
+	for box: Dictionary in boxes:
+		if box.is_empty():
+			continue
 		var shape := BoxShape3D.new()
 		shape.size = box["size"]
 		var params := PhysicsShapeQueryParameters3D.new()

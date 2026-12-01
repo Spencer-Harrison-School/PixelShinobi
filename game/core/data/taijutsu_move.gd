@@ -50,6 +50,29 @@ var reaction: int = -1
 ## on its target. It rides the move's own travel_curve, so a move with no lunge never pulls.
 @export var magnetism: float = 0.25
 
+@export_group("Reach and air force (T-110)")
+## R: the farthest enemy center (meters, horizontal, from where the strike starts) this move
+## hits. The strike's air pressure carries past the limb to here. This one number drives target
+## selection, the damage volume and the air-force effect. 0 keeps a limb-only strike.
+@export var pressure_reach: float = 0.0
+## Full width (meters) of the air-pressure lane, centered on the committed strike direction.
+@export var pressure_width: float = 1.2
+## Height band (meters above the feet) of the air-pressure lane: x = bottom, y = top.
+@export var pressure_height: Vector2 = Vector2(0.15, 1.65)
+## Near edge (meters ahead of the strike origin) where the pressure lane begins.
+@export var pressure_start: float = 0.25
+## Air-force look: a kick sweep (an arc crossing the lane) or a palm burst (a straight push).
+@export_enum("Kick sweep:0", "Palm burst:1") var air_force_shape: int = 0
+## Kick sweep only: +1 crosses the lane from the strike's right to its left (a right-leg
+## roundhouse), -1 the other way.
+@export_range(-1.0, 1.0, 2.0) var air_force_sweep: float = 1.0
+## Seconds, in move time from contact, for the air front to travel out to the reach. Gameplay
+## owns this: the pressure lane grows with the front (see pressure_extent), so a far enemy is hit
+## when the air arrives, and the effect only follows it.
+@export var air_force_travel: float = 0.07
+## Seconds the spent air lingers once the front lands (restrained persistence).
+@export var air_force_linger: float = 0.14
+
 func total_time() -> float:
 	return startup + active + recovery
 
@@ -64,3 +87,26 @@ func startup_travel() -> float:
 ## Ground distance from the feet to the primary hitbox's center once startup's step is done.
 func strike_reach() -> float:
 	return maxf(0.0, -hitbox_offset.z) + startup_travel()
+
+## T-110: true when the strike carries air pressure past the limb.
+func has_pressure() -> bool:
+	return pressure_reach > 0.0
+
+## T-110: the authored maximum attack range R (meters, horizontal, from the strike origin).
+## Limb-only moves fall back to their limb reach.
+func max_reach() -> float:
+	return pressure_reach if has_pressure() else strike_reach()
+
+## T-110: 0..1, the eased share of the lane the air front has covered `t` move seconds after
+## contact (fast out of the limb, settling onto the reach).
+func pressure_front(t: float) -> float:
+	if t < 0.0:
+		return 0.0
+	if air_force_travel <= 0.0:
+		return 1.0
+	var f: float = clampf(t / air_force_travel, 0.0, 1.0)
+	return 1.0 - (1.0 - f) * (1.0 - f)
+
+## T-110: how far (meters from the strike origin) the pressure lane reaches `t` seconds after contact.
+func pressure_extent(t: float) -> float:
+	return lerpf(pressure_start, pressure_reach, pressure_front(t))

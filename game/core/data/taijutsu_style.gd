@@ -23,6 +23,15 @@ enum ComboInput { LIGHT, HEAVY }
 ## Player strikes lean generous: every hitbox box of this style is scaled by this.
 @export var hitbox_scale: float = 1.2
 
+@export_group("Target lock (T-110)")
+## Moves with a pressure_reach use this lock instead of the T-065 assist above.
+## Total angle (degrees) of the front cone, centered on the requested direction, that reaches
+## out to each move's full pressure_reach.
+@export_range(0.0, 360.0, 1.0) var lock_cone_degrees: float = 120.0
+## Fraction of each move's pressure_reach inside which enemies are selectable in every
+## direction, even behind the player.
+@export_range(0.0, 1.0, 0.05) var lock_inner_fraction: float = 0.5
+
 func validation_errors() -> PackedStringArray:
 	var errors := PackedStringArray()
 	var ids: Dictionary[StringName, bool] = {}
@@ -45,6 +54,10 @@ func validation_errors() -> PackedStringArray:
 			errors.append("Invalid animation markers: %s" % move.id)
 		if move.preferred_distance.x < 0.0 or move.preferred_distance.y < move.preferred_distance.x:
 			errors.append("Invalid distance: %s" % move.id)
+		if move.pressure_reach < 0.0 or (move.has_pressure() and (move.pressure_width <= 0.0
+				or move.pressure_height.y <= move.pressure_height.x or move.pressure_start < 0.0
+				or move.pressure_start >= move.pressure_reach)):
+			errors.append("Invalid pressure reach: %s" % move.id)
 	if moves.is_empty() or not is_finite(chain_idle_timeout) or chain_idle_timeout <= 0.0:
 		errors.append("Missing chain or invalid idle timeout")
 	return errors

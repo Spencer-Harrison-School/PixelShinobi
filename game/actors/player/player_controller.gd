@@ -113,7 +113,19 @@ signal died
 @export var aim_assist_enabled: bool = true
 ## Player setting (accessibility): 0 keeps the requested direction, 1 snaps fully onto the
 ## target. Also scales each move's magnetism pull. Cone and range live on the TaijutsuStyle.
+## T-110 taijutsu strikes (moves with a pressure_reach) use the target lock instead: with
+## assist enabled and strength above 0 they always face the locked enemy fully, and strength
+## only scales their small startup pull. Disabled (or 0) means no lock and no pull; the strike
+## still carries its full pressure reach in the requested direction.
 @export_range(0.0, 1.0, 0.05) var aim_assist_strength: float = 0.75
+
+@export_group("Melee target lock (T-110)")
+## Height (meters above the feet) of the sight line that walls must not cross for a lock or a
+## pressure hit, and of the ray that caps the strike's reach at a wall.
+@export var pressure_sight_height: float = 0.9
+## A limb closer than this (meters, horizontal) to the enemy's center lands the hit itself;
+## farther away, the air carries it to the near side of the enemy's body.
+@export var pressure_limb_contact: float = 0.6
 
 var state: State = State.MOVE
 var health: float = 100.0
@@ -152,6 +164,13 @@ var _attack_travel: Vector3 = Vector3.ZERO
 ## T-065: this strike's magnetism pull (meters) and how much of it has been travelled.
 var _strike_pull: float = 0.0
 var _pull_applied: float = 0.0
+## T-110: where a pressure strike started (feet), its wall-capped reach, and its locked target.
+var _strike_origin: Vector3 = Vector3.ZERO
+var _strike_reach: float = 0.0
+var _lock_target: Node3D
+## T-110: true from contact until the strike's air front has reached its reach.
+var _pressure_live: bool = false
+var air_force_vfx: TaijutsuAirForceVfx
 var _dash_remaining: float = 0.0
 var _dash_elapsed: float = 0.0
 var _cooldown_remaining: float = 0.0
@@ -230,6 +249,9 @@ func _ready() -> void:
 	enhancement_rules.setup(self, chakra_word, chakra_bar)
 	_build_slash_vfx()
 	_build_buff_aura_vfx()
+	air_force_vfx = TaijutsuAirForceVfx.new()
+	air_force_vfx.name = "TaijutsuAirForceVfx"
+	add_child(air_force_vfx)
 	dash_vfx = DashVfx.new()
 	dash_vfx.name = "DashVfx"
 	add_child(dash_vfx)
@@ -275,6 +297,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			projectile.step(delta)
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
+	if air_force_vfx != null:
+		air_force_vfx.advance(delta * effective_attack_playback_rate())
 	_update_buff_aura_vfx(delta)
 	if state == State.DEAD:
 		if animator != null:
@@ -360,8 +384,10 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * attack_rate)
 				if taijutsu.is_active() and taijutsu.current_move == taijutsu.held_tool_move:
 					animator.sync_tool_hold(tool_definition, taijutsu.held_elapsed)
-			if taijutsu.is_active():
+			if taijutsu.is_active() or _pressure_live:
 				_check_melee_hits()
+			if air_force_vfx != null and air_force_vfx.move == taijutsu.current_move:
+				air_force_vfx.set_time(taijutsu.move_elapsed - taijutsu.current_move.startup)
 		State.WEAVE:
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
@@ -1055,15 +1081,30 @@ func _check_melee_hits() -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var strike_position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else Vector3.INF
 	var box_scale: float = taijutsu_style.hitbox_scale if taijutsu_style != null else 1.0
-	var targets: Array[Node3D] = MeleeHitbox.query_enemies(space, global_position, _strike_aim, move, [get_rid()], strike_position, box_scale)
+	var boxes: Array[Dictionary] = []
+	if taijutsu.is_active():
+		boxes = MeleeHitbox.move_boxes(global_position, _strike_aim, move, strike_position, box_scale)
+	if move.has_pressure() and _pressure_live:
+		# T-110: the limb and its air pressure are one strike: one query, one hit per enemy.
+		# The lane grows with the air front, so a far enemy is hit when the air arrives.
+		var since_contact: float = taijutsu.move_elapsed - move.startup
+		boxes.append(MeleeHitbox.pressure_box(_strike_origin, _strike_aim, move,
+			minf(_strike_reach, move.pressure_extent(since_contact))))
+		if move.pressure_front(since_contact) >= 1.0:
+			_pressure_live = false
+	var targets: Array[Node3D] = MeleeHitbox.query_boxes(space, boxes, [get_rid()])
 	if _is_twin_spin():
 		targets = _spin_targets(space)
 	for target: Node3D in targets:
+		if move.has_pressure() and not _line_clear(space, target):
+			continue # Walls stop the air: no pressure hit through world geometry.
 		var tid: int = target.get_instance_id()
 		var first_contact: bool = not _swing_hits.has_hit_any()
 		if not _swing_hits.try_hit(tid):
 			continue
 		var position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else target.global_position + Vector3.UP
+		if move.has_pressure():
+			position = _pressure_contact_point(position, target)
 		var active_enhancement: EnhancementDef = enhancement_rules.active_definition() if enhancement_rules != null else null
 		MeleeHitbox.deliver_move_hit(move, nature, target, _strike_aim, self, get_parent(), position, infusion, _swing_attack_id, active_enhancement)
 		var heavy: bool = move.input == TaijutsuStyle.ComboInput.HEAVY
@@ -1126,20 +1167,39 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	if tool_definition != null and tool_definition.link_combo.has(move):
 		_tool_combo_position = (tool_definition.link_combo.find(move) + 1) % tool_definition.link_combo.size()
 	var requested: Vector3 = melee_direction()
-	var target_index: int = -1
-	var positions: Array[Vector3] = _enemy_positions()
-	if _assist_strength() > 0.0 and taijutsu_style != null:
-		target_index = TaijutsuSelector.assist_target(global_position, requested, positions,
-			taijutsu_style.assist_cone_degrees, taijutsu_style.assist_range)
-		if target_index >= 0:
-			requested = TaijutsuSelector.assist_direction(global_position, requested, positions[target_index], _assist_strength())
-	_strike_aim = requested
 	_strike_pull = 0.0
 	_pull_applied = 0.0
-	if target_index >= 0:
-		var offset: Vector3 = positions[target_index] - global_position
-		offset.y = 0.0
-		_strike_pull = TaijutsuSelector.magnetism_pull(move, maxf(0.0, offset.dot(_strike_aim)), _assist_strength())
+	_strike_origin = global_position
+	_strike_reach = 0.0
+	_lock_target = null
+	_pressure_live = false
+	if move.has_pressure():
+		# T-110: pressure strikes lock the nearest eligible enemy and face it fully at start.
+		_lock_target = _acquire_lock_target(move, requested)
+		var to_target: Vector3 = Vector3.ZERO
+		if _lock_target != null:
+			to_target = _lock_target.global_position - global_position
+			to_target.y = 0.0
+			if not to_target.is_zero_approx():
+				requested = to_target.normalized()
+		_strike_aim = Vector3(requested.x, 0.0, requested.z).normalized() if not Vector3(requested.x, 0.0, requested.z).is_zero_approx() else Vector3.FORWARD
+		_strike_reach = _clear_reach(_strike_aim, move.pressure_reach)
+		if _lock_target != null:
+			_strike_pull = TaijutsuSelector.pressure_pull(move, to_target.length(), _assist_strength())
+	else:
+		# Limb-only moves (ninja tools) keep the T-065 assist unchanged.
+		var target_index: int = -1
+		var positions: Array[Vector3] = _enemy_positions()
+		if _assist_strength() > 0.0 and taijutsu_style != null:
+			target_index = TaijutsuSelector.assist_target(global_position, requested, positions,
+				taijutsu_style.assist_cone_degrees, taijutsu_style.assist_range)
+			if target_index >= 0:
+				requested = TaijutsuSelector.assist_direction(global_position, requested, positions[target_index], _assist_strength())
+		_strike_aim = requested
+		if target_index >= 0:
+			var offset: Vector3 = positions[target_index] - global_position
+			offset.y = 0.0
+			_strike_pull = TaijutsuSelector.magnetism_pull(move, maxf(0.0, offset.dot(_strike_aim)), _assist_strength())
 	# The character keeps facing where it last struck once the move ends.
 	facing = _strike_aim
 	if visual != null:
@@ -1179,6 +1239,11 @@ func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	_trigger_slash_vfx(move)
 	if infusion.is_active():
 		_start_limb_trail(move)
+	_pressure_live = move.has_pressure()
+	if move.has_pressure() and air_force_vfx != null:
+		var limb: Vector3 = animator.strike_position(move.striking_bone) if animator != null else global_position + Vector3.UP
+		var tint: Color = infusion.nature.effect_color if infusion.is_active() else Color(0.95, 0.96, 0.93)
+		air_force_vfx.trigger(move, limb, _strike_origin, _strike_aim, _strike_reach, tint, 0.35 if infusion.is_active() else 0.0)
 	_check_melee_hits()
 
 
@@ -1249,6 +1314,11 @@ func _set_state(new_state: State) -> void:
 	if new_state != State.ATTACK:
 		for trail: BladeSlashTrail in _blade_trails:
 			trail.clear()
+	# A finished strike's air lingers briefly; an interrupted one fades out at once.
+	if new_state != State.ATTACK:
+		_pressure_live = false
+	if air_force_vfx != null and new_state != State.ATTACK and new_state != State.MOVE:
+		air_force_vfx.cancel()
 	if new_state != State.MOVE:
 		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
 		run_motion.cancel_action()
@@ -1286,6 +1356,89 @@ func _enemy_positions() -> Array[Vector3]:
 		if node is Node3D and not node.is_queued_for_deletion():
 			out.append((node as Node3D).global_position)
 	return out
+
+
+## T-110: the nearest lockable enemy in this strike's lock zones (front cone to the move's
+## pressure_reach, full circle to lock_inner_fraction of it) with a clear line, or null.
+## Aim assist off (or strength 0) means no lock: the strike goes where it was requested.
+func _acquire_lock_target(move: TaijutsuMove, requested: Vector3) -> Node3D:
+	if _assist_strength() <= 0.0 or not is_inside_tree() or move == null or not move.has_pressure():
+		return null
+	var candidates: Array[Node3D] = _lock_candidates()
+	var positions: Array[Vector3] = []
+	for node: Node3D in candidates:
+		positions.append(node.global_position)
+	var cone: float = taijutsu_style.lock_cone_degrees if taijutsu_style != null else 120.0
+	var inner: float = taijutsu_style.lock_inner_fraction if taijutsu_style != null else 0.5
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var index: int = TaijutsuSelector.lock_target(global_position, requested, positions, move.pressure_reach,
+		cone, inner, func(i: int) -> bool: return _line_clear(space, candidates[i]))
+	return candidates[index] if index >= 0 else null
+
+
+## T-110: enemies a strike may lock: alive, collidable on the enemy layer, not being freed, and
+## not opted out through an `is_targetable() -> bool` method.
+func _lock_candidates() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if not is_inside_tree():
+		return out
+	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if is_lockable(node):
+			out.append(node as Node3D)
+	return out
+
+
+static func is_lockable(node: Node) -> bool:
+	if not (node is Node3D) or not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_inside_tree():
+		return false
+	if not node.has_method("take_hit"):
+		return false
+	if node is CollisionObject3D and ((node as CollisionObject3D).collision_layer & MeleeHitbox.ENEMIES_LAYER_MASK) == 0:
+		return false
+	if node is Grunt and (node as Grunt).state == Grunt.State.DEAD:
+		return false
+	if node.has_method("is_targetable") and not bool(node.call("is_targetable")):
+		return false
+	return true
+
+
+## T-110: true when no world geometry stands between this player and `target` at chest height.
+func _line_clear(space: PhysicsDirectSpaceState3D, target: Node3D) -> bool:
+	if space == null or target == null:
+		return false
+	var from: Vector3 = global_position + Vector3.UP * pressure_sight_height
+	var to: Vector3 = target.global_position
+	to.y = from.y
+	if from.distance_squared_to(to) < 0.0001:
+		return true
+	var query := PhysicsRayQueryParameters3D.create(from, to, JutsuShape.LAYER_WORLD, [get_rid()])
+	query.collide_with_areas = false
+	return space.intersect_ray(query).is_empty()
+
+
+## T-110: the strike's reach along `dir`, cut short where a wall stands in the way. Hit volume
+## and air-force effect both use it, so neither passes through walls.
+func _clear_reach(dir: Vector3, reach: float) -> float:
+	if not is_inside_tree() or reach <= 0.0:
+		return reach
+	var from: Vector3 = global_position + Vector3.UP * pressure_sight_height
+	var query := PhysicsRayQueryParameters3D.create(from, from + dir * reach, JutsuShape.LAYER_WORLD, [get_rid()])
+	query.collide_with_areas = false
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return reach
+	var wall: Vector3 = hit["position"]
+	return clampf(Vector2(wall.x - from.x, wall.z - from.z).length(), 0.0, reach)
+
+
+## T-110: where a pressure hit lands. A limb already on the body keeps its contact; air that
+## carried the hit lands on the near side of the enemy's body, at the limb's height.
+func _pressure_contact_point(limb: Vector3, target: Node3D) -> Vector3:
+	var body: Vector3 = target.global_position
+	body.y = clampf(limb.y, target.global_position.y + 0.5, target.global_position.y + 1.5)
+	if Vector2(limb.x - body.x, limb.z - body.z).length() <= pressure_limb_contact:
+		return limb
+	return body - _strike_aim * 0.3
 
 
 ## This tick's share of the magnetism pull. It is spread over startup in step with the move's
@@ -1392,6 +1545,8 @@ func set_taijutsu_style(style: TaijutsuStyle) -> void:
 	taijutsu_style = style
 	taijutsu.set_style(style)
 	time_scale_channel.clear(&"anticipation")
+	if air_force_vfx != null:
+		air_force_vfx.stop()
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
 	style_changed.emit(style)
