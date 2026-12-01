@@ -57,6 +57,10 @@ var _wave_label: Label
 var _trail_panel: PanelContainer
 var _trail_label: Label
 var _controls_label: Label
+var _ammo_label: Label
+var _tool_name: String = "Kunai"
+var _ammo_available: int = 3
+var _ammo_capacity: int = 3
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -102,6 +106,12 @@ func bind_player(player: PlayerController) -> void:
 	if player == null:
 		return
 	_jutsu_rank = player.jutsu_rank
+	if not player.tool_changed.is_connected(on_tool_changed):
+		player.tool_changed.connect(on_tool_changed)
+	if not player.tool_ammo_changed.is_connected(on_tool_ammo_changed):
+		player.tool_ammo_changed.connect(on_tool_ammo_changed)
+	on_tool_changed(StringName(player.ninja_tool))
+	on_tool_ammo_changed(player.tool_ammo.available(), player.tool_ammo.capacity)
 	if not player.health_changed.is_connected(on_health_changed):
 		player.health_changed.connect(on_health_changed)
 	if not player.chakra_changed.is_connected(on_chakra_changed):
@@ -156,6 +166,22 @@ func bind_encounter(director: EncounterDirector) -> void:
 		director.wave_started.connect(on_wave_started)
 	if not director.room_cleared.is_connected(on_room_cleared):
 		director.room_cleared.connect(on_room_cleared)
+
+
+func on_tool_changed(tool_id: StringName) -> void:
+	_tool_name = String(tool_id).replace("_", " ").capitalize()
+	_refresh_ammo()
+
+
+func on_tool_ammo_changed(count: int, capacity: int) -> void:
+	_ammo_available = count
+	_ammo_capacity = capacity
+	_refresh_ammo()
+
+
+func _refresh_ammo() -> void:
+	if _ammo_label != null:
+		_ammo_label.text = "%s   B: %d / %d" % [_tool_name.to_upper(), _ammo_available, _ammo_capacity]
 
 
 func on_health_changed(current: float, maximum: float) -> void:
@@ -372,6 +398,12 @@ func _build_layout() -> void:
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 5)
 	v_margin.add_child(vbox)
+
+	_ammo_label = Label.new()
+	_ammo_label.name = "ToolAmmo"
+	_ammo_label.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(_ammo_label)
+	_refresh_ammo()
 
 	var header_row := HBoxContainer.new()
 	vbox.add_child(header_row)

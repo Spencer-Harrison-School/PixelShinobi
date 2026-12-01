@@ -38,6 +38,7 @@ signal available_chakra_words_changed(words: Array[ChakraWordDef])
 signal power_words_changed(words: Array[ChakraWordDef])
 signal infusion_changed(remaining: float)
 signal tool_changed(tool_id: StringName)
+signal tool_ammo_changed(available: int, capacity: int)
 
 signal died
 
@@ -132,7 +133,10 @@ var _trail_timer: float = 0.0
 var _buff_aura_mesh: MeshInstance3D
 var _buff_aura_mat: StandardMaterial3D
 var chakra_bar: ChakraBar = ChakraBar.new()
-var taijutsu: TaijutsuRouter = TaijutsuRouter.new()
+var taijutsu: ToolCombatRouter = ToolCombatRouter.new()
+var tool_definition: NinjaToolDef
+var tool_ammo: ToolAmmo = ToolAmmo.new()
+var _tool_projectiles: Array[NinjaToolProjectile] = []
 var enhancement_rules: EnhancementRules
 var _move_speed_multiplier: float = 1.0
 var _attack_speed_multiplier: float = 1.0
@@ -196,6 +200,8 @@ func _ready() -> void:
 	taijutsu.active_started.connect(_on_taijutsu_active_started)
 	taijutsu.active_ended.connect(_on_taijutsu_active_ended)
 	taijutsu.move_finished.connect(_on_taijutsu_move_finished)
+	tool_ammo.changed.connect(func(count: int, capacity: int) -> void: tool_ammo_changed.emit(count, capacity))
+	set_ninja_tool(StringName(ninja_tool))
 
 	if weave_input != null:
 		weave_input.weave_started.connect(_on_weave_started)
@@ -237,9 +243,30 @@ func _physics_process(delta: float) -> void:
 	step_simulation(delta, true)
 
 
+func _exit_tree() -> void:
+	_clear_tool_projectiles()
+
+
+func _clear_tool_projectiles() -> void:
+	for projectile: NinjaToolProjectile in _tool_projectiles:
+		if is_instance_valid(projectile):
+			tool_ammo.return_item(projectile.token)
+			projectile.queue_free()
+	_tool_projectiles.clear()
+
+
 ## Advances one physics step. Lab fast-forward substeps pass poll_actions = false after substep 0
 ## so single button presses are never consumed or double-buffered across substeps.
 func step_simulation(delta: float, poll_actions: bool = true) -> void:
+	# The actor owns this clock so Shader Lab pause, speed and substeps also control tools.
+	# Inventory and flight ignore local hit stop and attack-speed multipliers.
+	tool_ammo.advance(delta)
+	for index: int in range(_tool_projectiles.size() - 1, -1, -1):
+		var projectile: NinjaToolProjectile = _tool_projectiles[index]
+		if not is_instance_valid(projectile) or projectile.is_queued_for_deletion():
+			_tool_projectiles.remove_at(index)
+		else:
+			projectile.step(delta)
 	_update_slash_vfx(delta)
 	_update_limb_trail(delta)
 	_update_buff_aura_vfx(delta)
@@ -517,6 +544,7 @@ func take_hit(hit: Dictionary) -> void:
 		_impulse += Vector3(kb.x, 0.0, kb.z)
 
 	if health <= 0.0:
+		_clear_tool_projectiles()
 		_end_weave_state(true)
 		_cancel_channel()
 		infusion.clear()
@@ -552,9 +580,65 @@ func trigger_light_attack() -> bool:
 	return taijutsu.press_light()
 
 
-## Future tools call this once an action is accepted; no tool behavior yet.
+## Tool input refreshes the chain's idle window without advancing its position.
 func note_tool_attack() -> void:
 	taijutsu.note_attack_input()
+
+
+func trigger_tool_link() -> bool:
+	if not _can_use_tool() or tool_definition.link_move == null:
+		return false
+	return taijutsu.request_tool(tool_definition.link_move)
+
+
+func trigger_tool_throw() -> bool:
+	if not _can_use_tool() or tool_definition.b_move == null or tool_ammo.available() <= 0:
+		return false
+	if tool_definition.b_action != NinjaToolDef.BAction.THROW or tool_definition.projectile_scene == null:
+		return false
+	return taijutsu.request_tool(tool_definition.b_move)
+
+
+func _can_use_tool() -> bool:
+	return tool_definition != null and state in [State.MOVE, State.ATTACK]
+
+
+func _spawn_tool_projectile() -> void:
+	var item: int = tool_ammo.spend()
+	if item < 0:
+		return
+	var projectile: NinjaToolProjectile = tool_definition.projectile_scene.instantiate() as NinjaToolProjectile
+	if projectile == null:
+		tool_ammo.return_item(item)
+		return
+	projectile.setup(tool_definition, tool_ammo, item, self, _strike_aim)
+	get_parent().add_child(projectile)
+	projectile.set_physics_process(false)
+	_tool_projectiles.append(projectile)
+	projectile.global_position = global_position + Vector3.UP * tool_definition.projectile_height
+	projectile.look_at(projectile.global_position + _strike_aim, Vector3.UP)
+
+
+func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: Vector3, at: Vector3, attack_id: int) -> void:
+	var hit: Dictionary = Hit.make(tool.projectile_damage, Vector3.ZERO, [], self,
+		Element.Kind.NONE, at, Hit.HitClass.DIRECT, attack_id)
+	hit[Hit.REACTION] = tool.projectile_reaction
+	hit[Hit.DIRECTION] = direction
+	hit[Hit.CONTACT_FAMILY] = &"tool"
+	var enhancement: EnhancementDef = enhancement_rules.active_definition() if enhancement_rules != null else null
+	if enhancement != null and enhancement.is_valid():
+		hit[Hit.STACK] = enhancement.stack_id
+		hit[Hit.STACK_DECAY] = enhancement.decay_time
+		hit[Hit.STACK_COLOR] = enhancement.pip_color
+	target.call("take_hit", hit)
+	chakra_bar.flow(tool.projectile_chakra_flow, target.get_instance_id())
+	if _feedback != null:
+		var color: Color = nature.effect_color if nature != null else Color.WHITE
+		_feedback.contact(at, direction, false, color, null, {
+			ImpactFeedback.REACTION: tool.projectile_reaction,
+			ImpactFeedback.TARGET: target,
+			ImpactFeedback.DAMAGE: tool.projectile_damage,
+		})
 
 
 ## Resolves a finished hand-sign weave against the active nature's Chakra Words (T-072).
@@ -731,7 +815,7 @@ func activate_infusion(cast_nature: Nature, definition: InfusionDef) -> bool:
 ## 2. Defensive cancel: DASH beats cast, weave, light, and tool inputs (cancels startup/active/recovery/hit-stop).
 ## 3. Active WEAVE / DASH lock out jutsu & melee presses.
 ## 4. Static-button jutsu slots: JUTSU_1 (LB/Q/1) > JUTSU_2 (RB/E/2) beat melee strikes.
-## 5. LIGHT starts or buffers the next chain move. Tool actions are reserved.
+## 5. X > Y > B starts or buffers one attack.
 func _poll_combat_inputs() -> void:
 	if menu_blocks_input():
 		return
@@ -749,6 +833,11 @@ func _poll_combat_inputs() -> void:
 	if Input.is_action_just_pressed(GameInput.LIGHT):
 		trigger_light_attack()
 		return
+	if Input.is_action_just_pressed(GameInput.TOOL_LINK):
+		trigger_tool_link()
+		return
+	if Input.is_action_just_pressed(GameInput.TOOL_THROW):
+		trigger_tool_throw()
 
 
 func _apply_gravity_and_slide(delta: float, desired: Vector3, rate: float) -> void:
@@ -788,6 +877,8 @@ func _check_melee_hits() -> void:
 	var move: TaijutsuMove = taijutsu.current_move
 	if move == null or not is_inside_tree():
 		return
+	if tool_definition != null and move == tool_definition.b_move:
+		return # Throws release a projectile; they never also deal a melee hit.
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var strike_position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else Vector3.INF
 	var box_scale: float = taijutsu_style.hitbox_scale if taijutsu_style != null else 1.0
@@ -863,6 +954,9 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	time_scale_channel.clear(&"anticipation")
+	if tool_definition != null and move == tool_definition.b_move:
+		_spawn_tool_projectile()
+		return
 	if animator != null:
 		animator.sync_move(move, move.startup, 0.0)
 	_swing_hits.reset()
@@ -1222,7 +1316,17 @@ func _check_run_launch() -> void:
 func set_ninja_tool(tool_id: StringName) -> void:
 	if String(tool_id) not in ["kunai", "shuriken", "sword", "giant_shuriken"]:
 		return
+	if ninja_tool == String(tool_id) and tool_definition != null:
+		return
+	# Picker changes retire old pickup tokens and cancel any pending tool action.
+	_clear_tool_projectiles()
+	taijutsu.cancel_all(true)
+	if state == State.ATTACK:
+		_set_state(State.MOVE)
 	ninja_tool = String(tool_id)
+	tool_definition = NinjaToolDef.find(tool_id)
+	tool_ammo.configure(tool_definition.ammo_count if tool_definition != null else 0,
+		tool_definition.recharge_time if tool_definition != null else 0.0)
 	tool_changed.emit(tool_id)
 
 

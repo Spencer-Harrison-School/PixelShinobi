@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="NinjaToolDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/data/ninja_tool_def.gd" id="tool"]
+[ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="move"]
+[ext_resource type="PackedScene" path="res://core/combat/ninja_tool_projectile.tscn" id="projectile"]
+[ext_resource type="AudioStream" path="res://audio/hits/hit_1.wav" id="sound"]
+
+[sub_resource type="Resource" id="link"]
+script = ExtResource("move")
+id = &"kunai_link"
+display_name = "Kunai link"
+animation = &"gp_piercing_palm"
+striking_bone = &"Hand_R"
+contact_family = &"hand"
+hit_sound = ExtResource("sound")
+damage = 10.0
+reaction = 1
+hit_translation = 0.12
+hitbox_size = Vector3(0.75, 0.65, 0.8)
+extra_hitboxes = Array[AABB]([AABB(-0.4, 0.5, -1.2, 0.8, 0.7, 0.9)])
+chakra_flow = 5.0
+startup = 0.14
+active = 0.1
+recovery = 0.28
+transition_time = 0.04
+animation_contact = 0.34
+animation_recovery = 0.55
+lunge = 0.25
+
+[sub_resource type="Resource" id="throw"]
+script = ExtResource("move")
+id = &"kunai_throw"
+display_name = "Kunai throw"
+animation = &"gp_opening_palm"
+striking_bone = &"Hand_L"
+damage = 0.0
+chakra_flow = 0.0
+startup = 0.1
+active = 0.03
+recovery = 0.16
+transition_time = 0.02
+animation_contact = 0.43
+animation_recovery = 0.56
+magnetism = 0.0
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.65, 0.72, 0.8, 1)
+metallic = 0.65
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("metal")
+size = Vector3(0.07, 0.07, 0.4)
+
+[resource]
+script = ExtResource("tool")
+id = &"kunai"
+display_name = "Kunai"
+link_move = SubResource("link")
+b_move = SubResource("throw")
+ammo_count = 3
+recharge_time = 3.5
+projectile_scene = ExtResource("projectile")
+projectile_mesh = SubResource("mesh")
+projectile_speed = 18.0
+projectile_lifetime = 0.6
+projectile_damage = 6.0
+projectile_chakra_flow = 5.0
