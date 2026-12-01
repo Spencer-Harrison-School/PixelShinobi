@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-094**). Agents update the status in
+to make a new one, using the next unused number (next: **T-095**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -46,6 +46,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 |---|---|---|---|---|
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
+| T-094 | [Ninja tool 3D models and shuriken wire physics](in-progress/T-094-ninja-tool-models.md) | claude | — | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
 | T-041 | [Motion-capture pilot: light_1 from a real roundhouse kick](in-progress/T-041-mocap-kick-pilot.md) | claude | T-038 | review |
 | T-065 | [Melee aim assist and forgiving player hitboxes](in-progress/T-065-melee-aim-assist-and-hitboxes.md) | claude | T-060 | review |
