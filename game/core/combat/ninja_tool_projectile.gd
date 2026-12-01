@@ -16,6 +16,8 @@ var _age: float = 0.0
 var _host: Node3D
 var _host_offset: Vector3
 var _mesh: MeshInstance3D
+var _visual: Node3D
+var _visual_spin: float = 0.0
 
 
 func setup(tool: NinjaToolDef, pool: ToolAmmo, item: int, player: PlayerController, aim: Vector3) -> void:
@@ -35,8 +37,9 @@ func _ready() -> void:
 
 
 ## T-097: fly the real tool model (taken from the hand by ToolMount.detach) instead of the
-## placeholder mesh. The model's blade (+Y) points along the flight (-Z).
-func set_visual(model: Node3D) -> void:
+## placeholder mesh. Point-first models turn their blade (+Y) along the flight (-Z); flat ones
+## (shuriken) lie level and spin about their own +Y at `spin` rad/s while flying (T-099).
+func set_visual(model: Node3D, point_forward: bool = true, spin: float = 0.0) -> void:
 	if model == null:
 		return
 	if _mesh != null:
@@ -44,7 +47,9 @@ func set_visual(model: Node3D) -> void:
 		_mesh = null
 	if model.get_parent() != self:
 		model.reparent(self, false)
-	model.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)
+	model.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5) if point_forward else Basis(), Vector3.ZERO)
+	_visual = model
+	_visual_spin = spin
 
 
 func step(delta: float) -> void:
@@ -56,6 +61,8 @@ func step(delta: float) -> void:
 		State.FLIGHT:
 			var flight_delta: float = minf(delta, maxf(0.0, definition.projectile_lifetime - _age))
 			_age += flight_delta
+			if _visual != null and _visual_spin != 0.0:
+				_visual.rotate_object_local(Vector3.UP, _visual_spin * flight_delta)
 			var motion: Vector3 = direction * definition.projectile_speed * flight_delta
 			var world_hit: Dictionary = _sweep(JutsuShape.LAYER_WORLD, definition.world_radius, motion)
 			var enemy_hit: Dictionary = _sweep(JutsuShape.LAYER_ENEMIES, definition.enemy_radius, motion)
