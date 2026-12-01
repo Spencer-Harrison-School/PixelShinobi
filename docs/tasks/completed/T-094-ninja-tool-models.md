@@ -1,7 +1,7 @@
 # T-094: Ninja tool 3D models and shuriken wire physics
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-094-ninja-tool-models`
 - **Depends on:** none (feeds T-082 and T-083)
 
