@@ -237,6 +237,10 @@ func _finish(was_cancelled: bool) -> void:
 	if _audio_loop != null and is_instance_valid(_audio_loop):
 		_audio_loop.stop()
 	if _audio_oneshot != null and is_instance_valid(_audio_oneshot) and is_inside_tree():
+		var host: Node = get_parent()
+		if host != null and is_instance_valid(host):
+			_audio_oneshot.reparent(host, true)
+			_audio_oneshot.finished.connect(_audio_oneshot.queue_free, CONNECT_ONE_SHOT)
 		_audio_oneshot.global_position = global_position
 		_audio_oneshot.stream = END_SFX
 		_audio_oneshot.volume_db = -4.0
@@ -337,6 +341,8 @@ func _deliver_stream_hits() -> void:
 			enh_rules.stamp_hit(hit)
 		if enemy.has_method(&"take_hit"):
 			enemy.call(&"take_hit", hit)
+		if cast != null and is_instance_valid(cast.caster) and cast.caster.has_method(&"deliver_jutsu_feedback"):
+			cast.caster.call(&"deliver_jutsu_feedback", enemy, enemy.global_position + Vector3.UP * 0.9, dir, stats.damage, Hit.Reaction.STUN, false)
 	if hit_any:
 		ticks_fired += 1
 

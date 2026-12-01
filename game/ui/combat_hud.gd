@@ -58,7 +58,13 @@ var _trail_panel: PanelContainer
 var _trail_label: Label
 var _controls_label: Label
 var _ammo_label: Label
+var _ammo_recharge_label: Label
+var _ammo_bar: ProgressBar
+var _power_hint_label: Label
+var _style_name: String = "Wind Step"
 var _tool_name: String = "Kunai"
+var _tool_is_spin: bool = false
+var _tool_ammo_ref: ToolAmmo
 var _ammo_available: int = 3
 var _ammo_capacity: int = 3
 
@@ -84,6 +90,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _tool_ammo_ref != null and _ammo_available < _ammo_capacity:
+		_refresh_ammo()
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		_update_chakra_bar_color()
@@ -110,8 +118,13 @@ func bind_player(player: PlayerController) -> void:
 		player.tool_changed.connect(on_tool_changed)
 	if not player.tool_ammo_changed.is_connected(on_tool_ammo_changed):
 		player.tool_ammo_changed.connect(on_tool_ammo_changed)
+	if not player.style_changed.is_connected(on_style_changed):
+		player.style_changed.connect(on_style_changed)
+	_tool_ammo_ref = player.tool_ammo
 	on_tool_changed(StringName(player.ninja_tool))
 	on_tool_ammo_changed(player.tool_ammo.available(), player.tool_ammo.capacity)
+	if player.taijutsu_style != null:
+		on_style_changed(player.taijutsu_style)
 	if not player.health_changed.is_connected(on_health_changed):
 		player.health_changed.connect(on_health_changed)
 	if not player.chakra_changed.is_connected(on_chakra_changed):
@@ -169,8 +182,17 @@ func bind_encounter(director: EncounterDirector) -> void:
 
 
 func on_tool_changed(tool_id: StringName) -> void:
-	_tool_name = String(tool_id).replace("_", " ").capitalize()
+	var def: NinjaToolDef = NinjaToolDef.find(tool_id)
+	_tool_name = def.display_name if def != null and not def.display_name.is_empty() else String(tool_id).replace("_", " ").capitalize()
+	_tool_is_spin = def != null and def.b_action == NinjaToolDef.BAction.TWIN_SPIN
 	_refresh_ammo()
+
+
+func on_style_changed(style: TaijutsuStyle) -> void:
+	if style == null:
+		return
+	_style_name = style.display_name
+	_refresh_nature_header()
 
 
 func on_tool_ammo_changed(count: int, capacity: int) -> void:
@@ -180,8 +202,26 @@ func on_tool_ammo_changed(count: int, capacity: int) -> void:
 
 
 func _refresh_ammo() -> void:
+	var action_tag: String = "SPIN" if _tool_is_spin else "B"
+	var rem: float = 0.0
+	var progress: float = 1.0
+	if _tool_ammo_ref != null and _ammo_available < _ammo_capacity:
+		rem = _tool_ammo_ref.next_recharge_remaining()
+		progress = _tool_ammo_ref.next_recharge_progress()
 	if _ammo_label != null:
-		_ammo_label.text = "%s   B: %d / %d" % [_tool_name.to_upper(), _ammo_available, _ammo_capacity]
+		_ammo_label.text = "%s   %s: %d / %d" % [_tool_name.to_upper(), action_tag, _ammo_available, _ammo_capacity]
+	if _ammo_recharge_label != null:
+		_ammo_recharge_label.text = "%.1fs" % rem if rem > 0.0 else ""
+		_ammo_recharge_label.visible = rem > 0.0
+	if _ammo_bar != null:
+		_ammo_bar.visible = _ammo_available < _ammo_capacity
+		_ammo_bar.value = progress * 100.0
+
+
+func _refresh_nature_header() -> void:
+	if _nature_label != null:
+		_nature_label.text = "%s  ·  %s" % [_nature_name.to_upper(), _style_name.to_upper()]
+		_nature_label.add_theme_color_override("font_color", _nature_color.lightened(0.25))
 
 
 func on_health_changed(current: float, maximum: float) -> void:
@@ -208,9 +248,7 @@ func on_nature_changed(new_nature: Nature) -> void:
 		return
 	_nature_color = new_nature.effect_color
 	_nature_name = new_nature.display_name
-	if _nature_label != null:
-		_nature_label.text = "NATURE: %s" % _nature_name.to_upper()
-		_nature_label.add_theme_color_override("font_color", _nature_color.lightened(0.18))
+	_refresh_nature_header()
 	if _sage_scroll != null:
 		_sage_scroll.set_nature_color(_nature_color)
 	_update_chakra_bar_color()
@@ -399,10 +437,31 @@ func _build_layout() -> void:
 	vbox.add_theme_constant_override("separation", 5)
 	v_margin.add_child(vbox)
 
+	var ammo_row := HBoxContainer.new()
+	ammo_row.name = "ToolAmmoRow"
+	vbox.add_child(ammo_row)
+
 	_ammo_label = Label.new()
 	_ammo_label.name = "ToolAmmo"
+	_ammo_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ammo_label.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(_ammo_label)
+	ammo_row.add_child(_ammo_label)
+
+	_ammo_recharge_label = Label.new()
+	_ammo_recharge_label.name = "ToolRechargeTimer"
+	_ammo_recharge_label.add_theme_font_size_override("font_size", 12)
+	_ammo_recharge_label.add_theme_color_override("font_color", Color(0.92, 0.84, 0.50, 0.95))
+	_ammo_recharge_label.visible = false
+	ammo_row.add_child(_ammo_recharge_label)
+
+	_ammo_bar = ProgressBar.new()
+	_ammo_bar.name = "ToolRechargeBar"
+	_ammo_bar.custom_minimum_size = Vector2(380.0, 5.0)
+	_ammo_bar.show_percentage = false
+	_ammo_bar.visible = false
+	_ammo_bar.add_theme_stylebox_override("background", _bar_bg_style())
+	_ammo_bar.add_theme_stylebox_override("fill", _bar_fill_style(Color(0.86, 0.78, 0.44, 1.0)))
+	vbox.add_child(_ammo_bar)
 	_refresh_ammo()
 
 	var header_row := HBoxContainer.new()
@@ -466,6 +525,12 @@ func _build_layout() -> void:
 		slot_lbl.add_theme_font_size_override("font_size", 12)
 		word_row.add_child(slot_lbl)
 		_power_slot_labels.append(slot_lbl)
+
+	_power_hint_label = Label.new()
+	_power_hint_label.name = "PowerRecipesLabel"
+	_power_hint_label.add_theme_font_size_override("font_size", 11)
+	_power_hint_label.add_theme_color_override("font_color", Color(0.62, 0.66, 0.74, 0.84))
+	vbox.add_child(_power_hint_label)
 
 	# Top-center: Encounter wave banner
 	var wave_panel := PanelContainer.new()
@@ -534,8 +599,8 @@ func _build_layout() -> void:
 	_controls_label.add_theme_color_override("font_color", Color(0.82, 0.86, 0.94, 0.92))
 	_controls_label.text = (
 		"Move + aim: WASD / L-Stick   Dash: Space / A\n"
-		+ "Strike: LMB/X (Light)  RMB/Y (Tool link)  F/B (Throw)   Jutsu: LB/Q/1 & RB/E/2\n"
-		+ "Chakra Word: Shift/RT + Arrows/R-Stick  ·  Wire: Ctrl/LT\n"
+		+ "Strike: LMB/X (Light)  RMB/Y (Tool link)  F/B (Throw/Spin)   Jutsu: LB/Q/1 & RB/E/2\n"
+		+ "Weave: Shift/RT + Arrows/R-Stick  ·  Wire: Ctrl/LT + Arrows/R-Stick\n"
 		+ "[Tab] Nature   [F1] Res   [F2/Start] Run picks + Visuals   [R] Respawn"
 	)
 	c_margin.add_child(_controls_label)
@@ -583,6 +648,13 @@ func _refresh_word_slots() -> void:
 		else:
 			lbl.text = "[P%d: —]" % (i + 1)
 			lbl.add_theme_color_override("font_color", Color(0.55, 0.58, 0.66, 0.78))
+	if _power_hint_label != null:
+		var hints: PackedStringArray = PackedStringArray()
+		for w: ChakraWordDef in _available_words:
+			if w != null and w.is_power_word():
+				hints.append("%s (%s)" % [w.display_name, _format_recipe(w.recipe)])
+		_power_hint_label.text = "Power: " + "  ·  ".join(hints) if not hints.is_empty() else ""
+		_power_hint_label.visible = not hints.is_empty()
 
 
 func _format_recipe(signs: Array[int]) -> String:

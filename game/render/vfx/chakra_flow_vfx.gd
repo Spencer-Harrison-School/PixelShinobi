@@ -144,6 +144,10 @@ func update_saturated_pip(enemy: Node, stack_count: int, color: Color) -> void:
 	if stack_count <= 0:
 		_remove_pip_drop(id)
 		return
+	if not (enemy is TrainingDummy):
+		var fallback_pips: Node = enemy.get_node_or_null(^"StackPips")
+		if fallback_pips is Node3D:
+			(fallback_pips as Node3D).visible = false
 	if not _pip_drops.has(id):
 		var drop := MeshInstance3D.new()
 		drop.top_level = true

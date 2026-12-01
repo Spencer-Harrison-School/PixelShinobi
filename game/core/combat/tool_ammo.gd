@@ -39,6 +39,23 @@ func remaining(token: int) -> float:
 	return _spent.get(token, 0.0)
 
 
+## Soonest recharge timer among spent items (0.0 when full).
+func next_recharge_remaining() -> float:
+	if _spent.is_empty():
+		return 0.0
+	var soonest: float = INF
+	for t: float in _spent.values():
+		soonest = minf(soonest, t)
+	return soonest if is_finite(soonest) else 0.0
+
+
+## 0..1 progress of the soonest-returning item (1.0 when full).
+func next_recharge_progress() -> float:
+	if _spent.is_empty() or recharge_time <= 0.0001:
+		return 1.0
+	return clampf(1.0 - next_recharge_remaining() / recharge_time, 0.0, 1.0)
+
+
 func return_item(token: int) -> bool:
 	if not _spent.erase(token):
 		return false

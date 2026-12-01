@@ -346,6 +346,8 @@ var last_jutsu_hook: StringName = &""
 
 func play_cast_start() -> void:
 	last_jutsu_hook = &"cast_start"
+	if tool_mount != null:
+		tool_mount.stow_all()
 	var clip: StringName = &"cast_start" if has_clip(&"cast_start") else &"cast_release"
 	_play(clip, combat_blend, true)
 	var clip_len: float = _anim_player.get_animation(clip).length if _anim_player != null and _anim_player.has_animation(clip) else cast_release_hold
@@ -363,12 +365,18 @@ func play_channel_loop() -> void:
 	if parent_body is CharacterBody3D:
 		var v: Vector3 = (parent_body as CharacterBody3D).velocity
 		speed = Vector2(v.x, v.z).length()
-		moving = speed > 0.25
+		var heading_var: Variant = parent_body.get(&"heading")
+		if heading_var is Vector3:
+			moving = not (heading_var as Vector3).is_zero_approx()
+		else:
+			moving = speed > 0.25
 	update_weave_locomotion(moving, speed)
 
 func play_rush() -> void:
 	last_jutsu_hook = &"rush"
 	_cast_release_timer = 0.0
+	if tool_mount != null:
+		tool_mount.stow_all()
 	var clip: StringName = &"rush" if has_clip(&"rush") else &"dash"
 	_play(clip, 0.03, true)
 
@@ -378,6 +386,8 @@ func play_rush() -> void:
 func play_rush_strike(step_index: int) -> void:
 	last_jutsu_hook = &"rush_strike"
 	_cast_release_timer = 0.0
+	if tool_mount != null:
+		tool_mount.stow_all()
 	var candidates: Array[StringName] = [&"light_1", &"light_2", &"gp_piercing_palm"]
 	var clip: StringName = candidates[absi(step_index) % candidates.size()]
 	if not has_clip(clip):
@@ -385,6 +395,8 @@ func play_rush_strike(step_index: int) -> void:
 	if _anim_player == null or not _anim_player.has_animation(clip):
 		return
 	_weave_layered = false
+	_wire_holding = false
+	_upper_one_shot = false
 	_combat = true
 	_current_clip = clip
 	_anim_player.speed_scale = 0.0
@@ -394,9 +406,13 @@ func play_rush_strike(step_index: int) -> void:
 	animation_changed.emit(clip)
 
 func play_hit() -> void:
+	if tool_mount != null:
+		tool_mount.stow_all()
 	_play(&"hit", 0.03, true)
 
 func play_death() -> void:
+	if tool_mount != null:
+		tool_mount.stow_all()
 	_play(&"death", 0.05, true)
 
 func resolve_move_clip(move: TaijutsuMove) -> StringName:

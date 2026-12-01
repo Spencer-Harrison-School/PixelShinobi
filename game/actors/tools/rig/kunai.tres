@@ -36,5 +36,4 @@ carried_count = 3
 script = ExtResource("6_myn7g")
 tool_id = &"kunai"
 pieces = Array[ExtResource("1_v8ssi")]([SubResource("Resource_1ngax")])
-wire_piece = &"kunai"
 ammo_piece = &"kunai"

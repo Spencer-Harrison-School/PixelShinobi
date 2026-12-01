@@ -129,6 +129,8 @@ func _capture_enemies() -> void:
 			enh_rules.stamp_hit(hit)
 		if enemy.has_method(&"take_hit"):
 			enemy.call(&"take_hit", hit)
+		if cast != null and is_instance_valid(cast.caster) and cast.caster.has_method(&"deliver_jutsu_feedback"):
+			cast.caster.call(&"deliver_jutsu_feedback", enemy, enemy.global_position + Vector3.UP * 0.9, Vector3.UP, stats.damage, Hit.Reaction.STUN, true)
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
 			continue
 		var is_trapped: bool = _is_enemy_trapped(enemy)
@@ -242,6 +244,8 @@ func _deliver_damage_tick() -> void:
 		)
 		if enemy.has_method(&"take_hit"):
 			enemy.call(&"take_hit", tick_hit)
+		if cast != null and is_instance_valid(cast.caster) and cast.caster.has_method(&"deliver_jutsu_feedback"):
+			cast.caster.call(&"deliver_jutsu_feedback", enemy, enemy.global_position + Vector3.UP * 0.9, Vector3.UP, effective_tick_damage, Hit.Reaction.STUN, false)
 		ticks_delivered += 1
 		if _spheres.has(id):
 			entry["wobble"] = maxf(float(entry["wobble"]), 0.35)

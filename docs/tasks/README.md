@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-108**; T-106 is gemini's cohesion pass). Agents update the status in
+to make a new one, using the next unused number (next: **T-108**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,6 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](in-progress/T-106-v05-cohesion-pass.md) | gemini | T-080..T-104 | review |
 | T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude | — | review |
 
 ## Cancelled

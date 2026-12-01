@@ -20,6 +20,7 @@ enum BAction { THROW, TWIN_SPIN }
 @export var projectile_damage: float = 5.0
 @export var projectile_chakra_flow: float = 5.0
 @export var projectile_reaction: Hit.Reaction = Hit.Reaction.STUN
+@export var projectile_hit_sound: AudioStream
 @export var projectile_height: float = 0.9
 ## Separate swept volumes: generous enemy contact, precise world collision (T-065).
 @export var enemy_radius: float = 0.3

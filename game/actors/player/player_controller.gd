@@ -22,6 +22,7 @@ signal chakra_changed(current: float, maximum: float)
 signal chakra_spent(amount: float)
 signal chakra_insufficient(cost: float)
 signal nature_changed(new_nature: Nature)
+signal style_changed(new_style: TaijutsuStyle)
 signal carried_jutsu_changed(jutsu_list: Array[JutsuDef])
 signal move_started(move: TaijutsuMove)
 signal move_hit(move: TaijutsuMove, target: Node3D, chakra_gain: float)
@@ -638,9 +639,11 @@ func _is_twin_spin() -> bool:
 func _update_tool_wire_input() -> void:
 	# Read continuous input on every lab substep. The right stick is independent of movement
 	# and committed attack aim. Keyboard equivalent: Ctrl + arrows.
-	var held: bool = enable_player_input and Input.is_action_pressed(GameInput.WIRE) and not menu_blocks_input() and state != State.DEAD
+	# Drop wire control in states that occupy both hands or disable control (HIT_STUN, WEAVE, CHANNEL, RUSH, DEAD).
+	var wire_allowed: bool = state in [State.MOVE, State.ATTACK, State.DASH]
+	var held: bool = enable_player_input and wire_allowed and Input.is_action_pressed(GameInput.WIRE) and not menu_blocks_input()
 	var steering: Vector3 = Vector3.ZERO
-	if held and state != State.WEAVE:
+	if held:
 		var stick: Vector2 = Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down")
 		var keys: Vector2 = Input.get_vector(GameInput.SIGN_LEFT, GameInput.SIGN_RIGHT, GameInput.SIGN_UP, GameInput.SIGN_DOWN)
 		if not keys.is_zero_approx():
@@ -679,15 +682,15 @@ func _sync_wire_hold_stance(wire_active: bool, wire_steer: Vector3, active_shuri
 
 
 ## T-101: the returning giant shuriken reached the player. Draw it into the hand (then stow after
-## ToolMount.stow_delay) and play the upper-body catch clip when free to move.
+## ToolMount.stow_delay) and play the upper-body catch clip only when free in MOVE.
 func on_giant_shuriken_caught() -> void:
-	if state == State.DEAD:
+	if state != State.MOVE:
 		return
 	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
 	if mount != null and mount.equipped() == &"giant_shuriken":
 		mount.draw(&"giant_shuriken")
 		mount.release()
-	if state == State.MOVE and animator != null:
+	if animator != null:
 		animator.play_giant_catch()
 
 
@@ -735,11 +738,27 @@ func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: 
 	chakra_bar.flow(tool.projectile_chakra_flow, target.get_instance_id())
 	if _feedback != null:
 		var color: Color = nature.effect_color if nature != null else Color.WHITE
-		_feedback.contact(at, direction, false, color, null, {
+		var hit_sfx: AudioStream = tool.projectile_hit_sound if tool.projectile_hit_sound != null else (tool.link_move.hit_sound if tool.link_move != null else null)
+		_feedback.contact(at, direction, false, color, hit_sfx, {
 			ImpactFeedback.REACTION: tool.projectile_reaction,
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.DAMAGE: tool.projectile_damage,
+			ImpactFeedback.FAMILY: &"tool",
 		})
+	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.LIGHT)
+
+
+## Shared feedback hook for v0.5 jutsu and enhancement stack-3 payoffs (T-106).
+func deliver_jutsu_feedback(target: Node3D, at: Vector3, direction: Vector3, damage: float, reaction: int = Hit.Reaction.STUN, apply_hit_stop: bool = true) -> void:
+	if _feedback != null and is_instance_valid(target):
+		var color: Color = nature.effect_color if nature != null else Color.WHITE
+		_feedback.contact(at, direction, false, color, null, {
+			ImpactFeedback.REACTION: reaction,
+			ImpactFeedback.TARGET: target,
+			ImpactFeedback.DAMAGE: damage,
+		})
+	if apply_hit_stop and is_instance_valid(target):
+		apply_jutsu_contact_slowdown(target)
 
 
 ## Resolves a finished hand-sign weave against the active nature's Chakra Words (T-072).
@@ -796,12 +815,8 @@ func cast_jutsu_slot(slot_index: int) -> bool:
 	cast.apply_power_words(chakra_word.power_words(), chakra_word.max_power_word_multiplier)
 	if jutsu.cast_mode == JutsuDef.CastMode.RUSH and not _has_rush_target(cast):
 		return false
-	if state == State.ATTACK:
-		if not taijutsu.can_cancel():
-			return false
-		# Casting keeps the chain's place (combat-model.md §5).
-		taijutsu.cancel_all(true)
-		_set_state(State.MOVE)
+	if state == State.ATTACK and not taijutsu.can_cancel():
+		return false
 	var shape: Node3D = jutsu_spawner.build(cast)
 	if shape == null:
 		return false
@@ -810,6 +825,10 @@ func cast_jutsu_slot(slot_index: int) -> bool:
 		shape.free()
 		_casting = false
 		return false
+	if state == State.ATTACK:
+		# Casting keeps the chain's place (combat-model.md §5).
+		taijutsu.cancel_all(true)
+		_set_state(State.MOVE)
 	chakra_word.consume_power_words()
 	match jutsu.cast_mode:
 		JutsuDef.CastMode.CHANNEL:
@@ -1110,7 +1129,14 @@ func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 func _on_weave_started(_mode: int) -> void:
 	if state in [State.DEAD, State.HIT_STUN, State.DASH, State.CHANNEL, State.RUSH]:
 		return
-	taijutsu.cancel_all()
+	clear_impact_slowdown()
+	_slash_timer = 0.0
+	if _slash_mesh != null:
+		_slash_mesh.visible = false
+	_trail_timer = 0.0
+	if _limb_trail != null:
+		_limb_trail.visible = false
+	taijutsu.cancel_all(true)
 	chakra_bar.set_weaving(true)
 	_set_state(State.WEAVE)
 	time_scale_channel.clear(&"anticipation")
@@ -1276,6 +1302,7 @@ func set_taijutsu_style(style: TaijutsuStyle) -> void:
 	time_scale_channel.clear(&"anticipation")
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
+	style_changed.emit(style)
 
 func _visual_facing() -> Vector3:
 	if state == State.ATTACK:

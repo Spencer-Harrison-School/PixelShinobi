@@ -138,6 +138,10 @@ func update_burning_pip(enemy: Node, stack_count: int, color: Color) -> void:
 	if stack_count <= 0:
 		_remove_pip_flare(id)
 		return
+	if not (enemy is TrainingDummy):
+		var fallback_pips: Node = enemy.get_node_or_null(^"StackPips")
+		if fallback_pips is Node3D:
+			(fallback_pips as Node3D).visible = false
 	if not _pip_flares.has(id):
 		var flare := MeshInstance3D.new()
 		flare.top_level = true

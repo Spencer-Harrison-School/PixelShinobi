@@ -201,6 +201,9 @@ func _on_contact(target: Node3D, pos: Vector3) -> void:
 			enh_rules.stamp_hit(hit)
 		if target.has_method(&"take_hit"):
 			target.call(&"take_hit", hit)
+		if cast != null and is_instance_valid(cast.caster) and cast.caster.has_method(&"deliver_jutsu_feedback"):
+			var dir: Vector3 = (pos - _hop_start).normalized() if pos.distance_squared_to(_hop_start) > 0.0001 else Vector3.FORWARD
+			cast.caster.call(&"deliver_jutsu_feedback", target, target.global_position + Vector3.UP * 0.9, dir, stats.damage, Hit.Reaction.STUN, false)
 		_pending_aftershocks.append({
 			"enemy": target,
 			"delay": aftershock_delay,
@@ -270,6 +273,8 @@ func _step_aftershocks(delta: float) -> void:
 		)
 		if enemy.has_method(&"take_hit"):
 			enemy.call(&"take_hit", shock_hit)
+		if cast != null and is_instance_valid(cast.caster) and cast.caster.has_method(&"deliver_jutsu_feedback"):
+			cast.caster.call(&"deliver_jutsu_feedback", enemy, pos + Vector3.UP * 0.9, Vector3.DOWN, effective_aftershock_damage, Hit.Reaction.STAGGER, false)
 		aftershocks_fired += 1
 		_spawn_bolt(pos)
 		_play_sfx(_audio_shock, AFTERSHOCK_SFX, pos, -2.5, float(entry["pitch"]))
