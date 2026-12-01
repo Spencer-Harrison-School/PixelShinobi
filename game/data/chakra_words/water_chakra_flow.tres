@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_word")
-id = &"tide_abyssal_cleave"
+id = &"water_chakra_flow"
 display_name = "Chakra Flow"
 ink_title = "水遁・流"
 description = "Water enhancement (30 s). Hits apply Saturated and build toward Chakra Flow bursts."

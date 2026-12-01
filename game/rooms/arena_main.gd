@@ -11,9 +11,9 @@ extends Node3D
 ## - CombatHUD (T-023) + VisualSettingsPanel ([F2] live feature toggles)
 
 const NATURE_PATHS: Array[String] = [
-	"res://data/natures/ember.tres",
-	"res://data/natures/tide.tres",
-	"res://data/natures/spark.tres",
+	"res://data/natures/fire.tres",
+	"res://data/natures/water.tres",
+	"res://data/natures/lightning.tres",
 	"res://data/natures/stone.tres",
 	"res://data/natures/gale.tres",
 ]

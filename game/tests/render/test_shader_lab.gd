@@ -162,7 +162,7 @@ func test_shader_targets_and_nature_switch_keep_live_player_materials_valid() ->
 	var model: Node3D = lab._combat_preview.player.shinobi_model
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_OVERLAY)
 	lab._apply_nature_index(1)
-	assert_eq(lab._combat_preview.player.nature.id, &"tide")
+	assert_eq(lab._combat_preview.player.nature.id, &"water")
 	lab.set_target_mode(ShaderLabController.TargetMode.MODEL_REPLACE)
 	lab.set_target_mode(ShaderLabController.TargetMode.ATTACK_ARC_ONLY)
 	for mesh: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -355,9 +355,9 @@ func test_chakra_jutsu_mode_shows_sage_scroll_all_natures_and_cluster_buffs() ->
 		assert_true(extra.visible)
 		assert_true(extra.is_in_group(&"enemies"))
 
-	# Switch to Tide (index 1), damage player, recover from hit-stun, weave Tide enhancement, and confirm old buff no longer heals.
+	# Switch to Water (index 1), damage player, recover from hit-stun, weave Water enhancement, and confirm old buff no longer heals.
 	lab._apply_nature_index(1)
-	assert_eq(preview.player.nature.id, &"tide")
+	assert_eq(preview.player.nature.id, &"water")
 	preview.damage_player_for_test(30.0)
 	var hp_after_hit: float = preview.player.health
 	assert_lt(hp_after_hit, preview.player.max_health)

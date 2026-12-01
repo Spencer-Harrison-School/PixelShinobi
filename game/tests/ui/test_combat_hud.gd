@@ -5,8 +5,8 @@ const HUD_SCENE: PackedScene = preload("res://ui/combat_hud.tscn")
 var hud: CombatHUD
 var wall: JutsuDef
 var infusion: JutsuDef
-var ember: Nature
-var ember_word: ChakraWordDef
+var fire: Nature
+var fire_word: ChakraWordDef
 
 
 func before_each() -> void:
@@ -14,11 +14,11 @@ func before_each() -> void:
 	add_child_autofree(hud)
 	wall = load("res://data/jutsu/wall.tres") as JutsuDef
 	infusion = load("res://data/jutsu/infusion.tres") as JutsuDef
-	ember = load("res://data/natures/ember.tres") as Nature
-	ember_word = load("res://data/chakra_words/ember_detonation.tres") as ChakraWordDef
-	hud.on_nature_changed(ember)
+	fire = load("res://data/natures/fire.tres") as Nature
+	fire_word = load("res://data/chakra_words/fire_combustion.tres") as ChakraWordDef
+	hud.on_nature_changed(fire)
 	hud.on_carried_jutsu_changed([wall, infusion])
-	hud.on_available_chakra_words_changed([ember_word])
+	hud.on_available_chakra_words_changed([fire_word])
 
 
 func test_sage_scroll_shows_two_active_slots_and_tracks_affordability() -> void:
@@ -61,11 +61,11 @@ func test_sign_trail_appends_clears_and_shakes_on_fizzle() -> void:
 
 func test_sage_scroll_displays_active_and_empowered_chakra_word_and_infusion() -> void:
 	assert_eq(hud.active_chakra_word_name(), "")
-	hud.on_chakra_word_changed(ember_word, false, 8.0, 8.0)
-	assert_eq(hud.active_chakra_word_name(), ember_word.display_name)
+	hud.on_chakra_word_changed(fire_word, false, 8.0, 8.0)
+	assert_eq(hud.active_chakra_word_name(), fire_word.display_name)
 	assert_false(hud.is_active_chakra_word_empowered())
 
-	hud.on_chakra_word_changed(ember_word, true, 12.0, 12.0)
+	hud.on_chakra_word_changed(fire_word, true, 12.0, 12.0)
 	assert_true(hud.is_active_chakra_word_empowered())
 
 	hud.on_infusion_changed(5.0)

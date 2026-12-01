@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_word")
-id = &"ember_detonation"
+id = &"fire_combustion"
 display_name = "Combustion"
 ink_title = "火遁・燃"
 description = "Fire enhancement (30 s). Hits apply Burning and build toward Combustion explosions."

@@ -242,7 +242,7 @@ func _finish_cleanup() -> void:
 
 
 func _step_aftershocks(delta: float) -> void:
-	var elem: Element.Kind = cast.nature.element if cast != null and cast.nature != null else Element.Kind.SPARK
+	var elem: Element.Kind = cast.nature.element if cast != null and cast.nature != null else Element.Kind.LIGHTNING
 	for i: int in range(_pending_aftershocks.size() - 1, -1, -1):
 		var entry: Dictionary = _pending_aftershocks[i]
 		entry["delay"] = float(entry["delay"]) - delta

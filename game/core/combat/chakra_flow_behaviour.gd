@@ -59,7 +59,7 @@ func on_payoff(enemy: Node) -> void:
 			dir = away.normalized()
 
 	# Light single-target water damage as an after-effect (never re-triggers enhancements).
-	rules.deal_after_effect(enemy, dmg, dir * kb, [], pos + Vector3.UP * 0.9, Element.Kind.TIDE)
+	rules.deal_after_effect(enemy, dmg, dir * kb, [], pos + Vector3.UP * 0.9, Element.Kind.WATER)
 
 	# Large chakra burst (always full, never diminished).
 	var granted: float = rules.grant_bonus_chakra(burst, enemy.get_instance_id(), false)

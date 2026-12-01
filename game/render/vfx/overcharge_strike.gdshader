@@ -1,5 +1,5 @@
 shader_type spatial;
-// Pixel-art violet Lightning strike (T-090, T-058 Spark violet): jagged vertical bolt with
+// Pixel-art violet Lightning strike (T-090, T-058 Lightning violet): jagged vertical bolt with
 // bright white-violet core and stepped spark branches, readable at 640x360.
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 

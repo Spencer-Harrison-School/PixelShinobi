@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_stone")
 id = &"stone"
-display_name = "Stone"
+display_name = "Earth"
 element = 4
 damage_multiplier = 1.05
 knockback = 7.5

@@ -1,29 +1,29 @@
 extends GutTest
 ## GroundPatch: fire patches and puddles spawn from a nature's verbs, tick, and expire.
 
-var ember: Nature
-var tide: Nature
+var fire: Nature
+var water: Nature
 
 
 func before_all() -> void:
-	ember = load("res://data/natures/ember.tres")
-	tide = load("res://data/natures/tide.tres")
+	fire = load("res://data/natures/fire.tres")
+	water = load("res://data/natures/water.tres")
 
 
-func test_ember_builds_fire_patch() -> void:
-	var g := GroundPatch.from_profile(NatureVerbs.resolve(ember))
+func test_fire_builds_fire_patch() -> void:
+	var g := GroundPatch.from_profile(NatureVerbs.resolve(fire))
 	assert_not_null(g)
 	assert_eq(g.kind, Nature.GroundEffect.FIRE_PATCH)
-	assert_eq(g.radius, ember.ground_effect_radius)
-	assert_eq(g.duration, ember.ground_effect_duration)
+	assert_eq(g.radius, fire.ground_effect_radius)
+	assert_eq(g.duration, fire.ground_effect_duration)
 	var hit := g.tick_hit()
-	assert_almost_eq(Hit.damage_of(hit), ember.ground_effect_dps * g.tick_interval, 0.0001)
+	assert_almost_eq(Hit.damage_of(hit), fire.ground_effect_dps * g.tick_interval, 0.0001)
 	assert_eq(Hit.statuses_of(hit)[0][StatusSet.ID], StatusSet.BURNING)
 	g.free()
 
 
-func test_tide_builds_puddle_that_soaks() -> void:
-	var g := GroundPatch.from_profile(NatureVerbs.resolve(tide))
+func test_water_builds_puddle_that_soaks() -> void:
+	var g := GroundPatch.from_profile(NatureVerbs.resolve(water))
 	assert_eq(g.kind, Nature.GroundEffect.PUDDLE)
 	var hit := g.tick_hit()
 	assert_eq(Hit.statuses_of(hit)[0][StatusSet.ID], StatusSet.SOAKED)
@@ -32,7 +32,7 @@ func test_tide_builds_puddle_that_soaks() -> void:
 
 
 func test_no_ground_effect_builds_nothing() -> void:
-	var p := NatureVerbs.resolve(ember)
+	var p := NatureVerbs.resolve(fire)
 	p.ground_effect = Nature.GroundEffect.NONE
 	assert_null(GroundPatch.from_profile(p))
 	assert_null(GroundPatch.from_profile(null))
@@ -40,7 +40,7 @@ func test_no_ground_effect_builds_nothing() -> void:
 
 func test_spawn_adds_to_tree_and_group() -> void:
 	var parent: Node3D = add_child_autofree(Node3D.new())
-	var g := GroundPatch.spawn(parent, NatureVerbs.resolve(ember), Vector3(2, 0, 3))
+	var g := GroundPatch.spawn(parent, NatureVerbs.resolve(fire), Vector3(2, 0, 3))
 	assert_not_null(g)
 	assert_eq(g.get_parent(), parent)
 	assert_eq(g.global_position, Vector3(2, 0, 3))
@@ -50,8 +50,8 @@ func test_spawn_adds_to_tree_and_group() -> void:
 
 
 func test_finisher_patch_is_smaller() -> void:
-	var full := GroundPatch.from_profile(NatureVerbs.resolve(ember))
-	var fin := GroundPatch.from_profile(NatureVerbs.for_finisher(ember))
+	var full := GroundPatch.from_profile(NatureVerbs.resolve(fire))
+	var fin := GroundPatch.from_profile(NatureVerbs.for_finisher(fire))
 	assert_lt(fin.radius, full.radius)
 	assert_lt(fin.duration, full.duration)
 	full.free()
@@ -59,7 +59,7 @@ func test_finisher_patch_is_smaller() -> void:
 
 
 func test_ticks_and_expires() -> void:
-	var g := GroundPatch.from_profile(NatureVerbs.resolve(ember))
+	var g := GroundPatch.from_profile(NatureVerbs.resolve(fire))
 	g.tick_interval = 0.5
 	g.duration = 2.0
 	watch_signals(g)
@@ -77,6 +77,6 @@ func test_ticks_and_expires() -> void:
 
 func test_expired_effect_frees_itself() -> void:
 	var parent: Node3D = add_child_autofree(Node3D.new())
-	var g := GroundPatch.spawn(parent, NatureVerbs.resolve(tide), Vector3.ZERO)
+	var g := GroundPatch.spawn(parent, NatureVerbs.resolve(water), Vector3.ZERO)
 	g._physics_process(g.duration + 0.1)
 	assert_true(g.is_queued_for_deletion())

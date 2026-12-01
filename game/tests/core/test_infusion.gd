@@ -3,7 +3,7 @@ extends GutTest
 func test_activation_refresh_expiry_and_invalid_delta() -> void:
 	var state := InfusionState.new()
 	var config := InfusionDef.new()
-	var nature: Nature = preload("res://data/natures/ember.tres")
+	var nature: Nature = preload("res://data/natures/fire.tres")
 	assert_true(state.activate(nature, config))
 	state.advance(3.0)
 	assert_eq(state.remaining, 5.0)
@@ -20,7 +20,7 @@ func test_activation_refresh_expiry_and_invalid_delta() -> void:
 func test_invalid_definition_never_replaces_active_effect() -> void:
 	var state := InfusionState.new()
 	var config := InfusionDef.new()
-	var nature: Nature = preload("res://data/natures/ember.tres")
+	var nature: Nature = preload("res://data/natures/fire.tres")
 	state.activate(nature, config)
 	var invalid := InfusionDef.new()
 	invalid.duration = NAN
@@ -31,7 +31,7 @@ func test_invalid_definition_never_replaces_active_effect() -> void:
 	assert_false(state.is_active())
 
 func test_all_natures_scale_effects_without_multiplying_base_strike_damage() -> void:
-	for name: String in ["ember", "tide", "spark"]:
+	for name: String in ["fire", "water", "lightning"]:
 		var nature: Nature = load("res://data/natures/%s.tres" % name) as Nature
 		var profile: VerbProfile = NatureVerbs.for_infusion(nature, 0.25)
 		var hit: Dictionary = NatureVerbs.make_hit(profile, 7.0, Vector3.RIGHT)

@@ -7,7 +7,7 @@ extends GutTest
 
 const PLAYER_SCENE: PackedScene = preload("res://actors/player/player.tscn")
 const GRUNT_SCENE: PackedScene = preload("res://actors/enemies/grunt.tscn")
-const SPARK: Nature = preload("res://data/natures/spark.tres")
+const LIGHTNING: Nature = preload("res://data/natures/lightning.tres")
 const MIGHT: ChakraWordDef = preload("res://data/chakra_words/power_might.tres")
 const REACH: ChakraWordDef = preload("res://data/chakra_words/power_reach.tres")
 
@@ -17,7 +17,7 @@ var player: PlayerController
 func before_each() -> void:
 	player = PLAYER_SCENE.instantiate() as PlayerController
 	player.enable_player_input = false
-	player.set_nature(SPARK)
+	player.set_nature(LIGHTNING)
 	add_child_autofree(player)
 
 
@@ -81,8 +81,8 @@ func test_might_scales_damage_and_reach_scales_jump_range() -> void:
 	var far_grunt: Grunt = _spawn_grunt(Vector3(0.0, 0.0, -9.5)) # beyond base 8.0 m, inside Reach-scaled range
 	assert_false(player.cast_jutsu_slot(0), "Without Reach, 9.5 m target is out of base 8.0 m range")
 
-	assert_true(player.chakra_word.activate(MIGHT, SPARK))
-	assert_true(player.chakra_word.activate(REACH, SPARK))
+	assert_true(player.chakra_word.activate(MIGHT, LIGHTNING))
+	assert_true(player.chakra_word.activate(REACH, LIGHTNING))
 	var expected_might: float = player.chakra_word.power_damage_multiplier()
 	var expected_reach: float = player.chakra_word.power_range_multiplier()
 

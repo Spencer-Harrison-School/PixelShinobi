@@ -105,8 +105,8 @@ func _make_harness() -> Dictionary:
 	rules.setup(owner_node, word_state, chakra_bar)
 
 	var nature := Nature.new()
-	nature.id = &"ember"
-	nature.element = Element.Kind.EMBER
+	nature.id = &"fire"
+	nature.element = Element.Kind.FIRE
 	nature.effect_color = Color(1.0, 0.48, 0.24, 1.0)
 
 	var enh_def := EnhancementDef.new()
@@ -118,7 +118,7 @@ func _make_harness() -> Dictionary:
 	var word_def := ChakraWordDef.new()
 	word_def.id = &"test_word"
 	word_def.word_kind = ChakraWordDef.WordKind.ENHANCEMENT
-	word_def.nature_element = Element.Kind.EMBER
+	word_def.nature_element = Element.Kind.FIRE
 	word_def.recipe = [0, 1, 0]
 	word_def.duration = 30.0
 	word_def.enhancement = enh_def
@@ -144,7 +144,7 @@ func _make_enemy() -> MockEnemy:
 func test_no_stacks_added_while_enhancement_inactive() -> void:
 	var h: Dictionary = _make_harness()
 	var enemy: MockEnemy = _make_enemy()
-	var hit: Dictionary = Hit.make(10.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+	var hit: Dictionary = Hit.make(10.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 		Hit.HitClass.DIRECT, Hit.next_attack_id())
 	h["rules"].stamp_hit(hit)
 	assert_false(hit.has(Hit.STACK), "Inactive enhancement must not stamp hits")
@@ -160,7 +160,7 @@ func test_all_hooks_run_and_payoff_hits_are_after_effects() -> void:
 	var enemy: MockEnemy = _make_enemy()
 
 	for i: int in range(3):
-		var hit: Dictionary = Hit.make(10.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+		var hit: Dictionary = Hit.make(10.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 			Hit.HitClass.DIRECT, Hit.next_attack_id())
 		h["rules"].stamp_hit(hit)
 		enemy.take_hit(hit)
@@ -192,7 +192,7 @@ func test_existing_stacks_keep_decaying_after_enhancement_ends() -> void:
 
 	# Apply 2 stacks while active.
 	for _i: int in range(2):
-		var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+		var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 			Hit.HitClass.DIRECT, Hit.next_attack_id())
 		h["rules"].stamp_hit(hit)
 		enemy.take_hit(hit)
@@ -208,7 +208,7 @@ func test_existing_stacks_keep_decaying_after_enhancement_ends() -> void:
 	# New hits while inactive add no stacks and do not refresh decay.
 	enemy.stacks.tick(2.0)
 	assert_almost_eq(enemy.stacks.decay_remaining, 2.0, 0.01)
-	var inactive_hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+	var inactive_hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 		Hit.HitClass.DIRECT, Hit.next_attack_id())
 	h["rules"].stamp_hit(inactive_hit)
 	enemy.take_hit(inactive_hit)
@@ -229,7 +229,7 @@ func test_end_of_frame_same_frame_exclusion() -> void:
 	var enemy_c: MockEnemy = _make_enemy()
 
 	# Pre-tag enemy_c on an earlier frame so it has 1 stack.
-	var prep_hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+	var prep_hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 		Hit.HitClass.DIRECT, Hit.next_attack_id())
 	h["rules"].stamp_hit(prep_hit)
 	enemy_c.take_hit(prep_hit)
@@ -239,9 +239,9 @@ func test_end_of_frame_same_frame_exclusion() -> void:
 	# Now enable spread and hit enemy_a and enemy_b in the SAME physics frame (e.g. an AoE swing).
 	behaviour.spread_enabled = true
 	var aoe_id: int = Hit.next_attack_id()
-	var hit_a: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+	var hit_a: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 		Hit.HitClass.DIRECT, aoe_id)
-	var hit_b: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.EMBER, Vector3.ZERO,
+	var hit_b: Dictionary = Hit.make(5.0, Vector3.ZERO, [], h["owner"], Element.Kind.FIRE, Vector3.ZERO,
 		Hit.HitClass.DIRECT, aoe_id)
 	h["rules"].stamp_hit(hit_a)
 	h["rules"].stamp_hit(hit_b)
@@ -264,7 +264,7 @@ func test_tick_updates_speed_multipliers_and_resets_on_expiry() -> void:
 	# Tag 4 enemies: move speed = 1.0 + 4*0.15 = 1.6 capped to 1.4; attack speed = 1.0 + 4*0.25 = 2.0 uncapped.
 	for _i: int in range(4):
 		var enemy: MockEnemy = _make_enemy()
-		var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], owner_node, Element.Kind.EMBER, Vector3.ZERO,
+		var hit: Dictionary = Hit.make(5.0, Vector3.ZERO, [], owner_node, Element.Kind.FIRE, Vector3.ZERO,
 			Hit.HitClass.DIRECT, Hit.next_attack_id())
 		h["rules"].stamp_hit(hit)
 		enemy.take_hit(hit)
@@ -299,9 +299,9 @@ func test_chakra_bar_grant_bonus_skip_and_apply_diminishing() -> void:
 
 
 func test_nature_enhancement_words_link_to_defs_and_color_pips() -> void:
-	var fire_word: ChakraWordDef = load("res://data/chakra_words/ember_detonation.tres")
-	var water_word: ChakraWordDef = load("res://data/chakra_words/tide_abyssal_cleave.tres")
-	var lightning_word: ChakraWordDef = load("res://data/chakra_words/spark_volt_velocity.tres")
+	var fire_word: ChakraWordDef = load("res://data/chakra_words/fire_combustion.tres")
+	var water_word: ChakraWordDef = load("res://data/chakra_words/water_chakra_flow.tres")
+	var lightning_word: ChakraWordDef = load("res://data/chakra_words/lightning_overcharge.tres")
 
 	assert_not_null(fire_word.enhancement)
 	assert_eq(fire_word.enhancement.stack_id, &"combustion")
@@ -339,8 +339,8 @@ func test_player_controller_owns_rules_and_speed_hooks() -> void:
 	assert_almost_eq(player.attack_speed_multiplier(), 1.0, 0.001)
 
 	# Activating Fire's enhancement word activates rules and stamps melee hits onto a TrainingDummy.
-	var fire: Nature = load("res://data/natures/ember.tres")
-	var fire_word: ChakraWordDef = load("res://data/chakra_words/ember_detonation.tres")
+	var fire: Nature = load("res://data/natures/fire.tres")
+	var fire_word: ChakraWordDef = load("res://data/chakra_words/fire_combustion.tres")
 	player.set_nature(fire)
 	assert_true(player.chakra_word.activate(fire_word, fire))
 	assert_true(player.enhancement_rules.is_active())

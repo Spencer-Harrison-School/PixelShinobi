@@ -4,7 +4,7 @@ extends VBoxContainer
 signal nature_selected(value: Nature)
 signal style_selected(value: TaijutsuStyle)
 
-const NATURES: Array[Nature] = [preload("res://data/natures/ember.tres"), preload("res://data/natures/tide.tres"), preload("res://data/natures/spark.tres")]
+const NATURES: Array[Nature] = [preload("res://data/natures/fire.tres"), preload("res://data/natures/water.tres"), preload("res://data/natures/lightning.tres")]
 const STYLES: Array[TaijutsuStyle] = [preload("res://data/taijutsu/wind_step.tres"), preload("res://data/taijutsu/gentle_palm.tres")]
 const TOOL_IDS: Array[StringName] = [&"kunai", &"shuriken", &"sword", &"giant_shuriken"]
 const TOOL_NAMES: Array[String] = ["Kunai", "Shuriken", "Sword", "Giant shuriken"]

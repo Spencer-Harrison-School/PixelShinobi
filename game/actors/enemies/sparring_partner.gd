@@ -26,7 +26,7 @@ func _ready() -> void:
 	run_launched.connect(_animator.play_run_launch)
 	skid_started.connect(_animator.play_skid_stop)
 	_renderer.bind_model($Visual/SparringModel)
-	var palette: Nature = preload("res://data/natures/tide.tres").duplicate() as Nature
+	var palette: Nature = preload("res://data/natures/water.tres").duplicate() as Nature
 	_renderer.apply_nature(palette)
 	for slot: String in _renderer._slot_materials:
 		var material: StylizedMaterial = _renderer._slot_materials[slot]

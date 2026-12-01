@@ -25,7 +25,7 @@ var _max_chakra: float = 100.0
 var _current_health: float = 100.0
 var _max_health: float = 100.0
 var _nature_color: Color = Color(1.0, 0.48, 0.24, 1.0)
-var _nature_name: String = "Ember"
+var _nature_name: String = "Fire"
 var _is_weaving: bool = false
 var _jutsu_rank: int = 1
 var _carried_jutsu: Array[JutsuDef] = []
@@ -409,7 +409,7 @@ func _build_layout() -> void:
 	vbox.add_child(header_row)
 
 	_nature_label = Label.new()
-	_nature_label.text = "NATURE: EMBER"
+	_nature_label.text = "NATURE: FIRE"
 	_nature_label.add_theme_font_size_override("font_size", 14)
 	_nature_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(_nature_label)

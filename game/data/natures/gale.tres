@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_gale")
 id = &"gale"
-display_name = "Gale"
+display_name = "Wind"
 element = 5
 damage_multiplier = 0.95
 knockback = 3.0

@@ -91,12 +91,12 @@ signal died
 @export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
 ## Stable selection ID for T-082/T-083 to resolve to NinjaToolDef resources.
 @export_enum("kunai", "shuriken", "sword", "giant_shuriken") var ninja_tool: String = "kunai"
-@export var nature: Nature = preload("res://data/natures/ember.tres")
+@export var nature: Nature = preload("res://data/natures/fire.tres")
 @export var carried_jutsu: Array[JutsuDef] = []
 @export var chakra_word_library: Array[ChakraWordDef] = [
-	preload("res://data/chakra_words/ember_detonation.tres"),
-	preload("res://data/chakra_words/tide_abyssal_cleave.tres"),
-	preload("res://data/chakra_words/spark_volt_velocity.tres"),
+	preload("res://data/chakra_words/fire_combustion.tres"),
+	preload("res://data/chakra_words/water_chakra_flow.tres"),
+	preload("res://data/chakra_words/lightning_overcharge.tres"),
 	preload("res://data/chakra_words/stone_iron_bastion.tres"),
 	preload("res://data/chakra_words/gale_rending_squall.tres"),
 	preload("res://data/chakra_words/power_might.tres"),

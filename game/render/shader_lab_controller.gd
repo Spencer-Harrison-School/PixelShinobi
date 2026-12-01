@@ -34,9 +34,9 @@ const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri
 const SAKUGA_ROUNDHOUSE_SHADER := "res://render/shaders/lab/attack_sakuga_roundhouse.gdshader"
 
 const NATURE_PATHS: Array[String] = [
-	"res://data/natures/ember.tres",
-	"res://data/natures/tide.tres",
-	"res://data/natures/spark.tres",
+	"res://data/natures/fire.tres",
+	"res://data/natures/water.tres",
+	"res://data/natures/lightning.tres",
 	"res://data/natures/stone.tres",
 	"res://data/natures/gale.tres",
 ]
@@ -1056,10 +1056,10 @@ func _sync_nature_colors_to_shaders() -> void:
 		var nat: Nature = _natures[_nature_index]
 		primary = nat.effect_color
 		secondary = primary.lightened(0.55)
-		if nat.id == &"tide":
+		if nat.id == &"water":
 			secondary = Color(0.74, 0.96, 1.0, 1.0)
-		elif nat.id == &"spark":
-			secondary = Color(0.9, 0.84, 1.0, 1.0)  # T-058: Spark is violet, as on the nature sheet
+		elif nat.id == &"lightning":
+			secondary = Color(0.9, 0.84, 1.0, 1.0)  # T-058: Lightning is violet, as on the nature sheet
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat == null:
 			continue
@@ -1327,13 +1327,13 @@ func _build_lab_ui() -> void:
 	model_row.add_child(_model_option)
 	_build_tool_rig_controls(l_vbox)
 
-	# Nature buttons (all 5 natures: Ember, Tide, Spark, Stone, Gale)
+	# Nature buttons (all 5 natures: Fire, Water, Lightning, Earth, Wind)
 	var nat_grid := GridContainer.new()
 	nat_grid.columns = 5
 	nat_grid.add_theme_constant_override("h_separation", 4)
 	l_vbox.add_child(nat_grid)
 	_nature_buttons.clear()
-	var nat_names: Array[String] = ["Fire", "Water", "Lightning", "Stone", "Gale"]
+	var nat_names: Array[String] = ["Fire", "Water", "Lightning", "Earth", "Wind"]
 	var nat_colors: Array[Color] = [
 		Color(0.55, 0.22, 0.10, 0.95),
 		Color(0.12, 0.34, 0.55, 0.95),

@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_nnxo0")
-id = &"ember"
+id = &"fire"
 display_name = "Fire"
 element = 1
 jutsu = ExtResource("2_jutsu")
