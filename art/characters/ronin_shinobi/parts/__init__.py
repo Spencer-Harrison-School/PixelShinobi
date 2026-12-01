@@ -28,6 +28,14 @@ PALETTE = {
     "hair": "cdc2b4",
     "skin": "bb9280",
 }
+# T-105: the waist sits higher, just under the ribs as on the sheet, so the coat reads as a coat
+# rather than a skirt from the hips. Pre-stretch metres added to the obi, the rope and the top of
+# every skirt panel; the hems stay where they were.
+WAIST_LIFT = 0.145
+# T-105: how much the robe skirts flare out below the waist (1.0 = the T-053 cut). Lower is a
+# sleeker, straighter fall like the sheet.
+SKIRT_FLARE = 0.6
+
 SHARED = {"trousers": "scarf", "obi": "mask", "tabi": "mask", "hood": "outer_robe"}
 
 

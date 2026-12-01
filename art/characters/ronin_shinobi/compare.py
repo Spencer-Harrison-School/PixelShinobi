@@ -52,9 +52,8 @@ def reference_stance(rig):
     for pb in rig.pose.bones:
         pb.matrix_basis = Matrix.Identity(4)
     bpy.context.view_layer.update()
-    # The turnaround's grounded stance: a slight forward lean from the hips, head carried forward.
-    for bone, degrees in (("Spine", 4), ("Chest", 4), ("Neck", 6)):
-        _turn(rig, bone, (1, 0, 0), degrees)
+    # T-105: the sheet stands tall (chest up, head over the shoulders). The forward lean this pose
+    # used to add was most of the hunch in the side review; the rest posture is now in build.py.
     for s, x in (("L", -1), ("R", 1)):
         _aim(rig, "UpperArm_" + s, (x * 0.3, -0.16, -0.94))
         _aim(rig, "Forearm_" + s, (x * 0.22, -0.3, -0.93))
