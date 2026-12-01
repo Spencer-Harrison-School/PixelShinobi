@@ -331,6 +331,8 @@ func _update_statuses(delta: float) -> void:
 	var dot: float = statuses.tick(delta)
 	if dot > 0.0:
 		_damage(dot)
+	if control.is_trapped() and state != State.DEAD:
+		_update_visual()
 
 
 func _separation() -> Vector3:
@@ -416,6 +418,12 @@ func _update_visual() -> void:
 		glow_col = profile.attack_color
 		glow_str = 0.45
 	_apply_reaction_pose()
+	if control.is_trapped():
+		# T-092: trapped enemies float inside their water sphere while keeping any in-place reaction pose.
+		var bob: float = 0.08 * sin(float(Time.get_ticks_msec()) * 0.005 + float(get_instance_id() % 7))
+		visual.position.y += 0.55 + bob
+		visual.rotation.x += 0.14
+		visual.rotation.z += 0.08 * cos(float(Time.get_ticks_msec()) * 0.004)
 	_material.base_color = col
 	_material.emission_color = glow_col
 	_material.emission_intensity = glow_str
