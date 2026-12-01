@@ -1,4 +1,4 @@
-"""T-059: the Ronin Shinobi's ninja run, built from the human's key-frame sheet.
+"""T-109: powerful running gait on the T-059 planted-foot cycle.
 
 The sheet's run row (reference/locomotion/, kept local) is two steps of four beats each. Each
 step goes stretch → flight → gather → drive:
@@ -10,7 +10,7 @@ step goes stretch → flight → gather → drive:
     DRIVE    the swing knee drives forward and the body rises into the next stretch
 
 The character of the run comes from the shape change between STRETCH and GATHER. The torso
-leans about 40 degrees from the hips, the arms are swept back and quiet, the head stays level,
+leans about 40 degrees from the hips, the arms drive against the legs, the head stays level,
 and the feet land lightly on the balls. See beats.md beside the sheets.
 
 How it's built:
@@ -256,11 +256,11 @@ def make_ninja_run(rig_module):
             pose["Toe_" + side] = (min(0.0, toe_flat) if planted else -8.0, 0.0, 0.0)
 
         # Spine and chest follow the pelvis a few frames late (overlap), and counter its yaw
-        # partly, so the shoulders turn less than the hips.
+        # through neutral so the shoulders counter-rotate against the hips.
         spine = (4.0 + 1.0 * _wave(t, 0.04), 2.0 * math.sin(2.0 * math.pi * (t - 0.1)),
-                 4.5 * math.cos(2.0 * math.pi * (t - 0.06)))
+                 9.0 * math.cos(2.0 * math.pi * (t - 0.06)))
         chest = (2.0 + 1.0 * _wave(t, 0.08), 1.5 * math.sin(2.0 * math.pi * (t - 0.14)),
-                 3.5 * math.cos(2.0 * math.pi * (t - 0.11)))
+                 7.0 * math.cos(2.0 * math.pi * (t - 0.11)))
         pose["Spine"], pose["Chest"] = spine, chest
         torso_pitch = hips[0] + spine[0] + chest[0]
         torso_yaw = hips[2] + spine[2] + chest[2]
@@ -269,14 +269,17 @@ def make_ninja_run(rig_module):
         pose["Neck"] = (head_pitch * 0.4, 0.0, -torso_yaw * 0.4)
         pose["Head"] = (head_pitch * 0.6, -(hips[1] + spine[1] + chest[1]) * 0.8, -torso_yaw * 0.6)
 
-        # Arms swept back, shoulders drawn back and quiet. Each link lags the one before, so as
-        # the body drops into GATHER the arms float up a moment, then settle (overlap and drag).
+        # T-109: opposite arm drives with the reaching leg. Shoulder, elbow and wrist lag
+        # in sequence; the bent elbows keep the arc compact and the hands outside the coat.
+        # Positive pitch takes a hanging arm backward in the exporter's armature convention.
         for side, x_sign in (("L", -1.0), ("R", 1.0)):
-            counter = x_sign * 3.0 * stride   # small opposite-arm swing: left arm forward with the right leg
-            pose["Clavicle_" + side] = (0.0, -x_sign * (4.0 + 2.0 * _wave(t, 0.06)), x_sign * 12.0)
-            pose["UpperArm_" + side] = (22.0 + 9.0 * _wave(t, 0.06) + counter, -x_sign * 14.0, 0.0)
-            pose["Forearm_" + side] = (-12.0 + 9.0 * _wave(t, 0.1), 0.0, x_sign * 6.0)
-            pose["Hand_" + side] = (18.0 + 9.0 * _wave(t, 0.14), 0.0, 0.0)
+            drive = x_sign * math.cos(2.0 * math.pi * (t - 0.055))
+            elbow = x_sign * math.cos(2.0 * math.pi * (t - 0.09))
+            wrist = x_sign * math.cos(2.0 * math.pi * (t - 0.13))
+            pose["Clavicle_" + side] = (0.0, -x_sign * (2.0 + 3.0 * drive), x_sign * 12.0)
+            pose["UpperArm_" + side] = (-18.0 + 52.0 * drive, -x_sign * 20.0, 0.0)
+            pose["Forearm_" + side] = (-65.0 + 18.0 * elbow, 0.0, x_sign * 6.0)
+            pose["Hand_" + side] = (4.0 + 6.0 * wrist, 0.0, 0.0)
 
         # Cloth: since T-069 the game's soft cloth (ClothChainModifier) does the trailing and
         # flutter from the real motion, so the clip only leans the coat and scarf back a little

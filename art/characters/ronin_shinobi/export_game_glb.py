@@ -227,7 +227,9 @@ def finger_preset_for_clip(clip_name, t):
         return FINGER_PRESETS["cast"] if t > 0.25 else FINGER_PRESETS["seal"]
     if clip_name.startswith(("light_", "mocap_")) or clip_name == "charged_heavy":
         return FINGER_PRESETS["fist"]
-    if clip_name in ("run", "dash", "dash_land", "run_launch"):
+    if clip_name in ("run", "run_launch"):
+        return FINGER_PRESETS["fist"]
+    if clip_name in ("dash", "dash_land"):
         return FINGER_PRESETS["trail"]
     return FINGER_PRESETS["relaxed"]
 
@@ -523,7 +525,9 @@ def main():
     rig_and_animate = _load_module("rig_and_animate", SHINOBI_DIR / "rig_and_animate.py")
     bpy.context.scene.render.fps = FPS
     manifest, mocap_instances, ronin_leg_len = bake_all_animations(rig, rig_and_animate)
-    refresh_mocap_references(rig, mocap_instances, ronin_leg_len)
+    # Animation-only exports can leave the unrelated mocap overlay data untouched.
+    if "--skip-mocap-references" not in sys.argv:
+        refresh_mocap_references(rig, mocap_instances, ronin_leg_len)
 
     bpy.ops.object.select_all(action="DESELECT")
     rig.select_set(True)

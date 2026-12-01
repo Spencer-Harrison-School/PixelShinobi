@@ -14,7 +14,7 @@ both their task file and this board.
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
 Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The v0.5 controls,
-ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-108. T-109 and T-110 plan the next locomotion and taijutsu feel improvements.
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-110, including T-109 running feel and T-110 taijutsu improvements.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -49,7 +49,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-109 | [Powerful running arm swings and impactful starts/stops](todo/T-109-powerful-run-arm-swing.md) | claude | T-108 |
+
 
 ## In Progress
 
@@ -72,6 +72,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-109 | [Powerful running arm swings and impactful starts/stops](completed/T-109-powerful-run-arm-swing.md) | codex |
 | T-108 | [Weapon cohesion pass and two-second giant-shuriken hold](completed/T-108-weapon-cohesion-pass.md) | codex |
 | T-107 | [Shader Lab usability and HUD shortcuts](completed/T-107-shader-lab-usability.md) | claude / codex |
 | T-106 | [v0.5 Combat, HUD & Shader Lab Cohesion Pass](completed/T-106-v05-cohesion-pass.md) | gemini |

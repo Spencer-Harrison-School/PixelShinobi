@@ -76,7 +76,7 @@ func test_ninja_run_plants_feet_without_sliding() -> void:
 	assert_gt(flight, (rows.size() - 1) / 4, "Both feet leave the floor between steps (a run, not a walk)")
 
 
-func test_ninja_run_leans_in_with_the_arms_swept_back() -> void:
+func test_run_leans_in_and_loops_without_hopping() -> void:
 	var player: PlayerController = _player()
 	var rows: Array[Dictionary] = _sample(player, &"run",
 		["Hips", "Neck", "Hand_L", "Hand_R", "Chest"] as Array[String])
@@ -88,8 +88,6 @@ func test_ninja_run_leans_in_with_the_arms_swept_back() -> void:
 		assert_gt(lean, 28.0, "Torso leans well forward from the hips (%.0f deg)" % lean)
 		low = minf(low, (row["Hips"] as Vector3).y)
 		high = maxf(high, (row["Hips"] as Vector3).y)
-		for hand: String in ["Hand_L", "Hand_R"]:
-			assert_lt((row[hand] as Vector3).z, (row["Chest"] as Vector3).z, "%s trails behind the chest" % hand)
 	# Human, 2026-11-29: the deep step-down read as hopping. The pelvis stays nearly level.
 	assert_lt(high - low, 0.08, "Pelvis rises and falls %.1f cm: it should glide, not hop" % ((high - low) * 100.0))
 	var first: Dictionary = rows[0]
