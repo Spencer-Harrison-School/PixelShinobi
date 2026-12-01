@@ -8,17 +8,17 @@
 [sub_resource type="Resource" id="link"]
 script = ExtResource("move")
 id = &"shuriken_link"
-display_name = "Shuriken slash"
-animation = &"tool_shuriken_slash"
+display_name = "Shuriken fan"
+animation = &"tool_shuriken_throw"
 striking_bone = &"Hand_L"
 contact_family = &"tool"
 hit_sound = ExtResource("sound")
-damage = 5.0
+damage = 0.0
 reaction = 0
 hit_translation = 0.05
 hitbox_size = Vector3(0.65, 0.6, 0.7)
 extra_hitboxes = Array[AABB]([AABB(-0.4, 0.5, -1.1, 0.8, 0.7, 0.8)])
-chakra_flow = 5.0
+chakra_flow = 0.0
 startup = 0.08
 active = 0.06
 recovery = 0.17
@@ -66,3 +66,5 @@ projectile_speed = 21.0
 projectile_lifetime = 0.5
 projectile_damage = 3.0
 projectile_chakra_flow = 5.0
+link_fan_count = 6
+link_fan_spread_degrees = 52.0

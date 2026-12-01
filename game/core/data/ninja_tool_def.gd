@@ -7,10 +7,33 @@ enum BAction { THROW, TWIN_SPIN }
 @export var id: StringName
 @export var display_name: String
 @export var link_move: TaijutsuMove
+## T-108: optional multi-hit Y combo (e.g. Sword 3-hit double-sword combo). Falls back to `link_move`.
+@export var link_combo: Array[TaijutsuMove] = []
 @export var b_move: TaijutsuMove
 @export var b_action: BAction = BAction.THROW
 @export_range(1, 32) var ammo_count: int = 3
 @export var recharge_time: float = 3.5
+
+@export_group("Tool Cohesion (T-108)")
+## Kunai: always trail a WireRope; Y yanks stuck enemies into melee range.
+@export var kunai_wire_pull: bool = false
+@export var kunai_pull_melee_distance: float = 1.35
+## Shuriken: Y throws up to `link_fan_count` projectiles in a fan spread instead of melee.
+@export_range(0, 12) var link_fan_count: int = 0
+@export var link_fan_spread_degrees: float = 52.0
+## Giant shuriken: holding Y holds a 45-deg frontal spinning AoE until released.
+@export var link_hold_spin: bool = false
+@export var link_hold_clip: StringName = &""
+@export var link_hold_rehit_interval: float = 0.22
+@export var link_hold_spin_speed: float = 28.0
+## Active hold time in actor seconds; attack-speed buffs never extend or shorten it.
+@export var link_hold_max_duration: float = 2.0
+## WireRope slack for taut wire physics (smaller = tighter).
+@export_range(0.005, 0.25, 0.005) var wire_slack: float = 0.015
+## Pieces whose `Tip` sockets trace ink-black + white-outline slash trails during attacks.
+@export var blade_trail_pieces: Array[StringName] = []
+@export var blade_trail_width: float = 0.35
+@export var blade_trail_lifetime: float = 0.14
 
 @export_group("Projectile")
 @export var projectile_scene: PackedScene

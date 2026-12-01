@@ -108,6 +108,7 @@ func test_x_y_x_and_x_b_x_resume_light_two_for_both_styles() -> void:
 			for throw_action: bool in [false, true]:
 				player.set_taijutsu_style(load("res://data/taijutsu/%s.tres" % style_path) as TaijutsuStyle)
 				player.set_ninja_tool(tool_id)
+				player.tool_ammo.advance(player.tool_definition.recharge_time)
 				assert_true(player.trigger_light_attack())
 				player.taijutsu.advance(player.taijutsu.current_move.total_time() + 0.01)
 				assert_true(player.trigger_tool_throw() if throw_action else player.trigger_tool_link())

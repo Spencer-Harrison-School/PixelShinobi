@@ -122,7 +122,7 @@ func test_flight_ends_at_six_seconds_even_with_wire_held() -> void:
 	projectile.set_wire_input(true, Vector3.ZERO)
 	projectile.step(6.0)
 	assert_eq(projectile.state, NinjaToolProjectile.State.RETURN)
-	projectile.step(3.0)
+	projectile.step(projectile.global_position.distance_to(player.global_position) / player.tool_definition.return_speed + 0.1)
 	assert_eq(player.tool_ammo.available(), 1)
 
 

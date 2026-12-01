@@ -33,6 +33,9 @@ func _ready() -> void:
 	_hand_anchor.global_position = source.global_position + Vector3.UP * definition.projectile_height
 	_hand_target = _resolve_hand_palm()
 	_wire = WireRope.new()
+	_wire.slack = definition.wire_slack
+	_wire.iterations = 20
+	_wire.drag = 2.6
 	_wire.max_length = definition.projectile_speed * definition.projectile_lifetime * (1.0 + _wire.slack)
 	_wire.start_target = _hand_target if _hand_target != null else _hand_anchor
 	_wire.end_target = self
@@ -145,8 +148,16 @@ func step(delta: float) -> void:
 	if _hand_target == null or not is_instance_valid(_hand_target):
 		_hand_target = _resolve_hand_palm()
 		_wire.start_target = _hand_target if _hand_target != null else _hand_anchor
-	_wire.visible = _wire_held and state == State.FLIGHT
+	_wire.visible = (_wire_held and state == State.FLIGHT) or state == State.RETURN
 	if _wire.visible:
+		if state == State.RETURN:
+			# Tight, low-slack pullback wire during return.
+			_wire.reel_out = false
+			var a_pos: Vector3 = _wire.start_target.global_position if _wire.start_target != null else _hand_anchor.global_position
+			var b_pos: Vector3 = _wire.end_target.global_position if _wire.end_target != null else global_position
+			_wire.solver.set_length(clampf(a_pos.distance_to(b_pos) * (1.0 + definition.wire_slack), _wire.min_length, _wire.max_length))
+		else:
+			_wire.reel_out = true
 		_wire._physics_process(delta)
 
 

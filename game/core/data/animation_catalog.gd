@@ -21,10 +21,14 @@ const TOOL_PATHS: Array[String] = [
 	"res://data/tools/giant_shuriken.tres",
 	"res://data/tools/sword.tres",
 ]
-## Non-move tool clips (catch, wire-steer hold) that also live in the "Ninja tools" section.
+## Non-move tool clips (catch, wire-steer hold, held giant spin, sword combo) in "Ninja tools".
 const TOOL_EXTRA_CLIPS: Array[StringName] = [
+	&"tool_shuriken_slash", # Retained authored clip for animation review; Y now throws a fan.
+	&"tool_giant_sweep_hold",
 	&"tool_giant_catch",
 	&"tool_giant_wire_hold",
+	&"tool_sword_strike_2",
+	&"tool_sword_strike_3",
 ]
 ## Review-only clips (motion-capture references for the review overlay); not gameplay clips.
 const REVIEW_PREFIX: String = "mocap_"

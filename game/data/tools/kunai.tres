@@ -67,3 +67,6 @@ projectile_lifetime = 0.6
 projectile_damage = 6.0
 projectile_height = 1.1
 projectile_chakra_flow = 5.0
+kunai_wire_pull = true
+kunai_pull_melee_distance = 1.35
+wire_slack = 0.02

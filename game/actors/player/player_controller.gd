@@ -139,6 +139,8 @@ var taijutsu: ToolCombatRouter = ToolCombatRouter.new()
 var tool_definition: NinjaToolDef
 var tool_ammo: ToolAmmo = ToolAmmo.new()
 var _tool_projectiles: Array[NinjaToolProjectile] = []
+var _tool_combo_position: int = 0
+var _blade_trails: Array[BladeSlashTrail] = []
 var enhancement_rules: EnhancementRules
 var _move_speed_multiplier: float = 1.0
 var _attack_speed_multiplier: float = 1.0
@@ -315,11 +317,16 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	# The chain's idle window only counts in Move (combat-model.md §5).
 	if state == State.MOVE:
 		taijutsu.advance_chain_clock(delta)
+		if taijutsu.chain_idle_remaining <= 0.0:
+			_tool_combo_position = 0
 	# T-090 Overcharge sets the clamped playback rate; T-083 swing hits and travel follow it. The
 	# input buffer stays on real time.
 	var attack_rate: float = effective_attack_playback_rate()
 	_swing_hits.advance(delta * attack_rate)
 	_attack_travel = Vector3.ZERO
+	taijutsu.held_tool_move = tool_definition.link_move if tool_definition != null and tool_definition.link_hold_spin else null
+	taijutsu.held_duration_limit = tool_definition.link_hold_max_duration if tool_definition != null else INF
+	taijutsu.hold_tool_active = enable_player_input and not menu_blocks_input() and Input.is_action_pressed(GameInput.TOOL_LINK)
 	taijutsu.advance(delta * attack_rate, delta)
 
 	var desired: Vector3 = Vector3.ZERO
@@ -351,6 +358,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			desired = (_attack_travel + _strike_aim * _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * attack_rate)
+				if taijutsu.is_active() and taijutsu.current_move == taijutsu.held_tool_move:
+					animator.sync_tool_hold(tool_definition, taijutsu.held_elapsed)
 			if taijutsu.is_active():
 				_check_melee_hits()
 		State.WEAVE:
@@ -403,6 +412,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 		dash_finished.emit()
 
 	var display_facing: Vector3 = _visual_facing()
+	_update_blade_trails(delta)
 	if visual != null and not display_facing.is_zero_approx():
 		visual.rotation.y = atan2(display_facing.x, display_facing.z)
 
@@ -617,7 +627,12 @@ func note_tool_attack() -> void:
 func trigger_tool_link() -> bool:
 	if not _can_use_tool() or tool_definition.link_move == null:
 		return false
-	return taijutsu.request_tool(tool_definition.link_move)
+	if tool_definition.link_fan_count > 0 and tool_ammo.available() <= 0:
+		return false
+	var move: TaijutsuMove = tool_definition.link_move
+	if not tool_definition.link_combo.is_empty():
+		move = tool_definition.link_combo[_tool_combo_position % tool_definition.link_combo.size()]
+	return taijutsu.request_tool(move)
 
 
 func trigger_tool_throw() -> bool:
@@ -629,7 +644,10 @@ func trigger_tool_throw() -> bool:
 
 
 func _can_start_tool_move(move: TaijutsuMove) -> bool:
-	return tool_definition != null and (move != tool_definition.b_move or tool_ammo.available() > 0)
+	if tool_definition == null:
+		return false
+	var spends_ammo: bool = move == tool_definition.b_move or (move == tool_definition.link_move and tool_definition.link_fan_count > 0)
+	return not spends_ammo or tool_ammo.available() > 0
 
 
 func _is_twin_spin() -> bool:
@@ -698,7 +716,7 @@ func _can_use_tool() -> bool:
 	return tool_definition != null and state in [State.MOVE, State.ATTACK]
 
 
-func _spawn_tool_projectile() -> void:
+func _spawn_tool_projectile(throw_direction: Vector3 = Vector3.ZERO) -> void:
 	var item: int = tool_ammo.spend()
 	if item < 0:
 		return
@@ -706,7 +724,8 @@ func _spawn_tool_projectile() -> void:
 	if projectile == null:
 		tool_ammo.return_item(item)
 		return
-	projectile.setup(tool_definition, tool_ammo, item, self, _strike_aim)
+	var committed: Vector3 = _strike_aim if throw_direction.is_zero_approx() else throw_direction
+	projectile.setup(tool_definition, tool_ammo, item, self, committed)
 	get_parent().add_child(projectile)
 	projectile.set_physics_process(false)
 	_tool_projectiles.append(projectile)
@@ -720,7 +739,39 @@ func _spawn_tool_projectile() -> void:
 			projectile.global_position = Vector3(grip.global_position.x, projectile.global_position.y, grip.global_position.z)
 		var piece: ToolPiece = mount.rig.piece(thrown)
 		projectile.set_visual(mount.detach(thrown, projectile), piece.flight_point_forward, piece.flight_spin)
-	projectile.look_at(projectile.global_position + _strike_aim, Vector3.UP)
+	projectile.look_at(projectile.global_position + committed, Vector3.UP)
+	if projectile.kunai_wire() != null:
+		projectile.kunai_wire().restart()
+
+
+func _throw_tool_fan() -> void:
+	var count: int = mini(tool_definition.link_fan_count, tool_ammo.available())
+	var spread: float = deg_to_rad(tool_definition.link_fan_spread_degrees)
+	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
+	for index: int in count:
+		# Each projectile gets a real model, its own token, and its own recharge timer.
+		if mount != null and mount.rig != null:
+			mount.draw(mount.rig.ammo_piece)
+		var angle: float = lerpf(-spread * 0.5, spread * 0.5, float(index) / float(count - 1)) if count > 1 else 0.0
+		_spawn_tool_projectile(_strike_aim.rotated(Vector3.UP, angle))
+
+
+func _pull_stuck_kunai() -> void:
+	var pulled: Array[int] = []
+	for projectile: NinjaToolProjectile in _tool_projectiles:
+		if not is_instance_valid(projectile) or projectile.is_queued_for_deletion() or not tool_ammo.is_spent(projectile.token):
+			continue
+		var host: Node3D = projectile.stuck_host()
+		if not host is CharacterBody3D or pulled.has(host.get_instance_id()):
+			continue
+		pulled.append(host.get_instance_id())
+		var offset: Vector3 = global_position - host.global_position
+		offset.y = 0.0
+		var distance: float = maxf(0.0, offset.length() - tool_definition.kunai_pull_melee_distance)
+		# Sweep the enemy's actual body; a yank cannot teleport it through a wall.
+		var before: Vector3 = host.global_position
+		(host as CharacterBody3D).move_and_collide(offset.normalized() * distance)
+		projectile.global_position += host.global_position - before
 
 
 func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: Vector3, at: Vector3, attack_id: int) -> void:
@@ -999,6 +1050,8 @@ func _check_melee_hits() -> void:
 		return
 	if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.THROW:
 		return # Throws release a projectile; they never also deal a melee hit.
+	if tool_definition != null and move == tool_definition.link_move and tool_definition.link_fan_count > 0:
+		return # The fan only deals projectile damage.
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var strike_position: Vector3 = animator.strike_position(move.striking_bone) if animator != null else Vector3.INF
 	var box_scale: float = taijutsu_style.hitbox_scale if taijutsu_style != null else 1.0
@@ -1068,6 +1121,10 @@ func _on_attack_travel(move: TaijutsuMove, distance: float) -> void:
 
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
+	for trail: BladeSlashTrail in _blade_trails:
+		trail.clear()
+	if tool_definition != null and tool_definition.link_combo.has(move):
+		_tool_combo_position = (tool_definition.link_combo.find(move) + 1) % tool_definition.link_combo.size()
 	var requested: Vector3 = melee_direction()
 	var target_index: int = -1
 	var positions: Array[Vector3] = _enemy_positions()
@@ -1089,6 +1146,8 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 		visual.rotation.y = atan2(_strike_aim.x, _strike_aim.z)
 	_swing_hits.reset()
 	_swing_hits.interval = tool_definition.spin_rehit_interval if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.TWIN_SPIN else INF
+	if tool_definition != null and tool_definition.link_hold_spin and move == tool_definition.link_move:
+		_swing_hits.interval = tool_definition.link_hold_rehit_interval
 	_swing_attack_id = Hit.next_attack_id()
 	_set_state(State.ATTACK)
 	if animator != null:
@@ -1100,6 +1159,12 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	time_scale_channel.clear(&"anticipation")
+	if tool_definition != null and move == tool_definition.link_move:
+		if tool_definition.link_fan_count > 0:
+			_throw_tool_fan()
+			return
+		if tool_definition.kunai_wire_pull:
+			_pull_stuck_kunai()
 	if tool_definition != null and move == tool_definition.b_move:
 		if tool_definition.b_action == NinjaToolDef.BAction.THROW:
 			_spawn_tool_projectile()
@@ -1117,8 +1182,9 @@ func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	_check_melee_hits()
 
 
-func _on_taijutsu_active_ended(_move: TaijutsuMove) -> void:
-	pass
+func _on_taijutsu_active_ended(move: TaijutsuMove) -> void:
+	if animator != null and tool_definition != null and move == tool_definition.link_move and tool_definition.link_hold_spin:
+		animator.end_tool_hold()
 
 
 func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
@@ -1180,6 +1246,9 @@ func _set_state(new_state: State) -> void:
 		return
 	var prev: State = state
 	state = new_state
+	if new_state != State.ATTACK:
+		for trail: BladeSlashTrail in _blade_trails:
+			trail.clear()
 	if new_state != State.MOVE:
 		# Coming back from a dash, attack or weave never launches; it takes a neutral stick first.
 		run_motion.cancel_action()
@@ -1242,6 +1311,29 @@ func _get_viewport_mouse_pos(vp: Viewport) -> Vector2:
 			var root_mouse: Vector2 = get_tree().root.get_mouse_position()
 			return parent_node.call("screen_to_world_viewport_pos", root_mouse) as Vector2
 	return vp.get_mouse_position()
+
+
+func _update_blade_trails(delta: float) -> void:
+	if tool_definition == null or tool_definition.blade_trail_pieces.is_empty():
+		return
+	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
+	if mount == null:
+		return
+	while _blade_trails.size() < tool_definition.blade_trail_pieces.size():
+		var trail := BladeSlashTrail.new()
+		trail.lifetime = tool_definition.blade_trail_lifetime
+		trail.width = tool_definition.blade_trail_width
+		add_child(trail)
+		_blade_trails.append(trail)
+	var tool_move: bool = taijutsu.current_move == tool_definition.link_move or tool_definition.link_combo.has(taijutsu.current_move) or _is_twin_spin()
+	for index: int in _blade_trails.size():
+		var piece: StringName = tool_definition.blade_trail_pieces[index]
+		var tip: Node3D = mount.socket(piece, &"Tip")
+		var grip: Node3D = mount.socket(piece, &"Grip")
+		# The authored slash snaps into contact during late startup. Trace that motion too;
+		# waiting for active frames would only draw the follow-through after the cut.
+		var emitting: bool = state == State.ATTACK and taijutsu.phase in [TaijutsuRouter.Phase.STARTUP, TaijutsuRouter.Phase.ACTIVE] and tool_move and mount.is_drawn(piece) and tip != null and grip != null
+		_blade_trails[index].sample(tip.global_position if tip != null else Vector3.ZERO, grip.global_position if grip != null else Vector3.ZERO, delta, emitting)
 
 
 func _build_slash_vfx() -> void:
@@ -1451,6 +1543,10 @@ func set_ninja_tool(tool_id: StringName) -> void:
 		return
 	# Picker changes retire old pickup tokens and cancel any pending tool action.
 	_clear_tool_projectiles()
+	_tool_combo_position = 0
+	for trail: BladeSlashTrail in _blade_trails:
+		trail.queue_free()
+	_blade_trails.clear()
 	taijutsu.cancel_all(true)
 	if state == State.ATTACK:
 		_set_state(State.MOVE)
