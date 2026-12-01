@@ -1,9 +1,27 @@
-[gd_resource type="Resource" script_class="EnhancementDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ChakraFlowEnhancementDef" load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://core/data/enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/chakra_flow_enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/chakra_flow_behaviour.gd" id="2_beh"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/chakra_flow_gain_1.wav" id="3_g1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/chakra_flow_gain_2.wav" id="4_g2"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/chakra_flow_gain_3.wav" id="5_g3"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/chakra_flow_payoff_1.wav" id="6_p1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/chakra_flow_payoff_2.wav" id="7_p2"]
 
 [resource]
 script = ExtResource("1_def")
 stack_id = &"saturation"
 pip_color = Color(0.37254902, 0.72156863, 1, 1)
 decay_time = 4.0
+behaviour_script = ExtResource("2_beh")
+bonus_per_enemy = 2.5
+apply_diminishing = false
+payoff_damage = 10.0
+payoff_chakra_burst = 18.0
+payoff_knockback = 1.6
+gain_sounds = Array[AudioStream]([ExtResource("3_g1"), ExtResource("4_g2"), ExtResource("5_g3")])
+payoff_sounds = Array[AudioStream]([ExtResource("6_p1"), ExtResource("7_p2")])
+max_audio_voices = 4
+gain_volume_db = -10.5
+payoff_volume_db = -3.0
+pitch_jitter = 0.06
