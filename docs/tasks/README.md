@@ -14,7 +14,7 @@ both their task file and this board.
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
 Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The v0.5 controls,
-ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-108. T-109 and T-110 plan the next locomotion and taijutsu feel improvements.
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-108. T-109 is in review for running feel; T-110 plans the next taijutsu improvements.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -49,13 +49,13 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-109 | [Powerful running arm swings and impactful starts/stops](todo/T-109-powerful-run-arm-swing.md) | claude | T-108 |
 | T-110 | [Hades-style taijutsu targeting, longer reach and air-force effects](todo/T-110-taijutsu-range-lock-and-air-force.md) | codex | T-108 |
 
 ## In Progress
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-109 | [Powerful running arm swings and impactful starts/stops](in-progress/T-109-powerful-run-arm-swing.md) | codex | T-108 | review |
 
 ## Cancelled
 

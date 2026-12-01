@@ -6,7 +6,7 @@ Two clips:
                Frame 0 is already a hard push-off (no wind-up; the purple smoke puff covers it).
                The lunge is one long, low power pose: the right knee drives forward, the left leg
                is fully extended behind, the torso is pitched hard forward and the arms are swept
-               back like the run's. The last beat eases into the run's own REACH pose
+               back during the lunge. The last beat eases into the run's alternating-arm REACH pose
                (`RUN_ENTRY`), so with the stick held the game hands straight over to `run` at that
                phase and the right foot lands as the run's next touchdown.
     dash_land  Played when the dash ends with no stick input: a skid stop. The game slides the
@@ -248,17 +248,18 @@ def make_dash_land(rig_module, idle_sampler=None):
                 with_head(-12.0, -10.0, -8.0,
                           _side_arms((-72.0, -18.0, 16.0, -4.0, 28.0), (-26.0, -30.0, 8.0, 4.0, 30.0)),
                           _cloth(-18.0, 16.0, -14.0)))
-    # CATCH: the slide dies; the weight rocks forward over the bent back leg.
-    catch = _key(0.0, -0.31, (14.0, 0.0, -4.0), brace, kneel,
+    # CATCH: brief rebound above the final crouch as the slide dies; feet remain pinned.
+    # Squash/stretch is in the bent legs and torso, preserving volume with unit bone scales.
+    catch = _key(0.0, -0.22, (14.0, 0.0, -4.0), brace, kneel,
                  with_head(2.0, 0.0, 14.0,
                            _side_arms((-40.0, -34.0, 6.0, 0.0, 20.0), (-6.0, -40.0, 4.0, 2.0, 22.0)),
                            _cloth(-6.0, 6.0, -4.0)))
     # BRACED: a low, ready crouch facing forward, guard up. Held to the end of the clip.
-    braced = _key(0.0, -0.32, (22.0, 0.0, -3.0), brace, kneel,
+    braced = _key(0.0, -0.27, (22.0, 0.0, -3.0), brace, kneel,
                   with_head(4.0, 2.0, 22.0,
                             _side_arms((-24.0, -60.0, 0.0, 2.0, 16.0), (4.0, -54.0, 0.0, 3.0, 18.0)),
                             _cloth(2.0, 2.0, 4.0)))
-    keys = [(0.0, entry), (0.16, slam), (0.36, skid), (0.62, catch), (1.0, braced)]
+    keys = [(0.0, entry), (0.16, slam), (0.36, skid), (0.66, catch), (1.0, braced)]
     plant_r_from, plant_l_from = 0.16, 0.36
 
     def dash_land(t):
@@ -296,12 +297,16 @@ def make_run_launch(rig_module):
         return u
 
     # LOAD: sink and pitch forward over a planted left foot, the right heel already lifting.
-    load = _key(0.0, -0.15, (30.0, 0.0, 4.0), (rest[0] + 0.06, 0.0, 58.0), (rest[0] - 0.12, 0.0, 40.0),
-                with_head(5.0, 5.0, 30.0, _arms(36.0, -16.0, 20.0, 8.0), _cloth(8.0, -4.0, 10.0)))
+    load = _key(0.0, -0.18, (30.0, 0.0, 4.0), (rest[0] + 0.06, 0.0, 58.0), (rest[0] - 0.12, 0.0, 40.0),
+                with_head(5.0, 5.0, 30.0,
+                          _side_arms((-28.0, -80.0, 0.0, 2.0, 20.0), (16.0, -55.0, 4.0, 4.0, 20.0)),
+                          _cloth(8.0, -4.0, 10.0)))
     # PUSH: the left leg drives long behind on its ball, the right knee punches forward and up,
-    # the arms snap back and the scarf and coat are flung behind.
-    push = _key(0.0, -0.17, (46.0, 0.0, 6.0), (0.30, 0.30, 44.0), (-0.40, 0.0, 80.0),
-                with_head(6.0, 6.0, 46.0, _arms(50.0, -6.0, 30.0, 11.0, clav_up=16.0, splay=18.0),
+    # the opposite arm drives forward; the scarf and coat follow behind. The body opens
+    # out of its compressed load without changing mesh or skeleton scale.
+    push = _key(0.0, -0.075, (38.0, 0.0, 6.0), (0.30, 0.30, 44.0), (-0.40, 0.0, 80.0),
+                with_head(5.0, 4.0, 38.0,
+                          _side_arms((-68.0, -80.0, -2.0, 0.0, 20.0), (32.0, -48.0, 8.0, 5.0, 20.0)),
                           _cloth(22.0, -10.0, 22.0)))
     keys = [(0.0, load), (0.45, push), (1.0, entry)]
 
