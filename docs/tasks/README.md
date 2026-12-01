@@ -32,7 +32,6 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](todo/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
 | T-085 | [Enhancement system scaffolding](todo/T-085-enhancement-system.md) | claude | T-081, T-084 |
-| T-086 | [Jutsu system scaffolding](todo/T-086-jutsu-system.md) | claude | T-081, T-084 |
 | T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | claude | T-085 |
 | T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | claude | T-085 |
 | T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | claude | T-085 |
@@ -44,6 +43,7 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-086 | [Jutsu system scaffolding](in-progress/T-086-jutsu-system.md) | gemini | T-081, T-084 | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |

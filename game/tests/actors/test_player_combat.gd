@@ -58,10 +58,12 @@ func test_basic_attack_transitions_state_and_plays_animation() -> void:
 
 
 func test_weave_pauses_chakra_activates_chakra_word_and_static_button_casts_wall() -> void:
-	# T-072: Bullet is retired; default loadout has 2 active slots (Wall on LB/Q, Infusion on RB/E).
-	assert_eq(player.carried_jutsu.size(), 2)
+	# T-086: slot 1 comes from the active nature; Wall and Martial Infusion left the default loadout.
+	assert_eq(player.carried_jutsu.size(), 1)
+	assert_eq(player.carried_jutsu[0].id, &"furnace_breath")
 	for j: JutsuDef in player.carried_jutsu:
-		assert_ne(j.id, &"bullet", "Bullet is dropped from default carried_jutsu")
+		assert_ne(j.id, &"wall", "Wall left default carried_jutsu")
+		assert_ne(j.id, &"martial_infusion", "Martial Infusion left default carried_jutsu")
 
 	player.chakra_bar.spend(30.0) # current = 70
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
@@ -489,6 +491,7 @@ func test_explicit_input_priority_order_and_lockouts() -> void:
 	assert_false(player.taijutsu.is_attacking(), "LIGHT did not also fire on cast frame")
 
 	# 3. LIGHT > HEAVY on the same frame without simultaneously buffering HEAVY.
+	player._cancel_channel()
 	await get_tree().process_frame
 	Input.action_press(GameInput.LIGHT)
 	Input.action_press(GameInput.TOOL_LINK)
@@ -652,6 +655,8 @@ func test_chain_resets_after_the_idle_window_in_move() -> void:
 
 
 func test_jutsu_cast_from_recovery_keeps_chain_place() -> void:
+	# Use Water (instant cast) so the cast returns straight to Move and can resume the chain.
+	player.set_nature(preload("res://data/natures/tide.tres"))
 	assert_true(player.trigger_light_attack())
 	var move: TaijutsuMove = player.taijutsu.current_move
 	player.taijutsu.advance(move.startup + move.active + move.transition_time)

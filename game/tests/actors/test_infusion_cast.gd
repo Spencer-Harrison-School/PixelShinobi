@@ -9,6 +9,11 @@ func before_each() -> void:
 	player = PLAYER.instantiate() as PlayerController
 	player.enable_player_input = false
 	add_child_autofree(player)
+	# Wall and Martial Infusion left the default v0.5 loadout (T-086); equip them explicitly for legacy tests.
+	player.set_carried_jutsu([
+		preload("res://data/jutsu/wall.tres"),
+		preload("res://data/jutsu/infusion.tres"),
+	])
 
 
 func test_static_slot_infusion_spends_chakra_once_and_activates_through_spawner() -> void:

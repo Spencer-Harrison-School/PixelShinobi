@@ -129,15 +129,15 @@ func test_live_cast_key_does_not_orbit_and_uses_real_chakra() -> void:
 	var preview: ShaderLabCombatPreview = lab._combat_preview
 	var rotation_before: float = lab.model_turntable.rotation.y
 	var key := InputEventKey.new()
-	key.keycode = KEY_E
+	key.keycode = KEY_Q
 	key.pressed = true
 	lab._unhandled_input(key)
 	assert_eq(lab.model_turntable.rotation.y, rotation_before)
-	Input.action_press(GameInput.JUTSU_2)
+	Input.action_press(GameInput.JUTSU_1)
 	preview._physics_process(1.0 / 60.0)
-	Input.action_release(GameInput.JUTSU_2)
-	assert_true(preview.player.infusion.is_active())
-	assert_almost_eq(preview.player.chakra_bar.current, 80.0, 0.01)
+	Input.action_release(GameInput.JUTSU_1)
+	assert_eq(preview.player.state, PlayerController.State.CHANNEL)
+	assert_almost_eq(preview.player.chakra_bar.current, 65.0, 0.2)
 
 func test_pause_and_scrub_do_not_advance_or_generate_contacts() -> void:
 	var lab: ShaderLabController = create_live_lab()

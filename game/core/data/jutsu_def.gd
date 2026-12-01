@@ -3,6 +3,8 @@ extends Resource
 ## A jutsu: a shape plus a fixed hand-sign recipe. The nature supplies the verbs.
 ## Recipes must be unique across every JutsuDef in data/jutsu/.
 
+enum CastMode { INSTANT, CHANNEL, RUSH }
+
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String
@@ -10,6 +12,17 @@ extends Resource
 @export var icon: Texture2D
 ## The shape scene JutsuSpawner instantiates with the JutsuCast. Set in T-006.
 @export var shape_scene: PackedScene
+
+@export_group("Cast mode")
+## Instant: fires immediately (Water Prison). Channel: walking cast with capped turn rate (Furnace Breath).
+## Rush: invulnerable, uncancellable shape-driven dash requiring a target in range (Storm Rush).
+@export var cast_mode: CastMode = CastMode.INSTANT
+@export_range(0.1, 15.0, 0.1) var channel_duration: float = 3.0
+## Maximum facing turn speed in radians/second while channelling.
+@export_range(0.1, 20.0, 0.1) var channel_turn_rate: float = 2.2
+@export_range(0.0, 1.5, 0.05) var channel_move_scale: float = 0.65
+## Target acquisition range (meters) for RUSH casts; scaled by JutsuCast.range_scale().
+@export_range(0.5, 30.0, 0.5) var rush_range: float = 8.0
 
 @export_group("Recipe")
 ## Right-hand signs (Sign.UP / RIGHT / DOWN / LEFT). For a single weave this is the whole recipe.
