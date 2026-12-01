@@ -23,6 +23,8 @@ func _ready() -> void:
 	_animator = PlayerAnimator.new()
 	add_child(_animator)
 	_animator.bind_model($Visual/SparringModel)
+	run_launched.connect(_animator.play_run_launch)
+	skid_started.connect(_animator.play_skid_stop)
 	_renderer.bind_model($Visual/SparringModel)
 	var palette: Nature = preload("res://data/natures/tide.tres").duplicate() as Nature
 	_renderer.apply_nature(palette)
@@ -49,13 +51,21 @@ func _physics_process(delta: float) -> void:
 		elif state == State.HIT_STUN and _reaction < 0:
 			_animator.play_hit()
 		_last_state = state
-	# Reactions end in RECOVER with _attack_elapsed reset, so only a real attack recovery syncs.
-	if state in [State.WINDUP, State.LUNGE] or (state == State.RECOVER and _attack_elapsed > 0.0):
-		_attack_elapsed += local_delta
+	# Sample gameplay phase progress, so presentation never runs ahead of a wind-up.
+	if attack_phase() != EnemyAttackPose.Phase.NONE:
+		match attack_phase():
+			EnemyAttackPose.Phase.WINDUP:
+				_attack_elapsed = attack_progress() * _strike.startup
+			EnemyAttackPose.Phase.ACTIVE:
+				_attack_elapsed = _strike.startup + attack_progress() * _strike.active
+			EnemyAttackPose.Phase.RECOVERY:
+				_attack_elapsed = _strike.startup + _strike.active + attack_progress() * _strike.recovery
 		_animator.sync_move(_strike, _attack_elapsed, local_delta)
 	elif state == State.APPROACH:
-		_animator.play_locomotion(velocity.length_squared() > 0.1)
+		_animator.play_locomotion(locomotion_moving)
+		_animator.set_locomotion_speed(Vector2(velocity.x, velocity.z).length())
 	_animator.tick(local_delta)
+	telegraph.apply_rig(_animator._skeleton, attack_phase(), attack_progress())
 	_recoil_remaining = maxf(0.0, _recoil_remaining - delta)
 	_glance_remaining = maxf(0.0, _glance_remaining - delta)
 	_apply_material_response()
@@ -108,10 +118,10 @@ func _apply_material_response() -> void:
 		material.base_color = baseline["base"]
 		material.emission_color = baseline["emission"]
 		material.emission_intensity = baseline["intensity"]
-		if state == State.WINDUP:
+		if state == State.WINDUP and telegraph_profile.color_enabled:
 			material.base_color = material.base_color.lerp(profile.telegraph_color, 0.45)
 			material.emission_color = profile.telegraph_color
-			material.emission_intensity = 0.65
+			material.emission_intensity = telegraph_profile.glow_strength
 		elif _recoil_remaining > 0.0 and feedback_profile.enabled:
 			material.emission_color = material.base_color
 			material.emission_intensity += _recoil_remaining / maxf(feedback_profile.recoil_duration, 0.001) * 0.65

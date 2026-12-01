@@ -11,3 +11,4 @@ scene = ExtResource("2")
 max_health = 10000.0
 reaction_mass = 3.0
 reaction_resistance = 1
+attack_threat = 1

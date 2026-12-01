@@ -23,7 +23,6 @@ extends Resource
 ## touch at 0.7 m), and the half-angle in front of the locked lunge direction it can hit.
 @export var hit_radius: float = 0.75
 @export var hit_arc_degrees: float = 40.0
-@export var windup_lean_degrees: float = 22.0
 @export var body_color: Color = Color("6e7b65")
 @export var telegraph_color: Color = Color("ffd16a")
 @export var attack_color: Color = Color("f28b60")

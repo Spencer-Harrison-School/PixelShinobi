@@ -63,15 +63,20 @@ func test_elite_and_boss_keep_ai_on_resisted_hits_and_shake() -> void:
 	boss.state = Grunt.State.WINDUP
 	elite._remaining = 1.0
 	boss._remaining = 1.0
+	var poses: Dictionary = {}
+	for enemy: Grunt in [elite, boss]:
+		enemy._update_visual()
+		poses[enemy] = enemy.visual.transform
 	_hit(elite, Hit.Reaction.STUN, 2.0)
 	_hit(boss, Hit.Reaction.FLYBACK, 2.0)
 	for enemy: Grunt in [elite, boss]:
 		assert_eq(enemy.state, Grunt.State.WINDUP)
 		assert_eq(enemy._remaining, 1.0)
 		assert_eq(enemy.health, 999.0)
-		assert_gt(enemy.visual.position.x, 0.0)
-		assert_gt(enemy.visual.position.y, 0.0)
-		assert_gt(enemy.visual.rotation.y, 0.0)
+		var pose: Transform3D = poses[enemy]
+		assert_gt(enemy.visual.position.x, pose.origin.x)
+		assert_gt(enemy.visual.position.y, pose.origin.y)
+		assert_gt(enemy.visual.rotation.y, pose.basis.get_euler().y)
 	_hit(elite, Hit.Reaction.FLYBACK, 3.0)
 	assert_eq(elite.state, Grunt.State.STAGGER)
 	await wait_physics_frames(4)

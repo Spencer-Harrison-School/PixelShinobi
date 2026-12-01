@@ -50,7 +50,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | gemini | T-085 |
 | T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | gemini | T-085 |
 | T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | gemini | T-085 |
@@ -70,6 +69,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](in-progress/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 | review |
 | T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |
 | T-089 | [Water enhancement: Chakra Flow](in-progress/T-089-water-chakra-flow.md) | gemini | T-085 | review |
 | T-090 | [Lightning enhancement: Overcharge](in-progress/T-090-lightning-overcharge.md) | gemini | T-085 | review |

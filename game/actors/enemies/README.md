@@ -14,6 +14,28 @@ scene and attack timings. `GruntProfile` supplies extra melee and visual tunable
 `data/enemies/grunt_profile.tres` is the default profile. Actor instances get their
 definition from the encounter director before entering the tree.
 
+`EnemyDef.attack_intent` picks the anticipation/contact/recovery keys in
+`data/enemies/telegraphs/`. The current live attack remains a lunge. Strike, sweep, projectile
+and area keys are presentation hooks for future attacks, not new attack gameplay.
+`EnemyTelegraphProfile` sets the shared minor/strong/special/boss cue volume, pitch and pose
+strength. `attack_cue` overrides a normal warning; `gathers_chakra` chooses the distinct chakra
+cue (also overridable). Cues start once at wind-up and stop on a real interruption or death.
+Turn off `color_enabled` on a local profile copy to inspect silhouettes without tint.
+Rank feint/delay/variation/recovery fields on `EnemyDef` are deliberately inactive for now.
+
+Movement shares `GroundMovement` and `RunMotion` with the player. Enemy pursuit still uses
+`EnemyDef.move_speed`, with the same fast acceleration, facing along travel and launch/run/skid
+behavior; `SparringPartner` uses the player's animation clips at its actual ground speed.
+Voluntary velocity is separate from knockback. World-only step probes in
+`data/movement/character_movement.tres` allow up to 0.3 m steps with 0.35 m floor snap. A clear
+raised path, sufficient headroom and a walkable landing are required; actors are not stairs.
+These settings also let the player walk/dash across the Shader Lab pedestal.
+
+Graphical regression captures use the existing lab and arena:
+`godot --path game -s res://tests/capture_t063_telegraphs.gd -- --output=C:/path/to/captures`.
+They include color-free wind-up/contact/recovery poses, threat tiers, pedestal traversal and
+enemy pursuit. Normal play testing remains in those same two scenes.
+
 Incoming hits use the shared `Hit` format (`game/core/combat/hit.gd`). Build them with
 `Hit.make()` or `NatureVerbs.make_hit()` instead of writing dictionaries by hand:
 
