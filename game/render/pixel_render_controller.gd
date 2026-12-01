@@ -7,6 +7,7 @@ extends Control
 # Leave a full neighbor texel beyond the half-pixel snap residual for screen-space passes.
 const PRESENTATION_PADDING: int = 2
 const PRESENTATION_SHADER: Shader = preload("res://render/pixel_presentation.gdshader")
+const SCREENTONE_SHADER: Shader = preload("res://render/shaders/manga_screentone_post.gdshader")
 
 signal internal_resolution_changed(new_resolution: Vector2i)
 signal display_scale_changed(scale_factor: int, display_size: Vector2)
@@ -44,6 +45,10 @@ var _presentation_camera: PixelCameraController
 var _presentation_material: ShaderMaterial
 var _original_display_material: Material
 var _sample_origin: Vector2 = Vector2.ZERO
+## T-112: manga screentone pass, a full-rect ColorRect on a CanvasLayer inside the world
+## SubViewport, so it tones the 3D render at internal resolution and never the native UI.
+var _screentone_layer: CanvasLayer
+var _screentone_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -184,6 +189,7 @@ func apply_profile() -> void:
 		display_rect.stretch_mode = TextureRect.STRETCH_SCALE
 		display_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	_apply_screentone()
 	update_display_layout()
 	if res_changed:
 		internal_resolution_changed.emit(target_res)
@@ -336,3 +342,58 @@ func _resolve_or_create_nodes() -> void:
 func _on_style_profile_changed() -> void:
 	if is_inside_tree():
 		apply_profile()
+
+
+## T-112: the screentone pass's CanvasLayer inside the world viewport (null until first enabled).
+func get_screentone_layer() -> CanvasLayer:
+	return _screentone_layer
+
+
+func get_screentone_material() -> ShaderMaterial:
+	return _screentone_material
+
+
+func is_screentone_active() -> bool:
+	return _screentone_layer != null and _screentone_layer.visible
+
+
+func _apply_screentone() -> void:
+	if world_viewport == null:
+		return
+	var enabled: bool = style_profile != null and style_profile.screentone_enabled
+	if _screentone_layer == null:
+		if not enabled:
+			return
+		_screentone_material = ShaderMaterial.new()
+		_screentone_material.shader = SCREENTONE_SHADER
+		_screentone_layer = CanvasLayer.new()
+		_screentone_layer.name = "ScreentoneLayer"
+		# Above any 2D drawn into the world viewport.
+		_screentone_layer.layer = 100
+		var rect := ColorRect.new()
+		rect.name = "ScreentoneRect"
+		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.material = _screentone_material
+		_screentone_layer.add_child(rect)
+		# Deferred: a scene may assign its profile while the viewport is still adding children.
+		world_viewport.add_child.call_deferred(_screentone_layer)
+	_screentone_layer.visible = enabled
+	if not enabled:
+		return
+	var m: ShaderMaterial = _screentone_material
+	m.set_shader_parameter("keep_color", style_profile.screentone_keep_color)
+	m.set_shader_parameter("paper_color", style_profile.screentone_paper_color)
+	m.set_shader_parameter("ink_color", style_profile.screentone_ink_color)
+	m.set_shader_parameter("tone_steps", style_profile.screentone_tone_steps)
+	m.set_shader_parameter("brightness", style_profile.screentone_brightness)
+	m.set_shader_parameter("tone_strength", style_profile.screentone_tone_strength)
+	m.set_shader_parameter("pattern", style_profile.screentone_pattern)
+	m.set_shader_parameter("pattern_size", style_profile.screentone_pattern_size)
+	m.set_shader_parameter("pattern_angle", style_profile.screentone_pattern_angle)
+	m.set_shader_parameter("pattern_reach", style_profile.screentone_pattern_reach)
+	m.set_shader_parameter("pattern_strength", style_profile.screentone_pattern_strength)
+	m.set_shader_parameter("outline_strength", style_profile.screentone_outline_strength)
+	m.set_shader_parameter("outline_threshold", style_profile.screentone_outline_threshold)
+	m.set_shader_parameter("outline_width", style_profile.screentone_outline_width)
+	m.set_shader_parameter("pixel_scale", float(_get_supersample_factor()))

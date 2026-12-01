@@ -15,6 +15,12 @@ const RESOLUTION_PRESETS: Array[Vector2i] = [
 
 const TOGGLE_SECTIONS: Array[Dictionary] = [
 	{
+		"header": "MANGA SCREENTONE (T-112)",
+		"items": [
+			{"prop": "screentone_enabled", "label": "Manga Screentone Post-Process"},
+		],
+	},
+	{
 		"header": "PIXEL-ART EXPERIMENTS (T-087)",
 		"items": [
 			{"prop": "sharp_bilinear_enabled", "label": "Sharp-Bilinear Upscale"},
