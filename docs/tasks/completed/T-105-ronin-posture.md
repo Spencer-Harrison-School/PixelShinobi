@@ -1,7 +1,7 @@
 # T-105: Ronin posture and a sleeker silhouette
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-105-ronin-posture`
 - **Depends on:** none
 
@@ -71,3 +71,4 @@ hips, so the robes read as a skirt), and a slimmer lower robe and trouser silhou
     the outer sleeves read more than the armour does. If the armour should be the outermost
     shoulder shape (as on the sheet), the next step is a narrower coat shoulder.
   - Checked in the Shader Lab (tool rig captures, all tools) and the arena; 351/351 tests.
+- 2026-11-30: the human merged it to main (asked in conversation).

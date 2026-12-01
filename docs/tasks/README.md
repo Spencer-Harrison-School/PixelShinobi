@@ -73,7 +73,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-105 | [Ronin posture and a sleeker silhouette](in-progress/T-105-ronin-posture.md) | claude | — | review |
 | T-080 | [v0.5 controls, light chain and run picker](in-progress/T-080-v05-controls-and-chain.md) | codex / claude | — | review |
 | T-081 | [Hit classes, enemy state and enhancement stacks (core)](in-progress/T-081-hit-classes-and-enemy-state.md) | claude | T-079 | review |
 | T-038 | [Animation and combat feel in the shader lab](in-progress/T-038-animation-combat-feel.md) | claude | T-036 | in-progress |
@@ -95,6 +94,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |
 | T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](completed/T-095-tool-attachment-rig.md) | claude |
 | T-086 | [Jutsu system scaffolding](completed/T-086-jutsu-system.md) | gemini |
 | T-085 | [Enhancement system scaffolding](completed/T-085-enhancement-system.md) | gemini |
