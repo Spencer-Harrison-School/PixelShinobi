@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ToolRigDef" format=3]
+
+[ext_resource type="Script" path="res://actors/tools/tool_piece.gd" id="1_wfg6q"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/giant_shuriken_folded.glb" id="2_kiv62"]
+[ext_resource type="Script" path="res://actors/tools/tool_grip.gd" id="3_a74nm"]
+[ext_resource type="Resource" path="res://actors/tools/rig/hub_grip.tres" id="4_cube5"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/giant_shuriken.glb" id="5_h5nni"]
+[ext_resource type="Script" path="res://actors/tools/tool_rig_def.gd" id="6_jeekd"]
+
+[sub_resource type="Resource" id="Resource_qwrvm"]
+script = ExtResource("3_a74nm")
+grip_name = &"hub"
+offset = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0.1283, 0.031999998)
+pose = ExtResource("4_cube5")
+
+[sub_resource type="Resource" id="Resource_m3rve"]
+script = ExtResource("1_wfg6q")
+piece_id = &"giant_shuriken"
+model = ExtResource("5_h5nni")
+grips = Array[ExtResource("3_a74nm")]([SubResource("Resource_qwrvm")])
+carry_offset = Transform3D(0.9119, 0, 0.4104, -0.4104, 0, 0.9119, 0, -1, 0, 0, 0.0112, -0.19999999)
+carry_model = ExtResource("2_kiv62")
+
+[resource]
+script = ExtResource("6_jeekd")
+tool_id = &"giant_shuriken"
+pieces = Array[ExtResource("1_wfg6q")]([SubResource("Resource_m3rve")])
+wire_piece = &"giant_shuriken"

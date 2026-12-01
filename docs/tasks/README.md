@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-105**). Agents update the status in
+to make a new one, using the next unused number (next: **T-106**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -59,7 +59,7 @@ Shared-file rules, so the lanes don't collide:
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
 | T-092 | [Water jutsu: Water Prison](todo/T-092-water-prison.md) | gemini | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
-| T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](todo/T-095-tool-attachment-rig.md) | claude | T-094 |
+| T-105 | [Ronin posture: chest up, shoulders back](todo/T-105-ronin-posture.md) | claude | — |
 | T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
 | T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
@@ -95,6 +95,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](completed/T-095-tool-attachment-rig.md) | claude |
 | T-086 | [Jutsu system scaffolding](completed/T-086-jutsu-system.md) | gemini |
 | T-085 | [Enhancement system scaffolding](completed/T-085-enhancement-system.md) | gemini |
 | T-094 | [Ninja tool 3D models and shuriken wire physics](completed/T-094-ninja-tool-models.md) | claude |

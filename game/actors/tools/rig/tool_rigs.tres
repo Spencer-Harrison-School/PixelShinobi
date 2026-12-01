@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="ToolRigLibrary" format=3]
+
+[ext_resource type="Script" path="res://actors/tools/tool_rig_def.gd" id="1_6xjq5"]
+[ext_resource type="Script" path="res://actors/tools/tool_piece.gd" id="2_jekff"]
+[ext_resource type="Script" path="res://actors/tools/tool_grip.gd" id="3_3bhih"]
+[ext_resource type="Resource" path="res://actors/tools/rig/kunai_grip.tres" id="4_l1mbh"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/kunai_holster.glb" id="5_sj5hm"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/kunai.glb" id="6_lm1xh"]
+[ext_resource type="Resource" path="res://actors/tools/rig/shuriken_pinch.tres" id="7_x85ou"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/shuriken_pouch.glb" id="8_qmopk"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/shuriken.glb" id="9_7i1rj"]
+[ext_resource type="Resource" path="res://actors/tools/rig/sword_grip.tres" id="10_707pj"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/jian_scabbard.glb" id="11_b32if"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/jian.glb" id="12_a0ma3"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/ninjato_saya.glb" id="13_5oalg"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/ninjato.glb" id="14_t0hgf"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/giant_shuriken_folded.glb" id="15_taqmk"]
+[ext_resource type="Resource" path="res://actors/tools/rig/hub_grip.tres" id="16_8u5o0"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/giant_shuriken.glb" id="17_25mxk"]
+[ext_resource type="Script" path="res://actors/tools/tool_rig_library.gd" id="18_6gbdu"]
+
+[sub_resource type="Resource" id="Resource_4ntxw"]
+script = ExtResource("3_3bhih")
+grip_name = &"forward"
+offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
+pose = ExtResource("4_l1mbh")
+
+[sub_resource type="Resource" id="Resource_ce1ep"]
+script = ExtResource("3_3bhih")
+grip_name = &"reverse"
+offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.057499997, 0.08, 0.031999998)
+pose = ExtResource("4_l1mbh")
+
+[sub_resource type="Resource" id="Resource_1ngax"]
+script = ExtResource("2_jekff")
+piece_id = &"kunai"
+model = ExtResource("6_lm1xh")
+grips = Array[ExtResource("3_3bhih")]([SubResource("Resource_4ntxw"), SubResource("Resource_ce1ep")])
+carry_bone = &"Hips"
+carry_offset = Transform3D(0.1951, 0.0995, 0.9757, -0.0195, 0.995, -0.0976, -0.9806, 0, 0.1961, 0.345, -0.068799995, 0.03)
+holder = ExtResource("5_sj5hm")
+carried_count = 3
+
+[sub_resource type="Resource" id="Resource_tai5b"]
+script = ExtResource("1_6xjq5")
+tool_id = &"kunai"
+pieces = Array[ExtResource("2_jekff")]([SubResource("Resource_1ngax")])
+wire_piece = &"kunai"
+
+[sub_resource type="Resource" id="Resource_wr2q6"]
+script = ExtResource("3_3bhih")
+grip_name = &"pinch"
+offset = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, -0.07, 0.07, 0.03)
+pose = ExtResource("7_x85ou")
+
+[sub_resource type="Resource" id="Resource_soes3"]
+script = ExtResource("2_jekff")
+piece_id = &"shuriken"
+model = ExtResource("9_7i1rj")
+grips = Array[ExtResource("3_3bhih")]([SubResource("Resource_wr2q6")])
+carry_bone = &"Hips"
+carry_offset = Transform3D(-0.6549, 0, 0.7557, 0, 1, 0, -0.7557, 0, -0.6549, 0.26999998, -0.0188, -0.13)
+holder = ExtResource("8_qmopk")
+carried_count = 2
+
+[sub_resource type="Resource" id="Resource_rmnjh"]
+script = ExtResource("1_6xjq5")
+tool_id = &"shuriken"
+pieces = Array[ExtResource("2_jekff")]([SubResource("Resource_soes3")])
+wire_piece = &"shuriken"
+
+[sub_resource type="Resource" id="Resource_uakcd"]
+script = ExtResource("3_3bhih")
+grip_name = &"forward"
+offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
+pose = ExtResource("10_707pj")
+
+[sub_resource type="Resource" id="Resource_6j5c3"]
+script = ExtResource("2_jekff")
+piece_id = &"jian"
+model = ExtResource("12_a0ma3")
+grips = Array[ExtResource("3_3bhih")]([SubResource("Resource_uakcd")])
+carry_offset = Transform3D(-0.922, -0.3872, -0.0071, 0.3872, -0.9218, -0.017, 0, -0.0184, 0.9998, 0.14999999, 0.2712, -0.175)
+holder = ExtResource("11_b32if")
+
+[sub_resource type="Resource" id="Resource_a0nlu"]
+script = ExtResource("3_3bhih")
+grip_name = &"forward"
+hand_bone = &"Hand_L"
+offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.069, 0.08, 0.031999998)
+pose = ExtResource("10_707pj")
+
+[sub_resource type="Resource" id="Resource_s5avd"]
+script = ExtResource("2_jekff")
+piece_id = &"ninjato"
+model = ExtResource("14_t0hgf")
+grips = Array[ExtResource("3_3bhih")]([SubResource("Resource_a0nlu")])
+carry_bone = &"Hips"
+carry_offset = Transform3D(0.1184, 0.9898, 0.0797, 0.9929, -0.1188, 0, 0.0095, 0.0792, -0.9968, -0.29999998, 0.0312, -0.19999999)
+holder = ExtResource("13_5oalg")
+
+[sub_resource type="Resource" id="Resource_q1tef"]
+script = ExtResource("1_6xjq5")
+tool_id = &"sword"
+pieces = Array[ExtResource("2_jekff")]([SubResource("Resource_6j5c3"), SubResource("Resource_s5avd")])
+
+[sub_resource type="Resource" id="Resource_qwrvm"]
+script = ExtResource("3_3bhih")
+grip_name = &"hub"
+offset = Transform3D(0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0.1283, 0.031999998)
+pose = ExtResource("16_8u5o0")
+
+[sub_resource type="Resource" id="Resource_m3rve"]
+script = ExtResource("2_jekff")
+piece_id = &"giant_shuriken"
+model = ExtResource("17_25mxk")
+grips = Array[ExtResource("3_3bhih")]([SubResource("Resource_qwrvm")])
+carry_offset = Transform3D(0.9119, 0, 0.4104, -0.4104, 0, 0.9119, 0, -1, 0, 0, 0.0112, -0.19999999)
+carry_model = ExtResource("15_taqmk")
+
+[sub_resource type="Resource" id="Resource_5wlm4"]
+script = ExtResource("1_6xjq5")
+tool_id = &"giant_shuriken"
+pieces = Array[ExtResource("2_jekff")]([SubResource("Resource_m3rve")])
+wire_piece = &"giant_shuriken"
+
+[resource]
+script = ExtResource("18_6gbdu")
+rigs = Array[ExtResource("1_6xjq5")]([SubResource("Resource_tai5b"), SubResource("Resource_rmnjh"), SubResource("Resource_q1tef"), SubResource("Resource_5wlm4")])

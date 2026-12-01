@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GripPose" format=3]
+
+[ext_resource type="Script" path="res://actors/tools/grip_pose.gd" id="1_w7pb7"]
+
+[resource]
+script = ExtResource("1_w7pb7")
+thumb = Vector3(22, 28, 22)
+index = Vector3(58, 72, 42)
+middle = Vector3(66, 76, 44)
+ring = Vector3(72, 78, 44)
+pinky = Vector3(78, 78, 44)
+thumb_swing = 28.0
+thumb_twist = 10.0
