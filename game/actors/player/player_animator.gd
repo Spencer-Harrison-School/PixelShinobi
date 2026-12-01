@@ -27,6 +27,9 @@ signal animation_changed(clip_name: StringName)
 @export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.66
 @export var launch_blend: float = 0.04
 @export var launch_exit_blend: float = 0.04
+## T-096: the run's ToolMount (found as a sibling named ToolMount when empty). Tool moves draw
+## their tool; any other clip releases it back to its carry spot after ToolMount.stow_delay.
+@export var tool_mount: ToolMount
 var _anim_player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper_body_bones: PackedInt32Array = PackedInt32Array()
@@ -47,6 +50,8 @@ var _weave_blend_elapsed: float = 0.0
 var _weave_blend_duration: float = 0.0
 
 func _ready() -> void:
+	if tool_mount == null and get_parent() != null:
+		tool_mount = get_parent().get_node_or_null(^"ToolMount") as ToolMount
 	if model_root != null:
 		bind_model(model_root)
 
@@ -169,6 +174,8 @@ func play_move(move: TaijutsuMove) -> void:
 			_blend_from.append(_skeleton.get_bone_pose(i))
 	_combat = true
 	_current_clip = move.animation
+	if tool_mount != null and not tool_mount.use_for_move(move.id):
+		tool_mount.release()
 	if has_clip(move.animation):
 		_anim_player.play(move.animation, 0.0)
 		_anim_player.seek(0.0, true)
@@ -302,6 +309,8 @@ func resolve_move_clip(move: TaijutsuMove) -> StringName:
 func _play(clip: StringName, blend: float, restart: bool) -> void:
 	_weave_layered = false
 	_combat = false
+	if tool_mount != null:
+		tool_mount.release()
 	if not restart and clip == _current_clip:
 		return
 	_current_clip = clip
@@ -313,6 +322,8 @@ func _play(clip: StringName, blend: float, restart: bool) -> void:
 
 func _start_weave_layer(clip: StringName, blend: float) -> void:
 	_cast_release_timer = 0.0
+	if tool_mount != null:
+		tool_mount.stow_all()  # seals need open hands
 	_combat = false
 	# Preserve current locomotion phase when entering weave from idle/run.
 	if not _weave_layered:

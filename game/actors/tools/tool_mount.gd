@@ -29,6 +29,9 @@ const HAND_BONES: Array[StringName] = [&"Hand_L", &"Hand_R"]
 @export var palm_offset_r: Vector3 = Vector3(0.0, 0.08, 0.032)
 @export var palm_offset_l: Vector3 = Vector3(0.0, 0.08, 0.032)
 @export var style_profile: VisualStyleProfile
+## T-096: seconds a drawn tool stays in hand after its move, before it goes back (sheathing
+## animation is out of scope; it snaps back).
+@export var stow_delay: float = 0.6
 
 var rig: ToolRigDef
 var _skeleton: Skeleton3D
@@ -37,6 +40,7 @@ var _hands: Dictionary = {}       # hand bone -> BoneAttachment3D
 var _palms: Dictionary = {}       # hand bone -> Node3D
 var _carry_bones: Dictionary = {} # bone -> BoneAttachment3D
 var _states: Dictionary = {}      # piece_id -> PieceState
+var _stow_timer: float = INF      # counting down to stow_all once released
 
 
 class PieceState:
@@ -256,6 +260,45 @@ func detach(piece_id: StringName, new_parent: Node = null) -> Node3D:
 	_release_hand(side)
 	_refresh_carried(st)
 	return node
+
+
+## T-096: a move started. Draws every piece whose `moves` lists it and holds them in hand until
+## `release`. Returns whether the move uses the tool.
+func use_for_move(move_id: StringName) -> bool:
+	if rig == null:
+		return false
+	var used: bool = false
+	for p: ToolPiece in rig.pieces:
+		if p.moves.has(move_id):
+			used = true
+			if not is_drawn(p.piece_id):
+				draw(p.piece_id)
+	if used:
+		_stow_timer = INF
+	return used
+
+
+## T-096: the tool moves are over; stow after `delay` (default `stow_delay`). Repeated calls
+## don't restart a countdown already running.
+func release(delay: float = -1.0) -> void:
+	if _stow_timer == INF and _any_drawn():
+		_stow_timer = stow_delay if delay < 0.0 else delay
+
+
+func _process(delta: float) -> void:
+	if _stow_timer == INF:
+		return
+	_stow_timer -= delta
+	if _stow_timer <= 0.0:
+		_stow_timer = INF
+		stow_all()
+
+
+func _any_drawn() -> bool:
+	for st: PieceState in _states.values():
+		if st.hand_tool != null:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------------------- internals

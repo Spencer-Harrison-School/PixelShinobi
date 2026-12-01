@@ -50,10 +50,11 @@ func test_library_covers_every_tool_with_valid_data() -> void:
 	assert_null(LIBRARY.find(&"spear"))
 
 
+## The rig's _L bones are the Ronin's anatomical right (he faces -Y in Blender): main hand.
 func test_sword_is_jian_right_ninjato_left() -> void:
 	var r: ToolRigDef = LIBRARY.find(&"sword")
-	assert_eq(r.piece(&"jian").grip().hand_bone, &"Hand_R")
-	assert_eq(r.piece(&"ninjato").grip().hand_bone, &"Hand_L")
+	assert_eq(r.piece(&"jian").grip().hand_bone, &"Hand_L")
+	assert_eq(r.piece(&"ninjato").grip().hand_bone, &"Hand_R")
 
 
 func test_grip_offsets_put_the_grip_socket_in_the_palm() -> void:
@@ -84,15 +85,15 @@ func test_draw_and_stow_move_the_tool_between_holster_and_hand() -> void:
 	watch_signals(mount)
 	var node: Node3D = mount.draw(&"kunai")
 	assert_not_null(node)
-	assert_eq(node.get_parent(), _hand(&"Hand_R"))
+	assert_eq(node.get_parent(), _hand(&"Hand_L"))
 	assert_true(mount.is_drawn(&"kunai"))
 	assert_eq(_visible_carried(&"kunai"), 2, "one kunai left the holster")
 	assert_signal_emitted(mount, "tool_drawn")
-	assert_eq(mount.grip_modifier().grip(&"R"), mount.current_grip(&"kunai").pose)
+	assert_eq(mount.grip_modifier().grip(&"L"), mount.current_grip(&"kunai").pose)
 	mount.stow(&"kunai")
 	assert_false(mount.is_drawn(&"kunai"))
 	assert_eq(_visible_carried(&"kunai"), 3)
-	assert_null(mount.grip_modifier().grip(&"R"), "hand opens")
+	assert_null(mount.grip_modifier().grip(&"L"), "hand opens")
 	assert_signal_emitted(mount, "tool_stowed")
 
 
@@ -110,13 +111,13 @@ func test_kunai_switches_to_reverse_grip() -> void:
 func test_sword_draws_both_blades() -> void:
 	mount.equip(&"sword")
 	mount.draw_all()
-	assert_eq(mount.tool_node(&"jian").get_parent(), _hand(&"Hand_R"))
-	assert_eq(mount.tool_node(&"ninjato").get_parent(), _hand(&"Hand_L"))
-	assert_not_null(mount.grip_modifier().grip(&"L"))
+	assert_eq(mount.tool_node(&"jian").get_parent(), _hand(&"Hand_L"))
+	assert_eq(mount.tool_node(&"ninjato").get_parent(), _hand(&"Hand_R"))
 	assert_not_null(mount.grip_modifier().grip(&"R"))
+	assert_not_null(mount.grip_modifier().grip(&"L"))
 	mount.stow(&"ninjato")
-	assert_null(mount.grip_modifier().grip(&"L"))
-	assert_not_null(mount.grip_modifier().grip(&"R"), "the jian is still held")
+	assert_null(mount.grip_modifier().grip(&"R"))
+	assert_not_null(mount.grip_modifier().grip(&"L"), "the jian is still held")
 
 
 func test_stock_limits_the_carried_copies() -> void:
@@ -146,7 +147,7 @@ func test_hook_wire_ties_the_palm_to_the_wire_socket() -> void:
 	var wire := WireRope.new()
 	add_child_autofree(wire)
 	mount.hook_wire(wire)
-	assert_eq(wire.start_target, mount.palm(&"Hand_R"))
+	assert_eq(wire.start_target, mount.palm(&"Hand_L"))
 	assert_eq(wire.end_target, mount.socket(&"giant_shuriken", &"Wire"))
 
 
@@ -158,7 +159,7 @@ func test_detach_hands_the_model_to_a_projectile() -> void:
 	var thrown: Node3D = mount.detach(&"kunai", world)
 	assert_eq(thrown.get_parent(), world)
 	assert_false(mount.is_drawn(&"kunai"))
-	assert_null(mount.grip_modifier().grip(&"R"))
+	assert_null(mount.grip_modifier().grip(&"L"))
 
 
 func test_grip_pose_closes_the_fingers_over_the_clip() -> void:
@@ -166,8 +167,8 @@ func test_grip_pose_closes_the_fingers_over_the_clip() -> void:
 	mount.draw(&"jian")
 	mount.grip_modifier().blend_time = 0.0001
 	# Modifier poses only hold while the skeleton reports its update; read them there.
-	var idx: int = skeleton.find_bone("Index2_R")
-	var left: int = skeleton.find_bone("Index2_L")
+	var idx: int = skeleton.find_bone("Index2_L")  # the jian hand
+	var left: int = skeleton.find_bone("Index2_R")
 	var seen: Array[Quaternion] = []
 	var grab := func() -> void:
 		seen.clear()
@@ -182,10 +183,10 @@ func test_grip_pose_closes_the_fingers_over_the_clip() -> void:
 		return
 	var rest: Quaternion = skeleton.get_bone_rest(idx).basis.get_rotation_quaternion()
 	var want: Quaternion = rest * mount.current_grip(&"jian").pose.joint_rotation(&"Index", 2)
-	assert_gt(absf(seen[0].dot(want)), 0.999, "Index2_R takes the sword grip")
-	assert_eq(mount.grip_modifier().weight(&"L"), 0.0)
+	assert_gt(absf(seen[0].dot(want)), 0.999, "the jian hand takes the sword grip")
+	assert_eq(mount.grip_modifier().weight(&"R"), 0.0)
 	var rest_l: Quaternion = skeleton.get_bone_rest(left).basis.get_rotation_quaternion()
-	assert_gt(absf(seen[1].dot(rest_l)), 0.999, "left hand untouched")
+	assert_gt(absf(seen[1].dot(rest_l)), 0.999, "the off hand is untouched")
 
 
 func test_follows_the_controller_tool() -> void:
@@ -203,3 +204,17 @@ func test_follows_the_controller_tool() -> void:
 
 func _visible_carried(piece_id: StringName) -> int:
 	return mount.carried_visible(piece_id)
+
+
+func test_tool_moves_draw_their_piece_and_release_stows_it() -> void:
+	mount.equip(&"kunai")
+	assert_true(mount.use_for_move(&"kunai_link"), "the kunai link uses the kunai")
+	assert_true(mount.is_drawn(&"kunai"))
+	assert_false(mount.use_for_move(&"light_1"), "a kick is not a tool move")
+	mount.stow_delay = 0.05
+	mount.release()
+	mount._process(0.02)
+	assert_true(mount.is_drawn(&"kunai"), "held for stow_delay")
+	mount._process(0.05)
+	assert_false(mount.is_drawn(&"kunai"))
+	assert_eq(mount.carried_visible(&"kunai"), 3)

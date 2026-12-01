@@ -1,0 +1,251 @@
+"""T-096 onward: hand-keyed ninja tool clips for the Ronin, solved natively (no retarget).
+
+Each clip is a list of key poses at clip fractions, and every segment eases into its key
+(`ease`: "out" snaps then settles, "in" winds up, "inout" glides, "hold" stays). Poses are
+solved by weave_signs.RoninWeaveSolver (2-bone arm IK, palm frames, world-axis torso Eulers), so
+the numbers read as character space: +X the Ronin's right, -Y forward, +Z up.
+
+Blade-held hands are written by where the blade points (`blade`) and which way the palm faces
+(`palm`): `blade_hand` turns that into the hand frame for the tool's grip (T-095: forward grips
+exit the index side of the fist, reverse grips the pinky side). In the game the grip's finger
+pose (GripPoseModifier) closes the fingers; the clip only bakes a matching fist.
+
+Torso Eulers: X + leans forward, Z + turns the chest toward +X. Thigh X - swings the leg
+forward, Shin X + bends the knee, Foot X - points the toe.
+
+Sides: the rig's `_R` bones sit at +X, which is the Ronin's anatomical LEFT (he faces -Y; the
+garments already treat +X as the wearer's left). The tools live in his anatomical right hand,
+the `_L` bones. Poses here are written the intuitive way round (main hand `hand_R` at +X, as if
++X were his right) and `mirror()` flips them onto the real right side before solving.
+"""
+import math
+
+from mathutils import Vector
+
+import weave_signs as ws
+
+FIST = {
+    "Thumb": (26.0, 30.0, 22.0, 12.0, -10.0),
+    "Index": (62.0, 76.0, 46.0, 0.0),
+    "Middle": (68.0, 80.0, 48.0, 0.0),
+    "Ring": (72.0, 80.0, 48.0, 0.0),
+    "Pinky": (76.0, 80.0, 46.0, 0.0),
+}
+GUARD_OPEN = {
+    "Thumb": (12.0, 10.0, 6.0, -6.0, 12.0),
+    "Index": (8.0, 10.0, 8.0, 3.0),
+    "Middle": (10.0, 12.0, 9.0, 0.0),
+    "Ring": (14.0, 15.0, 11.0, -3.0),
+    "Pinky": (18.0, 18.0, 13.0, -6.0),
+}
+
+EASES = {
+    "out": ws._ease_out_cubic,
+    "in": ws._ease_in_cubic,
+    "inout": ws._ease_in_out_quad,
+    "linear": lambda x: ws._clamp(x, 0.0, 1.0),
+    "hold": lambda x: 0.0,
+}
+
+
+def blade_hand(side, blade, palm, reverse=False):
+    """(finger_dir, palm_dir) that point a held blade along `blade` with the palm toward `palm`.
+
+    Hand frame (rig.py): +Y the fingers, +Z out of the palm, X = Y x Z. A forward grip's blade
+    leaves the index side: -X on the right hand, +X on the left; a reverse grip the other side."""
+    sign = -1.0 if side == "R" else 1.0
+    if reverse:
+        sign = -sign
+    x_h = Vector(blade).normalized() * sign  # blade = sign * X
+    z_h = Vector(palm)
+    z_h = (z_h - x_h * z_h.dot(x_h)).normalized()
+    y_h = z_h.cross(x_h).normalized()  # X = Y x Z  ->  Y = Z x X
+    return y_h, z_h
+
+
+def hand(wrist, pole, blade=None, palm=(0.0, 0.0, -1.0), side="R", reverse=False, fingers=None,
+         finger_dir=None):
+    """One hand key: a blade-held hand (`blade` given) or a free hand (`finger_dir`)."""
+    if blade is not None:
+        f, p = blade_hand(side, blade, palm, reverse)
+    else:
+        f, p = Vector(finger_dir).normalized(), Vector(palm).normalized()
+    return {"wrist": Vector(wrist), "pole": Vector(pole), "finger_dir": f, "palm_dir": p,
+            "fingers": fingers or (FIST if blade is not None else GUARD_OPEN)}
+
+
+def legs(thigh, shin, foot=(0.0, 0.0, 0.0), toe=(0.0, 0.0, 0.0)):
+    return {"Thigh": tuple(thigh), "Shin": tuple(shin), "Foot": tuple(foot), "Toe": tuple(toe)}
+
+
+def _lerp(a, b, w):
+    if isinstance(a, dict):
+        return {k: _lerp(a[k], b[k], w) for k in a}
+    if isinstance(a, Vector):
+        return a.lerp(b, w)
+    if isinstance(a, tuple):
+        return tuple(x + (y - x) * w for x, y in zip(a, b))
+    return a + (b - a) * w
+
+
+def _blend(a, b, w):
+    out = {}
+    for k, va in a.items():
+        vb = b[k]
+        if k.startswith("hand_"):
+            out[k] = {
+                "wrist": va["wrist"].lerp(vb["wrist"], w),
+                "pole": va["pole"].lerp(vb["pole"], w),
+                "finger_dir": ws._slerp_dir(va["finger_dir"], vb["finger_dir"], w),
+                "palm_dir": ws._slerp_dir(va["palm_dir"], vb["palm_dir"], w),
+                "fingers": ws._lerp_fingers(va["fingers"], vb["fingers"], w),
+            }
+        else:
+            out[k] = _lerp(va, vb, w)
+    return out
+
+
+def _flip_euler(e):
+    return (e[0], -e[1], -e[2])
+
+
+def _flip_vec(v):
+    return Vector((-v.x, v.y, v.z))
+
+
+def mirror(p):
+    """Reflect a pose across the body's mid plane (x -> -x): left and right swap."""
+    out = {}
+    for k, v in p.items():
+        if k == "root_loc":
+            out[k] = (-v[0], v[1], v[2])
+        elif k in ("Hips", "Spine", "Chest", "Neck", "Head"):
+            out[k] = _flip_euler(v)
+        elif k.startswith(("Clavicle_", "legs_", "hand_")):
+            other = k[:-1] + ("L" if k.endswith("R") else "R")
+            if k.startswith("Clavicle_"):
+                out[other] = _flip_euler(v)
+            elif k.startswith("legs_"):
+                out[other] = {part: _flip_euler(e) for part, e in v.items()}
+            else:
+                out[other] = dict(v, wrist=_flip_vec(v["wrist"]), pole=_flip_vec(v["pole"]),
+                                  finger_dir=_flip_vec(v["finger_dir"]), palm_dir=_flip_vec(v["palm_dir"]))
+        else:
+            out[k] = v
+    return out
+
+
+def keyed(rig, keys, mirrored=True):
+    """Sampler over [(t, pose, ease)] keys (t in 0..1, first key at 0, last at 1). `mirrored`
+    flips poses written main-hand-at-+X onto the Ronin's real right hand (see the module doc)."""
+    solver = ws.RoninWeaveSolver(rig)
+    keys = sorted(((t, mirror(p) if mirrored else p, e) for t, p, e in keys), key=lambda k: k[0])
+
+    def pose_at(t):
+        if t <= keys[0][0]:
+            return keys[0][1]
+        for (t0, p0, _e0), (t1, p1, e1) in zip(keys, keys[1:]):
+            if t <= t1:
+                w = EASES[e1]((t - t0) / max(1e-6, t1 - t0))
+                return _blend(p0, p1, w)
+        return keys[-1][1]
+
+    def sampler(t):
+        return solver.solve(pose_at(t))
+
+    sampler.native_quats = True
+    sampler.pose_at = pose_at
+    return sampler
+
+
+def pose(base, **changes):
+    """A copy of `base` with keys replaced (hands and legs replaced whole)."""
+    out = dict(base)
+    out.update(changes)
+    return out
+
+
+# ------------------------------------------------------------------------------- kunai (T-096)
+
+# Fighting guard, kunai in the main hand (forward grip), off hand up and open, off-side foot
+# forward. Written main hand at +X (see `mirror`). The blade points forward and a little up.
+KUNAI_GUARD = {
+    "root_loc": (0.0, 0.0, -0.03),
+    "Hips": (3.0, 0.0, -6.0),
+    "Spine": (1.0, 0.0, 2.0),
+    "Chest": (2.0, 0.0, 2.0),
+    "Neck": (-2.0, 0.0, 1.0),
+    "Head": (-1.0, 0.0, 1.0),
+    "Clavicle_L": (0.0, 0.0, 0.0),
+    "Clavicle_R": (0.0, 0.0, 0.0),
+    "legs_L": legs((-22.0, 6.0, 8.0), (26.0, 0.0, 0.0), (-6.0, 0.0, 0.0)),
+    "legs_R": legs((10.0, -8.0, -12.0), (18.0, 0.0, 0.0), (-12.0, 0.0, 0.0)),
+    "hand_L": hand((-0.14, -0.4, 1.38), (-0.44, -0.12, 1.14), palm=(0.6, -0.2, -0.2), side="L",
+                   finger_dir=(0.1, -0.55, 0.83)),
+    "hand_R": hand((0.2, -0.32, 1.2), (0.44, 0.0, 1.04), blade=(-0.15, -0.85, 0.5), palm=(-0.9, 0.0, -0.3)),
+    "cloth_impulse": 0.15,
+}
+
+# Anticipation: settle onto the back leg and coil the main side back; the kunai chambers at the
+# hip, the off hand reaches out to measure the distance.
+KUNAI_COIL = pose(
+    KUNAI_GUARD,
+    root_loc=(0.01, 0.04, -0.06),
+    Hips=(1.0, 0.0, 8.0),
+    Spine=(-2.0, 0.0, 5.0),
+    Chest=(-3.0, 0.0, 7.0),
+    Neck=(-1.0, 0.0, -10.0),
+    Head=(0.0, 0.0, -8.0),
+    Clavicle_R=(0.0, 5.0, -7.0),
+    legs_L=legs((-18.0, 6.0, 8.0), (20.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((6.0, -10.0, -12.0), (34.0, 0.0, 0.0), (-20.0, 0.0, 0.0)),
+    hand_L=hand((-0.12, -0.52, 1.36), (-0.42, -0.26, 1.16), palm=(0.4, -0.6, -0.2), side="L",
+                finger_dir=(0.05, -0.85, 0.5)),
+    hand_R=hand((0.3, 0.0, 1.06), (0.45, 0.2, 1.2), blade=(-0.1, -0.88, 0.45), palm=(-0.8, 0.0, -0.6)),
+    cloth_impulse=0.3,
+)
+
+# Contact: drive off the back leg into a lunge; the chest turns through, putting the main
+# shoulder behind a rising stab at full reach; the off hand pulls back to the chest.
+KUNAI_STAB = pose(
+    KUNAI_GUARD,
+    root_loc=(-0.01, -0.06, -0.075),
+    Hips=(5.0, 0.0, -12.0),
+    Spine=(4.0, 0.0, -6.0),
+    Chest=(5.0, 0.0, -8.0),
+    Neck=(-6.0, 0.0, 12.0),
+    Head=(-4.0, 0.0, 8.0),
+    Clavicle_R=(0.0, -8.0, 6.0),
+    Clavicle_L=(0.0, 4.0, 4.0),
+    legs_L=legs((-36.0, 6.0, 6.0), (42.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((22.0, -6.0, -10.0), (8.0, 0.0, 0.0), (-26.0, 0.0, 0.0)),
+    hand_L=hand((-0.2, -0.18, 1.3), (-0.46, 0.06, 1.12), palm=(0.7, 0.2, -0.3), side="L",
+                finger_dir=(0.2, -0.35, 0.9)),
+    hand_R=hand((0.16, -0.66, 1.36), (0.4, -0.3, 1.14), blade=(-0.05, -0.8, 0.6), palm=(-0.85, 0.0, -0.5)),
+    cloth_impulse=1.0,
+)
+# Held contact: the same line, pushed a hair further (the hit lands here).
+KUNAI_STAB_HOLD = pose(
+    KUNAI_STAB,
+    root_loc=(-0.01, -0.07, -0.08),
+    hand_R=hand((0.16, -0.69, 1.37), (0.4, -0.32, 1.14), blade=(-0.05, -0.78, 0.63), palm=(-0.85, 0.0, -0.5)),
+    cloth_impulse=0.8,
+)
+
+KUNAI_LINK_DURATION = 0.56
+# Fractions match game/data/tools/kunai.tres: contact 0.34, recovery from 0.55.
+KUNAI_LINK_KEYS = [
+    (0.0, KUNAI_GUARD, "linear"),
+    (0.26, KUNAI_COIL, "inout"),
+    (0.34, KUNAI_STAB, "out"),
+    (0.55, KUNAI_STAB_HOLD, "linear"),
+    (0.8, pose(KUNAI_GUARD, root_loc=(0.0, -0.03, -0.05), cloth_impulse=0.4), "inout"),
+    (1.0, KUNAI_GUARD, "inout"),
+]
+
+
+def build_clips(rig):
+    """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
+    return [
+        ("tool_kunai_link", KUNAI_LINK_DURATION, False, keyed(rig, KUNAI_LINK_KEYS), False),
+    ]

@@ -8,6 +8,8 @@ extends Resource
 @export var model: PackedScene
 ## The first grip is the default.
 @export var grips: Array[ToolGrip] = []
+## T-096: move ids (NinjaToolDef link and B moves) that bring this piece into the hand.
+@export var moves: Array[StringName] = []
 
 @export_group("Carry")
 ## Bone the carry spot rides on (`Chest`, `Hips`, `Thigh_R`, ...).

@@ -50,7 +50,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |
 | T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
 | T-099 | [Shuriken B: rapid throw animation](todo/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 |
@@ -93,6 +92,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 |---|---|---|
 | T-063 | [Readable enemy telegraphs, threat hierarchy, recovery and shared movement](completed/T-063-enemy-telegraphs-and-recovery.md) | codex |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](completed/T-083-giant-shuriken-wire-and-sword.md) | codex |
+| T-096 | [Kunai Y: stronger melee link animation](completed/T-096-kunai-link-animation.md) | claude |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](completed/T-082-ninja-tools-kunai-shuriken.md) | codex |
 | T-105 | [Ronin posture and a sleeker silhouette](completed/T-105-ronin-posture.md) | claude |
 | T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](completed/T-095-tool-attachment-rig.md) | claude |
