@@ -8,8 +8,8 @@
 script = ExtResource("move")
 id = &"sword_link"
 display_name = "Main-blade strike"
-animation = &"gp_piercing_palm"
-striking_bone = &"Hand_R"
+animation = &"tool_sword_strike"
+striking_bone = &"Hand_L"
 contact_family = &"tool"
 hit_sound = ExtResource("sound")
 damage = 12.0
@@ -23,6 +23,8 @@ startup = 0.2
 active = 0.14
 recovery = 0.34
 transition_time = 0.06
+animation_contact = 0.3
+animation_recovery = 0.5
 lunge = 0.3
 
 [sub_resource type="Curve" id="travel"]

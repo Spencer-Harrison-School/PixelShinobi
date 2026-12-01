@@ -53,13 +53,13 @@ Shared-file rules, so the lanes don't collide:
 | T-100 | [Giant shuriken Y: wide sweep animation](todo/T-100-giant-shuriken-sweep-animation.md) | claude | T-095, T-083 |
 | T-101 | [Giant shuriken B: slow throw and catch animations](todo/T-101-giant-shuriken-throw-animation.md) | claude | T-095, T-083 |
 | T-102 | [Giant shuriken LT: wire-steer stance](todo/T-102-giant-shuriken-wire-stance.md) | claude | T-095, T-083 |
-| T-103 | [Sword Y: main-blade (jian) strike animation](todo/T-103-sword-strike-animation.md) | claude | T-095, T-083 |
 | T-104 | [Sword B: twin spin animation](todo/T-104-sword-twin-spin-animation.md) | claude | T-095, T-083 |
 
 ## In Progress
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-103 | [Sword Y: main-blade (jian) strike animation](in-progress/T-103-sword-strike-animation.md) | claude | T-095, T-083 | review |
 | T-099 | [Shuriken B: rapid throw animation](in-progress/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 | review |
 | T-098 | [Shuriken Y: quick slash animation](in-progress/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 | review |
 | T-091 | [Fire jutsu: Furnace Breath](in-progress/T-091-furnace-breath.md) | gemini | T-086 | review |

@@ -154,3 +154,27 @@ func test_shuriken_throws_chain_back_to_back() -> void:
 		assert_eq(player.animator.current_animation_name(), &"tool_shuriken_throw")
 		player.taijutsu.advance(throw.total_time() + 0.001)
 	assert_eq(player.tool_ammo.available(), player.tool_definition.ammo_count - 3)
+
+
+func test_sword_strike_draws_both_blades_and_reaches() -> void:
+	var strike: TaijutsuMove = NinjaToolDef.find(&"sword").link_move
+	assert_eq(strike.animation, &"tool_sword_strike")
+	assert_true(AnimationCatalog.all_clips().has(&"tool_sword_strike"))
+	assert_eq(strike.striking_bone, &"Hand_L", "the jian hand")
+	assert_gt(strike.total_time(), NinjaToolDef.find(&"kunai").link_move.total_time(), "commitment over speed")
+	player.set_ninja_tool(&"sword")
+	var mount: ToolMount = player.get_node("ToolMount") as ToolMount
+	assert_true(player.trigger_tool_link())
+	assert_eq(player.animator.current_animation_name(), &"tool_sword_strike")
+	assert_true(mount.is_drawn(&"jian"))
+	assert_true(mount.is_drawn(&"ninjato"), "the ninjato stays in guard in the off hand")
+	assert_eq(mount.current_grip(&"jian").hand_bone, &"Hand_L")
+	assert_eq(mount.current_grip(&"ninjato").hand_bone, &"Hand_R")
+
+
+func test_sword_grips_lie_diagonally_across_the_palm() -> void:
+	var rig: ToolRigDef = (load("res://actors/tools/rig/tool_rigs.tres") as ToolRigLibrary).find(&"sword")
+	for id: StringName in [&"jian", &"ninjato"]:
+		var blade: Vector3 = rig.piece(id).grip().offset.basis.y.normalized()
+		var toward_fingers: float = rad_to_deg(asin(clampf(blade.y, -1.0, 1.0)))
+		assert_almost_eq(toward_fingers, 35.0, 0.5, "%s blade tilts toward the fingertips" % id)
