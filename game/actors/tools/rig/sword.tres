@@ -19,7 +19,7 @@ pose = ExtResource("3_2ol0p")
 [sub_resource type="Resource" id="Resource_6j5c3"]
 script = ExtResource("1_gv4rm")
 piece_id = &"jian"
-moves = Array[StringName]([&"sword_link"])
+moves = Array[StringName]([&"sword_link", &"sword_twin_spin"])
 model = ExtResource("5_dhaxn")
 grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_uakcd")])
 carry_offset = Transform3D(-0.922, 0.3872, 0.0071, -0.3867, -0.9196, -0.0693, -0.0203, -0.0667, 0.9976, -0.14999999, 0.28, -0.16059999)
@@ -34,7 +34,7 @@ pose = ExtResource("3_2ol0p")
 [sub_resource type="Resource" id="Resource_s5avd"]
 script = ExtResource("1_gv4rm")
 piece_id = &"ninjato"
-moves = Array[StringName]([&"sword_link"])
+moves = Array[StringName]([&"sword_link", &"sword_twin_spin"])
 model = ExtResource("7_kcwgy")
 grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_a0nlu")])
 carry_bone = &"Hips"
