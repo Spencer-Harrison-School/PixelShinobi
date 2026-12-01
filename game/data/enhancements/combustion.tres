@@ -1,9 +1,32 @@
-[gd_resource type="Resource" script_class="EnhancementDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CombustionEnhancementDef" load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://core/data/enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/combustion_enhancement_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://core/combat/combustion_behaviour.gd" id="2_beh"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/combustion_small_1.wav" id="3_s1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/combustion_small_2.wav" id="4_s2"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/combustion_small_3.wav" id="5_s3"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/combustion_large_1.wav" id="6_l1"]
+[ext_resource type="AudioStream" path="res://audio/enhancements/combustion_large_2.wav" id="7_l2"]
 
 [resource]
 script = ExtResource("1_def")
 stack_id = &"combustion"
 pip_color = Color(1, 0.47843137, 0.23921569, 1)
 decay_time = 4.0
+behaviour_script = ExtResource("2_beh")
+small_damage = 7.0
+small_radius = 1.9
+small_knockback = 1.2
+large_damage = 24.0
+large_radius = 3.4
+large_knockback = 4.2
+large_reaction = 1
+spread_gate = 0.5
+large_hit_stop = 1
+large_shake_reaction = 4
+small_sounds = Array[AudioStream]([ExtResource("3_s1"), ExtResource("4_s2"), ExtResource("5_s3")])
+large_sounds = Array[AudioStream]([ExtResource("6_l1"), ExtResource("7_l2")])
+max_audio_voices = 4
+small_volume_db = -6.0
+large_volume_db = -1.5
+pitch_jitter = 0.08
