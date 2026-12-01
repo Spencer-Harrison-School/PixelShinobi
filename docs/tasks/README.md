@@ -50,7 +50,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-097 | [Kunai B: throw animation](todo/T-097-kunai-throw-animation.md) | claude | T-095, T-082 |
 | T-098 | [Shuriken Y: quick slash animation](todo/T-098-shuriken-slash-animation.md) | claude | T-095, T-082 |
 | T-099 | [Shuriken B: rapid throw animation](todo/T-099-shuriken-throw-animation.md) | claude | T-095, T-082 |
 | T-100 | [Giant shuriken Y: wide sweep animation](todo/T-100-giant-shuriken-sweep-animation.md) | claude | T-095, T-083 |
@@ -63,6 +62,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-097 | [Kunai B: throw animation](in-progress/T-097-kunai-throw-animation.md) | claude | T-095, T-082 | review |
 | T-091 | [Fire jutsu: Furnace Breath](in-progress/T-091-furnace-breath.md) | gemini | T-086 | review |
 | T-093 | [Lightning jutsu: Storm Rush](in-progress/T-093-storm-rush.md) | gemini | T-086 | review |
 | T-088 | [Fire enhancement: Combustion](in-progress/T-088-fire-combustion.md) | gemini | T-085 | review |

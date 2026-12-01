@@ -668,6 +668,14 @@ func _spawn_tool_projectile() -> void:
 	projectile.set_physics_process(false)
 	_tool_projectiles.append(projectile)
 	projectile.global_position = global_position + Vector3.UP * tool_definition.projectile_height
+	# T-097: the throw releases the kunai in the hand; it leaves from the hand at throw height.
+	var mount: ToolMount = get_node_or_null(^"ToolMount") as ToolMount
+	var thrown: StringName = mount.rig.ammo_piece if mount != null and mount.rig != null else &""
+	if thrown != &"" and mount.is_drawn(thrown) and not (projectile is GiantShurikenProjectile):
+		var grip: Node3D = mount.socket(thrown, &"Grip")
+		if grip != null:
+			projectile.global_position = Vector3(grip.global_position.x, projectile.global_position.y, grip.global_position.z)
+		projectile.set_visual(mount.detach(thrown, projectile))
 	projectile.look_at(projectile.global_position + _strike_aim, Vector3.UP)
 
 

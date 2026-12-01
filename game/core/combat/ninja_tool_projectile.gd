@@ -34,6 +34,19 @@ func _ready() -> void:
 	look_at(global_position + direction, Vector3.UP)
 
 
+## T-097: fly the real tool model (taken from the hand by ToolMount.detach) instead of the
+## placeholder mesh. The model's blade (+Y) points along the flight (-Z).
+func set_visual(model: Node3D) -> void:
+	if model == null:
+		return
+	if _mesh != null:
+		_mesh.queue_free()
+		_mesh = null
+	if model.get_parent() != self:
+		model.reparent(self, false)
+	model.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)
+
+
 func step(delta: float) -> void:
 	if not ammo.is_spent(token) or not is_instance_valid(source) or source.state == PlayerController.State.DEAD:
 		ammo.return_item(token)

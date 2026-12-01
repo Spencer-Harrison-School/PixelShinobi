@@ -8,6 +8,9 @@ extends Resource
 @export var pieces: Array[ToolPiece] = []
 ## The piece a wire ties to when thrown, if the tool has a wire (`&""` for none).
 @export var wire_piece: StringName = &""
+## T-097: the piece whose holder shows the ammo count (`&""` for none, e.g. the sword's spin
+## charge).
+@export var ammo_piece: StringName = &""
 
 
 func piece(piece_id: StringName) -> ToolPiece:

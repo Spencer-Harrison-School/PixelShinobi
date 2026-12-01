@@ -244,8 +244,67 @@ KUNAI_LINK_KEYS = [
 ]
 
 
+# ------------------------------------------------------------------------------- kunai throw (T-097)
+
+# Cock: the kunai goes back beside the head (blade pointing back and up), the chest turns the main
+# side away, the off arm points at the target to aim.
+KUNAI_THROW_COCK = pose(
+    KUNAI_GUARD,
+    root_loc=(0.01, 0.03, -0.045),
+    Hips=(0.0, 0.0, 8.0),
+    Spine=(-3.0, 0.0, 6.0),
+    Chest=(-5.0, 0.0, 9.0),
+    Neck=(0.0, 0.0, -12.0),
+    Head=(1.0, 0.0, -8.0),
+    Clavicle_R=(0.0, 4.0, 10.0),
+    legs_L=legs((-16.0, 6.0, 8.0), (18.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((8.0, -10.0, -12.0), (30.0, 0.0, 0.0), (-18.0, 0.0, 0.0)),
+    hand_L=hand((-0.06, -0.58, 1.42), (-0.4, -0.3, 1.26), palm=(0.3, -0.2, -0.9), side="L",
+                finger_dir=(0.05, -0.97, 0.2)),
+    hand_R=hand((0.34, 0.12, 1.44), (0.5, 0.18, 1.12), blade=(0.1, 0.55, 0.83), palm=(-0.7, 0.3, 0.2)),
+    cloth_impulse=0.35,
+)
+# Release: the arm whips through to full reach at shoulder height, the blade aimed forward; the
+# chest turns through and the weight lands on the front leg; the off hand tucks to the chest.
+KUNAI_THROW_RELEASE = pose(
+    KUNAI_GUARD,
+    root_loc=(-0.01, -0.05, -0.06),
+    Hips=(4.0, 0.0, -10.0),
+    Spine=(4.0, 0.0, -6.0),
+    Chest=(6.0, 0.0, -10.0),
+    Neck=(-6.0, 0.0, 14.0),
+    Head=(-4.0, 0.0, 8.0),
+    Clavicle_R=(0.0, -6.0, 4.0),
+    legs_L=legs((-30.0, 6.0, 6.0), (34.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
+    legs_R=legs((18.0, -6.0, -10.0), (10.0, 0.0, 0.0), (-24.0, 0.0, 0.0)),
+    hand_L=hand((-0.2, -0.2, 1.3), (-0.46, 0.04, 1.12), palm=(0.7, 0.2, -0.3), side="L",
+                finger_dir=(0.2, -0.35, 0.9)),
+    hand_R=hand((0.14, -0.64, 1.38), (0.42, -0.26, 1.22), blade=(-0.05, -0.95, 0.3), palm=(-0.5, 0.0, -0.85)),
+    cloth_impulse=1.0,
+)
+# Follow-through: the hand snaps on down and across the body, palm down.
+KUNAI_THROW_FOLLOW = pose(
+    KUNAI_THROW_RELEASE,
+    root_loc=(-0.01, -0.06, -0.07),
+    Chest=(8.0, 0.0, -14.0),
+    hand_R=hand((-0.04, -0.46, 1.08), (0.3, -0.3, 1.1), blade=(-0.6, -0.7, -0.3), palm=(-0.2, 0.0, -1.0)),
+    cloth_impulse=0.7,
+)
+
+KUNAI_THROW_DURATION = 0.4
+# Fractions match game/data/tools/kunai.tres: release (active) at 0.4, recovery from 0.48.
+KUNAI_THROW_KEYS = [
+    (0.0, KUNAI_GUARD, "linear"),
+    (0.3, KUNAI_THROW_COCK, "inout"),
+    (0.4, KUNAI_THROW_RELEASE, "out"),
+    (0.48, KUNAI_THROW_RELEASE, "hold"),
+    (0.66, KUNAI_THROW_FOLLOW, "out"),
+    (1.0, KUNAI_GUARD, "inout"),
+]
+
 def build_clips(rig):
     """Exporter clip tuples `(name, duration, loop, sampler, is_mocap)`."""
     return [
         ("tool_kunai_link", KUNAI_LINK_DURATION, False, keyed(rig, KUNAI_LINK_KEYS), False),
+        ("tool_kunai_throw", KUNAI_THROW_DURATION, False, keyed(rig, KUNAI_THROW_KEYS), False),
     ]
