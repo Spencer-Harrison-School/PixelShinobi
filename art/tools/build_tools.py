@@ -44,6 +44,10 @@ PALETTE = {
     "cord_brown": ((0.10, 0.045, 0.02), 0.0, 0.8),
     "wood_dark": ((0.035, 0.02, 0.012), 0.0, 0.7),
     "cloth_wrap": ((0.05, 0.055, 0.08), 0.0, 0.85),  # kunai grip wrap, indigo
+    # T-095: carry gear.
+    "leather": ((0.22, 0.12, 0.055), 0.0, 0.75),  # mid tan, so the gear reads against the dark robe
+    "lacquer": ((0.05, 0.012, 0.01), 0.0, 0.35),  # ninjato saya: oxblood, matches the madder pennon
+    "horn": ((0.02, 0.018, 0.016), 0.0, 0.4),
 }
 
 
@@ -186,11 +190,14 @@ def finish(name, parts, sockets, smooth_angle=38):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.object.mode_set(mode="OBJECT")
     _dedupe_slots(obj)
-    for sname, loc in sockets.items():
+    for sname, value in sockets.items():
+        # A socket is a location, or (location, XYZ euler in radians) for a seated tool.
+        loc, rot = (value if isinstance(value[0], (tuple, list)) else (value, (0.0, 0.0, 0.0)))
         empty = bpy.data.objects.new(sname, None)
         empty.empty_display_type = "PLAIN_AXES"
         empty.empty_display_size = 0.02
         empty.location = loc
+        empty.rotation_euler = rot
         bpy.context.scene.collection.objects.link(empty)
         empty.parent = obj
     return obj
@@ -454,14 +461,20 @@ def shuriken():
     return finish("Shuriken", [plate], {"Grip": (0, 0, 0), "Tip": (radius, 0, 0), "Wire": (radius * 0.19, 0, 0)}, smooth_angle=20)
 
 
-def giant_shuriken():
+def giant_shuriken(folded=False):
     """Fuma style: four broad ridged blades riveted to a ring hub, pinwheel-offset so the leading
-    edge runs almost straight from the hub to the point."""
+    edge runs almost straight from the hub to the point.
+
+    folded=True (T-095) swings the blades into two stacked pairs, one up and one down: the long,
+    narrow shape carried on the back. The hub and sockets don't move."""
     radius = 0.38  # 76 cm tip to tip
     hole, hub_r = 0.042, 0.082
     blades = []
+    fold_angles = (math.pi / 2 - 0.07, math.pi / 2 + 0.07, -math.pi / 2 - 0.07, -math.pi / 2 + 0.07)
+    fold_lift = (0.011, -0.011, 0.011, -0.011)
     for b in range(4):
-        a = b * math.pi / 2
+        a = fold_angles[b] if folded else b * math.pi / 2
+        lift = fold_lift[b] if folded else 0.0
         u = Vector((math.cos(a), math.sin(a), 0))
         v = Vector((-math.sin(a), math.cos(a), 0))
         n = Vector((0, 0, 1))
@@ -475,9 +488,9 @@ def giant_shuriken():
             shift = w * 0.28  # pinwheel: the blade leans toward its trailing side
             ring = []
             for x, y, _ in double_edge_section(max(w, 1e-5), t, 0, bevel=0.34):
-                ring.append(tuple(u * d + v * (x + shift) + n * y))
+                ring.append(tuple(u * d + v * (x + shift) + n * (y + lift)))
             rings.append(ring)
-        rings[-1] = [tuple(u * radius)] * 8
+        rings[-1] = [tuple(u * radius + n * lift)] * 8
         blades.append(loft(f"fuma_blade{b}", rings, DOUBLE_EDGE_MATS, ["steel_dark", "edge"]))
     disc = []
     for r, z in ((hole, -0.013), (hub_r, -0.013), (hub_r, 0.013), (hole, 0.013)):
@@ -494,11 +507,116 @@ def giant_shuriken():
         rv.data.transform(Matrix.Translation((cx, cy, 0)))
         rivets.append(rv)
     return finish(
-        "GiantShuriken",
+        "GiantShurikenFolded" if folded else "GiantShuriken",
         [*blades, hub_disc, hub, *rivets],
         {"Grip": (hole, 0, 0), "Tip": (radius, 0, 0), "Wire": (hub_r, 0, 0)},
         smooth_angle=20,
     )
+
+
+# ---------------------------------------------------------------------------------- carry gear (T-095)
+#
+# Every holder is modelled around its tool at the tool's own scale. `Tool` (or `Tool0`, `Tool1`,
+# ...) sockets give the tool's origin and rotation inside the holder, so the game drops the tool
+# model onto the socket with no per-tool maths.
+
+
+def jian_scabbard():
+    """Dark wood, bronze throat, two bronze bands with strap lugs, bronze chape. Origin = the jian's."""
+    top, bottom = 0.024, 0.75
+    end = bottom - 0.03
+
+    def radii(z):
+        f = min(1.0, max(0.0, (z - top) / (end - top)))
+        return 0.0255 * (1 - f) + 0.0195 * f, 0.0105 * (1 - f) + 0.0085 * f
+
+    rings = []
+    for k in range(13):
+        z = top + (end - top) * k / 12
+        rings.append(ellipse(*radii(z), z, 20))
+    for k in range(1, 5):
+        f = k / 4
+        z = end + 0.03 * f
+        sh = math.sqrt(max(0.0, 1 - f * f))
+        rx, ry = radii(end)
+        rings.append(ellipse(max(rx * sh, 1e-4), max(ry * sh, 1e-4), z, 20))
+    parts = [loft("qiao", rings, [0] * 20, ["wood_dark"])]
+    parts.append(revolve("qiao_throat", [(0, top - 0.002), (1.08, top - 0.002), (1.1, top + 0.04), (1.0, top + 0.044), (0, top + 0.044)],
+                         "bronze", n=20, sx=0.0255, sy=0.0105))
+    for zc in (0.2, 0.39):
+        rx, ry = radii(zc)
+        parts.append(revolve(f"qiao_band{zc}", [(0, zc - 0.012), (1.1, zc - 0.012), (1.1, zc + 0.012), (0, zc + 0.012)],
+                             "bronze", n=20, sx=rx, sy=ry))
+        parts.append(torus(f"qiao_lug{zc}", 0.009, 0.0022, "bronze", center=(-rx - 0.006, 0, zc), plane="XZ", n_major=12, n_minor=6))
+    rx, ry = radii(end)
+    parts.append(revolve("qiao_chape", [(0, bottom - 0.075), (1.1, bottom - 0.075), (1.06, bottom - 0.02), (0.6, bottom), (0, bottom + 0.003)],
+                         "bronze", n=20, sx=rx, sy=ry))
+    return finish("JianScabbard", parts, {"Tool": (0, 0, 0), "Strap": (0, 0, 0.3)})
+
+
+def ninjato_saya():
+    """Oxblood lacquer, horn mouth (koiguchi), iron end cap (kojiri), cord knob and a sageo wrap."""
+    top, bottom = 0.006, 0.59
+    body = loft("saya", [round_rect(0.0225, 0.0105, 0.009, top, 4), round_rect(0.0225, 0.0105, 0.009, bottom - 0.02, 4),
+                         round_rect(0.02, 0.009, 0.008, bottom, 4)], [0] * 20, ["lacquer"])
+    mouth = loft("koiguchi", [round_rect(0.024, 0.0118, 0.009, z, 4) for z in (top - 0.002, top + 0.03)], [0] * 20, ["horn"])
+    cap = loft("kojiri", [round_rect(0.0235, 0.0115, 0.009, z, 4) for z in (bottom - 0.045, bottom + 0.003)], [0] * 20, ["iron_black"])
+    knob = loft("kurikata", [round_rect(0.008, 0.006, 0.003, z, 2) for z in (0.09, 0.115)], [0] * 12, ["horn"])
+    knob.data.transform(Matrix.Translation((-0.026, 0, 0)))
+    cords = [wrap_band("sageo", 0.0235, 0.012, z, math.radians(sg * 20), "cord_brown", width=0.005, lift=0.002)
+             for z, sg in ((0.125, 1), (0.125, -1), (0.145, 1))]
+    return finish("NinjatoSaya", [body, mouth, cap, knob, *cords], {"Tool": (0, 0, 0), "Strap": (0, 0, 0.12)})
+
+
+KUNAI_HOLSTER_X = (-0.047, 0.0, 0.047)
+KUNAI_HOLSTER_FAN = (math.radians(-9), 0.0, math.radians(9))
+
+
+def kunai_holster():
+    """A leather panel worn on the outer thigh with three kunai point-down in sleeves.
+
+    Holster space: +Z up the thigh (toward the hip), the panel's outer face is -Y and the leg is
+    behind it (+Y). Two strap stubs curve back round the leg."""
+    panel = loft("holster_panel", [round_rect(0.088, 0.005, 0.004, z, 2) for z in (-0.205, 0.018)], [0] * 20, ["leather"])
+    panel.data.transform(Matrix.Translation((0, 0.004, 0)))
+    parts = [panel]
+    sockets = {}
+    for i, (x, fan) in enumerate(zip(KUNAI_HOLSTER_X, KUNAI_HOLSTER_FAN)):
+        rings = []
+        for k in range(7):
+            f = k / 6
+            rings.append(ellipse(0.028 * (1 - f) + 0.007 * f, 0.0095 * (1 - 0.4 * f), 0.006 - 0.19 * f, 14))
+        sleeve = loft(f"sleeve{i}", rings, [0] * 14, ["leather"])
+        sleeve.data.transform(Matrix.Translation((x, -0.011, 0)) @ Matrix.Rotation(fan, 4, "Y"))
+        parts.append(sleeve)
+        rot = (Matrix.Rotation(fan, 4, "Y") @ Matrix.Rotation(math.pi, 4, "Y")).to_euler()  # point down, fanned
+        sockets[f"Tool{i}"] = ((x, -0.011, 0.0), tuple(rot))
+    for zc in (-0.03, -0.165):  # strap stubs wrapping back round the leg
+        arc = []
+        n = 16
+        r = 0.098
+        for k in range(n + 1):
+            a = math.radians(-160 + 320 * k / n)
+            arc.append([(r * dr * math.sin(a), r + 0.002 - r * dr * math.cos(a), zc + dz)
+                        for dr, dz in ((1.0, -0.011), (1.06, -0.011), (1.06, 0.011), (1.0, 0.011))])
+        parts.append(loft(f"strap{zc}", arc, [0, 0, 0, 0], ["leather"]))
+    return finish("KunaiHolster", parts, sockets)
+
+
+def shuriken_pouch():
+    """A small leather box pouch for the belt with two stars standing in it. Pouch space: origin on
+    the belt, the pouch sticks out toward -Y, +Z is up."""
+    box = loft("pouch", [round_rect(0.072, 0.028, 0.012, z, 3) for z in (-0.065, 0.035)], [0] * 16, ["leather"])
+    box.data.transform(Matrix.Translation((0, -0.03, 0)))
+    flap = loft("flap", [round_rect(0.074, 0.004, 0.006, z, 2) for z in (0.0, 0.05)], [0] * 12, ["leather"])
+    flap.data.transform(Matrix.Translation((0, 0.0, 0.03)) @ Matrix.Rotation(math.radians(-25), 4, "X"))
+    loop = loft("belt_loop", [round_rect(0.03, 0.003, 0.002, z, 1) for z in (-0.03, 0.03)], [0] * 8, ["cord_brown"])
+    loop.data.transform(Matrix.Translation((0, 0.006, 0)))
+    sockets = {
+        "Tool0": ((-0.026, -0.022, 0.04), (math.pi / 2, 0.0, 0.0)),
+        "Tool1": ((0.03, -0.038, 0.032), (math.pi / 2, math.radians(30), 0.0)),
+    }
+    return finish("ShurikenPouch", [box, flap, loop], sockets)
 
 
 # ---------------------------------------------------------------------------------- export
@@ -618,6 +736,53 @@ def previews(tools):
         other.hide_render = False
 
 
+def _socket_matrix(holder, name):
+    sock = next(c for c in holder.children if c.name.split(".")[-1] == name)
+    return holder.matrix_world @ sock.matrix_local
+
+
+def carry_previews(tools, gear):
+    """T-095: each holder with its tools seated on the sockets, for checking the fit."""
+    import toon
+
+    scene = bpy.context.scene
+    toon.apply(scene, list(gear.values()))
+    for t in tools.values():
+        t.hide_render = True
+    copies = []
+    layout = {"JianScabbard": (-0.5, (("Jian", "Tool"),)), "NinjatoSaya": (-0.3, (("Ninjato", "Tool"),)),
+              "KunaiHolster": (0.0, (("Kunai", "Tool0"), ("Kunai", "Tool1"), ("Kunai", "Tool2"))),
+              "ShurikenPouch": (0.3, (("Shuriken", "Tool0"), ("Shuriken", "Tool1"))),
+              "GiantShurikenFolded": (0.75, ())}
+    for name, (x, seats) in layout.items():
+        g = gear[name]
+        g.hide_render = False
+        g.rotation_euler = (0, 0, 0)
+        g.location = (x, 0, 0.55 if name in ("KunaiHolster", "ShurikenPouch") else 0.15)
+        if name == "GiantShurikenFolded":
+            g.rotation_euler = (math.pi / 2, 0, 0)
+            g.location = (x, 0, 0.6)
+        bpy.context.view_layer.update()
+        for tool_name, sock in seats:
+            dup = tools[tool_name].copy()
+            scene.collection.objects.link(dup)
+            dup.matrix_world = _socket_matrix(g, sock)
+            dup.hide_render = False
+            copies.append((dup, g))
+    _camera(scene, (0.15, -5, 0.6), (0.15, 0, 0.6), 1.9)
+    _render(scene, PREVIEWS / "carry_gear.png", (1500, 1200))
+    for name in ("KunaiHolster", "ShurikenPouch"):
+        g = gear[name]
+        for other in gear.values():
+            other.hide_render = other is not g
+        for dup, holder in copies:
+            dup.hide_render = holder is not g
+        corners = [g.matrix_world @ Vector(c) for c in g.bound_box]
+        center = sum(corners, Vector()) / 8
+        _camera(scene, center + Vector((0.6, -1.0, 0.35)).normalized() * 3, center, 0.42)
+        _render(scene, PREVIEWS / f"{name.lower()}.png", (900, 900))
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     builders = {
@@ -626,6 +791,12 @@ def main():
         "kunai.glb": kunai,
         "shuriken.glb": shuriken,
         "giant_shuriken.glb": giant_shuriken,
+        # T-095 carry gear.
+        "giant_shuriken_folded.glb": lambda: giant_shuriken(folded=True),
+        "jian_scabbard.glb": jian_scabbard,
+        "ninjato_saya.glb": ninjato_saya,
+        "kunai_holster.glb": kunai_holster,
+        "shuriken_pouch.glb": shuriken_pouch,
     }
     tools = {}
     for filename, build in builders.items():
@@ -639,7 +810,11 @@ def main():
             child.name = f"{obj.name}.{child.name}"
         tools[obj.name] = obj
     if "--no-previews" not in sys.argv:
+        gear = {k: tools.pop(k) for k in ("GiantShurikenFolded", "JianScabbard", "NinjatoSaya", "KunaiHolster", "ShurikenPouch")}
+        for g in gear.values():
+            g.hide_render = True
         previews(tools)
+        carry_previews(tools, gear)
 
 
 if __name__ == "__main__":

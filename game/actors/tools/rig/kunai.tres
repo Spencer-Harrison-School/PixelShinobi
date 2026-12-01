@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ToolRigDef" format=3]
+
+[ext_resource type="Script" path="res://actors/tools/tool_piece.gd" id="1_v8ssi"]
+[ext_resource type="Script" path="res://actors/tools/tool_grip.gd" id="2_g4xcq"]
+[ext_resource type="Resource" path="res://actors/tools/rig/kunai_grip.tres" id="3_e1tx0"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/kunai_holster.glb" id="4_penvk"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/kunai.glb" id="5_247nr"]
+[ext_resource type="Script" path="res://actors/tools/tool_rig_def.gd" id="6_myn7g"]
+
+[sub_resource type="Resource" id="Resource_4ntxw"]
+script = ExtResource("2_g4xcq")
+grip_name = &"forward"
+offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
+pose = ExtResource("3_e1tx0")
+
+[sub_resource type="Resource" id="Resource_ce1ep"]
+script = ExtResource("2_g4xcq")
+grip_name = &"reverse"
+offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.057499997, 0.08, 0.031999998)
+pose = ExtResource("3_e1tx0")
+
+[sub_resource type="Resource" id="Resource_1ngax"]
+script = ExtResource("1_v8ssi")
+piece_id = &"kunai"
+model = ExtResource("5_247nr")
+grips = Array[ExtResource("2_g4xcq")]([SubResource("Resource_4ntxw"), SubResource("Resource_ce1ep")])
+carry_bone = &"Hips"
+carry_offset = Transform3D(0.1951, 0.0995, 0.9757, -0.0195, 0.995, -0.0976, -0.9806, 0, 0.1961, 0.345, -0.068799995, 0.03)
+holder = ExtResource("4_penvk")
+carried_count = 3
+
+[resource]
+script = ExtResource("6_myn7g")
+tool_id = &"kunai"
+pieces = Array[ExtResource("1_v8ssi")]([SubResource("Resource_1ngax")])
+wire_piece = &"kunai"

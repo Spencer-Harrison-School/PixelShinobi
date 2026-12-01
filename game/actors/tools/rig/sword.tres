@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ToolRigDef" format=3]
+
+[ext_resource type="Script" path="res://actors/tools/tool_piece.gd" id="1_gv4rm"]
+[ext_resource type="Script" path="res://actors/tools/tool_grip.gd" id="2_dmjru"]
+[ext_resource type="Resource" path="res://actors/tools/rig/sword_grip.tres" id="3_2ol0p"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/jian_scabbard.glb" id="4_ss0rl"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/jian.glb" id="5_dhaxn"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/ninjato_saya.glb" id="6_ujh2i"]
+[ext_resource type="PackedScene" path="res://actors/tools/model/ninjato.glb" id="7_kcwgy"]
+[ext_resource type="Script" path="res://actors/tools/tool_rig_def.gd" id="8_3eksh"]
+
+[sub_resource type="Resource" id="Resource_uakcd"]
+script = ExtResource("2_dmjru")
+grip_name = &"forward"
+offset = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.057499997, 0.08, 0.031999998)
+pose = ExtResource("3_2ol0p")
+
+[sub_resource type="Resource" id="Resource_6j5c3"]
+script = ExtResource("1_gv4rm")
+piece_id = &"jian"
+model = ExtResource("5_dhaxn")
+grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_uakcd")])
+carry_offset = Transform3D(-0.922, -0.3872, -0.0071, 0.3872, -0.9218, -0.017, 0, -0.0184, 0.9998, 0.14999999, 0.2712, -0.175)
+holder = ExtResource("4_ss0rl")
+
+[sub_resource type="Resource" id="Resource_a0nlu"]
+script = ExtResource("2_dmjru")
+grip_name = &"forward"
+hand_bone = &"Hand_L"
+offset = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 0.069, 0.08, 0.031999998)
+pose = ExtResource("3_2ol0p")
+
+[sub_resource type="Resource" id="Resource_s5avd"]
+script = ExtResource("1_gv4rm")
+piece_id = &"ninjato"
+model = ExtResource("7_kcwgy")
+grips = Array[ExtResource("2_dmjru")]([SubResource("Resource_a0nlu")])
+carry_bone = &"Hips"
+carry_offset = Transform3D(0.1184, 0.9898, 0.0797, 0.9929, -0.1188, 0, 0.0095, 0.0792, -0.9968, -0.29999998, 0.0312, -0.19999999)
+holder = ExtResource("6_ujh2i")
+
+[resource]
+script = ExtResource("8_3eksh")
+tool_id = &"sword"
+pieces = Array[ExtResource("1_gv4rm")]([SubResource("Resource_6j5c3"), SubResource("Resource_s5avd")])

@@ -128,20 +128,7 @@ func _instance(path: String) -> Node3D:
 
 ## Swap the imported glTF materials for the game's banded StylizedMaterial.
 func _stylize(root: Node) -> void:
-	for m: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := m as MeshInstance3D
-		for s: int in range(mesh_instance.mesh.get_surface_count()):
-			var src := mesh_instance.mesh.surface_get_material(s) as BaseMaterial3D
-			if src == null:
-				continue
-			var mat := StylizedMaterial.new()
-			# Metals keep their diffuse here: with no reflections to show, a metallic toon surface
-			# goes black. A specular band gives the steel its glint instead.
-			mat.base_color = src.albedo_color
-			mat.specular_intensity = 0.8 if src.metallic > 0.5 else 0.0
-			if _profile != null:
-				mat.apply_profile(_profile)
-			mesh_instance.set_surface_override_material(s, mat)
+	ToolModelStyler.stylize(root, _profile)
 
 
 func _restart_loop() -> void:

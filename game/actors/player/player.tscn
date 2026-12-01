@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player_controller.gd" id="1"]
 [ext_resource type="PackedScene" path="res://actors/player/model/shinobi_mage.glb" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://actors/player/overhead_weave_display.gd" id="7"]
 [ext_resource type="Shader" path="res://render/contact_shadow.gdshader" id="8"]
 [ext_resource type="Script" path="res://actors/player/cloth_springs.gd" id="9"]
+[ext_resource type="Script" path="res://actors/tools/tool_mount.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.35
@@ -69,3 +70,8 @@ script = ExtResource("7")
 [node name="ClothSprings" type="Node" parent="." node_paths=PackedStringArray("model_root")]
 script = ExtResource("9")
 model_root = NodePath("../Visual/ShinobiMage")
+
+[node name="ToolMount" type="Node" parent="." node_paths=PackedStringArray("model_root", "controller")]
+script = ExtResource("10")
+model_root = NodePath("../Visual/ShinobiMage")
+controller = NodePath("..")

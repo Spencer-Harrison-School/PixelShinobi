@@ -93,6 +93,12 @@ var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
 var _tools_preview: ShaderLabToolsPreview
+## T-095: the run's tool on the Ronin (carried / drawn) for the Shinobi Mage model.
+var _tool_mount: ToolMount
+var _tool_option: OptionButton
+var _tool_drawn_check: CheckBox
+var _tool_grip_option: OptionButton
+var _capture_tool_rig: bool = false
 var _anim_player: AnimationPlayer
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
@@ -407,6 +413,11 @@ func _spawn_models_and_vfx() -> void:
 			_anim_player = _find_animation_player(_shinobi_instance)
 			if nature_renderer != null:
 				nature_renderer.bind_model(_shinobi_instance)
+			_tool_mount = ToolMount.new()
+			_tool_mount.name = "ToolMount"
+			_tool_mount.style_profile = _profile
+			add_child(_tool_mount)
+			_tool_mount.bind_model(_shinobi_instance)
 
 	# 2. Grunt Dummy model (for previewing enemy/hit/status shaders).
 	_grunt_dummy = _build_grunt_dummy()
@@ -1312,6 +1323,7 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Ninja Tools & Wire", ModelMode.NINJA_TOOLS)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
+	_build_tool_rig_controls(l_vbox)
 
 	# Nature buttons (all 5 natures: Ember, Tide, Spark, Stone, Gale)
 	var nat_grid := GridContainer.new()
@@ -1737,6 +1749,8 @@ func _parse_cli_args() -> void:
 			_capture_fluid = true
 		if arg == "--capture-tools":
 			_capture_tools = true
+		if arg == "--capture-tool-rig":
+			_capture_tool_rig = true
 		if arg.begins_with("--capture-dir="):
 			_capture_dir = arg.trim_prefix("--capture-dir=").strip_edges()
 
@@ -1753,6 +1767,10 @@ func _run_capture_sequence() -> void:
 		return
 	if _capture_tools:
 		await _run_tools_capture_sequence(abs_dir)
+		get_tree().quit(0)
+		return
+	if _capture_tool_rig:
+		await _run_tool_rig_capture_sequence(abs_dir)
 		get_tree().quit(0)
 		return
 
@@ -2264,3 +2282,110 @@ func set_review_active(value: bool) -> void:
 
 func review() -> ShaderLabReview:
 	return _review
+
+
+# ------------------------------------------------------------------------- T-095 tool rig
+
+
+const TOOL_RIG_IDS: Array[StringName] = [&"", &"kunai", &"shuriken", &"sword", &"giant_shuriken"]
+
+
+## Tool row under the model picker: which tool the Ronin carries, drawn or carried, and the grip.
+func _build_tool_rig_controls(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var lbl := _make_small_label("Tool:")
+	lbl.custom_minimum_size = Vector2(62.0, 0.0)
+	row.add_child(lbl)
+	_tool_option = OptionButton.new()
+	_tool_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tool_option.focus_mode = Control.FOCUS_NONE
+	for id: StringName in TOOL_RIG_IDS:
+		_tool_option.add_item("None" if id == &"" else String(id).capitalize())
+	_tool_option.item_selected.connect(func(i: int) -> void: set_lab_tool(TOOL_RIG_IDS[i], _tool_drawn_check.button_pressed))
+	row.add_child(_tool_option)
+	_tool_drawn_check = CheckBox.new()
+	_tool_drawn_check.text = "Drawn"
+	_tool_drawn_check.focus_mode = Control.FOCUS_NONE
+	_tool_drawn_check.toggled.connect(func(on: bool) -> void: set_lab_tool(TOOL_RIG_IDS[_tool_option.selected], on))
+	row.add_child(_tool_drawn_check)
+	_tool_grip_option = OptionButton.new()
+	_tool_grip_option.focus_mode = Control.FOCUS_NONE
+	_tool_grip_option.item_selected.connect(func(i: int) -> void: _set_lab_grip(StringName(_tool_grip_option.get_item_text(i))))
+	row.add_child(_tool_grip_option)
+
+
+## Show `tool_id` on the Ronin (`&""` for none), in hand or carried. Every clip keeps playing.
+func set_lab_tool(tool_id: StringName, drawn: bool) -> void:
+	if _tool_mount == null:
+		return
+	if _tool_mount.equipped() != tool_id:
+		_tool_mount.equip(tool_id)
+	if drawn:
+		_tool_mount.draw_all()
+	else:
+		_tool_mount.stow_all()
+	if _tool_option != null:
+		_tool_option.select(maxi(TOOL_RIG_IDS.find(tool_id), 0))
+		_tool_drawn_check.set_pressed_no_signal(drawn)
+		_tool_grip_option.clear()
+		var ids: Array[StringName] = _tool_mount.piece_ids()
+		if not ids.is_empty():
+			var piece: ToolPiece = _tool_mount.rig.piece(ids[0])
+			for g: ToolGrip in piece.grips:
+				_tool_grip_option.add_item(String(g.grip_name))
+		_tool_grip_option.visible = _tool_grip_option.item_count > 1
+
+
+func _set_lab_grip(grip_name: StringName) -> void:
+	if _tool_mount == null:
+		return
+	for id: StringName in _tool_mount.piece_ids():
+		if _tool_mount.rig.piece(id).grip(grip_name).grip_name == grip_name:
+			_tool_mount.set_grip(id, grip_name)
+
+
+## T-095: --capture-tool-rig stills: every tool carried (back and front three-quarter) and drawn
+## (idle, a kick, the run), plus the kunai's reverse grip.
+func _run_tool_rig_capture_sequence(directory: String) -> void:
+	_prepare_kick_capture()
+	_ui_visible = false
+	if _left_panel != null:
+		_left_panel.visible = false
+	if _right_panel != null:
+		_right_panel.visible = false
+	_profile.ortho_size = 2.2
+	var shots: Array[Dictionary] = []
+	for id: StringName in TOOL_RIG_IDS:
+		if id == &"":
+			continue
+		shots.append({"tool": id, "drawn": false, "clip": &"idle", "t": 0.0, "yaw": 150.0, "file": "%s_carried_back.png" % id})
+		shots.append({"tool": id, "drawn": false, "clip": &"idle", "t": 0.0, "yaw": -40.0, "file": "%s_carried_front.png" % id})
+		shots.append({"tool": id, "drawn": true, "clip": &"idle", "t": 0.3, "yaw": -40.0, "file": "%s_drawn_idle.png" % id})
+		shots.append({"tool": id, "drawn": true, "clip": &"idle", "t": 0.3, "yaw": 60.0, "file": "%s_drawn_idle_side.png" % id})
+		shots.append({"tool": id, "drawn": true, "clip": &"light_1", "t": 0.5, "yaw": -34.0, "file": "%s_drawn_light1.png" % id})
+		shots.append({"tool": id, "drawn": true, "clip": &"run", "t": 0.3, "yaw": 80.0, "file": "%s_drawn_run.png" % id})
+	shots.append({"tool": &"kunai", "drawn": true, "grip": &"reverse", "clip": &"idle", "t": 0.3, "yaw": -40.0, "file": "kunai_reverse_idle.png"})
+	for shot: Dictionary in shots:
+		set_lab_tool(shot["tool"] as StringName, bool(shot["drawn"]))
+		if shot.has("grip"):
+			_set_lab_grip(shot["grip"] as StringName)
+		var clip: StringName = shot["clip"] as StringName
+		_play_clip(clip, true)
+		_is_playing = false
+		if _anim_player != null and _anim_player.has_animation(clip):
+			_anim_player.play(clip)
+			_anim_player.seek(float(shot["t"]) * _anim_player.get_animation(clip).length, true)
+			_anim_player.speed_scale = 0.0
+		if model_turntable != null:
+			model_turntable.rotation.y = deg_to_rad(float(shot["yaw"]))
+		var grip_mod: GripPoseModifier = _tool_mount.grip_modifier()
+		if grip_mod != null:
+			grip_mod.blend_time = 0.0001
+		await _wait_frames(6)
+		var img: Image = get_tree().root.get_texture().get_image()
+		var w: int = img.get_width()
+		var h: int = img.get_height()
+		img.get_region(Rect2i(w / 4, 0, w / 2, h)).save_png(directory.path_join(String(shot["file"])))
+	print("ShaderLabController: tool rig captures complete in ", directory)
