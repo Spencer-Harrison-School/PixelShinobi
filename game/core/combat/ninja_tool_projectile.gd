@@ -18,6 +18,8 @@ var _host_offset: Vector3
 var _mesh: MeshInstance3D
 var _visual: Node3D
 var _visual_spin: float = 0.0
+var _kunai_wire: WireRope
+var _kunai_hand_anchor: Node3D
 
 
 func setup(tool: NinjaToolDef, pool: ToolAmmo, item: int, player: PlayerController, aim: Vector3) -> void:
@@ -34,6 +36,41 @@ func _ready() -> void:
 	_mesh.mesh = definition.projectile_mesh
 	add_child(_mesh)
 	look_at(global_position + direction, Vector3.UP)
+	if definition != null and definition.kunai_wire_pull and not (self is GiantShurikenProjectile):
+		_setup_kunai_wire()
+
+
+func _setup_kunai_wire() -> void:
+	_kunai_hand_anchor = Node3D.new()
+	_kunai_hand_anchor.top_level = true
+	add_child(_kunai_hand_anchor)
+	if is_instance_valid(source):
+		_kunai_hand_anchor.global_position = source.global_position + Vector3.UP * definition.projectile_height
+	var palm: Node3D = _resolve_source_palm()
+	_kunai_wire = WireRope.new()
+	_kunai_wire.slack = definition.wire_slack
+	_kunai_wire.iterations = 18
+	_kunai_wire.max_length = maxf(18.0, definition.projectile_speed * definition.projectile_lifetime * 1.25)
+	_kunai_wire.start_target = palm if palm != null else _kunai_hand_anchor
+	_kunai_wire.end_target = self
+	add_child(_kunai_wire)
+	_kunai_wire.set_physics_process(false)
+	_kunai_wire.visible = true
+
+
+func _resolve_source_palm() -> Node3D:
+	if not is_instance_valid(source):
+		return null
+	var mount: ToolMount = source.get_node_or_null(^"ToolMount") as ToolMount
+	return mount.palm(&"Hand_L") if mount != null else null
+
+
+func kunai_wire() -> WireRope:
+	return _kunai_wire
+
+
+func stuck_host() -> Node3D:
+	return _host if state == State.STUCK and is_instance_valid(_host) and not _host.is_queued_for_deletion() else null
 
 
 ## T-097: fly the real tool model (taken from the hand by ToolMount.detach) instead of the
@@ -50,6 +87,9 @@ func set_visual(model: Node3D, point_forward: bool = true, spin: float = 0.0) ->
 	model.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5) if point_forward else Basis(), Vector3.ZERO)
 	_visual = model
 	_visual_spin = spin
+	if _kunai_wire != null:
+		var wire_sock: Node3D = model.find_child("Wire", true, false) as Node3D
+		_kunai_wire.end_target = wire_sock if wire_sock != null else self
 
 
 func step(delta: float) -> void:
@@ -97,6 +137,15 @@ func step(delta: float) -> void:
 				var pull: Vector3 = offset.normalized() * minf(offset.length(), definition.pickup_pull_speed * delta)
 				if _sweep(JutsuShape.LAYER_WORLD, definition.world_radius, pull).is_empty():
 					global_position += pull
+	if _kunai_wire != null:
+		if _kunai_hand_anchor != null and is_instance_valid(source):
+			_kunai_hand_anchor.global_position = source.global_position + Vector3.UP * definition.projectile_height
+		var palm: Node3D = _resolve_source_palm()
+		if palm != null:
+			_kunai_wire.start_target = palm
+		_kunai_wire.visible = state in [State.FLIGHT, State.STUCK, State.FLOOR]
+		if _kunai_wire.visible:
+			_kunai_wire._physics_process(delta)
 
 
 func stick_in(enemy: Node3D) -> void:

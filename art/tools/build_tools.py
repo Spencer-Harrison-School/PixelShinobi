@@ -467,11 +467,11 @@ def giant_shuriken(folded=False):
 
     folded=True (T-095) swings the blades into two stacked pairs, one up and one down: the long,
     narrow shape carried on the back. The hub and sockets don't move."""
-    radius = 0.38  # 76 cm tip to tip
-    hole, hub_r = 0.042, 0.082
+    radius = 0.56  # 112 cm tip to tip (T-108: larger, imposing silhouette)
+    hole, hub_r = 0.042, 0.088
     blades = []
     fold_angles = (math.pi / 2 - 0.07, math.pi / 2 + 0.07, -math.pi / 2 - 0.07, -math.pi / 2 + 0.07)
-    fold_lift = (0.011, -0.011, 0.011, -0.011)
+    fold_lift = (0.013, -0.013, 0.013, -0.013)
     for b in range(4):
         a = fold_angles[b] if folded else b * math.pi / 2
         lift = fold_lift[b] if folded else 0.0
@@ -482,9 +482,9 @@ def giant_shuriken(folded=False):
         steps = 14
         for k in range(steps + 1):
             f = k / steps
-            d = 0.05 + (radius - 0.05) * f
-            w = 0.2 * (1 - f) ** 0.85 + 0.006 * (1 - f)
-            t = 0.022 * (1 - f) + 0.004 * f
+            d = 0.055 + (radius - 0.055) * f
+            w = 0.27 * (1 - f) ** 0.85 + 0.008 * (1 - f)
+            t = 0.026 * (1 - f) + 0.005 * f
             shift = w * 0.28  # pinwheel: the blade leans toward its trailing side
             ring = []
             for x, y, _ in double_edge_section(max(w, 1e-5), t, 0, bevel=0.34):

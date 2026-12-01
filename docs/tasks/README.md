@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-108**). Agents update the status in
+to make a new one, using the next unused number (next: **T-109**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,6 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-108 | [Weapon cohesion pass: kunai wire pull, shuriken fan, giant shuriken hold, sword 3-hit combo + ink trails](in-progress/T-108-weapon-cohesion-pass.md) | codex | T-106 | review |
 | T-107 | [Shader Lab usability: stick focus, game HUD, nature names](in-progress/T-107-shader-lab-usability.md) | claude | — | review |
 
 ## Cancelled

@@ -215,6 +215,26 @@ func clamp_attack_rate(rate: float) -> float:
 	return clampf(rate, 0.1, maxf(1.0, max_attack_playback_rate))
 
 
+func sync_tool_hold(tool: NinjaToolDef, elapsed: float) -> void:
+	if has_clip(tool.link_hold_clip):
+		if _anim_player.current_animation != tool.link_hold_clip:
+			_anim_player.play(tool.link_hold_clip, 0.0)
+		_anim_player.seek(fposmod(elapsed, _anim_player.get_animation(tool.link_hold_clip).length), true)
+	if tool_mount != null and tool_mount.rig != null:
+		var piece_id: StringName = tool_mount.rig.ammo_piece
+		var model: Node3D = tool_mount.tool_node(piece_id)
+		var grip: ToolGrip = tool_mount.current_grip(piece_id)
+		if model != null and grip != null:
+			model.transform = grip.offset.rotated_local(Vector3.UP, elapsed * tool.link_hold_spin_speed)
+
+
+func end_tool_hold() -> void:
+	if tool_mount != null and tool_mount.rig != null:
+		var piece_id: StringName = tool_mount.rig.ammo_piece
+		if tool_mount.is_drawn(piece_id):
+			tool_mount.draw(piece_id) # Restore the authored grip before recovery.
+
+
 ## T-104: moves with <clip>_start and <clip>_end clips (the twin spin) play one clip per phase:
 ## the startup clip stretched over startup, the loop cycling through the active window, and the
 ## recovery clip over recovery, so invulnerability and the dash cancel line up with the clips.
