@@ -1,8 +1,8 @@
 # T-092: Water jutsu: Water Prison
 
-- **Owner:** claude
+- **Owner:** gemini
 - **Status:** todo
-- **Branch:** `claude/T-092-water-prison`
+- **Branch:** `gemini/T-092-water-prison`
 - **Depends on:** T-086
 
 ## Goal

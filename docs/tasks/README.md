@@ -24,6 +24,28 @@ ticket.
 Verify every ticket in the Shader Lab and the arena; new tooling extends the Shader Lab
 (decision 41).
 
+## Parallel lanes (round 1, from 2026-11-30)
+
+Three agents work at once, each in its own worktree, each lane in the order listed. A lane takes
+its next ticket only when that ticket's dependencies are merged.
+
+| Lane | Owner | Order | Why this lane |
+|---|---|---|---|
+| Tool gameplay, enemies | codex | T-082 → T-083 → T-063 | T-082/T-083 unblock all tool animation; codex built the v0.5 controls (T-080) they plug into |
+| Enhancements, Water Prison | gemini | T-088 → T-089 → T-090 → T-092 | Gemini built the enhancement and jutsu scaffolding (T-085, T-086) |
+| Rig and animation | claude | T-095 → T-091 → T-093 → T-096 to T-104 | Claude owns the Ronin rig and the tool models; tool clips land as T-082/T-083 merge |
+
+Shared-file rules, so the lanes don't collide:
+- **`game/actors/player/model/shinobi_mage.glb` is generated.** Never hand-merge it. On a
+  conflict, merge the source scripts in `art/characters/ronin_shinobi/`, take `main`'s GLB, and
+  re-run `export_game_glb.py`. Claude (T-095, T-091, T-093, T-096+) and gemini (T-092) both
+  re-export it: merge one export at a time.
+- **`player_controller.gd` and `player_animator.gd`** are touched by every lane (T-082, T-083,
+  T-090, T-091 to T-093, T-096+). Keep changes additive, rebase on `main` right before review.
+  T-090 goes last in gemini's enhancements so T-082 has landed first.
+- **`game/core/combat/`:** put each feature in its own new file; edits to shared files
+  (`hit_resolution.gd`, `enhancement_stacks.gd`) stay small and additive.
+
 ## To Do
 
 | ID | Task | Owner | Depends on |
@@ -31,11 +53,11 @@ Verify every ticket in the Shader Lab and the arena; new tooling extends the Sha
 | T-063 | [Readable enemy telegraphs, threat hierarchy and recovery](todo/T-063-enemy-telegraphs-and-recovery.md) | codex | T-062 |
 | T-082 | [Ninja tools 1: tool data, ammo, kunai and shuriken](todo/T-082-ninja-tools-kunai-shuriken.md) | codex | T-080, T-081 |
 | T-083 | [Ninja tools 2: giant shuriken with wire, sword with twin spin](todo/T-083-giant-shuriken-wire-and-sword.md) | codex | T-082 |
-| T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | claude | T-085 |
-| T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | claude | T-085 |
-| T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | claude | T-085 |
+| T-088 | [Fire enhancement: Combustion](todo/T-088-fire-combustion.md) | gemini | T-085 |
+| T-089 | [Water enhancement: Chakra Flow](todo/T-089-water-chakra-flow.md) | gemini | T-085 |
+| T-090 | [Lightning enhancement: Overcharge](todo/T-090-lightning-overcharge.md) | gemini | T-085 |
 | T-091 | [Fire jutsu: Furnace Breath](todo/T-091-furnace-breath.md) | claude | T-086 |
-| T-092 | [Water jutsu: Water Prison](todo/T-092-water-prison.md) | claude | T-086 |
+| T-092 | [Water jutsu: Water Prison](todo/T-092-water-prison.md) | gemini | T-086 |
 | T-093 | [Lightning jutsu: Storm Rush](todo/T-093-storm-rush.md) | claude | T-086 |
 | T-095 | [Ninja tool attachment rig: grips, carry spots and wire hookup](todo/T-095-tool-attachment-rig.md) | claude | T-094 |
 | T-096 | [Kunai Y: stronger melee link animation](todo/T-096-kunai-link-animation.md) | claude | T-095, T-082 |

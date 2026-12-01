@@ -1,8 +1,8 @@
 # T-089: Water enhancement: Chakra Flow
 
-- **Owner:** claude
+- **Owner:** gemini
 - **Status:** todo
-- **Branch:** `claude/T-089-water-chakra-flow`
+- **Branch:** `gemini/T-089-water-chakra-flow`
 - **Depends on:** T-085
 
 ## Goal

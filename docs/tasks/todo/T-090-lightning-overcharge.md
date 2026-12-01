@@ -1,8 +1,8 @@
 # T-090: Lightning enhancement: Overcharge
 
-- **Owner:** claude
+- **Owner:** gemini
 - **Status:** todo
-- **Branch:** `claude/T-090-lightning-overcharge`
+- **Branch:** `gemini/T-090-lightning-overcharge`
 - **Depends on:** T-085
 
 ## Goal

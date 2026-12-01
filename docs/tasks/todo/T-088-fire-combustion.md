@@ -1,8 +1,8 @@
 # T-088: Fire enhancement: Combustion
 
-- **Owner:** claude
+- **Owner:** gemini
 - **Status:** todo
-- **Branch:** `claude/T-088-fire-combustion`
+- **Branch:** `gemini/T-088-fire-combustion`
 - **Depends on:** T-085
 
 ## Goal
