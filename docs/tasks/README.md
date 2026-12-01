@@ -50,12 +50,12 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
 | T-109 | [Powerful running arm swings and impactful starts/stops](todo/T-109-powerful-run-arm-swing.md) | claude | T-108 |
-| T-110 | [Hades-style taijutsu targeting, longer reach and air-force effects](todo/T-110-taijutsu-range-lock-and-air-force.md) | codex | T-108 |
 
 ## In Progress
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-110 | [Hades-style taijutsu targeting, longer reach and air-force effects](in-progress/T-110-taijutsu-range-lock-and-air-force.md) | claude | T-108 | review |
 
 ## Cancelled
 

@@ -1,6 +1,6 @@
 class_name TaijutsuSelector
 extends RefCounted
-## Pure chain lookup and shared target assist. Legacy ranking supports other callers.
+## Pure chain lookup, shared target assist (T-065) and target lock (T-110). Legacy ranking supports other callers.
 
 static func chain_move(style: TaijutsuStyle, position: int) -> TaijutsuMove:
 	if style == null or style.moves.is_empty():
@@ -84,3 +84,58 @@ static func magnetism_pull(move: TaijutsuMove, distance: float, strength: float 
 		return 0.0
 	var limit: float = minf(maxf(0.0, move.magnetism) * clampf(strength, 0.0, 1.0), step)
 	return clampf(distance - move.strike_reach(), -limit, limit)
+
+
+## T-110: equal-distance window (meters) inside which a lock tie falls to the smaller angle.
+const LOCK_TIE_DISTANCE: float = 0.001
+
+
+## T-110: index of the nearest enemy in a strike's lock zones, or -1 for none. A target is
+## eligible inside the front cone (`cone_degrees` total, centered on `requested`) out to
+## `max_range`, or in any direction within `inner_fraction * max_range`. Distance is horizontal,
+## center to center, and both edges are inclusive. The nearest eligible target wins; angle never
+## outranks distance. Ties (within LOCK_TIE_DISTANCE) go to the smaller angle from `requested`,
+## then to the lower index. `is_clear(index) -> bool`, when given, rejects blocked or
+## untargetable candidates; it is only asked about targets already in the zones, nearest first.
+static func lock_target(origin: Vector3, requested: Vector3, targets: Array[Vector3],
+		max_range: float, cone_degrees: float, inner_fraction: float,
+		is_clear: Callable = Callable()) -> int:
+	if max_range <= 0.0 or not is_finite(max_range):
+		return -1
+	var aim: Vector3 = Vector3(requested.x, 0.0, requested.z)
+	aim = aim.normalized() if not aim.is_zero_approx() else Vector3.FORWARD
+	var half_cone: float = deg_to_rad(clampf(cone_degrees, 0.0, 360.0) * 0.5)
+	var inner: float = max_range * clampf(inner_fraction, 0.0, 1.0)
+	var candidates: Array[Vector3] = [] # x = distance, y = angle, z = index
+	for i: int in targets.size():
+		if not targets[i].is_finite():
+			continue
+		var offset: Vector3 = Vector3(targets[i].x - origin.x, 0.0, targets[i].z - origin.z)
+		var distance: float = offset.length()
+		if distance > max_range + 0.0001:
+			continue
+		var angle: float = 0.0 if distance < 0.001 else aim.angle_to(offset / distance)
+		if distance > inner + 0.0001 and angle > half_cone + 0.0001:
+			continue
+		candidates.append(Vector3(distance, angle, i))
+	candidates.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		if absf(a.x - b.x) > LOCK_TIE_DISTANCE:
+			return a.x < b.x
+		if absf(a.y - b.y) > 0.00001:
+			return a.y < b.y
+		return a.z < b.z)
+	for candidate: Vector3 in candidates:
+		var index: int = int(candidate.z)
+		if not is_clear.is_valid() or bool(is_clear.call(index)):
+			return index
+	return -1
+
+
+## T-110: the startup pull for a strike whose air pressure carries its reach. The step only
+## adjusts to land the limb on a target the step itself can reach; a target farther out gets no
+## pull, so extra reach never comes from hidden movement toward the enemy.
+static func pressure_pull(move: TaijutsuMove, distance: float, strength: float = 1.0) -> float:
+	var pull: float = magnetism_pull(move, distance, strength)
+	if pull > 0.0 and distance - move.strike_reach() > pull + 0.0001:
+		return 0.0
+	return pull

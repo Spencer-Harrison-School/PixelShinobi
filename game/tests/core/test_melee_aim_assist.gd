@@ -122,7 +122,8 @@ func test_assist_can_be_turned_off() -> void:
 
 func test_enemy_outside_cone_is_ignored() -> void:
 	var player := _player()
-	_grunt(Vector3(1.5, 0.0, 0.0))
+	# T-110: 90 degrees off and beyond the half-reach circle (Wind Step light_1: 0.5 * 3.5 m).
+	_grunt(Vector3(2.5, 0.0, 0.0))
 	await get_tree().physics_frame
 	assert_true(player.trigger_light_attack())
 	assert_almost_eq(player._strike_aim.angle_to(Vector3.FORWARD), 0.0, 0.0001)

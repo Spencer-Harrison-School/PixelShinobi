@@ -27,6 +27,9 @@ var contact_count: int = 0
 var _pattern_index: int = 0
 var _repeat_move: TaijutsuMove
 var _scrubbed: bool = false
+## T-110: floor overlay of the taijutsu lock cone, half-range circle and committed hit lane.
+var reach_overlay: TaijutsuReachOverlay
+var show_reach: bool = false
 
 func _ready() -> void:
 	_build_collision_stage()
@@ -69,6 +72,10 @@ func _ready() -> void:
 		extra.collision_layer = 0
 		extra.remove_from_group(&"enemies")
 		cluster_targets.append(extra)
+	reach_overlay = TaijutsuReachOverlay.new()
+	reach_overlay.name = "TaijutsuReachOverlay"
+	reach_overlay.player = player
+	add_child(reach_overlay)
 	set_style(preload("res://data/taijutsu/wind_step.tres"))
 	set_enabled(false)
 
@@ -109,6 +116,7 @@ func set_enabled(value: bool) -> void:
 	player.collision_layer = 2 if value else 0
 	target.collision_layer = 4 if value else 0
 	_sync_cluster_targets()
+	reach_overlay.visible = value and show_reach
 	player.enable_player_input = value and live_controls
 	if value:
 		player.weave_input.set_input_locked(not live_controls or player.state in [PlayerController.State.DASH, PlayerController.State.HIT_STUN, PlayerController.State.DEAD])
@@ -400,3 +408,9 @@ static func time_for_source_progress(move: TaijutsuMove, fraction: float) -> flo
 	if t < move.animation_recovery:
 		return move.startup + move.active * (t - move.animation_contact) / (move.animation_recovery - move.animation_contact)
 	return move.startup + move.active + move.recovery * (t - move.animation_recovery) / (1.0 - move.animation_recovery)
+
+## T-110: show or hide the taijutsu reach overlay (lock cone, inner circle, real hit lane).
+func set_show_reach(value: bool) -> void:
+	show_reach = value
+	reach_overlay.visible = enabled and value
+	reach_overlay.refresh()

@@ -90,6 +90,8 @@ var _style_option: OptionButton
 var _move_option: OptionButton
 var _live_check: CheckBox
 var _mixed_check: CheckBox
+## T-110: toggles the taijutsu reach overlay.
+var _reach_check: CheckBox
 var _combat_status: Label
 var _combat_controls: VBoxContainer
 var _jutsu_controls: VBoxContainer
@@ -2061,6 +2063,13 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	target_ai.focus_mode = Control.FOCUS_NONE
 	target_ai.toggled.connect(func(value: bool) -> void: _combat_preview.target_attacks = value)
 	_combat_controls.add_child(target_ai)
+	# T-110: inspect the taijutsu lock cone (amber), half-range circle (cyan) and hit lane (white).
+	_reach_check = CheckBox.new()
+	_reach_check.text = "Show taijutsu reach"
+	_reach_check.tooltip_text = "Amber: 120° lock cone to R · cyan: 360° lock circle at R/2 · white: the strike's real hit lane · red: locked enemy"
+	_reach_check.focus_mode = Control.FOCUS_NONE
+	_reach_check.toggled.connect(func(value: bool) -> void: _combat_preview.set_show_reach(value))
+	_combat_controls.add_child(_reach_check)
 
 	var tuning: VBoxContainer = _make_fold(_combat_controls, "COMBAT TUNING", true)
 	# T-078: dash smoke and ghost trail (the shared default DashVfxProfile, as in the arena's F2).
@@ -2077,7 +2086,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 		dash_cb.add_theme_font_size_override("font_size", 12)
 		dash_cb.toggled.connect(func(on: bool) -> void: dash_vfx.set(prop, on))
 		dash_row.add_child(dash_cb)
-	var distance: Dictionary = _make_labeled_slider(tuning, "Target range", 0.7, 3.5, 0.05, 1.0, "1.00 m")
+	var distance: Dictionary = _make_labeled_slider(tuning, "Target range", 0.7, 5.0, 0.05, 1.0, "1.00 m")
 	(distance["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
 		_combat_preview.set_distance(value)
 		(distance["label"] as Label).text = "%.2f m" % value)

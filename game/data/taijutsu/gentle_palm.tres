@@ -40,6 +40,12 @@ animation_recovery = 0.56
 blend_time = 0.0
 hitbox_size = Vector3(0.55, 0.55, 0.55)
 lunge = 0.2
+pressure_reach = 3.1
+pressure_width = 1.0
+air_force_shape = 1
+air_force_sweep = 1.0
+air_force_travel = 0.06
+air_force_linger = 0.13
 
 [sub_resource type="Resource" id="gp_piercing_palm"]
 script = ExtResource("1")
@@ -67,6 +73,12 @@ animation_recovery = 0.55
 blend_time = 0.0
 hitbox_size = Vector3(0.55, 0.55, 0.55)
 lunge = 0.35
+pressure_reach = 3.6
+pressure_width = 0.9
+air_force_shape = 1
+air_force_sweep = 1.0
+air_force_travel = 0.06
+air_force_linger = 0.13
 
 [sub_resource type="Resource" id="gp_double_palm"]
 script = ExtResource("1")
@@ -94,6 +106,12 @@ animation_recovery = 0.62
 blend_time = 0.0
 hitbox_size = Vector3(0.65, 0.6, 0.6)
 lunge = 0.35
+pressure_reach = 3.4
+pressure_width = 1.3
+air_force_shape = 1
+air_force_sweep = 1.0
+air_force_travel = 0.08
+air_force_linger = 0.18
 
 [resource]
 script = ExtResource("2")
