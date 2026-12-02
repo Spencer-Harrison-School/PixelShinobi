@@ -1,7 +1,7 @@
 # T-115: Randomized combat vocals and eased attack momentum
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-115-combat-vocals`
 - **Depends on:** none
 
@@ -23,7 +23,7 @@ Also preserve incoming planar momentum as an eased, collision-aware slide during
 - `game/tests/actors/test_attack_momentum.gd`, `game/tests/actors/test_attack_momentum.gd.uid`
 - `game/tests/audio/test_combat_voice.gd`, `game/tests/audio/test_combat_voice.gd.uid`
 - `art/audio/check_combat_vocals.gd`, `art/audio/check_combat_vocals.gd.uid`
-- `docs/tasks/todo/T-115-combat-vocals.md`, `docs/tasks/in-progress/T-115-combat-vocals.md`, `docs/tasks/README.md`
+- `docs/tasks/todo/T-115-combat-vocals.md`, `docs/tasks/in-progress/T-115-combat-vocals.md`, `docs/tasks/completed/T-115-combat-vocals.md`, `docs/tasks/README.md`
 
 ## Done when
 
@@ -45,3 +45,4 @@ Also preserve incoming planar momentum as an eased, collision-aware slide during
 - Godot 4.7.2 import passed, including generated class/test UID files. Both existing scenes passed automated attack-slide and player/enemy vocal integration checks (zero failures). Headless verification does not replace subjective listening/playtesting.
 - Independent review by review_t115 approved after fixing the stale Shader Lab reset momentum case. Regression checks cover reset, natural audio completion, replay/release, wall collision, attack direction, chained momentum, damage gates and death tails.
 - Final full GUT: 555/555 tests passed. Engine output still includes unrelated headless material cleanup warnings and StormRushShape freed-object errors in its existing tests; no changes made outside this ticket. `git diff --check` passed. Status remains review for human playtest and merge.
+- 2026-12-02: Human explicitly authorized merging T-115 into main. Independent review approved; ticket closed for the authorized merge.
