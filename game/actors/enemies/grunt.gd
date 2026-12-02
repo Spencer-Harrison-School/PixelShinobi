@@ -28,6 +28,7 @@ const REACTION_STATES: Array[State] = [
 @export var target: Node3D
 
 var ai_enabled: bool = true
+var combat_voice: CombatVoice
 var health: float = 0.0
 var state: State = State.APPROACH
 var _remaining: float = 0.0
@@ -63,6 +64,8 @@ func _ready() -> void:
 		push_error("Grunt requires an EnemyDef and GruntProfile")
 		queue_free()
 		return
+	combat_voice = CombatVoice.new()
+	add_child(combat_voice)
 	health = maxf(0.0, definition.max_health)
 	statuses.status_added.connect(func(id: StringName) -> void: status_changed.emit(id, true))
 	statuses.status_expired.connect(func(id: StringName) -> void: status_changed.emit(id, false))
@@ -214,6 +217,8 @@ func take_hit(hit: Dictionary) -> void:
 	# 2. Damage. A killing hit still runs the stack step and is still reported.
 	var damage: float = Hit.damage_of(hit)
 	if is_finite(damage) and damage > 0.0:
+		if combat_voice != null:
+			combat_voice.hurt(damage)
 		_damage(damage, hit.get(Hit.SOURCE) as Node)
 	# 3. Enhancement stacks (enhancement hits only). Step 4 is the attacker's, on report.
 	result.merge(stacks.register_hit(hit), true)
@@ -375,6 +380,8 @@ func _damage(amount: float, source: Node = null) -> void:
 	health = maxf(0.0, health - amount)
 	health_changed.emit(health, definition.max_health)
 	if health <= 0.0:
+		if combat_voice != null:
+			combat_voice.release_tail()
 		_cancel_attack_presentation()
 		state = State.DEAD
 		if definition.is_elite and is_instance_valid(source) and source.has_method(&"apply_impact_slowdown"):

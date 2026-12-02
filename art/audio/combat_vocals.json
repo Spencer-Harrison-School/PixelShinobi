@@ -1,0 +1,254 @@
+[
+  {
+    "file": "attack_01.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 0.875,
+    "end": 1.07,
+    "duration": 0.195,
+    "peak_dbfs": -8.18,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_02.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 1.255,
+    "end": 1.49,
+    "duration": 0.235,
+    "peak_dbfs": -5.76,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_03.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 1.745,
+    "end": 2.03,
+    "duration": 0.285,
+    "peak_dbfs": -5.4,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_04.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 2.385,
+    "end": 2.62,
+    "duration": 0.235,
+    "peak_dbfs": -3.68,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_05.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 3.135,
+    "end": 3.41,
+    "duration": 0.275,
+    "peak_dbfs": -4.93,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_06.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 4.195,
+    "end": 4.48,
+    "duration": 0.285,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -21.0
+  },
+  {
+    "file": "attack_07.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 5.255,
+    "end": 5.48,
+    "duration": 0.225,
+    "peak_dbfs": -7.54,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_08.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 6.055,
+    "end": 6.27,
+    "duration": 0.215,
+    "peak_dbfs": -5.41,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_09.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 6.835,
+    "end": 7.07,
+    "duration": 0.235,
+    "peak_dbfs": -4.47,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_10.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 7.655,
+    "end": 7.86,
+    "duration": 0.205,
+    "peak_dbfs": -6.93,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_11.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 8.705,
+    "end": 8.99,
+    "duration": 0.285,
+    "peak_dbfs": -4.99,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_12.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 9.765,
+    "end": 10.02,
+    "duration": 0.255,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -20.09
+  },
+  {
+    "file": "attack_13.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 10.805,
+    "end": 11.02,
+    "duration": 0.215,
+    "peak_dbfs": -3.74,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_14.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 11.845,
+    "end": 12.15,
+    "duration": 0.305,
+    "peak_dbfs": -6.18,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_15.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 12.425,
+    "end": 12.73,
+    "duration": 0.305,
+    "peak_dbfs": -5.17,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "attack_16.wav",
+    "source": "attacks/attack_grunts.m4a",
+    "start": 13.015,
+    "end": 13.38,
+    "duration": 0.365,
+    "peak_dbfs": -3.74,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_01.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 0.825,
+    "end": 1.05,
+    "duration": 0.225,
+    "peak_dbfs": -3.03,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_02.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 1.775,
+    "end": 2.03,
+    "duration": 0.255,
+    "peak_dbfs": -9.96,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_03.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 2.765,
+    "end": 3.07,
+    "duration": 0.305,
+    "peak_dbfs": -4.72,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_04.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 3.895,
+    "end": 4.2,
+    "duration": 0.305,
+    "peak_dbfs": -6.41,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_05.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 5.015,
+    "end": 5.3,
+    "duration": 0.285,
+    "peak_dbfs": -6.93,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_06.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 6.085,
+    "end": 6.35,
+    "duration": 0.265,
+    "peak_dbfs": -5.28,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_07.wav",
+    "source": "hits/hit_grunt.m4a",
+    "start": 7.325,
+    "end": 7.58,
+    "duration": 0.255,
+    "peak_dbfs": -4.09,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_08.wav",
+    "source": "hits/hit_grunt2.m4a",
+    "start": 0.865,
+    "end": 1.17,
+    "duration": 0.305,
+    "peak_dbfs": -3.59,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_09.wav",
+    "source": "hits/hit_grunt2.m4a",
+    "start": 1.935,
+    "end": 2.19,
+    "duration": 0.255,
+    "peak_dbfs": -4.34,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_10.wav",
+    "source": "hits/hit_grunt2.m4a",
+    "start": 3.045,
+    "end": 3.4,
+    "duration": 0.355,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -20.91
+  },
+  {
+    "file": "hurt_11.wav",
+    "source": "hits/hit_grunt2.m4a",
+    "start": 4.515,
+    "end": 4.79,
+    "duration": 0.275,
+    "peak_dbfs": -7.34,
+    "rms_dbfs": -20.0
+  },
+  {
+    "file": "hurt_12.wav",
+    "source": "hits/hit_grunt_3.m4a",
+    "start": 1.065,
+    "end": 1.35,
+    "duration": 0.285,
+    "peak_dbfs": -7.21,
+    "rms_dbfs": -20.0
+  }
+]
