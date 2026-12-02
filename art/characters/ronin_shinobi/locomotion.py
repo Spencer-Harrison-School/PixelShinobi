@@ -31,13 +31,13 @@ exporter). Root location is in metres in armature space (Z up, forward is -Y). S
 """
 import math
 
-RUN_SPEED = 6.0          # m/s, PlayerController.move_speed; the cycle is planted for this speed
+RUN_SPEED = 9.0          # m/s, PlayerController.move_speed; the cycle is planted for this speed (T-114: was 6)
 # T-114: twice T-109's step rate (was 42 frames, a floaty 2.1 m lope per step). Two steps in 20
-# whole 60 fps frames (each foot's touchdown on a whole frame, so the plant holds): ~1 m a step,
+# whole 60 fps frames (each foot's touchdown on a whole frame, so the plant holds): 1.5 m a step at 9 m/s,
 # six steps a second, with an airborne beat between every contact.
 CYCLE = 20 / 60
 STANCE = 0.24            # share of the cycle each foot is down: ~5 frames of contact, ~5 of flight a step
-LAND_F, LIFT_F = 0.22, -0.26   # ball of foot ahead of / behind the pelvis at touchdown / toe-off: lands under the body
+LAND_F, LIFT_F = 0.34, -0.38   # ball of foot ahead of / behind the pelvis at touchdown / toe-off: 0.72 m of contact at 9 m/s
 BOB_MEAN, BOB_AMP = -0.08, 0.035  # pelvis stays level: a sprinter glides, it doesn't hop (human, 2026-11-29)
 GATHER_T = 0.09          # cycle time of the lowest, most compact beat (just after touchdown)
 MAX_REACH = 0.985        # leg never fully locks
@@ -66,10 +66,10 @@ FOOT_LAND, FOOT_MID, FOOT_LIFT = 46.0, 34.0, 84.0
 # T-114: a shorter, quicker loop: the foot flicks off behind, snaps straight up to the seat and
 # punches forward, so the feet read as strong, fast strikes rather than a long lazy arc.
 SWING_KEYS = (
-    (0.12, -0.46, 0.24, 82.0),   # push-off flick: the leg stays long behind for an instant
-    (0.36, -0.24, 0.56, 55.0),   # heel snaps up under the seat
-    (0.62, 0.24, 0.46, 26.0),    # knee drive: thigh near horizontal, shin hanging below the knee
-    (0.84, 0.30, 0.20, 34.0),    # reach, then paw back into the floor
+    (0.12, -0.58, 0.25, 82.0),   # push-off flick: the leg stays long behind for an instant
+    (0.36, -0.28, 0.58, 55.0),   # heel snaps up under the seat
+    (0.62, 0.28, 0.48, 26.0),    # knee drive: thigh near horizontal, shin hanging below the knee
+    (0.84, 0.42, 0.22, 34.0),    # reach, then paw back into the floor
 )
 
 

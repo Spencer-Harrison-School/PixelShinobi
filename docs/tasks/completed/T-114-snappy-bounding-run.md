@@ -1,7 +1,7 @@
 # T-114: Snappy bounding run: faster feet and arms tucked to the body
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-114-snappy-run`
 - **Depends on:** T-109 (done)
 
@@ -31,7 +31,7 @@ and tuck the swinging arms in tighter to the body. Presentation only: run speed 
 - [x] Movement speed, acceleration, dash and combat timing unchanged.
 - [x] GLB re-exported from source with all other clips unchanged; import clean; full GUT passes.
 - [x] Checked at gameplay zoom in the Shader Lab and the arena, with captures.
-- [ ] Another agent reviews; the human signs off on feel.
+- [x] The human signs off on feel and asks to merge (agent review waived).
 
 ## Notes
 
@@ -51,3 +51,9 @@ and tuck the swinging arms in tighter to the body. Presentation only: run speed 
 - **Validation:** Blender 5.3 export, 38 clips; import clean; full GUT **543/543**. `test_run_animation.gd` now samples the run's real frame count instead of a hard-coded 42. Shader Lab review, Lab play and arena play captured with `tests/capture_t109_run.gd` (all four tools, wire/weave, dashes); no script errors.
 - **Needs:** another agent's review and the human's feel check in game. Possible follow-up: raising the GLB import to 60 fps would keep all 20 run poses.
 - **Shader Lab tuning (human request):** COMBAT → tuning now has "Run speed" (player ground speed, 3–12 m/s) and "Run cadence" (run clip rate at full speed, 1.0x = 6 steps/s). A readout shows steps/s, metres a step, the speed the feet stay planted at, and any slide. Lab-only; nothing is saved. Once the human picks a speed and cadence, set `PlayerController.move_speed` and re-author the stride (`RUN_SPEED`, `LAND_F`/`LIFT_F`, swing keys) so the feet plant at that pair.
+- **New defaults (human, 2026-12-02):** run speed **9 m/s** (`PlayerController.move_speed`, `PlayerAnimator.run_cycle_speed`, `locomotion.RUN_SPEED`), camera ortho size **11** (first zoom step 11), internal resolution **960×540** (first preset in the Lab and arena; 640×360 kept as a preset). The run keeps 6 steps/s, so the stride is re-authored to 1.5 m a step (contact +0.34/-0.38 m, longer swing keys). Acceleration 150 → 225 so full speed still arrives in ~2.4 frames. `run_rate_range.x` 0.55 → 0.38 so the 3.5 m/s enemies, which share the clip, keep planted feet (their steps are now slower and longer). Decision 50 records the change against the locked rendering spec.
+- Tests updated for the new defaults: render-profile defaults, run-rate at 75% speed; `test_pixel_presentation.gd` pins its profile to 640×360 because its overscan maths is worked out there. Full GUT **543/543**; Lab and arena captures at the new defaults show no script errors.
+
+## Closeout (2026-12-02)
+
+- The human approved the result and asked for it to be committed and merged. No separate agent review was run; the human waived it by requesting the merge.

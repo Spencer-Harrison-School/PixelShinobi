@@ -100,7 +100,7 @@ func test_weave_and_wire_replace_swinging_arms_over_running_legs() -> void:
 		assert_almost_eq(layered_arm.basis.get_rotation_quaternion().angle_to(sk.get_bone_pose_rotation(arm)), 0.0, 0.001)
 		_sample(player, &"run", animator._loco_elapsed / animator._anim_player.get_animation(&"run").length)
 		assert_almost_eq(layered_leg.basis.get_rotation_quaternion().angle_to(sk.get_bone_pose_rotation(leg)), 0.0, 0.001)
-		assert_almost_eq(animator.run_rate_for(4.5), 0.75, 0.001)
+		assert_almost_eq(animator.run_rate_for(animator.run_cycle_speed * 0.75), 0.75, 0.001)
 
 
 func test_interruptions_leave_no_stuck_deformation() -> void:

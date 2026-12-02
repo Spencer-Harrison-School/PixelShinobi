@@ -10,8 +10,8 @@ signal animation_changed(clip_name: StringName)
 ## T-059: ground speed (m/s) the `run` clip's planted feet were built for
 ## (art/characters/ronin_shinobi/locomotion.py RUN_SPEED). The clip's playback rate follows the
 ## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
-@export var run_cycle_speed: float = 6.0
-@export var run_rate_range: Vector2 = Vector2(0.55, 1.45)
+@export var run_cycle_speed: float = 9.0
+@export var run_rate_range: Vector2 = Vector2(0.38, 1.45)
 ## T-090: playback-rate cap sitting under the uncapped attack-speed stat so sakuga kicks
 ## and palms stay readable and contact frames never get skipped at extreme stack counts.
 @export_range(1.0, 4.0, 0.05) var max_attack_playback_rate: float = 2.2

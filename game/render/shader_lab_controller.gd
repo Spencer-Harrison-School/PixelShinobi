@@ -49,10 +49,10 @@ const NATURE_PATHS: Array[String] = [
 ]
 
 const RESOLUTION_PRESETS: Array[Vector2i] = [
+	Vector2i(960, 540),
 	Vector2i(640, 360),
 	Vector2i(480, 270),
 	Vector2i(320, 180),
-	Vector2i(960, 540),
 ]
 
 const EXPERIMENT_TOGGLES: Array[Dictionary] = [
@@ -463,7 +463,7 @@ func _setup_profile() -> void:
 	_profile = base.duplicate() as VisualStyleProfile if base != null else VisualStyleProfile.new()
 	_profile.internal_resolution = RESOLUTION_PRESETS[0]
 	_profile.camera_pitch_degrees = 35.0
-	_profile.ortho_size = 9.0
+	_profile.ortho_size = 11.0
 	_profile.volumetric_fog_enabled = false
 	_profile.fog_enabled = false
 	_profile.bloom_enabled = true
@@ -2097,7 +2097,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_game_speed_value_lbl = game_spd["label"] as Label
 	_game_speed_slider.value_changed.connect(set_game_speed)
 	# T-060: live movement acceleration tuning slider (kept separate from attack lunge momentum).
-	var init_accel: float = _combat_preview.player.acceleration if _combat_preview != null and _combat_preview.player != null else 150.0
+	var init_accel: float = _combat_preview.player.acceleration if _combat_preview != null and _combat_preview.player != null else 225.0
 	var accel_pair: Dictionary = _make_labeled_slider(tuning, "Move acceleration", 35.0, 300.0, 5.0, init_accel, "%.0f" % init_accel)
 	_accel_slider = accel_pair["slider"] as HSlider
 	_accel_value_lbl = accel_pair["label"] as Label
@@ -2119,7 +2119,7 @@ LT / Ctrl steers the giant shuriken's wire")
 ## the run clip plays at that speed (1.0x = 6 steps/s). The clip is authored planted for
 ## RUN_AUTHORED_SPEED at 1.0x, so the feet only stay planted when speed = authored speed x
 ## cadence; the readout says where that is. Lab only: nothing here is saved to the player scene.
-const RUN_AUTHORED_SPEED: float = 6.0
+const RUN_AUTHORED_SPEED: float = 9.0
 const RUN_AUTHORED_STEPS_PER_S: float = 6.0
 var _run_speed: float = RUN_AUTHORED_SPEED
 var _run_cadence: float = 1.0

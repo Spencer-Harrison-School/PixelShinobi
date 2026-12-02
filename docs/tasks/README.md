@@ -13,8 +13,8 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The v0.5 controls,
-ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-113, including T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
+Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`; later proposals to #50). The v0.5 controls,
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-114, including T-114 snappy run and new defaults, T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -55,7 +55,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-114 | [Snappy bounding run: faster feet and arms tucked to the body](in-progress/T-114-snappy-bounding-run.md) | claude | T-109 | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
@@ -73,6 +72,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-114 | [Snappy bounding run: faster feet, sprint lean, tucked arms; 9 m/s, zoom 11, 960x540 defaults](completed/T-114-snappy-bounding-run.md) | claude |
 | T-113 | [Water Prison banded water, rising toroid and snap capture](completed/T-113-water-prison-banded-water.md) | claude |
 | T-112 | [Manga screentone post-process as the default style](completed/T-112-manga-screentone-post.md) | claude |
 | T-111 | [Enhancement nature models, purple smoke transformations and nature-coloured hits](completed/T-111-enhancement-nature-models.md) | codex |

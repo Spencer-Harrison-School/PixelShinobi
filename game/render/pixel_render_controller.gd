@@ -31,7 +31,7 @@ signal display_scale_changed(scale_factor: int, display_size: Vector2)
 			backdrop_rect.color = backdrop_color
 
 @export var forward_world_input: bool = false
-@export var fallback_internal_resolution: Vector2i = Vector2i(640, 360)
+@export var fallback_internal_resolution: Vector2i = Vector2i(960, 540)
 
 @export_group("Scene References")
 @export var world_viewport: SubViewport
