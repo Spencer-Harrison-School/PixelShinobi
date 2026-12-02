@@ -10,6 +10,7 @@ signal hit_taken(hit: Dictionary)
 @export var friction: float = 18.0
 @export var gravity: float = 24.0
 
+var combat_voice: CombatVoice
 var health: float
 var statuses := StatusSet.new()
 var control := EnemyControl.new()
@@ -26,6 +27,8 @@ func _ready() -> void:
 	add_to_group(&"enemies")
 	collision_layer = JutsuShape.LAYER_ENEMIES
 	collision_mask = JutsuShape.LAYER_WORLD
+	combat_voice = CombatVoice.new()
+	add_child(combat_voice)
 	health = max_health
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -58,6 +61,7 @@ func _ready() -> void:
 ## The dummy never dies: health refills at 0, so `killed` is always false.
 func take_hit(hit: Dictionary) -> void:
 	var result: Dictionary = { HitResolution.HIT_CLASS: Hit.class_of(hit), HitResolution.KILLED: false }
+	combat_voice.hurt(Hit.damage_of(hit))
 	health -= Hit.damage_of(hit)
 	result.merge(stacks.register_hit(hit), true)
 	result[HitResolution.STACK_ID] = stacks.stack_id

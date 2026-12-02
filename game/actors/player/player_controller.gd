@@ -157,6 +157,11 @@ var enhancement_rules: EnhancementRules
 var _move_speed_multiplier: float = 1.0
 var _attack_speed_multiplier: float = 1.0
 
+@export var attack_slide_duration: float = 0.30
+var _attack_slide_initial: Vector3 = Vector3.ZERO
+var _attack_slide_elapsed: float = 0.0
+var _attack_momentum_live: bool = false
+var combat_voice: CombatVoice
 var _feedback: ImpactFeedback
 var _strike_aim: Vector3 = Vector3.FORWARD
 ## Per-segment displacement survives phase boundaries and buffered redirects within a tick.
@@ -244,6 +249,11 @@ func _ready() -> void:
 	_feedback = ImpactFeedback.new()
 	_feedback.profile = feedback_profile
 	add_child(_feedback)
+	combat_voice = CombatVoice.new()
+	combat_voice.feedback = feedback_profile
+	add_child(combat_voice)
+	move_started.connect(func(_move: TaijutsuMove) -> void: combat_voice.attack())
+	jutsu_cast_succeeded.connect(func(_jutsu: JutsuDef, _cast: JutsuCast) -> void: combat_voice.attack())
 	enhancement_rules = EnhancementRules.new()
 	enhancement_rules.name = "EnhancementRules"
 	add_child(enhancement_rules)
@@ -290,6 +300,9 @@ func _clear_tool_projectiles() -> void:
 ## Advances one physics step. Lab fast-forward substeps pass poll_actions = false after substep 0
 ## so single button presses are never consumed or double-buffered across substeps.
 func step_simulation(delta: float, poll_actions: bool = true) -> void:
+	if state != State.ATTACK:
+		_attack_momentum_live = false
+		_attack_slide_initial = Vector3.ZERO
 	# The actor owns this clock so Shader Lab pause, speed and substeps also control tools.
 	# Inventory and flight ignore local hit stop and attack-speed multipliers.
 	tool_ammo.advance(delta)
@@ -356,7 +369,9 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	taijutsu.held_tool_move = tool_definition.link_move if tool_definition != null and tool_definition.link_hold_spin else null
 	taijutsu.held_duration_limit = tool_definition.link_hold_max_duration if tool_definition != null else INF
 	taijutsu.hold_tool_active = enable_player_input and not menu_blocks_input() and Input.is_action_pressed(GameInput.TOOL_LINK)
+	var was_attacking: bool = state == State.ATTACK
 	taijutsu.advance(delta * attack_rate, delta)
+	var momentum_travel: Vector3 = _advance_attack_slide(delta) if _attack_momentum_live else Vector3.ZERO
 
 	var desired: Vector3 = Vector3.ZERO
 	match state:
@@ -384,7 +399,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			# Left stick steers the next strike; the current strike remains committed.
 			if not heading.is_zero_approx():
 				facing = heading.normalized()
-			desired = (_attack_travel + _strike_aim * _pull_delta()) / maxf(delta, 0.000001)
+			desired = (momentum_travel + _attack_travel + _strike_aim * _pull_delta()) / maxf(delta, 0.000001)
 			if animator != null:
 				animator.sync_move(taijutsu.current_move, taijutsu.move_elapsed, delta * attack_rate)
 				if taijutsu.is_active() and taijutsu.current_move == taijutsu.held_tool_move:
@@ -418,15 +433,16 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			if _hit_stun_remaining <= 0.0:
 				_set_state(State.MOVE)
 
-	var completed_attack_travel: bool = state == State.MOVE and not _attack_travel.is_zero_approx()
+	var completed_attack_travel: bool = state == State.MOVE and (was_attacking or not _attack_travel.is_zero_approx())
 	if completed_attack_travel:
-		desired = _attack_travel / maxf(delta, 0.000001)
+		desired = (_attack_travel + momentum_travel) / maxf(delta, 0.000001)
 	if state != State.RUSH:
 		_apply_gravity_and_slide(delta, desired, rate)
 	if completed_attack_travel:
-		# This was the final attack segment, not locomotion momentum for the next frame.
-		velocity.x = 0.0
-		velocity.z = 0.0
+		# Retain only the eased run slide, never the authored lunge, on return to movement.
+		var outgoing: Vector3 = _attack_slide_velocity()
+		velocity.x = outgoing.x
+		velocity.z = outgoing.z
 		_attack_travel = Vector3.ZERO
 
 	if state == State.DASH and _dash_remaining <= 0.0:
@@ -606,6 +622,8 @@ func take_hit(hit: Dictionary) -> void:
 		_feedback.received(hit)
 	var dmg: float = Hit.damage_of(hit)
 	if is_finite(dmg) and dmg > 0.0:
+		if combat_voice != null:
+			combat_voice.hurt(dmg)
 		health = maxf(0.0, health - dmg)
 		health_changed.emit(health, max_health)
 
@@ -1159,6 +1177,20 @@ func apply_jutsu_contact_slowdown(target: Node3D) -> void:
 	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.JUTSU)
 
 
+## Analytic integral of quadratic ease-out speed: independent of frame/attack rate.
+func _advance_attack_slide(delta: float) -> Vector3:
+	var duration: float = maxf(attack_slide_duration, 0.000001)
+	var before: float = clampf(_attack_slide_elapsed / duration, 0.0, 1.0)
+	_attack_slide_elapsed += delta
+	var after: float = clampf(_attack_slide_elapsed / duration, 0.0, 1.0)
+	return _attack_slide_initial * duration / 3.0 * (pow(1.0 - before, 3.0) - pow(1.0 - after, 3.0))
+
+
+func _attack_slide_velocity() -> Vector3:
+	var fraction: float = clampf(_attack_slide_elapsed / maxf(attack_slide_duration, 0.000001), 0.0, 1.0)
+	return _attack_slide_initial * (1.0 - fraction) * (1.0 - fraction)
+
+
 func _on_attack_travel(move: TaijutsuMove, distance: float) -> void:
 	if tool_definition != null and move == tool_definition.b_move and tool_definition.b_action == NinjaToolDef.BAction.TWIN_SPIN:
 		# Authored travel is normalized; the actual distance follows the current dash tuning.
@@ -1167,6 +1199,11 @@ func _on_attack_travel(move: TaijutsuMove, distance: float) -> void:
 
 
 func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
+	if state != State.ATTACK or not _attack_momentum_live:
+		# Capture physical movement before aim assist commits the strike direction.
+		_attack_slide_initial = Vector3(velocity.x, 0.0, velocity.z)
+		_attack_slide_elapsed = 0.0
+		_attack_momentum_live = true
 	for trail: BladeSlashTrail in _blade_trails:
 		trail.clear()
 	if tool_definition != null and tool_definition.link_combo.has(move):

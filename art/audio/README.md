@@ -41,3 +41,31 @@ Flowing Hands/Wing Chun is omitted from the current shader lab picker; its resou
 animation clips remain available for future work.
 
 Listening in the live game remains the human's final acceptance of tone and balance.
+
+## T-115 combat vocals and attack slide
+
+Rebuild vocals with `py art/audio/process_combat_vocals.py --sounds <original sounds folder>`.
+The originals remain untouched. `--analyze` prints candidate regions without exporting.
+The source recordings are `attacks/attack_grunts.m4a` and the three `hits/hit_grunt*.m4a`
+recordings. 16 attack and 12 hurt clips are 48 kHz mono PCM WAV, 0.195-0.365 seconds.
+The script detects separate phrases using 10 ms RMS windows, joins gaps up to 180 ms,
+keeps 25 ms pre-roll and 80 ms release, high-passes rumble, lightly denoises and adds
+5/20 ms endpoint fades. Normalization targets -20 dBFS RMS with a -3 dBFS peak ceiling.
+Exact source windows and output levels are in `combat_vocals.json`.
+
+`game/data/audio/combat_voice.tres` owns the sample banks; `CombatVoiceProfile` exposes
+bank gains, hurt cooldown (0.22 s), per-actor voice budget (2), and spatial attenuation.
+`CombatVoice` chooses without immediate repeats per actor/bank. Hurt interrupts effort;
+rapid damage ticks are throttled. Player vocals use the same sound toggle and volume as
+impact feedback. Enemy vocals use the shared default sound settings. Lethal enemy vocals
+finish in the same world after the actor is removed. Existing per-move impact samples stay.
+
+The player exports `attack_slide_duration` (0.30 s). A fresh attack captures actual planar
+velocity before aim assist; its speed eases quadratically to zero along that direction,
+adding 0.6 m at 6 m/s. Authored attack travel and target pull stay additive. Buffered chains
+keep the original decaying slide instead of treating lunge speed as fresh run momentum.
+The slide uses actor time and collision movement, so hit stop and walls remain authoritative;
+defensive actions take over immediately. Stationary attacks add no momentum slide.
+
+Integration check (loads the existing Shader Lab and arena):
+`godot --headless --path game -s ../art/audio/check_combat_vocals.gd`.
