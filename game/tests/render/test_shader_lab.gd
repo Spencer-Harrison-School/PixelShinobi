@@ -2,6 +2,42 @@ extends GutTest
 ## Automated tests for T-027 ShaderHotReloader and ShaderLabController.
 
 
+func test_clip_picker_auditions_vocals_on_start_and_repeat_but_not_scrub() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	watch_signals(lab._preview_voice)
+	lab.play_animation_clip(&"light_1")
+	assert_signal_emit_count(lab._preview_voice, "played", 1)
+	lab._anim_player.stop()
+	lab._update_animation_and_attack_progress(0.0)
+	assert_signal_emit_count(lab._preview_voice, "played", 2, "Repeating a clip chooses another vocal")
+	lab.play_animation_clip(&"hit")
+	assert_signal_emit_count(lab._preview_voice, "played", 3)
+	assert_true(get_signal_parameters(lab._preview_voice, "played")[1], "Hit preview uses hurt bank")
+	lab.play_animation_clip(&"idle")
+	assert_signal_emit_count(lab._preview_voice, "played", 3)
+	lab._is_playing = false
+	lab.play_animation_clip(&"light_2")
+	lab._scrub_slider.value = 0.5
+	lab._update_animation_and_attack_progress(0.0)
+	assert_signal_emit_count(lab._preview_voice, "played", 3, "Paused selection and scrubbing stay silent")
+
+
+func test_live_lab_uses_actor_vocals_without_duplicate_picker_audio() -> void:
+	var lab: ShaderLabController = create_live_lab()
+	var preview: ShaderLabCombatPreview = lab._combat_preview
+	preview.reset()
+	watch_signals(lab._preview_voice)
+	watch_signals(preview.player.combat_voice)
+	watch_signals(preview.target.combat_voice)
+	assert_true(preview.request_attack(false))
+	assert_signal_emit_count(preview.player.combat_voice, "played", 1)
+	preview.damage_player_for_test(1.0)
+	assert_signal_emit_count(preview.player.combat_voice, "played", 2)
+	preview.target.take_hit(Hit.make(1.0))
+	assert_signal_emitted(preview.target.combat_voice, "played")
+	assert_signal_not_emitted(lab._preview_voice, "played")
+
+
 func test_hot_reloader_discovers_lab_shaders_and_reloads_on_file_edit() -> void:
 	var reloader := ShaderHotReloader.new()
 	add_child_autofree(reloader)
