@@ -19,12 +19,12 @@ signal animation_changed(clip_name: StringName)
 ## T-078: the dash clip ends on the run's REACH beat (art/characters/ronin_shinobi/dash.py
 ## RUN_ENTRY). With the stick held, the run starts at that phase, so the lunge's front foot lands
 ## as the run's next touchdown.
-@export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.85
+@export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.9
 @export var dash_exit_blend: float = 0.05
 @export var skid_blend: float = 0.06
 ## T-078: the run-start launch hands over to the run at its DRIVE beat
 ## (art/characters/ronin_shinobi/dash.py LAUNCH_ENTRY).
-@export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.66
+@export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.7
 @export var launch_blend: float = 0.04
 @export var launch_exit_blend: float = 0.04
 ## T-096: the run's ToolMount (found as a sibling named ToolMount when empty). Tool moves draw

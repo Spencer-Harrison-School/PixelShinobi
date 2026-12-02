@@ -32,8 +32,9 @@ func test_arms_drive_against_the_opposite_steps() -> void:
 	for side: String in ["L", "R"]:
 		var front: float = -INF
 		var back: float = INF
-		for frame: int in 42:
-			var pose: Dictionary = _sample(player, &"run", float(frame) / 42.0)
+		var frames: int = roundi(player.animator._anim_player.get_animation(&"run").length * 60.0)
+		for frame: int in frames:
+			var pose: Dictionary = _sample(player, &"run", float(frame) / float(frames))
 			var offset: float = (pose["Hand_" + side] as Vector3).z - (pose["Chest"] as Vector3).z
 			front = maxf(front, offset)
 			back = minf(back, offset)
