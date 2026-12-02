@@ -27,7 +27,7 @@ func hurt(damage: float) -> void:
 
 func _play(is_hurt: bool) -> bool:
 	var actor := get_parent() as Node3D
-	if actor == null or not is_inside_tree() or profile == null:
+	if actor == null or not is_inside_tree() or profile == null or not profile.enabled:
 		return false
 	if feedback != null and (not feedback.sound_enabled or feedback.sound_volume <= 0.0):
 		return false

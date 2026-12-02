@@ -1,6 +1,7 @@
 class_name CombatVoiceProfile
 extends Resource
 ## Recorded vocal banks and playback tuning. Shared definitions carry no playback state.
+@export var enabled: bool = true
 @export var attack_samples: Array[AudioStream] = []
 @export var hurt_samples: Array[AudioStream] = []
 @export var attack_volume_db: float = -2.0

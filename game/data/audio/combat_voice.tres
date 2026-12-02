@@ -32,5 +32,6 @@
 
 [resource]
 script = ExtResource("profile")
+enabled = false
 attack_samples = Array[AudioStream]([ExtResource("attack_01"), ExtResource("attack_02"), ExtResource("attack_03"), ExtResource("attack_04"), ExtResource("attack_05"), ExtResource("attack_06"), ExtResource("attack_07"), ExtResource("attack_08"), ExtResource("attack_09"), ExtResource("attack_10"), ExtResource("attack_11"), ExtResource("attack_12"), ExtResource("attack_13"), ExtResource("attack_14"), ExtResource("attack_15"), ExtResource("attack_16")])
 hurt_samples = Array[AudioStream]([ExtResource("hurt_01"), ExtResource("hurt_02"), ExtResource("hurt_03"), ExtResource("hurt_04"), ExtResource("hurt_05"), ExtResource("hurt_06"), ExtResource("hurt_07"), ExtResource("hurt_08"), ExtResource("hurt_09"), ExtResource("hurt_10"), ExtResource("hurt_11"), ExtResource("hurt_12")])
