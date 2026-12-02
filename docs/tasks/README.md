@@ -14,7 +14,7 @@ both their task file and this board.
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
 Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`). The v0.5 controls,
-ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-110, including T-109 running feel and T-110 taijutsu improvements.
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-113, including T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -55,9 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-111 | [Enhancement nature models, liquid chakra and cone gusts](in-progress/T-111-enhancement-nature-models.md) | codex | T-053, T-058, T-064, T-078, T-085, T-088, T-089, T-090 | review |
-| T-112 | [Manga screentone post-process as the default style](in-progress/T-112-manga-screentone-post.md) | claude | none | review |
-| T-113 | [Water Prison banded water, rising toroid and snap capture](in-progress/T-113-water-prison-banded-water.md) | claude | T-092 | review |
+| T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
 
@@ -74,6 +72,9 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-113 | [Water Prison banded water, rising toroid and snap capture](completed/T-113-water-prison-banded-water.md) | claude |
+| T-112 | [Manga screentone post-process as the default style](completed/T-112-manga-screentone-post.md) | claude |
+| T-111 | [Enhancement nature models, purple smoke transformations and nature-coloured hits](completed/T-111-enhancement-nature-models.md) | codex |
 | T-110 | [Hades-style taijutsu targeting (225-degree snap), longer reach and air-force effects](completed/T-110-taijutsu-range-lock-and-air-force.md) | claude / codex |
 | T-109 | [Powerful running arm swings and impactful starts/stops](completed/T-109-powerful-run-arm-swing.md) | codex |
 | T-108 | [Weapon cohesion pass and two-second giant-shuriken hold](completed/T-108-weapon-cohesion-pass.md) | codex |

@@ -1,7 +1,7 @@
 # T-112: Manga screentone post-process as the default style
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-112-manga-screentone`
 - **Depends on:** none
 
@@ -42,3 +42,7 @@ Apply the human-supplied manga screentone post-process shader (MIT, GameShipKit)
 - **Captures:** `tests/capture_t112_screentone.gd` (supports `--variant=name:prop=value,...`). Output is in `C:/Users/Spenc/Projects/PixelMages-T112-captures`, with sheets in `sheets/` (`*_subtle.png` compares off, s2, s1 and s3).
 - **Tests:** `tests/render/test_screentone.gd` (5 tests). The full GUT run passes 530/530 and the import is clean. The "freed object" errors from `WaterPrisonShape` and `StormRushShape` also happen on `main`.
 - **Needs:** independent review and the human's sign-off on the default strength.
+
+## Closeout (2026-12-02)
+
+- Merged to `main` on 2026-12-01 (`4bc66c9`). The human has signed off on the subtle "s1" default strength.
