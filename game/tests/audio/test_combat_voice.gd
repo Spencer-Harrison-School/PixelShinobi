@@ -1,5 +1,43 @@
 extends GutTest
 
+
+func test_real_scene_vocals_reach_the_audio_mix_at_orthographic_camera_distance() -> void:
+	var bus_name := &"CombatVocalRegression"
+	AudioServer.add_bus()
+	var bus_index: int = AudioServer.get_bus_count() - 1
+	AudioServer.set_bus_name(bus_index, bus_name)
+	var capture := AudioEffectCapture.new()
+	capture.buffer_length = 1.0
+	AudioServer.add_bus_effect(bus_index, capture)
+	for path: String in ["res://render/shader_lab.tscn", "res://rooms/arena_main.tscn"]:
+		var scene: Node = (load(path) as PackedScene).instantiate()
+		add_child(scene)
+		await get_tree().process_frame
+		var player: PlayerController
+		if path.contains("shader_lab"):
+			var lab := scene.get_node("WorldViewport/LabWorld") as ShaderLabController
+			lab._combat_preview.set_physics_process(false)
+			player = lab._combat_preview.player
+		else:
+			player = scene.find_child("Player", true, false) as PlayerController
+		player.set_physics_process(false)
+		var camera := player.get_viewport().get_camera_3d() as PixelCameraController
+		assert_not_null(camera._audio_listener, path)
+		assert_lt(camera._audio_listener.global_position.distance_to(player.global_position), 4.0, "Listener follows focus, not the 25 m render offset")
+		capture.clear_buffer()
+		player.combat_voice.attack()
+		var emitter: AudioStreamPlayer3D = player.combat_voice._voices[-1]
+		emitter.bus = bus_name
+		await get_tree().create_timer(0.45).timeout
+		var frames: PackedVector2Array = capture.get_buffer(capture.get_frames_available())
+		var peak: float = 0.0
+		for frame: Vector2 in frames:
+			peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+		assert_gt(peak, 0.01, path + ": actual vocal reaches the mixer")
+		scene.queue_free()
+		await get_tree().process_frame
+	AudioServer.remove_bus(bus_index)
+
 func _voice() -> CombatVoice:
 	var actor := Node3D.new()
 	add_child_autofree(actor)

@@ -32,6 +32,7 @@ var snap_residual_world: Vector2 = Vector2.ZERO
 var snap_residual_pixels: Vector2 = Vector2.ZERO
 var _presentation_frame_height: int = 0
 var _presentation_padding: int = 0
+var _audio_listener: AudioListener3D
 
 
 func _ready() -> void:
@@ -41,6 +42,13 @@ func _ready() -> void:
 	top_level = true
 	projection = Camera3D.PROJECTION_ORTHOGONAL
 	keep_aspect = Camera3D.KEEP_HEIGHT
+	if not Engine.is_editor_hint():
+		# Orthographic camera distance is a rendering choice. Listen at its focus so
+		# nearby combat stays audible instead of falling beyond 3D sound ranges.
+		_audio_listener = AudioListener3D.new()
+		_audio_listener.name = "CombatAudioListener"
+		add_child(_audio_listener)
+		_audio_listener.make_current()
 	if style_profile != null and not style_profile.changed.is_connected(_on_style_profile_changed):
 		style_profile.changed.connect(_on_style_profile_changed)
 	_sync_zoom_step_from_profile()
@@ -119,6 +127,8 @@ func zoom_out() -> void:
 func update_camera_transform() -> void:
 	projection = Camera3D.PROJECTION_ORTHOGONAL
 	keep_aspect = Camera3D.KEEP_HEIGHT
+	if _audio_listener != null:
+		_audio_listener.position = Vector3(0.0, 0.0, -follow_offset_distance)
 
 	var pitch_deg: float = style_profile.camera_pitch_degrees if style_profile != null else fallback_pitch_degrees
 	var pixel_size: float = get_pixel_size()
