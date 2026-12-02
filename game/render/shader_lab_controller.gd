@@ -112,6 +112,7 @@ var _capture_tool_rig: bool = false
 ## T-096: --capture-tool-clip=<clip>,<tool>[,<grip>] frame strips of a tool clip.
 var _capture_tool_clip: String = ""
 var _anim_player: AnimationPlayer
+var _preview_voice: CombatVoice
 var _slash_arc_pivot: Node3D
 var _slash_arc_mesh: MeshInstance3D
 var _spin_arc_mesh: MeshInstance3D
@@ -594,6 +595,9 @@ func _spawn_models_and_vfx() -> void:
 	_combat_preview.player.apply_style_profile(_profile)
 	_combat_preview.contact.connect(_on_combat_contact)
 	_combat_preview.move_changed.connect(_on_combat_move)
+	_preview_voice = CombatVoice.new()
+	_preview_voice.feedback = _combat_preview.player.feedback_profile
+	_shinobi_instance.add_child(_preview_voice)
 	_cache_original_model_materials(_shinobi_instance)
 	_cache_original_model_materials(_grunt_dummy)
 	_cache_original_model_materials(_combat_preview.player.shinobi_model, false)
@@ -1191,7 +1195,38 @@ func _play_clip(clip: StringName, restart: bool = true, blend_time: float = 0.06
 			_anim_player.seek(0.0, true)
 	_attack_progress = 0.0
 	_prev_attack_progress = 0.0
+	_play_preview_voice()
 	_update_anim_button_highlights()
+
+
+## The clip picker bypasses PlayerController; audition its vocals without simulating hits.
+func _play_preview_voice() -> void:
+	if _preview_voice == null or not _is_playing or _model_mode != ModelMode.SHINOBI_MAGE:
+		return
+	if _review != null and _review.active:
+		return
+	if _anim_player == null or not _anim_player.has_animation(_current_clip):
+		return
+	if _current_clip == &"hit":
+		_preview_voice.hurt(1.0)
+		return
+	if _current_clip == &"cast_release":
+		_preview_voice.attack()
+		return
+	for style: TaijutsuStyle in AnimationCatalog.styles():
+		for move: TaijutsuMove in style.moves:
+			if move.animation == _current_clip:
+				_preview_voice.attack()
+				return
+	for path: String in AnimationCatalog.TOOL_PATHS:
+		var tool: NinjaToolDef = load(path) as NinjaToolDef
+		for move: TaijutsuMove in [tool.link_move, tool.b_move] + tool.link_combo:
+			if move != null and (_current_clip == move.animation or _current_clip == StringName(String(move.animation) + "_start")):
+				_preview_voice.attack()
+				return
+	# Retained attack clip in the catalog, superseded by the shuriken fan in live combat.
+	if _current_clip == &"tool_shuriken_slash":
+		_preview_voice.attack()
 
 
 func _configure_arc_orientation_for_clip(clip: StringName) -> void:
@@ -1246,15 +1281,19 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		var length: float = maxf(anim.length if anim != null else 0.6, 0.05)
 		if _is_playing:
 			_anim_player.speed_scale = _playback_speed
-			_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
 			# The chosen clip repeats so it can be watched (live combat chains moves for real).
 			if not _anim_player.is_playing():
 				_play_clip(_current_clip, true)
+			else:
+				_attack_progress = clampf(_anim_player.current_animation_position / length, 0.0, 1.0)
 		else:
 			_anim_player.speed_scale = 0.0
 	else:
 		if _is_playing:
 			_attack_progress = fmod(_attack_progress + delta * _playback_speed * 1.15, 1.0)
+
+	if _is_playing and _attack_progress < _prev_attack_progress:
+		_play_preview_voice()
 
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat != null:
