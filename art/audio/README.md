@@ -69,3 +69,5 @@ defensive actions take over immediately. Stationary attacks add no momentum slid
 
 Integration check (loads the existing Shader Lab and arena):
 `godot --headless --path game -s ../art/audio/check_combat_vocals.gd`.
+
+Combat vocals are currently disabled in `game/data/audio/combat_voice.tres` at the human's request. Existing impact sounds and attack momentum remain active. Vocal diagnostics explicitly opt in.

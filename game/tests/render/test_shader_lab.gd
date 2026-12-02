@@ -1,9 +1,15 @@
 extends GutTest
+
+func _enable_vocal_test(voice: CombatVoice) -> void:
+	voice.profile = voice.profile.duplicate() as CombatVoiceProfile
+	voice.profile.enabled = true
+
 ## Automated tests for T-027 ShaderHotReloader and ShaderLabController.
 
 
 func test_clip_picker_auditions_vocals_on_start_and_repeat_but_not_scrub() -> void:
 	var lab: ShaderLabController = create_live_lab()
+	_enable_vocal_test(lab._preview_voice)
 	watch_signals(lab._preview_voice)
 	lab.play_animation_clip(&"light_1")
 	assert_signal_emit_count(lab._preview_voice, "played", 1)
@@ -26,6 +32,8 @@ func test_live_lab_uses_actor_vocals_without_duplicate_picker_audio() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var preview: ShaderLabCombatPreview = lab._combat_preview
 	preview.reset()
+	_enable_vocal_test(preview.player.combat_voice)
+	_enable_vocal_test(preview.target.combat_voice)
 	watch_signals(lab._preview_voice)
 	watch_signals(preview.player.combat_voice)
 	watch_signals(preview.target.combat_voice)

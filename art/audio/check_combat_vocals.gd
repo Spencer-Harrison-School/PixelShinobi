@@ -31,6 +31,10 @@ func _run() -> void:
 			target = get_first_node_in_group("enemies") as Grunt
 		_check(player != null and target != null, scene_path + ": live combat actors")
 		if player != null and target != null:
+			# The human disabled vocals in the shipped profile; opt in only for diagnostics.
+			for voice: CombatVoice in [player.combat_voice, target.combat_voice]:
+				voice.profile = voice.profile.duplicate() as CombatVoiceProfile
+				voice.profile.enabled = true
 			player.enable_player_input = false
 			player.set_physics_process(false)
 			target.set_physics_process(false)

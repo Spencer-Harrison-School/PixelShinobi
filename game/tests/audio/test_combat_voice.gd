@@ -1,5 +1,21 @@
 extends GutTest
 
+func _enable(voice: CombatVoice) -> void:
+	voice.profile = voice.profile.duplicate() as CombatVoiceProfile
+	voice.profile.enabled = true
+
+
+func test_default_vocals_are_disabled() -> void:
+	var voice: CombatVoice = _voice()
+	voice.profile = preload("res://data/audio/combat_voice.tres")
+	watch_signals(voice)
+	voice.attack()
+	voice.hurt(1.0)
+	assert_false(voice.profile.enabled)
+	assert_signal_not_emitted(voice, "played")
+	assert_true(voice._voices.is_empty())
+
+
 
 func test_real_scene_vocals_reach_the_audio_mix_at_orthographic_camera_distance() -> void:
 	var bus_name := &"CombatVocalRegression"
@@ -20,6 +36,7 @@ func test_real_scene_vocals_reach_the_audio_mix_at_orthographic_camera_distance(
 			player = lab._combat_preview.player
 		else:
 			player = scene.find_child("Player", true, false) as PlayerController
+		_enable(player.combat_voice)
 		player.set_physics_process(false)
 		var camera := player.get_viewport().get_camera_3d() as PixelCameraController
 		assert_not_null(camera._audio_listener, path)
@@ -43,7 +60,7 @@ func _voice() -> CombatVoice:
 	add_child_autofree(actor)
 	var voice := CombatVoice.new()
 	voice.feedback = CombatFeedbackProfile.new()
-	voice.profile = voice.profile.duplicate() as CombatVoiceProfile
+	_enable(voice)
 	actor.add_child(voice)
 	return voice
 
@@ -102,6 +119,7 @@ func test_player_attack_and_accepted_hit_only() -> void:
 	player.enable_player_input = false
 	add_child_autofree(player)
 	player.set_physics_process(false)
+	_enable(player.combat_voice)
 	watch_signals(player.combat_voice)
 	assert_true(player.trigger_light_attack())
 	assert_signal_emit_count(player.combat_voice, "played", 1)
@@ -120,6 +138,7 @@ func test_lethal_enemy_vocal_survives_owner() -> void:
 	enemy.definition = preload("res://data/enemies/grunt.tres")
 	add_child(enemy)
 	enemy.set_physics_process(false)
+	_enable(enemy.combat_voice)
 	enemy.combat_voice.hurt(1.0)
 	var emitter: AudioStreamPlayer3D = enemy.combat_voice._voices[0]
 	enemy.take_hit(Hit.make(99999.0))
