@@ -2105,14 +2105,66 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 		if _combat_preview != null and _combat_preview.player != null:
 			_combat_preview.player.acceleration = value
 		_accel_value_lbl.text = "%.0f" % value)
+	_build_run_speed_controls(tuning)
 
-	_live_hint = _make_small_label("L-stick / WASD move · A / Space dash · X / LMB light
+	_live_hint =_make_small_label("L-stick / WASD move · A / Space dash · X / LMB light
 Y / RMB tool link · B / F tool throw · LB / Q jutsu
 Hold RT + R-stick (Shift + arrows) to weave a word
 LT / Ctrl steers the giant shuriken's wire")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_live_hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	_combat_controls.add_child(_live_hint)
+
+## T-114: live run tuning. "Run speed" is the player's ground speed; "Run cadence" is how fast
+## the run clip plays at that speed (1.0x = 6 steps/s). The clip is authored planted for
+## RUN_AUTHORED_SPEED at 1.0x, so the feet only stay planted when speed = authored speed x
+## cadence; the readout says where that is. Lab only: nothing here is saved to the player scene.
+const RUN_AUTHORED_SPEED: float = 6.0
+const RUN_AUTHORED_STEPS_PER_S: float = 6.0
+var _run_speed: float = RUN_AUTHORED_SPEED
+var _run_cadence: float = 1.0
+var _run_speed_lbl: Label
+var _run_cadence_lbl: Label
+var _run_plant_lbl: Label
+
+
+func _build_run_speed_controls(parent: VBoxContainer) -> void:
+	var player: PlayerController = _combat_preview.player if _combat_preview != null else null
+	if player != null:
+		_run_speed = player.move_speed
+		_run_cadence = _run_speed / maxf(player.animator.run_cycle_speed, 0.01)
+	var spd: Dictionary = _make_labeled_slider(parent, "Run speed", 3.0, 12.0, 0.1, _run_speed, "%.1f m/s" % _run_speed)
+	_run_speed_lbl = spd["label"] as Label
+	(spd["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
+		_run_speed = value
+		_apply_run_tuning())
+	var cad: Dictionary = _make_labeled_slider(parent, "Run cadence", 0.5, 2.0, 0.05, _run_cadence, "%.2fx" % _run_cadence)
+	_run_cadence_lbl = cad["label"] as Label
+	(cad["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
+		_run_cadence = value
+		_apply_run_tuning())
+	_run_plant_lbl = _make_small_label("")
+	_run_plant_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(_run_plant_lbl)
+	_apply_run_tuning()
+
+
+func _apply_run_tuning() -> void:
+	var player: PlayerController = _combat_preview.player if _combat_preview != null else null
+	if player != null:
+		player.move_speed = _run_speed
+		var animator: PlayerAnimator = player.animator
+		# Full speed plays the clip at exactly the cadence; slower analog speeds scale down from it.
+		animator.run_cycle_speed = _run_speed / maxf(_run_cadence, 0.01)
+		animator.run_rate_range.y = maxf(1.45, _run_cadence + 0.05)
+	_run_speed_lbl.text = "%.1f m/s" % _run_speed
+	_run_cadence_lbl.text = "%.2fx" % _run_cadence
+	var planted_at: float = RUN_AUTHORED_SPEED * _run_cadence
+	var slide: float = _run_speed - planted_at
+	_run_plant_lbl.text = "%.1f steps/s · %.2f m a step · feet planted at %.1f m/s%s" % [
+		RUN_AUTHORED_STEPS_PER_S * _run_cadence, _run_speed / (RUN_AUTHORED_STEPS_PER_S * _run_cadence),
+		planted_at, "" if absf(slide) < 0.15 else (" (sliding %+.1f m/s)" % slide)]
+
 
 func _update_combat_ui() -> void:
 	if _combat_preview == null or _combat_status == null:

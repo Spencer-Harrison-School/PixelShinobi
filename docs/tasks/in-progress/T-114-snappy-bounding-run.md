@@ -17,6 +17,7 @@ and tuck the swinging arms in tighter to the body. Presentation only: run speed 
 - `art/characters/ronin_shinobi/dash.py`, `export_game_glb.py` (only if the run handoffs need it)
 - `game/actors/player/model/shinobi_mage.glb` (generated export) and its `.import`
 - `game/actors/player/player_animator.gd` (run playback exports only, if needed)
+- `game/render/shader_lab_controller.gd` (run speed and cadence sliders; added at the human's request 2026-12-02)
 - `game/tests/actors/test_locomotion.gd`, `test_run_animation.gd`
 - `game/tests/capture_t109_run.gd` (reused for captures) or a `capture_t114_run.gd` beside it
 - This ticket, `docs/tasks/README.md`
@@ -49,3 +50,4 @@ and tuck the swinging arms in tighter to the body. Presentation only: run speed 
 - **Unchanged:** movement speed, acceleration, dash, combat timing; `run_cycle_speed` stays 6 m/s.
 - **Validation:** Blender 5.3 export, 38 clips; import clean; full GUT **543/543**. `test_run_animation.gd` now samples the run's real frame count instead of a hard-coded 42. Shader Lab review, Lab play and arena play captured with `tests/capture_t109_run.gd` (all four tools, wire/weave, dashes); no script errors.
 - **Needs:** another agent's review and the human's feel check in game. Possible follow-up: raising the GLB import to 60 fps would keep all 20 run poses.
+- **Shader Lab tuning (human request):** COMBAT → tuning now has "Run speed" (player ground speed, 3–12 m/s) and "Run cadence" (run clip rate at full speed, 1.0x = 6 steps/s). A readout shows steps/s, metres a step, the speed the feet stay planted at, and any slide. Lab-only; nothing is saved. Once the human picks a speed and cadence, set `PlayerController.move_speed` and re-author the stride (`RUN_SPEED`, `LAND_F`/`LIFT_F`, swing keys) so the feet plant at that pair.
