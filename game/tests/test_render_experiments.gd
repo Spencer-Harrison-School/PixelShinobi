@@ -4,8 +4,8 @@ extends GutTest
 
 func test_profile_experiment_defaults_and_clamping() -> void:
 	var profile := VisualStyleProfile.new()
-	assert_eq(profile.internal_resolution, Vector2i(640, 360))
-	assert_almost_eq(profile.ortho_size, 9.0, 0.001)
+	assert_eq(profile.internal_resolution, Vector2i(960, 540))
+	assert_almost_eq(profile.ortho_size, 11.0, 0.001)
 	assert_false(profile.sharp_bilinear_enabled)
 	assert_false(profile.supersample_2x_enabled)
 	assert_false(profile.texel_snapping_enabled)
@@ -18,11 +18,11 @@ func test_profile_experiment_defaults_and_clamping() -> void:
 	assert_almost_eq(profile.texel_snap_density, 64.0, 0.001)
 
 
-func test_default_profile_resource_enables_kept_features_at_640_zoom_9() -> void:
+func test_default_profile_resource_enables_kept_features_at_960_zoom_11() -> void:
 	var profile: VisualStyleProfile = load("res://render/default_visual_style_profile.tres") as VisualStyleProfile
 	assert_not_null(profile)
-	assert_eq(profile.internal_resolution, Vector2i(640, 360))
-	assert_almost_eq(profile.ortho_size, 9.0, 0.001)
+	assert_eq(profile.internal_resolution, Vector2i(960, 540))
+	assert_almost_eq(profile.ortho_size, 11.0, 0.001)
 	assert_true(profile.sharp_bilinear_enabled)
 	assert_true(profile.supersample_2x_enabled)
 	assert_true(profile.texel_snapping_enabled)

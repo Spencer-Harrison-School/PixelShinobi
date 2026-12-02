@@ -1,7 +1,7 @@
 # T-113: Water Prison banded water shader
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-113-water-prison-banded-water`
 - **Depends on:** T-092
 
@@ -42,3 +42,7 @@ Replace the Water Prison sphere's look with the human-supplied banded water shad
 - **Tests:** `tests/jutsu/test_water_prison_look.gd` (7 tests: material, seamless noise, wobble and clock, rise/swell/snap/capture, pop overshoot, zero-delay capture). The T-092 tests and the jutsu-system test now step through `capture_delay()`. Full GUT passes 531/531 and the import is clean.
 - **Captures:** `tests/capture_t113_water_prison.gd` steps the prison clock by hand. Output is in `C:/Users/Spenc/Projects/PixelMages-T113-captures`; `*_sequence.png` are rise → swelled → snap → pop → settled filmstrips. In the Lab the two sparring partners stand almost on top of each other, so their additive balls stack to near-white.
 - **Needs:** independent review, and the human's feel check on the 0.28 s capture delay.
+
+## Closeout (2026-12-02)
+
+- Merged to `main` on 2026-12-01 (`5e5546d`). The human has signed off, including the 0.28 s capture delay on the snap.

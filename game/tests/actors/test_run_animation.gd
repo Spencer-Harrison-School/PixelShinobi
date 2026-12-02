@@ -32,8 +32,9 @@ func test_arms_drive_against_the_opposite_steps() -> void:
 	for side: String in ["L", "R"]:
 		var front: float = -INF
 		var back: float = INF
-		for frame: int in 42:
-			var pose: Dictionary = _sample(player, &"run", float(frame) / 42.0)
+		var frames: int = roundi(player.animator._anim_player.get_animation(&"run").length * 60.0)
+		for frame: int in frames:
+			var pose: Dictionary = _sample(player, &"run", float(frame) / float(frames))
 			var offset: float = (pose["Hand_" + side] as Vector3).z - (pose["Chest"] as Vector3).z
 			front = maxf(front, offset)
 			back = minf(back, offset)
@@ -99,7 +100,7 @@ func test_weave_and_wire_replace_swinging_arms_over_running_legs() -> void:
 		assert_almost_eq(layered_arm.basis.get_rotation_quaternion().angle_to(sk.get_bone_pose_rotation(arm)), 0.0, 0.001)
 		_sample(player, &"run", animator._loco_elapsed / animator._anim_player.get_animation(&"run").length)
 		assert_almost_eq(layered_leg.basis.get_rotation_quaternion().angle_to(sk.get_bone_pose_rotation(leg)), 0.0, 0.001)
-		assert_almost_eq(animator.run_rate_for(4.5), 0.75, 0.001)
+		assert_almost_eq(animator.run_rate_for(animator.run_cycle_speed * 0.75), 0.75, 0.001)
 
 
 func test_interruptions_leave_no_stuck_deformation() -> void:

@@ -28,9 +28,10 @@ import locomotion as loco
 
 DASH_CLIP = 0.3          # s as authored; the game stretches it to dash_duration
 LAND_CLIP = 22 / 60      # s, whole 60 fps frames; interruptible, so control never waits on it
-RUN_ENTRY = 0.85         # run phase the dash hands over to: right leg reaching, left trailing
+RUN_ENTRY = 0.9          # (T-114: on the 30 fps import grid, 0.1 steps) run phase the dash hands over to: right leg reaching, left trailing
+LAND_ENTRY = 0.8         # run phase the skid stop's first key is drawn from (it blends in from the live pose)
 LAUNCH_CLIP = 10 / 60    # s, the run-start accent; the game plays it at its natural rate
-LAUNCH_ENTRY = 0.66      # run phase the launch hands over to: left foot driving off, right knee up
+LAUNCH_ENTRY = 0.7       # (T-114: on the 30 fps import grid, 0.1 steps) run phase the launch hands over to: left foot driving off, right knee up
 UPPER_LAG = 0.06         # share of the clip the upper body trails the pelvis by
 CLOTH_LAG = 0.12         # and the cloth trails the upper body by
 
@@ -223,7 +224,9 @@ def make_dash_land(rig_module, idle_sampler=None):
     not standing: the game blends to idle (or the run) from there.
     """
     body = _Body(rig_module)
-    entry = body.run_entry_key()
+    # T-114: a grid step before RUN_ENTRY, right foot still high in its swing, so the skid's
+    # heel-down brace is the lowest that foot gets. The clip blends in from the live pose anyway.
+    entry = body.run_entry_key(LAND_ENTRY)
     rest_ankle_z = body.ankle_from_ball(body.rest_ball())[1]
 
     def heel_down(f, psi):

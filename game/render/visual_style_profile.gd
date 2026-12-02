@@ -14,7 +14,7 @@ enum IndirectLightMode {
 }
 
 @export_group("Viewport & Scaling")
-@export var internal_resolution: Vector2i = Vector2i(640, 360):
+@export var internal_resolution: Vector2i = Vector2i(960, 540):
 	set(value):
 		var clamped := Vector2i(
 			maxi(MIN_RESOLUTION.x, value.x),
@@ -113,7 +113,7 @@ enum IndirectLightMode {
 		camera_pitch_degrees = clamped
 		emit_changed()
 
-@export_range(2.0, 100.0, 0.5) var ortho_size: float = 9.0:
+@export_range(2.0, 100.0, 0.5) var ortho_size: float = 11.0:
 	set(value):
 		var clamped := maxf(2.0, value)
 		if is_equal_approx(ortho_size, clamped):
@@ -121,7 +121,7 @@ enum IndirectLightMode {
 		ortho_size = clamped
 		emit_changed()
 
-@export var ortho_zoom_steps: Array[float] = [9.0, 12.0, 18.0, 24.0]:
+@export var ortho_zoom_steps: Array[float] = [11.0, 12.0, 18.0, 24.0]:
 	set(value):
 		ortho_zoom_steps = value
 		emit_changed()

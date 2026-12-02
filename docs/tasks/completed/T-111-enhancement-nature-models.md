@@ -1,7 +1,7 @@
 # T-111: Enhancement nature models, purple smoke transformations and nature-coloured hits
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-111-enhancement-nature-models`
 - **Depends on:** T-053, T-058, T-064, T-078, T-085, T-088, T-089, T-090 (all completed)
 
@@ -104,3 +104,8 @@ existing hit shaders to match the attacking shinobi's chakra nature.
   to their combat rules. Earth/Wind remain outside the current enhancement scope.
 
 - 2026-12-01: received both additional references: sphere SDF-noise dissolve/refraction and noise-scrolling banded flame body. Adapt these to the moving cone, using nature palettes and the existing pixel grid.
+
+## Closeout (2026-12-02)
+
+- Merged to `main` on 2026-12-01 (`034d437`). The human has signed off visually and closed the ticket.
+- The done-criteria checkboxes above were never ticked on the branch. The human's sign-off is the record of acceptance. The earlier note "implementation has not started" is out of date.

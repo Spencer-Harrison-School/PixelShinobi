@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_profile_script")
-internal_resolution = Vector2i(640, 360)
+internal_resolution = Vector2i(960, 540)
 integer_scaling = true
 sharp_bilinear_enabled = true
 supersample_2x_enabled = true
@@ -16,8 +16,8 @@ hybrid_bloom_strength = 0.42
 camera_snap_enabled = true
 camera_subpixel_enabled = true
 camera_pitch_degrees = 35.0
-ortho_size = 9.0
-ortho_zoom_steps = Array[float]([9.0, 12.0, 18.0, 24.0])
+ortho_size = 11.0
+ortho_zoom_steps = Array[float]([11.0, 12.0, 18.0, 24.0])
 hue_shift_enabled = true
 quantized_lighting_enabled = true
 dynamic_shadows_enabled = true

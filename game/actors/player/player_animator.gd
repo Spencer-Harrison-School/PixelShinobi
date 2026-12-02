@@ -10,8 +10,8 @@ signal animation_changed(clip_name: StringName)
 ## T-059: ground speed (m/s) the `run` clip's planted feet were built for
 ## (art/characters/ronin_shinobi/locomotion.py RUN_SPEED). The clip's playback rate follows the
 ## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
-@export var run_cycle_speed: float = 6.0
-@export var run_rate_range: Vector2 = Vector2(0.55, 1.45)
+@export var run_cycle_speed: float = 9.0
+@export var run_rate_range: Vector2 = Vector2(0.38, 1.45)
 ## T-090: playback-rate cap sitting under the uncapped attack-speed stat so sakuga kicks
 ## and palms stay readable and contact frames never get skipped at extreme stack counts.
 @export_range(1.0, 4.0, 0.05) var max_attack_playback_rate: float = 2.2
@@ -19,12 +19,12 @@ signal animation_changed(clip_name: StringName)
 ## T-078: the dash clip ends on the run's REACH beat (art/characters/ronin_shinobi/dash.py
 ## RUN_ENTRY). With the stick held, the run starts at that phase, so the lunge's front foot lands
 ## as the run's next touchdown.
-@export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.85
+@export_range(0.0, 1.0, 0.01) var dash_run_entry_phase: float = 0.9
 @export var dash_exit_blend: float = 0.05
 @export var skid_blend: float = 0.06
 ## T-078: the run-start launch hands over to the run at its DRIVE beat
 ## (art/characters/ronin_shinobi/dash.py LAUNCH_ENTRY).
-@export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.66
+@export_range(0.0, 1.0, 0.01) var launch_run_entry_phase: float = 0.7
 @export var launch_blend: float = 0.04
 @export var launch_exit_blend: float = 0.04
 ## T-096: the run's ToolMount (found as a sibling named ToolMount when empty). Tool moves draw

@@ -12,6 +12,8 @@ func before_each() -> void:
 	add_child_autofree(_host)
 	_host.size = Vector2(1280, 720)
 	_profile = VisualStyleProfile.new()
+	# The overscan and scaling expectations below are worked out at 640x360 (the default is 960x540 since T-114).
+	_profile.internal_resolution = Vector2i(640, 360)
 	_renderer = PixelRenderController.new()
 	_renderer.style_profile = _profile
 	_host.add_child(_renderer)

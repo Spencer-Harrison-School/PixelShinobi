@@ -31,13 +31,31 @@ exporter). Root location is in metres in armature space (Z up, forward is -Y). S
 """
 import math
 
-RUN_SPEED = 6.0          # m/s, PlayerController.move_speed; the cycle is planted for this speed
-CYCLE = 42 / 60          # s for two bounding dash-steps (whole 60 fps frames, so the plant holds): ~2.1 m a step
-STANCE = 0.21            # share of the cycle each foot is down: quick contacts, long drives
-LAND_F, LIFT_F = 0.42, -0.46   # ball of foot ahead of / behind the pelvis at touchdown / toe-off
+RUN_SPEED = 9.0          # m/s, PlayerController.move_speed; the cycle is planted for this speed (T-114: was 6)
+# T-114: twice T-109's step rate (was 42 frames, a floaty 2.1 m lope per step). Two steps in 20
+# whole 60 fps frames (each foot's touchdown on a whole frame, so the plant holds): 1.5 m a step at 9 m/s,
+# six steps a second, with an airborne beat between every contact.
+CYCLE = 20 / 60
+STANCE = 0.24            # share of the cycle each foot is down: ~5 frames of contact, ~5 of flight a step
+LAND_F, LIFT_F = 0.34, -0.38   # ball of foot ahead of / behind the pelvis at touchdown / toe-off: 0.72 m of contact at 9 m/s
 BOB_MEAN, BOB_AMP = -0.08, 0.035  # pelvis stays level: a sprinter glides, it doesn't hop (human, 2026-11-29)
 GATHER_T = 0.09          # cycle time of the lowest, most compact beat (just after touchdown)
 MAX_REACH = 0.985        # leg never fully locks
+
+# T-114 torso (degrees; T-109 values in brackets): a driving sprint lean, only a little twist.
+HIP_LEAN = 42.0          # pelvis pitch forward [30]
+SPINE_LEAN = 9.0         # [4]
+CHEST_LEAN = 6.0         # [2]
+HIP_TWIST = 6.0          # pelvis yaw toward the reaching leg [10]; 16 looked silly (human)
+SPINE_TWIST = 5.0        # spine yaw against it [9]
+CHEST_TWIST = 4.0        # chest yaw against it [7]
+
+# T-114 arm carriage (degrees; T-109 values in brackets): tighter to the body.
+ARM_PITCH = -18.0        # upper-arm swing centre [-18]
+ARM_SWING = 46.0         # upper-arm swing amplitude [52]
+ARM_SPLAY = 10.0         # upper arm away from the body [20]
+ARM_SHRUG = 7.0          # clavicle [12]
+ARM_ELBOW = -82.0        # elbow bend at mid-swing [-65]
 
 # Foot pitch below horizontal (degrees) for the ankle→ball line. 28.4 is flat on the floor.
 FOOT_LAND, FOOT_MID, FOOT_LIFT = 46.0, 34.0, 84.0
@@ -45,11 +63,13 @@ FOOT_LAND, FOOT_MID, FOOT_LIFT = 46.0, 34.0, 84.0
 # Swing path of the ankle in pelvis space: (share of swing, forward m, height m, foot pitch).
 # Trailing stretch (FLIGHT), heel to the seat (GATHER), knee drive (DRIVE), reach, then a slight
 # paw-back into touchdown so the foot meets the floor already moving backward.
+# T-114: a shorter, quicker loop: the foot flicks off behind, snaps straight up to the seat and
+# punches forward, so the feet read as strong, fast strikes rather than a long lazy arc.
 SWING_KEYS = (
-    (0.12, -0.64, 0.26, 82.0),   # push-off leg stays long: one straight diagonal behind
-    (0.38, -0.30, 0.60, 55.0),   # heel snaps up under the seat
-    (0.62, 0.30, 0.50, 26.0),    # knee drive: thigh near horizontal, shin hanging below the knee
-    (0.84, 0.47, 0.24, 34.0),
+    (0.12, -0.58, 0.25, 82.0),   # push-off flick: the leg stays long behind for an instant
+    (0.36, -0.28, 0.58, 55.0),   # heel snaps up under the seat
+    (0.62, 0.28, 0.48, 26.0),    # knee drive: thigh near horizontal, shin hanging below the knee
+    (0.84, 0.42, 0.22, 34.0),    # reach, then paw back into the floor
 )
 
 
@@ -233,7 +253,8 @@ def make_ninja_run(rig_module):
         stride = math.cos(2.0 * math.pi * (t - 0.02))   # +1 as the right leg reaches forward
 
         # Pelvis: leads everything. Yaws toward the reaching leg, rolls down over the swing side.
-        hips = (30.0 - 1.0 * bob, -3.0 * math.sin(2.0 * math.pi * (t - 0.05)), -10.0 * stride)
+        # T-114: a sprinter's lean (was 30) and a gentler pelvis twist (was 10).
+        hips = (HIP_LEAN - 1.5 * bob, -3.0 * math.sin(2.0 * math.pi * (t - 0.05)), -HIP_TWIST * stride)
         # y is backward in armature space: the pelvis lags at the braking GATHER and surges at
         # push-off. The drop is sharpened at both ends so GATHER hits and FLIGHT floats.
         root = (0.0, 0.02 * _wave(t, 0.03), BOB_MEAN - BOB_AMP * 0.5 * (bob + bob ** 3))
@@ -257,10 +278,12 @@ def make_ninja_run(rig_module):
 
         # Spine and chest follow the pelvis a few frames late (overlap), and counter its yaw
         # through neutral so the shoulders counter-rotate against the hips.
-        spine = (4.0 + 1.0 * _wave(t, 0.04), 2.0 * math.sin(2.0 * math.pi * (t - 0.1)),
-                 9.0 * math.cos(2.0 * math.pi * (t - 0.06)))
-        chest = (2.0 + 1.0 * _wave(t, 0.08), 1.5 * math.sin(2.0 * math.pi * (t - 0.14)),
-                 7.0 * math.cos(2.0 * math.pi * (t - 0.11)))
+        # T-114: the spine and chest add to the lean (were 4 and 2) and counter-twist (were
+        # 9 and 7) only lightly: the human found strong twist silly.
+        spine = (SPINE_LEAN + 1.5 * _wave(t, 0.04), 2.0 * math.sin(2.0 * math.pi * (t - 0.1)),
+                 SPINE_TWIST * math.cos(2.0 * math.pi * (t - 0.06)))
+        chest = (CHEST_LEAN + 1.0 * _wave(t, 0.08), 1.5 * math.sin(2.0 * math.pi * (t - 0.14)),
+                 CHEST_TWIST * math.cos(2.0 * math.pi * (t - 0.11)))
         pose["Spine"], pose["Chest"] = spine, chest
         torso_pitch = hips[0] + spine[0] + chest[0]
         torso_yaw = hips[2] + spine[2] + chest[2]
@@ -272,13 +295,14 @@ def make_ninja_run(rig_module):
         # T-109: opposite arm drives with the reaching leg. Shoulder, elbow and wrist lag
         # in sequence; the bent elbows keep the arc compact and the hands outside the coat.
         # Positive pitch takes a hanging arm backward in the exporter's armature convention.
+        # T-114: tucked in: less splay and shrug, elbows folded tighter, a shorter pumping arc.
         for side, x_sign in (("L", -1.0), ("R", 1.0)):
             drive = x_sign * math.cos(2.0 * math.pi * (t - 0.055))
             elbow = x_sign * math.cos(2.0 * math.pi * (t - 0.09))
             wrist = x_sign * math.cos(2.0 * math.pi * (t - 0.13))
-            pose["Clavicle_" + side] = (0.0, -x_sign * (2.0 + 3.0 * drive), x_sign * 12.0)
-            pose["UpperArm_" + side] = (-18.0 + 52.0 * drive, -x_sign * 20.0, 0.0)
-            pose["Forearm_" + side] = (-65.0 + 18.0 * elbow, 0.0, x_sign * 6.0)
+            pose["Clavicle_" + side] = (0.0, -x_sign * (1.0 + 2.0 * drive), x_sign * ARM_SHRUG)
+            pose["UpperArm_" + side] = (ARM_PITCH + ARM_SWING * drive, -x_sign * ARM_SPLAY, 0.0)
+            pose["Forearm_" + side] = (ARM_ELBOW + 14.0 * elbow, 0.0, x_sign * 4.0)
             pose["Hand_" + side] = (4.0 + 6.0 * wrist, 0.0, 0.0)
 
         # Cloth: since T-069 the game's soft cloth (ClothChainModifier) does the trailing and

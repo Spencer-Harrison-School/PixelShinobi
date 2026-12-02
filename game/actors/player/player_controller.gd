@@ -44,10 +44,10 @@ signal tool_ammo_changed(available: int, capacity: int)
 signal died
 
 @export_group("Movement & Dash")
-@export var move_speed: float = 6.0
+@export var move_speed: float = 9.0
 @export var weave_move_scale: float = 0.78
-## T-060: near-instant locomotion acceleration (~2.4 frames to full speed at 6 m/s); attack momentum stays separate.
-@export var acceleration: float = 150.0
+## T-060: near-instant locomotion acceleration (~2.4 frames to full speed; T-114 scaled 150 -> 225 for 9 m/s); attack momentum stays separate.
+@export var acceleration: float = 225.0
 @export var gravity: float = 24.0
 @export var movement_profile: CharacterMovementProfile = preload("res://data/movement/character_movement.tres")
 @export var aim_deadzone: float = 0.2
