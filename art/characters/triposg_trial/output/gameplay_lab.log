@@ -3,24 +3,10 @@ Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060
 
 T-116 bound /root/ShaderLab/WorldViewport/LabWorld/ModelTurntable/ShinobiMage bones=157 skin binds=157
 T-116 bound /root/ShaderLab/WorldViewport/LabWorld/FluidCombatPreview/Player/Visual/ShinobiMage bones=157 skin binds=157
-T-116 model: TripoSG clip=idle
-T-116 model: current clip=idle
-T-116 model: TripoSG clip=idle
 T-116 QA pair idle clip=idle
-T-116 model: current clip=run
-T-116 model: TripoSG clip=run
 T-116 QA pair run clip=run
-T-116 model: current clip=light_1
-T-116 model: TripoSG clip=light_1
 T-116 QA pair kick clip=light_1
-T-116 model: current clip=dash
-T-116 model: TripoSG clip=dash
 T-116 QA pair dash clip=dash
-T-116 model: current clip=tool_sword_strike
-T-116 model: TripoSG clip=tool_sword_strike
 T-116 QA pair sword clip=tool_sword_strike
-T-116 model: current clip=weave
-T-116 model: TripoSG clip=weave
 T-116 QA pair weave clip=weave
 T-116 QA COMPLETE: model swaps preserved all live bone poses and current clips
-T-116 model: current clip=idle

@@ -13,3 +13,6 @@ output/*.blend1
 output/pose_edges.log
 output/gameplay_*/*_current.png
 output/gameplay_*/*_triposg.png
+output/native_lab_import.log
+output/native_lab_check.log
+output/native_lab_gut.log

@@ -1,8 +1,18 @@
 # TripoSG Ronin Shinobi trial (T-116)
 
-Generated locally on 2026-12-02 using the supplied Ronin pose sheet. The current gameplay
-model is unchanged. This directory is on branch `codex/T-116-triposg-player-trial` in the
-`PixelMages-T116` worktree.
+Generated locally on 2026-12-02 using the supplied Ronin pose sheet. The default gameplay
+model is unchanged. This directory contains the source assets and comparison tools from T-116.
+
+## Shader Lab option
+
+Launch the normal Shader Lab (`tools/launch_shader_lab.ps1`). In the left sidebar, use
+**Player** under **Mode** to choose **Current Ronin** or **TripoSG Ronin (trial)**. **F8**
+switches between them. The current Ronin remains the default.
+
+Selection applies to the animation preview and all live combat modes, including Game View.
+Animation-review onion skins also follow the selected model. Switching preserves the same
+live skeleton, animation phase, tools and gameplay state. No special launcher is needed.
+See `output/native_lab_selector.png` for the selector location.
 
 ## Playable rigged comparison
 
@@ -16,7 +26,7 @@ Press **F8** to switch between TripoSG and the current player during the same fi
 controller/keyboard controls, collisions, damage, chakra, attack timing and enemies remain
 the existing game's. The launcher starts with TripoSG; add `-Current` to start with the
 original player. Add `-Lab` to use the existing Shader Lab for animation inspection and live
-combat. F8 switches both the lab's model preview and its combat player. The default game
+combat; this path delegates switching to the native Player selector. The default game
 and its player asset are unchanged.
 
 - Runtime asset: `game/actors/player/model/triposg_trial/ronin_triposg_rigged.glb`.

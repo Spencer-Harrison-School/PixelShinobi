@@ -90,8 +90,9 @@ func _bind(model: Node3D, renderer: ShinobiNatureRenderer) -> void:
 func _set_candidate(enabled: bool) -> void:
 	_candidate = enabled
 	if _lab != null:
-		_lab._restore_model_materials(_lab._shinobi_instance)
-		_lab._restore_model_materials(_player.shinobi_model)
+		assert(_lab.set_player_model(1 if enabled else 0))
+		_label.text = "F8 / Player selector: %s" % ("TRIPOSG" if enabled else "CURRENT PLAYER")
+		return
 	for binding: Dictionary in _bindings:
 		var renderer: ShinobiNatureRenderer = binding["renderer"] as ShinobiNatureRenderer
 		var appearance: Nature = renderer.nature
@@ -105,16 +106,15 @@ func _set_candidate(enabled: bool) -> void:
 		renderer.bind_model(binding["root"] as Node3D)
 		if appearance != null:
 			renderer.apply_nature(appearance)
-		if _lab != null:
-			instance.material_override = null
-			_lab._cache_original_model_materials(binding["root"] as Node3D, false)
-	if _lab != null:
-		_lab._apply_target_mode()
 	_label.text = "F8: switch model  |  %s  |  Same rig, animations, combat and tool mounts" % ("TRIPOSG" if enabled else "CURRENT PLAYER")
 	print("T-116 model: ", "TripoSG" if enabled else "current", " clip=", _player.animator.current_animation_name())
 
 
 func _poll_toggle() -> void:
+	if _lab != null:
+		_candidate = _lab.get_player_model() == 1
+		_label.text = "F8 / Player selector: %s" % ("TRIPOSG" if _candidate else "CURRENT PLAYER")
+		return
 	var pressed: bool = Input.is_physical_key_pressed(KEY_F8)
 	if pressed and not _held:
 		_set_candidate(not _candidate)

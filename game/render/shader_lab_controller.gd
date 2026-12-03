@@ -35,6 +35,7 @@ const IMPACT_SHADER := "res://render/impact_burst.gdshader"
 const STYLE_PATHS: Array[String] = AnimationCatalog.STYLE_PATHS
 
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
+const TRIPOSG_GLB_PATH := "res://actors/player/model/triposg_trial/ronin_triposg_rigged.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
 const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshader"
 const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri.gdshader"
@@ -80,6 +81,10 @@ var _res_index: int = 0
 
 var _target_mode: int = TargetMode.PAIRED_ATTACK
 var _model_mode: int = ModelMode.SHINOBI_MAGE
+var _player_model_index: int = 0
+var _player_model_option: OptionButton
+var _player_model_bindings: Array[Dictionary] = []
+var _triposg_mesh: Mesh
 var _active_shader_path: String = DEFAULT_ARC_SHADER
 var _shader_files: PackedStringArray = PackedStringArray()
 
@@ -279,6 +284,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_review_active(_review == null or not _review.active)
 			KEY_F1:
 				_cycle_resolution()
+			KEY_F8:
+				set_player_model(1 - _player_model_index)
 			KEY_H:
 				set_ui_visible(not _ui_visible)
 	elif event is InputEventJoypadButton:
@@ -424,6 +431,112 @@ func set_model_mode(mode: int) -> void:
 		_speed_slider.max_value = 1.0 if combat else 1.5
 		_playback_speed = minf(_playback_speed, _speed_slider.max_value)
 	_apply_target_mode()
+
+
+## T-116: swap geometry on the existing rig, keeping live clips, cloth and tool bindings.
+## 0 = current Ronin; 1 = TripoSG trial. Applies to model review and the combat player.
+func set_player_model(index: int) -> bool:
+	if index < 0 or index > 1:
+		return false
+	if index == _player_model_index:
+		return true
+	if _player_model_bindings.is_empty() and not _prepare_player_model_bindings():
+		if _player_model_option != null:
+			_player_model_option.select(_player_model_index)
+		return false
+	for binding: Dictionary in _player_model_bindings:
+		var model: Node3D = binding["root"] as Node3D
+		var instance: MeshInstance3D = binding["instance"] as MeshInstance3D
+		var renderer: ShinobiNatureRenderer = binding["renderer"] as ShinobiNatureRenderer
+		var appearance: Nature = renderer.nature
+		_restore_model_materials(model)
+		renderer.bind_model(null)
+		for surface: int in instance.get_surface_override_material_count():
+			instance.set_surface_override_material(surface, null)
+		instance.material_override = null
+		instance.mesh = _triposg_mesh if index == 1 else binding["original_mesh"] as Mesh
+		instance.skin = binding["triposg_skin"] as Skin if index == 1 else binding["original_skin"] as Skin
+		renderer.bind_model(model)
+		if appearance != null:
+			renderer.apply_nature(appearance)
+		_cache_original_model_materials(model, false)
+	_player_model_index = index
+	if _player_model_option != null:
+		_player_model_option.select(index)
+	if _review != null:
+		_review._model_scene = load(TRIPOSG_GLB_PATH if index == 1 else SHINOBI_GLB_PATH) as PackedScene
+		if not _review._ghosts.is_empty():
+			_review._build_ghosts()
+			if _review.active:
+				_review.apply_pose()
+			else:
+				_review._set_ghosts_visible(false)
+	_apply_target_mode()
+	return true
+
+
+func get_player_model() -> int:
+	return _player_model_index
+
+
+func _prepare_player_model_bindings() -> bool:
+	var packed: PackedScene = load(TRIPOSG_GLB_PATH) as PackedScene
+	if packed == null:
+		push_error("Shader Lab: TripoSG model is unavailable")
+		return false
+	var candidate: Node3D = packed.instantiate() as Node3D
+	var candidate_mesh: MeshInstance3D = _player_model_mesh(candidate)
+	var candidate_skeleton: Skeleton3D = _player_model_skeleton(candidate)
+	if candidate_mesh == null or candidate_skeleton == null:
+		candidate.free()
+		return false
+	var bindings: Array[Dictionary] = []
+	for model: Node3D in [_shinobi_instance, _combat_preview.player.shinobi_model]:
+		var instance: MeshInstance3D = _player_model_mesh(model)
+		var skeleton: Skeleton3D = _player_model_skeleton(model)
+		if instance == null or skeleton == null:
+			candidate.free()
+			return false
+		var skin: Skin = candidate_mesh.skin.duplicate() as Skin
+		for bind: int in skin.get_bind_count():
+			var bone_name: StringName = skin.get_bind_name(bind)
+			if bone_name.is_empty():
+				bone_name = candidate_skeleton.get_bone_name(skin.get_bind_bone(bind))
+			var target: int = skeleton.find_bone(bone_name)
+			var source: int = candidate_skeleton.find_bone(bone_name)
+			if target < 0 or source < 0 or not skeleton.get_bone_rest(target).is_equal_approx(candidate_skeleton.get_bone_rest(source)):
+				push_error("Shader Lab: incompatible TripoSG bone %s" % bone_name)
+				candidate.free()
+				return false
+			skin.set_bind_bone(bind, target)
+			skin.set_bind_name(bind, bone_name)
+		var renderer: ShinobiNatureRenderer = nature_renderer if model == _shinobi_instance else _combat_preview.player.nature_renderer
+		bindings.append({"root": model, "instance": instance, "renderer": renderer,
+			"original_mesh": instance.mesh, "original_skin": instance.skin, "triposg_skin": skin})
+	_triposg_mesh = candidate_mesh.mesh
+	_player_model_bindings = bindings
+	candidate.free()
+	return true
+
+
+func _player_model_mesh(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D and (node as MeshInstance3D).skin != null:
+		return node as MeshInstance3D
+	for child: Node in node.get_children():
+		var found: MeshInstance3D = _player_model_mesh(child)
+		if found != null:
+			return found
+	return null
+
+
+func _player_model_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child: Node in node.get_children():
+		var found: Skeleton3D = _player_model_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 
 func select_shader_path(res_path: String) -> void:
@@ -1462,6 +1575,21 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Game view · arena HUD", ModelMode.GAME_VIEW)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
+	var player_row := HBoxContainer.new()
+	player_row.add_theme_constant_override("separation", 6)
+	l_vbox.add_child(player_row)
+	var player_label := _make_small_label("Player")
+	player_label.custom_minimum_size = Vector2(44.0, 0.0)
+	player_row.add_child(player_label)
+	_player_model_option = OptionButton.new()
+	_player_model_option.name = "PlayerModelOption"
+	_player_model_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_player_model_option.focus_mode = Control.FOCUS_NONE
+	_player_model_option.add_item("Current Ronin", 0)
+	_player_model_option.add_item("TripoSG Ronin (trial)", 1)
+	_player_model_option.tooltip_text = "Switch player model in previews and live combat. Shortcut: F8."
+	_player_model_option.item_selected.connect(set_player_model)
+	player_row.add_child(_player_model_option)
 	_review_button = _make_button("Animation review [F2]", Color(0.32, 0.22, 0.08, 0.95))
 	_review_button.toggle_mode = true
 	_review_button.toggled.connect(set_review_active)

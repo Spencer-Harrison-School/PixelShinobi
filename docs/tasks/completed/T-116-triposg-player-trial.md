@@ -1,7 +1,7 @@
 # T-116: TripoSG reference-image player model trial
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** `codex/T-116-triposg-player-trial`
 - **Depends on:** none
 
@@ -67,3 +67,16 @@ Human requested a true gameplay comparison. Reopened the existing trial ticket a
 - Agent review_t116 independently verified raw GLB preservation, weights, boot fix, armor region, material cache fix and final logs; no remaining blocker for reversible gameplay evaluation.
 - Saved runtime GLB/import settings, editable Blender source, rig report, six-pose clay review, matched gameplay detail captures and reproduction commands. Remaining art polish: garment openings/clipping at deep bends, approximate fingers/grips, no distinct eye/marking geometry and no authored textures.
 - Status: review; human merge pending on codex/T-116-triposg-player-trial.
+
+## Shader Lab integration and merge follow-up (2026-12-02)
+
+Human requested a native Shader Lab option and explicitly instructed this agent to merge into main, overriding the usual human-merge step for this task. Controller changes are already in the permitted file list. Add a Current/TripoSG player selector for both preview and live combat, preserve the default current player, verify/review, and merge without disturbing unrelated main-worktree changes.
+
+## Native Shader Lab and merge outcome (2026-12-02)
+
+- Added the native Player selector below Mode: Current Ronin (default) / TripoSG Ronin (trial), with F8 shortcut. Both preview and live-combat meshes swap on their existing rigs. Review onion skins follow the selected asset while preserving review time.
+- The standalone lab comparison launcher delegates to the native controller, avoiding conflicting F8 handling. The arena launcher remains available; default arena player is unchanged.
+- Native UI verification passed: dropdown signal, F8, all scene modes and shader targets, nature changes, onion skins, original mesh restoration, unchanged live poses, animator and tool bindings. Saved selector screenshot/log and the verification helper.
+- Re-ran all six actual live combat pose comparisons using the native selector: passed. Godot import and parser check passed. Full GUT suite: 559/559 tests and 10,234 assertions passed; GUT reports existing orphan/RID teardown diagnostics.
+- Agent review_t116 reviewed the integration and final verification logs: no blockers, approved for merge.
+- Human explicitly requested the merge into main in conversation. Integrate by fast-forward from this task branch; no unrelated main-worktree edits are included or discarded.
