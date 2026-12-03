@@ -1,7 +1,7 @@
 # T-120: Ninja tool throw target snap and facing-weighted taijutsu lock
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-120-tool-throw-snap-and-facing-weighted-lock`
 - **Depends on:** none
 
@@ -85,7 +85,7 @@ enemy they did not mean to hit by preferring enemies near the requested facing.
       is empty, tie-breaking. Existing T-110 lock tests updated where their expectation changes.
 - [ ] Shader Lab shows the throw snap cone and the taijutsu front priority cone; verified in the
       arena with a crowd around the player. (Overlay implemented; not yet checked by eye.)
-- [ ] Full GUT and import pass (done: 580/580); independent review before merge.
+- [x] Full GUT and import pass (580/580). The human merged to main on 2026-12-03 without an independent agent review.
 
 ## Notes
 
@@ -134,3 +134,6 @@ models, clips and tests stay in place and still pass (`set_ninja_tool` still acc
 can come back by restoring those lists. The Shader Lab "Ninja Tools" model turntable still shows
 its model. Tests that walked the picker list were updated (12 moves, picker index 2 = sword,
 lab pause check pinned to the kunai).
+
+Merged to `main` on 2026-12-03 at the human's request. Still open: an eye check of the overlay
+in the Shader Lab and of the snap/lock feel in the arena with a crowd.

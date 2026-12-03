@@ -13,8 +13,8 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`; later proposals to #50). The v0.5 controls,
-ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-115, including T-115 combat vocals, T-114 snappy run and new defaults, T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
+Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`; later proposals to #51). The v0.5 controls,
+ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-120, including T-120 throw snap and front-weighted taijutsu lock (giant shuriken dropped from play), T-115 combat vocals, T-114 snappy run and new defaults, T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
 enhancement, jutsu or tool move that needs its own animation, sound and tuning gets its own
@@ -56,7 +56,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-120 | [Ninja tool throw target snap and facing-weighted taijutsu lock; giant shuriken dropped from play](in-progress/T-120-tool-throw-snap-and-facing-weighted-lock.md) | claude | none | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
@@ -74,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-120 | [Ninja tool throw target snap, facing-weighted taijutsu lock; giant shuriken dropped from play](completed/T-120-tool-throw-snap-and-facing-weighted-lock.md) | claude |
 | T-117 | [Plan the character animation review](completed/T-117-animation-review-plan.md) | codex |
 | T-116 | [TripoSG reference-image player model trial and playable Shader Lab option](completed/T-116-triposg-player-trial.md) | codex |
 | T-115 | [Randomized combat vocals and eased attack momentum](completed/T-115-combat-vocals.md) | codex |
