@@ -38,7 +38,7 @@ func test_arena_run_picker_activates_all_tools_with_ammo_hud() -> void:
 	_freeze(arena)
 	var world: ArenaMainController = arena.get_node("WorldViewport/ArenaWorld") as ArenaMainController
 	assert_not_null(world)
-	for index: int in [0, 1, 2, 3]:
+	for index: int in RunPicker.TOOL_IDS.size():
 		_exercise_tool(world.player, world.visual_settings_panel._run_picker, index)
 		assert_true(world.combat_hud._ammo_label.text.contains("%d / %d" % [world.player.tool_ammo.capacity, world.player.tool_ammo.capacity]))
 
@@ -53,8 +53,9 @@ func test_shader_lab_picker_and_pause_use_the_player_tool_clock() -> void:
 	_freeze(scene)
 	var picker := RunPicker.new()
 	scene.add_child(picker)
-	for index: int in [0, 1, 2, 3]:
+	for index: int in RunPicker.TOOL_IDS.size():
 		_exercise_tool(preview.player, picker, index)
+	picker.select_tool(RunPicker.TOOL_IDS.find(&"kunai"))  # a throwing tool for the pause check
 	preview.player.taijutsu.cancel_all()
 	preview.player._set_state(PlayerController.State.MOVE)
 	assert_true(preview.player.trigger_tool_throw())

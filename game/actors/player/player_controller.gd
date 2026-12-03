@@ -91,7 +91,9 @@ signal died
 @export var knockback_drag: float = 22.0
 @export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
 ## Stable selection ID for T-082/T-083 to resolve to NinjaToolDef resources.
-@export_enum("kunai", "shuriken", "sword", "giant_shuriken") var ninja_tool: String = "kunai"
+## T-120: the giant shuriken is dropped from play for now; set_ninja_tool still accepts it so
+## its dormant code stays tested.
+@export_enum("kunai", "shuriken", "sword") var ninja_tool: String = "kunai"
 @export var nature: Nature = preload("res://data/natures/fire.tres")
 @export var carried_jutsu: Array[JutsuDef] = []
 @export var chakra_word_library: Array[ChakraWordDef] = [
@@ -173,6 +175,8 @@ var _pull_applied: float = 0.0
 var _strike_origin: Vector3 = Vector3.ZERO
 var _strike_reach: float = 0.0
 var _lock_target: Node3D
+## T-120: the enemy the current throw snapped onto, or null.
+var _throw_target: Node3D
 ## T-110: true from contact until the strike's air front has reached its reach.
 var _pressure_live: bool = false
 var transformation: EnhancementTransformation
@@ -1214,6 +1218,7 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 	_strike_origin = global_position
 	_strike_reach = 0.0
 	_lock_target = null
+	_throw_target = null
 	_pressure_live = false
 	if move.has_pressure():
 		# T-110: pressure strikes lock the nearest eligible enemy and face it fully at start.
@@ -1228,6 +1233,16 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 		_strike_reach = _clear_reach(_strike_aim, move.pressure_reach)
 		if _lock_target != null:
 			_strike_pull = TaijutsuSelector.pressure_pull(move, to_target.length(), _assist_strength())
+	elif tool_definition != null and tool_definition.is_throw_move(move):
+		# T-120: throws snap fully onto the best enemy in the tool's narrow aim cone; no step pull.
+		_throw_target = _acquire_throw_target(requested)
+		if _throw_target != null:
+			var to_throw: Vector3 = _throw_target.global_position - global_position
+			to_throw.y = 0.0
+			if not to_throw.is_zero_approx():
+				requested = to_throw
+		requested.y = 0.0
+		_strike_aim = requested.normalized() if not requested.is_zero_approx() else Vector3.FORWARD
 	else:
 		# Limb-only moves (ninja tools) keep the T-065 assist unchanged.
 		var target_index: int = -1
@@ -1261,6 +1276,8 @@ func _on_taijutsu_move_started(move: TaijutsuMove) -> void:
 
 func _on_taijutsu_active_started(move: TaijutsuMove) -> void:
 	time_scale_channel.clear(&"anticipation")
+	if tool_definition != null and tool_definition.is_throw_move(move):
+		_refresh_throw_aim()
 	if tool_definition != null and move == tool_definition.link_move:
 		if tool_definition.link_fan_count > 0:
 			_throw_tool_fan()
@@ -1413,9 +1430,45 @@ func _acquire_lock_target(move: TaijutsuMove, requested: Vector3) -> Node3D:
 	var cone: float = taijutsu_style.lock_cone_degrees if taijutsu_style != null else 225.0
 	var inner: float = taijutsu_style.lock_inner_fraction if taijutsu_style != null else 0.5
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var front: float = taijutsu_style.lock_front_degrees if taijutsu_style != null else 90.0
+	var weight: float = taijutsu_style.lock_facing_weight if taijutsu_style != null else 1.0
 	var index: int = TaijutsuSelector.lock_target(global_position, requested, positions, move.pressure_reach,
-		cone, inner, func(i: int) -> bool: return _line_clear(space, candidates[i]))
+		cone, inner, func(i: int) -> bool: return _line_clear(space, candidates[i]), front, weight)
 	return candidates[index] if index >= 0 else null
+
+
+## T-120: the enemy a throw snaps onto: lockable, clear line, inside the tool's snap cone and
+## range. Aim assist off (or strength 0) means no snap; when on, the snap is always full.
+func _acquire_throw_target(requested: Vector3) -> Node3D:
+	if _assist_strength() <= 0.0 or not is_inside_tree() or tool_definition == null:
+		return null
+	var candidates: Array[Node3D] = _lock_candidates()
+	var positions: Array[Vector3] = []
+	for node: Node3D in candidates:
+		positions.append(node.global_position)
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var index: int = TaijutsuSelector.throw_snap_target(global_position, requested, positions,
+		tool_definition.throw_snap_cone_degrees, tool_definition.throw_snap_reach(),
+		func(i: int) -> bool: return _line_clear(space, candidates[i]))
+	return candidates[index] if index >= 0 else null
+
+
+## T-120: at release, re-point the committed throw at the snapped enemy's current position, so
+## a target that moved during startup is still hit. Drops the snap if it became unlockable.
+func _refresh_throw_aim() -> void:
+	if _throw_target == null:
+		return
+	if not is_instance_valid(_throw_target) or not is_lockable(_throw_target):
+		_throw_target = null
+		return
+	var to_throw: Vector3 = _throw_target.global_position - global_position
+	to_throw.y = 0.0
+	if to_throw.is_zero_approx():
+		return
+	_strike_aim = to_throw.normalized()
+	facing = _strike_aim
+	if visual != null:
+		visual.rotation.y = atan2(_strike_aim.x, _strike_aim.z)
 
 
 ## T-110: enemies a strike may lock: alive, collidable on the enemy layer, not being freed, and

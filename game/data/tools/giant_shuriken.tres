@@ -65,6 +65,7 @@ projectile_mesh = SubResource("mesh")
 projectile_height = 1.1
 projectile_speed = 13.5
 projectile_lifetime = 6.0
+throw_snap_cone_degrees = 0.0
 projectile_damage = 5.0
 projectile_chakra_flow = 5.0
 projectile_reaction = 1

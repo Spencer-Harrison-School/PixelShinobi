@@ -4,9 +4,12 @@ extends MeshInstance3D
 ## on the floor from the same data gameplay uses. Amber: the 225-degree facing-centered cone out to the
 ## move's pressure_reach R. Cyan: the full circle at lock_inner_fraction * R. White: the
 ## committed pressure lane (MeleeHitbox.pressure_box, wall-capped) while a strike is under way.
-## Red ring: the locked enemy. Presentation only.
+## Red ring: the locked enemy. T-120: green lines bound the front priority cone; magenta is the
+## equipped tool's throw snap cone. Presentation only.
 
 @export var cone_color: Color = Color(1.0, 0.72, 0.25)
+@export var front_color: Color = Color(0.45, 1.0, 0.45)
+@export var throw_color: Color = Color(1.0, 0.35, 0.9)
 @export var inner_color: Color = Color(0.35, 0.85, 1.0)
 @export var lane_color: Color = Color(1.0, 1.0, 1.0)
 @export var lock_color: Color = Color(1.0, 0.3, 0.3)
@@ -47,6 +50,36 @@ func refresh() -> void:
 	_lines.clear_surfaces()
 	if not visible or player == null or not is_instance_valid(player):
 		return
+	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
+	_draw_throw_snap()
+	_draw_taijutsu()
+	# An empty line surface is invalid; pad with a degenerate segment.
+	_line(Vector3.ZERO, Vector3.ZERO, Color.TRANSPARENT)
+	_lines.surface_end()
+
+
+## T-120: the equipped tool's throw snap cone (magenta) and the snapped enemy during a throw.
+func _draw_throw_snap() -> void:
+	var tool: NinjaToolDef = player.tool_definition
+	if tool == null or not tool.is_throw_move(tool.b_move) or tool.throw_snap_cone_degrees <= 0.0:
+		return
+	var throwing: bool = player.state == PlayerController.State.ATTACK and tool.is_throw_move(player.taijutsu.current_move)
+	var dir: Vector3 = player._strike_aim if throwing else player.melee_direction()
+	dir = Vector3(dir.x, 0.0, dir.z)
+	dir = dir.normalized() if not dir.is_zero_approx() else Vector3.FORWARD
+	var origin: Vector3 = player.global_position + Vector3.UP * floor_height
+	var half: float = deg_to_rad(tool.throw_snap_cone_degrees * 0.5)
+	var reach: float = tool.throw_snap_reach()
+	_line(origin, origin + dir.rotated(Vector3.UP, half) * reach, throw_color)
+	_line(origin, origin + dir.rotated(Vector3.UP, -half) * reach, throw_color)
+	_arc(origin, dir, reach, -half, half, throw_color)
+	if throwing and player._throw_target != null and is_instance_valid(player._throw_target):
+		var at: Vector3 = player._throw_target.global_position
+		at.y = origin.y
+		_arc(at, Vector3.FORWARD, 0.45, -PI, PI, lock_color)
+
+
+func _draw_taijutsu() -> void:
 	var move: TaijutsuMove = shown_move()
 	if move == null or not move.has_pressure():
 		return
@@ -60,7 +93,11 @@ func refresh() -> void:
 	var style: TaijutsuStyle = player.taijutsu_style
 	var half_cone: float = deg_to_rad((style.lock_cone_degrees if style != null else 225.0) * 0.5)
 	var inner: float = reach * (style.lock_inner_fraction if style != null else 0.5)
-	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
+	# T-120: front priority cone (green): enemies inside it are chosen before any outside it.
+	var half_front: float = deg_to_rad((style.lock_front_degrees if style != null else 90.0) * 0.5)
+	if half_front > 0.0:
+		_line(origin, origin + dir.rotated(Vector3.UP, half_front) * reach, front_color)
+		_line(origin, origin + dir.rotated(Vector3.UP, -half_front) * reach, front_color)
 	# Front cone: two edges and the far arc at R.
 	_line(origin + dir.rotated(Vector3.UP, half_cone) * inner, origin + dir.rotated(Vector3.UP, half_cone) * reach, cone_color)
 	_line(origin + dir.rotated(Vector3.UP, -half_cone) * inner, origin + dir.rotated(Vector3.UP, -half_cone) * reach, cone_color)
@@ -83,7 +120,6 @@ func refresh() -> void:
 			var at: Vector3 = player._lock_target.global_position
 			at.y = origin.y
 			_arc(at, Vector3.FORWARD, 0.45, -PI, PI, lock_color)
-	_lines.surface_end()
 
 
 func _line(a: Vector3, b: Vector3, color: Color) -> void:

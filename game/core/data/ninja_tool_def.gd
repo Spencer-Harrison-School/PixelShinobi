@@ -43,6 +43,13 @@ enum BAction { THROW, TWIN_SPIN }
 @export var projectile_damage: float = 5.0
 @export var projectile_chakra_flow: float = 5.0
 @export var projectile_reaction: Hit.Reaction = Hit.Reaction.STUN
+## T-120: total angle (degrees) of the cone, centered on the requested throw direction, in
+## which a throw snaps fully onto an enemy. Narrow on purpose: the player must aim near them.
+## 0 turns the snap off for this tool.
+@export_range(0.0, 180.0, 1.0) var throw_snap_cone_degrees: float = 60.0
+## T-120: farthest snap target (meters, center to center). 0 derives it from the flight:
+## projectile_speed * projectile_lifetime.
+@export var throw_snap_range: float = 0.0
 @export var projectile_hit_sound: AudioStream
 @export var projectile_height: float = 0.9
 ## Separate swept volumes: generous enemy contact, precise world collision (T-065).
@@ -68,6 +75,20 @@ enum BAction { THROW, TWIN_SPIN }
 @export var spin_radius: float = 1.5
 @export var spin_height: float = 0.9
 @export var spin_rehit_interval: float = 0.2
+
+
+## T-120: the snap search range for this tool's throws (meters).
+func throw_snap_reach() -> float:
+	return throw_snap_range if throw_snap_range > 0.0 else maxf(0.0, projectile_speed * projectile_lifetime)
+
+
+## T-120: true for moves that release thrown projectiles: a THROW B move, or a fan Y link.
+func is_throw_move(move: TaijutsuMove) -> bool:
+	if move == null:
+		return false
+	if move == b_move:
+		return b_action == BAction.THROW and projectile_scene != null
+	return move == link_move and link_fan_count > 0 and projectile_scene != null
 
 
 static func find(tool_id: StringName) -> NinjaToolDef:

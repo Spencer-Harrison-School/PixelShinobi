@@ -90,23 +90,29 @@ static func magnetism_pull(move: TaijutsuMove, distance: float, strength: float 
 const LOCK_TIE_DISTANCE: float = 0.001
 
 
-## T-110: index of the nearest enemy in a strike's lock zones, or -1 for none. A target is
+## T-110 / T-120: index of the best enemy in a strike's lock zones, or -1 for none. A target is
 ## eligible inside the front cone (`cone_degrees` total, centered on `requested`) out to
 ## `max_range`, or in any direction within `inner_fraction * max_range`. Distance is horizontal,
-## center to center, and both edges are inclusive. The nearest eligible target wins; angle never
-## outranks distance. Ties (within LOCK_TIE_DISTANCE) go to the smaller angle from `requested`,
-## then to the lower index. `is_clear(index) -> bool`, when given, rejects blocked or
-## untargetable candidates; it is only asked about targets already in the zones, nearest first.
+## center to center, and both edges are inclusive.
+## Ranking (T-120): targets inside the front priority cone (`front_degrees` total, edge
+## inclusive) always beat targets outside it, so the player only turns to the side or behind
+## when nobody is in front. Within each group the lowest `distance * (1 + facing_weight *
+## angle / PI)` wins. With `front_degrees = 0` and `facing_weight = 0` this is T-110's plain
+## nearest-wins rule. Ties (within LOCK_TIE_DISTANCE) go to the smaller angle from
+## `requested`, then to the lower index. `is_clear(index) -> bool`, when given, rejects blocked
+## or untargetable candidates; it is only asked about targets already in the zones, best first.
 static func lock_target(origin: Vector3, requested: Vector3, targets: Array[Vector3],
 		max_range: float, cone_degrees: float, inner_fraction: float,
-		is_clear: Callable = Callable()) -> int:
+		is_clear: Callable = Callable(), front_degrees: float = 0.0, facing_weight: float = 0.0) -> int:
 	if max_range <= 0.0 or not is_finite(max_range):
 		return -1
 	var aim: Vector3 = Vector3(requested.x, 0.0, requested.z)
 	aim = aim.normalized() if not aim.is_zero_approx() else Vector3.FORWARD
 	var half_cone: float = deg_to_rad(clampf(cone_degrees, 0.0, 360.0) * 0.5)
 	var inner: float = max_range * clampf(inner_fraction, 0.0, 1.0)
-	var candidates: Array[Vector3] = [] # x = distance, y = angle, z = index
+	var half_front: float = deg_to_rad(clampf(front_degrees, 0.0, 360.0) * 0.5)
+	var weight: float = maxf(0.0, facing_weight)
+	var candidates: Array[Vector4] = [] # x = tier, y = score, z = angle, w = index
 	for i: int in targets.size():
 		if not targets[i].is_finite():
 			continue
@@ -117,15 +123,53 @@ static func lock_target(origin: Vector3, requested: Vector3, targets: Array[Vect
 		var angle: float = 0.0 if distance < 0.001 else aim.angle_to(offset / distance)
 		if distance > inner + 0.0001 and angle > half_cone + 0.0001:
 			continue
-		candidates.append(Vector3(distance, angle, i))
-	candidates.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		if absf(a.x - b.x) > LOCK_TIE_DISTANCE:
+		var tier: float = 0.0 if front_degrees <= 0.0 or angle <= half_front + 0.0001 else 1.0
+		candidates.append(Vector4(tier, distance * (1.0 + weight * angle / PI), angle, i))
+	candidates.sort_custom(func(a: Vector4, b: Vector4) -> bool:
+		if a.x != b.x:
 			return a.x < b.x
-		if absf(a.y - b.y) > 0.00001:
+		if absf(a.y - b.y) > LOCK_TIE_DISTANCE:
 			return a.y < b.y
-		return a.z < b.z)
-	for candidate: Vector3 in candidates:
-		var index: int = int(candidate.z)
+		if absf(a.z - b.z) > 0.00001:
+			return a.z < b.z
+		return a.w < b.w)
+	for candidate: Vector4 in candidates:
+		var index: int = int(candidate.w)
+		if not is_clear.is_valid() or bool(is_clear.call(index)):
+			return index
+	return -1
+
+
+## T-120: index of the enemy a thrown tool snaps onto, or -1 for none. Eligible: inside the
+## `cone_degrees` total cone centered on `requested` (edge inclusive) and within `max_range`.
+## Throwing is about aim, so the smallest angle leads; distance only breaks near-ties (the
+## T-065 score). Exact score ties go to the lower index. `is_clear(index) -> bool`, when given,
+## rejects blocked or untargetable candidates, best first.
+static func throw_snap_target(origin: Vector3, requested: Vector3, targets: Array[Vector3],
+		cone_degrees: float, max_range: float, is_clear: Callable = Callable()) -> int:
+	if max_range <= 0.0 or not is_finite(max_range) or cone_degrees <= 0.0:
+		return -1
+	var aim: Vector3 = Vector3(requested.x, 0.0, requested.z)
+	aim = aim.normalized() if not aim.is_zero_approx() else Vector3.FORWARD
+	var half_cone: float = deg_to_rad(clampf(cone_degrees, 0.0, 360.0) * 0.5)
+	var candidates: Array[Vector2] = [] # x = score, y = index
+	for i: int in targets.size():
+		if not targets[i].is_finite():
+			continue
+		var offset: Vector3 = Vector3(targets[i].x - origin.x, 0.0, targets[i].z - origin.z)
+		var distance: float = offset.length()
+		if distance < 0.001 or distance > max_range + 0.0001:
+			continue
+		var angle: float = aim.angle_to(offset / distance)
+		if angle > half_cone + 0.0001:
+			continue
+		candidates.append(Vector2(angle / maxf(half_cone, 0.0001) + 0.25 * distance / max_range, i))
+	candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		if absf(a.x - b.x) > 0.00001:
+			return a.x < b.x
+		return a.y < b.y)
+	for candidate: Vector2 in candidates:
+		var index: int = int(candidate.y)
 		if not is_clear.is_valid() or bool(is_clear.call(index)):
 			return index
 	return -1

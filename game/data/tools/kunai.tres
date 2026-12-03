@@ -64,6 +64,7 @@ projectile_scene = ExtResource("projectile")
 projectile_mesh = SubResource("mesh")
 projectile_speed = 18.0
 projectile_lifetime = 0.6
+throw_snap_cone_degrees = 60.0
 projectile_damage = 6.0
 projectile_height = 1.1
 projectile_chakra_flow = 5.0

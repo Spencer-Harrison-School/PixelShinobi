@@ -2234,7 +2234,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	# T-110: inspect the taijutsu lock cone (amber), half-range circle (cyan) and hit lane (white).
 	_reach_check = CheckBox.new()
 	_reach_check.text = "Show taijutsu reach"
-	_reach_check.tooltip_text = "Amber: 225° lock cone to R · cyan: 360° lock circle at R/2 · white: the strike's real hit lane · red: locked enemy"
+	_reach_check.tooltip_text = "Amber: 225° lock cone to R · green: 90° front priority cone · cyan: 360° lock circle at R/2 · white: the strike's real hit lane · magenta: 60° throw snap cone · red: locked or snapped enemy"
 	_reach_check.focus_mode = Control.FOCUS_NONE
 	_reach_check.toggled.connect(func(value: bool) -> void: _combat_preview.set_show_reach(value))
 	_combat_controls.add_child(_reach_check)
@@ -2276,8 +2276,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 
 	_live_hint =_make_small_label("L-stick / WASD move · A / Space dash · X / LMB light
 Y / RMB tool link · B / F tool throw · LB / Q jutsu
-Hold RT + R-stick (Shift + arrows) to weave a word
-LT / Ctrl steers the giant shuriken's wire")
+Hold RT + R-stick (Shift + arrows) to weave a word")
 	_live_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_live_hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	_combat_controls.add_child(_live_hint)
@@ -2649,7 +2648,8 @@ func review() -> ShaderLabReview:
 # ------------------------------------------------------------------------- T-095 tool rig
 
 
-const TOOL_RIG_IDS: Array[StringName] = [&"", &"kunai", &"shuriken", &"sword", &"giant_shuriken"]
+## T-120: giant shuriken dropped from play for now.
+const TOOL_RIG_IDS: Array[StringName] = [&"", &"kunai", &"shuriken", &"sword"]
 
 
 ## Tool row under the model picker: which tool the Ronin carries, drawn or carried, and the grip.

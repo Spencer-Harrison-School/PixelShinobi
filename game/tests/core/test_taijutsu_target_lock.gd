@@ -1,5 +1,6 @@
 extends GutTest
-## T-110: taijutsu target lock (225-degree facing-centered cone to R, full circle to R/2, nearest wins),
+## T-110: taijutsu target lock (225-degree facing-centered cone to R, full circle to R/2, nearest wins;
+## pure tests here call lock_target without T-120's front weighting, see test_tool_throw_snap.gd),
 ## doubled reach carried by air pressure, wall obstruction, shared hit identity and the
 ## air-force effect's extent and timing.
 
@@ -279,10 +280,12 @@ func test_nearest_enemy_is_chosen_and_each_chain_move_relocks() -> void:
 	player.set_taijutsu_style(WIND)
 	player.facing = Vector3.FORWARD
 	var far: Grunt = _grunt(Vector3(0.0, 0.0, -3.0))
-	var near: Grunt = _grunt(_at(50.0, 2.2))
+	# T-120: both are in the 90-degree front priority cone; 2.2 m at 30 deg scores
+	# 2.2 * (1 + 30/180) = 2.57 and beats 3.0 m straight ahead.
+	var near: Grunt = _grunt(_at(30.0, 2.2))
 	await wait_physics_frames(2)
 	assert_true(player.trigger_light_attack())
-	assert_eq(player._lock_target, near, "nearest eligible wins over the one straight ahead")
+	assert_eq(player._lock_target, near, "nearer front enemy wins over the one straight ahead")
 	near.global_position = Vector3(30, 0, 30)  # gone before the next press
 	for tick: int in 40:
 		await get_tree().physics_frame

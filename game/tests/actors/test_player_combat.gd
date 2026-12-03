@@ -577,14 +577,14 @@ func test_run_picker_changes_all_three_selections() -> void:
 	add_child_autofree(picker)
 	picker.select_nature(2)
 	picker.select_style(1)
-	picker.select_tool(3)
+	picker.select_tool(2)
 	assert_eq(player.nature.display_name, "Lightning")
 	assert_eq(player.taijutsu_style.id, &"gentle_palm")
-	assert_eq(player.ninja_tool, "giant_shuriken")
+	assert_eq(player.ninja_tool, "sword")
 	picker._process(0.0)
 	assert_eq(picker.nature_option.selected, 2)
 	assert_eq(picker.style_option.selected, 1)
-	assert_eq(picker.tool_option.selected, 3)
+	assert_eq(picker.tool_option.selected, 2)
 
 
 func test_focused_run_picker_blocks_combat_and_weaving() -> void:

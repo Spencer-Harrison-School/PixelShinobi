@@ -31,6 +31,13 @@ enum ComboInput { LIGHT, HEAVY }
 ## Fraction of each move's pressure_reach inside which enemies are selectable in every
 ## direction, even behind the player.
 @export_range(0.0, 1.0, 0.05) var lock_inner_fraction: float = 0.5
+## T-120: total angle (degrees) of the front priority cone. Any eligible enemy inside it is
+## chosen before any enemy outside it, so the player only turns to the side or behind when
+## nobody is in front. 0 turns the priority off (T-110 nearest-wins).
+@export_range(0.0, 360.0, 1.0) var lock_front_degrees: float = 90.0
+## T-120: how strongly angle from the facing direction counts against distance when ranking
+## lock targets: score = distance * (1 + weight * angle / 180 degrees). 0 = nearest wins.
+@export_range(0.0, 4.0, 0.05) var lock_facing_weight: float = 1.0
 
 func validation_errors() -> PackedStringArray:
 	var errors := PackedStringArray()
