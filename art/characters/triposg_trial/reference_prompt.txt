@@ -1,0 +1,7 @@
+Built-in imagegen edit, transparent_background=true.
+Edit target: reference_sheet.png.
+
+Use case: background-extraction. Edit target: supplied Ronin Shinobi pose sheet. Extract ONLY the single full-body A-POSE figure in the lower-left central section (the figure above label A-POSE, arms angled down and out). Make a clean isolated full-body cutout of that exact figure, centered, front-facing, on a genuinely transparent background. Preserve its exact costume, hood, face mask, burgundy scarf, asymmetrical lamellar shoulder armor, layered torn robes, rope belt and tassels, wrapped shins and tabi shoes, body proportions, pose and original illustration style. Include entire hood, hands and feet. Remove all other figures, text, labels, paper background, scenery and cast ground shadow. Do not redesign, change pose, add weapons or invent details. Give the single figure comfortable transparent margin. This is reference input for single-image 3D shape generation.
+
+The returned image is an AI extraction/redrawing, not a pixel-exact crop. It remains saved
+alongside the original sheet to make this trial reproducible.

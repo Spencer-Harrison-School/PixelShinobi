@@ -1,0 +1,35 @@
+{
+  "current_height": 1.8580747433006763,
+  "scale_factor": 0.992602502282489,
+  "comparison_bounds": [
+    [
+      -0.6041595997678046,
+      0.017000000923871994,
+      -0.25169876413819176
+    ],
+    [
+      0.6041595997678046,
+      1.8750747442245483,
+      0.2516987641381917
+    ]
+  ],
+  "current_bounds": [
+    [
+      -0.7159268856048584,
+      0.017000000923871994,
+      -0.423394113779068
+    ],
+    [
+      0.7243849039077759,
+      1.8750747442245483,
+      0.40302199125289917
+    ]
+  ],
+  "candidate_faces": 59998,
+  "candidate_watertight": false,
+  "candidate_components": 108,
+  "current_meshes": 16,
+  "current_triangles": 177104,
+  "front_direction": "+Z (Godot), -Y (Blender)",
+  "note": "Static geometry comparison only; no rigging, material segmentation or gameplay replacement."
+}

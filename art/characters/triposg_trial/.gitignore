@@ -1,0 +1,6 @@
+__pycache__/
+output/*.ply
+output/godot_import.log
+output/blender_inspect.log
+output/blender_comparison.log
+output/prepare_comparison.log

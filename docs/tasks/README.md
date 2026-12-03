@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-116**). Agents update the status in
+to make a new one, using the next unused number (next: **T-117**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -55,6 +55,7 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
+| T-116 | [TripoSG reference-image player model trial](in-progress/T-116-triposg-player-trial.md) | codex | none | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled

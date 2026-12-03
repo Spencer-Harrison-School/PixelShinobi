@@ -1,0 +1,47 @@
+Extractor: skimage.measure.marching_cubes (CPU isosurface extraction)
+
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]
+Fetching 11 files: 100%|##########| 11/11 [00:00<00:00, 680.25it/s]
+Loading fp16 pipeline with CPU offload
+
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading pipeline components...:  60%|######    | 3/5 [00:00<00:00,  5.87it/s]
+Loading pipeline components...:  80%|########  | 4/5 [00:02<00:00,  1.63it/s]
+Loading pipeline components...: 100%|##########| 5/5 [00:02<00:00,  1.88it/s]
+Loading pipeline components...: 100%|##########| 5/5 [00:02<00:00,  2.07it/s]
+final grids shape =  torch.Size([505, 505, 505])
+{
+  "repo_commit": "fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c",
+  "image_sha256": "43d2ac0e99a1bba28c2b77fcd9ed38a25a022332e20234ce4d53ec1f4be94610",
+  "seed": 42,
+  "steps": 50,
+  "guidance_scale": 7.0,
+  "model_revision": "2c1c516d22d58db486a058d98d31bb6177344e06",
+  "decoded_from_latents": "art\\characters\\triposg_trial\\output\\latents.pt",
+  "octree_depth": 9,
+  "decode_chunk": 4096,
+  "extractor": "skimage.measure.marching_cubes (CPU isosurface extraction)",
+  "dtype": "float16",
+  "cpu_offload": true,
+  "gpu": "NVIDIA GeForce RTX 4060",
+  "seconds": 40.46900000000096,
+  "source_vertices": 604959,
+  "source_faces": 1210080,
+  "simplified_faces": 19997,
+  "watertight": false,
+  "bounds": [
+    [
+      -0.6253456473350525,
+      -0.9514698386192322,
+      0.026099711656570435
+    ],
+    [
+      0.5919386148452759,
+      0.9201117157936096,
+      0.5331614017486572
+    ]
+  ],
+  "rigged": false,
+  "textured": false,
+  "peak_gpu_allocated_gib": 2.0707898139953613
+}
