@@ -84,7 +84,7 @@ func set_presentation_frame(frame_height: int, padding: int) -> void:
 func get_effective_viewport_height() -> int:
 	if _presentation_frame_height > 0:
 		return _presentation_frame_height
-	if style_profile != null:
+	if style_profile != null and not style_profile.native_resolution_enabled:
 		return maxi(1, style_profile.internal_resolution.y)
 	if is_inside_tree():
 		var vp: Viewport = get_viewport()
@@ -102,7 +102,7 @@ func get_pixel_size() -> float:
 
 func is_snap_enabled() -> bool:
 	if style_profile != null:
-		return style_profile.camera_snap_enabled
+		return style_profile.camera_snap_enabled and not style_profile.native_resolution_enabled
 	return fallback_snap_enabled
 
 

@@ -88,6 +88,7 @@ const DASH_TOGGLES: Array[Dictionary] = [
 	{"prop": "ghost_trail_enabled", "label": "Dash Ghost Trail"},
 ]
 
+var _render_preset: OptionButton
 var _run_picker: RunPicker
 var _profile: VisualStyleProfile
 ## Shared with the player and sparring partner through the preload cache, so changes apply live.
@@ -259,6 +260,17 @@ func _build_ui() -> void:
 	list_vbox.add_theme_constant_override("separation", 4)
 	scroll.add_child(list_vbox)
 
+	_render_preset = OptionButton.new()
+	_render_preset.name = "RenderPreset"
+	_render_preset.allow_reselect = true
+	_render_preset.add_item("Soft cel")
+	_render_preset.add_item("Pixel art")
+	_render_preset.item_selected.connect(func(index: int) -> void:
+		if _profile != null:
+			_profile.apply_render_preset(index == 0)
+	)
+	list_vbox.add_child(_render_preset)
+
 	_run_picker = RunPicker.new()
 	list_vbox.add_child(_run_picker)
 	_checkboxes.clear()
@@ -422,6 +434,7 @@ func _on_checkbox_toggled(prop_name: String, pressed: bool) -> void:
 func _on_toggle_resolution_pressed() -> void:
 	if _profile == null:
 		return
+	_profile.native_resolution_enabled = false
 	var cur: Vector2i = _profile.internal_resolution
 	var next_idx: int = 0
 	for i: int in range(RESOLUTION_PRESETS.size()):
@@ -444,6 +457,8 @@ func _on_profile_changed() -> void:
 
 
 func _refresh_from_profile() -> void:
+	if _render_preset != null and _profile != null:
+		_render_preset.select(0 if _profile.light_band_softness > 0.0 else 1)
 	_syncing_ui = true
 	if _profile != null:
 		for prop_name: Variant in _checkboxes.keys():
@@ -452,7 +467,7 @@ func _refresh_from_profile() -> void:
 			if cb != null:
 				cb.button_pressed = bool(_profile.get(key))
 		if _res_button != null:
-			_res_button.text = "%dx%d" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
+			_res_button.text = "Native" if _profile.native_resolution_enabled else "%dx%d" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
 	_syncing_ui = false
 	_update_header_button()
 

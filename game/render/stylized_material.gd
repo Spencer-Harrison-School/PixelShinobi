@@ -204,6 +204,7 @@ var _profile_rim_strength: float = 0.15
 var _specular_enabled: bool = true
 var _texel_snapping_enabled: bool = false
 var _texel_snap_density: float = 16.0
+var _light_band_softness: float = 0.0
 
 
 func _init() -> void:
@@ -228,6 +229,8 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 	_specular_enabled = profile.specular_enabled
 	_texel_snapping_enabled = profile.texel_snapping_enabled
 	_texel_snap_density = profile.texel_snap_density
+	_light_band_softness = profile.light_band_softness
+	set_shader_parameter("surface_texture_strength", profile.surface_texture_strength)
 	_sync_effective_lighting_overrides()
 
 
@@ -257,6 +260,7 @@ func _sync_effective_lighting_overrides() -> void:
 	set_shader_parameter("wet_surfaces_enabled", _profile_wet_surfaces_enabled)
 	set_shader_parameter("emissions_enabled", _profile_emissions_enabled)
 	set_shader_parameter("direct_light_bands", eff_bands)
+	set_shader_parameter("light_band_softness", _light_band_softness)
 	set_shader_parameter("local_light_falloff_bands", _profile_local_light_falloff_bands)
 	set_shader_parameter("quantize_shadow_penumbra", eff_quantize)
 	set_shader_parameter("shadow_penumbra_bands", eff_penumbra_bands)

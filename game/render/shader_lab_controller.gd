@@ -179,6 +179,7 @@ var _scrub_value_lbl: Label
 var _zoom_slider: HSlider
 var _zoom_value_lbl: Label
 var _spin_check: CheckBox
+var _render_preset: OptionButton
 var _res_button: Button
 var _anim_buttons: Dictionary = {} # StringName -> Button
 var _nature_buttons: Array[Button] = []
@@ -200,6 +201,7 @@ func _ready() -> void:
 	get_viewport().audio_listener_enable_3d = true
 	_parse_cli_args()
 	_setup_profile()
+	_setup_soft_cel_courtyard()
 	_load_natures()
 	_setup_materials()
 	_spawn_models_and_vfx()
@@ -581,8 +583,7 @@ func _setup_profile() -> void:
 	_profile.volumetric_fog_enabled = false
 	_profile.fog_enabled = false
 	_profile.bloom_enabled = true
-	_profile.bloom_strength = 0.22
-	_profile.bloom_hdr_threshold = 1.08
+
 
 	if render_controller != null:
 		render_controller.style_profile = _profile
@@ -1499,6 +1500,7 @@ func _cycle_resolution() -> void:
 	_res_index = (_res_index + 1) % RESOLUTION_PRESETS.size()
 	var res: Vector2i = RESOLUTION_PRESETS[_res_index]
 	if _profile != null:
+		_profile.native_resolution_enabled = false
 		_profile.internal_resolution = res
 	if _res_button != null:
 		_res_button.text = "%dx%d [F1]" % [res.x, res.y]
@@ -1736,6 +1738,23 @@ func _build_lab_ui() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86, 0.90))
 	l_vbox.add_child(hint)
+	_render_preset = OptionButton.new()
+	_render_preset.name = "RenderPreset"
+	_render_preset.allow_reselect = true
+	_render_preset.add_item("Soft cel")
+	_render_preset.add_item("Pixel art")
+	_render_preset.select(0 if _profile.light_band_softness > 0.0 else 1)
+	_render_preset.item_selected.connect(func(index: int) -> void:
+		_profile.apply_render_preset(index == 0)
+		if _res_button != null:
+			_res_button.text = "Native" if index == 0 else "%dx%d [F1]" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
+		for key: String in _experiment_checks:
+			(_experiment_checks[key] as CheckBox).set_pressed_no_signal(bool(_profile.get(key)))
+	)
+	l_vbox.add_child(_render_preset)
+	if _res_button != null and _profile.native_resolution_enabled:
+		_res_button.text = "Native"
+
 
 	# RIGHT SIDEBAR: Hot-Reload Shader Picker, Target Mode, Live Uniform Inspector.
 	_right_panel = PanelContainer.new()
@@ -2790,3 +2809,12 @@ func _run_tool_clip_capture_sequence(directory: String, spec: String) -> void:
 			var h: int = img.get_height()
 			img.get_region(Rect2i(w / 4, 0, w / 2, h)).save_png(directory.path_join("%s_%s_%02d.png" % [clip, view["name"], int(t * 100.0)]))
 	print("ShaderLabController: tool clip captures complete in ", directory)
+
+
+func _setup_soft_cel_courtyard() -> void:
+	var courtyard := SoftCelCourtyard.new()
+	courtyard.name = "SoftCelCourtyard"
+	courtyard.courtyard_size = Vector2(20.0, 14.0)
+	var legacy: Array[Node3D] = [get_node("Stage/Dais") as Node3D, get_node("Stage/RimFillLight") as Node3D, get_node("Fireflies") as Node3D]
+	courtyard.setup(_profile, legacy)
+	add_child(courtyard)

@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-121**). Agents update the status in
+to make a new one, using the next unused number (next: **T-122**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -73,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-121 | [Soft cel rendering trial](completed/T-121-soft-cel-trial.md) | codex |
 | T-120 | [Ninja tool throw target snap, facing-weighted taijutsu lock; giant shuriken dropped from play](completed/T-120-tool-throw-snap-and-facing-weighted-lock.md) | claude |
 | T-117 | [Plan the character animation review](completed/T-117-animation-review-plan.md) | codex |
 | T-116 | [TripoSG reference-image player model trial and playable Shader Lab option](completed/T-116-triposg-player-trial.md) | codex |

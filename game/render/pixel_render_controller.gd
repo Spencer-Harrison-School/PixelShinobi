@@ -71,6 +71,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Presets can create the pass during a frame in which this renderer is removed.
+	if _screentone_layer != null and _screentone_layer.get_parent() == null:
+		_screentone_layer.free()
+		_screentone_layer = null
 	if style_profile != null and style_profile.changed.is_connected(_on_style_profile_changed):
 		style_profile.changed.disconnect(_on_style_profile_changed)
 	if resized.is_connected(update_display_layout):
@@ -105,6 +109,11 @@ func push_world_input(event: InputEvent) -> void:
 
 
 func get_internal_resolution() -> Vector2i:
+	if style_profile != null and style_profile.native_resolution_enabled:
+		var display_size: Vector2 = size
+		if display_size.x < 1.0 or display_size.y < 1.0:
+			display_size = get_viewport().get_visible_rect().size
+		return Vector2i(maxi(1, roundi(display_size.x)), maxi(1, roundi(display_size.y)))
 	if style_profile != null:
 		return style_profile.internal_resolution
 	return Vector2i(
@@ -156,7 +165,7 @@ func screen_to_world_viewport_pos(screen_pos: Vector2) -> Vector2:
 
 
 func _get_supersample_factor() -> int:
-	if style_profile != null and style_profile.supersample_2x_enabled:
+	if style_profile != null and not style_profile.native_resolution_enabled and style_profile.supersample_2x_enabled:
 		return 2
 	return 1
 
@@ -172,7 +181,7 @@ func apply_profile() -> void:
 	var ss: int = _get_supersample_factor()
 	var res_changed: bool = world_viewport != null and (world_viewport.size / ss) - Vector2i.ONE * (2 * padding) != target_res
 	if world_viewport != null:
-		world_viewport.msaa_3d = Viewport.MSAA_DISABLED
+		world_viewport.msaa_3d = Viewport.MSAA_4X if style_profile != null and style_profile.native_resolution_enabled else Viewport.MSAA_DISABLED
 		world_viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		world_viewport.use_taa = false
 		world_viewport.use_debanding = false
@@ -207,8 +216,8 @@ func update_display_layout() -> void:
 		return
 
 	var internal: Vector2i = get_internal_resolution()
-	var sharp_bilinear: bool = style_profile != null and style_profile.sharp_bilinear_enabled
-	var use_integer: bool = (style_profile.integer_scaling if style_profile != null else true) and not sharp_bilinear
+	var sharp_bilinear: bool = style_profile != null and not style_profile.native_resolution_enabled and style_profile.sharp_bilinear_enabled
+	var use_integer: bool = (style_profile.integer_scaling if style_profile != null else true) and not sharp_bilinear and not (style_profile != null and style_profile.native_resolution_enabled)
 
 	var new_scale: int = 1
 	var target_size: Vector2
@@ -241,10 +250,10 @@ func _update_world_presentation() -> void:
 		return
 	var frame: Vector2i = get_internal_resolution()
 	var ss: int = _get_supersample_factor()
-	var sharp_bilinear: bool = style_profile != null and style_profile.sharp_bilinear_enabled
-	var hybrid_bloom: bool = style_profile != null and style_profile.hybrid_bloom_enabled and style_profile.bloom_enabled
+	var sharp_bilinear: bool = style_profile != null and not style_profile.native_resolution_enabled and style_profile.sharp_bilinear_enabled
+	var hybrid_bloom: bool = style_profile != null and not style_profile.native_resolution_enabled and style_profile.hybrid_bloom_enabled and style_profile.bloom_enabled
 	var camera: PixelCameraController = world_viewport.get_camera_3d() as PixelCameraController
-	var profile_subpixel: bool = style_profile == null or style_profile.camera_subpixel_enabled
+	var profile_subpixel: bool = style_profile == null or (not style_profile.native_resolution_enabled and style_profile.camera_subpixel_enabled)
 	var integer_fit: bool = current_integer_scale > 1 and current_display_size == Vector2(frame * current_integer_scale)
 	var continuous_fit: bool = sharp_bilinear and current_display_size.y > float(frame.y)
 	var subpixel_active: bool = profile_subpixel and (integer_fit or continuous_fit) and camera != null and camera.is_snap_enabled()
@@ -377,7 +386,7 @@ func _apply_screentone() -> void:
 		rect.material = _screentone_material
 		_screentone_layer.add_child(rect)
 		# Deferred: a scene may assign its profile while the viewport is still adding children.
-		world_viewport.add_child.call_deferred(_screentone_layer)
+		call_deferred("_attach_screentone_layer")
 	_screentone_layer.visible = enabled
 	if not enabled:
 		return
@@ -397,3 +406,8 @@ func _apply_screentone() -> void:
 	m.set_shader_parameter("outline_threshold", style_profile.screentone_outline_threshold)
 	m.set_shader_parameter("outline_width", style_profile.screentone_outline_width)
 	m.set_shader_parameter("pixel_scale", float(_get_supersample_factor()))
+
+
+func _attach_screentone_layer() -> void:
+	if is_inside_tree() and is_instance_valid(_screentone_layer) and _screentone_layer.get_parent() == null:
+		world_viewport.add_child(_screentone_layer)

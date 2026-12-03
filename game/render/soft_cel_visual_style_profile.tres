@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="VisualStyleProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://render/visual_style_profile.gd" id="1_profile_script"]
+
+[resource]
+script = ExtResource("1_profile_script")
+internal_resolution = Vector2i(960, 540)
+integer_scaling = false
+sharp_bilinear_enabled = false
+supersample_2x_enabled = false
+texel_snapping_enabled = false
+texel_snap_density = 16.0
+hybrid_bloom_enabled = false
+hybrid_bloom_threshold = 0.72
+hybrid_bloom_strength = 0.42
+camera_snap_enabled = false
+camera_subpixel_enabled = false
+camera_pitch_degrees = 35.0
+ortho_size = 11.0
+ortho_zoom_steps = Array[float]([11.0, 12.0, 18.0, 24.0])
+hue_shift_enabled = true
+quantized_lighting_enabled = true
+dynamic_shadows_enabled = true
+local_lights_enabled = true
+baked_lighting_enabled = true
+direct_light_bands = 3
+local_light_falloff_bands = 0
+ambient_strength = 0.42
+key_light_color = Color(1, 0.89, 0.72, 1)
+key_light_energy = 1.1
+ambient_sky_color = Color(0.45, 0.51, 0.64, 1)
+ambient_ground_color = Color(0.32, 0.28, 0.25, 1)
+ground_bounce_strength = 0.24
+quantize_shadow_penumbra = false
+shadow_penumbra_bands = 3
+ao_enabled = true
+ao_strength = 0.22
+ao_radius = 1.05
+ao_tint = Color(0.18, 0.24, 0.46, 1)
+ao_light_affect = 0.28
+ssao_power = 1.65
+ssao_detail = 0.45
+ssao_horizon = 0.06
+ssao_sharpness = 0.92
+contact_shadows_enabled = true
+contact_shadow_strength = 0.28
+contact_shadow_bands = 2
+indirect_light_enabled = true
+indirect_light_mode = 0
+indirect_light_energy = 0.95
+sdfgi_min_cell_size = 0.5
+sdfgi_bounce_feedback = 0.5
+ssil_enabled = false
+ssr_enabled = false
+ssr_max_steps = 48
+wet_surfaces_enabled = false
+water_enabled = true
+edges_enabled = true
+edge_highlight_strength = 0.12
+edge_silhouette_strength = 0.3
+edge_concave_strength = 0.12
+edge_convex_dark_strength = 0.08
+edge_shadow_tint = Color(0.34, 0.4, 0.62, 1)
+edge_highlight_tint = Color(1.18, 1.12, 0.96, 1)
+edge_min_outline_color = Color(0.08, 0.09, 0.16, 1)
+rim_enabled = true
+rim_strength = 0.08
+specular_enabled = true
+fog_enabled = true
+fog_strength = 0.035
+fog_color = Color(0.11, 0.15, 0.25, 1)
+volumetric_fog_enabled = false
+volumetric_fog_density = 0.018
+volumetric_fog_albedo = Color(0.28, 0.42, 0.62, 1)
+volumetric_fog_emission = Color(0.03, 0.06, 0.12, 1)
+screen_space_distortion_enabled = false
+emissions_enabled = true
+bloom_enabled = true
+bloom_strength = 0.12
+bloom_hdr_threshold = 1.8
+dither_enabled = false
+dither_strength = 0.0
+
+native_resolution_enabled = true
+light_band_softness = 0.065
+screentone_enabled = false
+surface_texture_strength = 0.08
+costume_glow_scale = 0.06
+costume_colors = Dictionary[String, Color]({
+"outer_robe": Color(0.22, 0.27, 0.36, 1),
+"mid_robe": Color(0.31, 0.36, 0.44, 1),
+"pattern": Color(0.28, 0.33, 0.42, 1),
+"scarf": Color(0.46, 0.29, 0.35, 1),
+"rope": Color(0.5, 0.39, 0.3, 1),
+"gold": Color(0.7, 0.58, 0.31, 1),
+"linen": Color(0.77, 0.7, 0.56, 1),
+"leather": Color(0.29, 0.22, 0.18, 1),
+"armour": Color(0.24, 0.29, 0.37, 1),
+"mask": Color(0.12, 0.16, 0.22, 1),
+"inner": Color(0.16, 0.2, 0.27, 1),
+"collar": Color(0.7, 0.66, 0.56, 1)
+})

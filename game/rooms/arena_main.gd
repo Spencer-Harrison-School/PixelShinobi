@@ -47,6 +47,7 @@ func _ready() -> void:
 	_parse_cli_args()
 	_setup_profile()
 	_bind_showcase_roots()
+	_setup_soft_cel_courtyard()
 	_load_natures()
 
 	if encounter_director != null and door != null:
@@ -175,6 +176,7 @@ func _cycle_nature() -> void:
 func _toggle_resolution() -> void:
 	if _profile == null:
 		return
+	_profile.native_resolution_enabled = false
 	var cur: Vector2i = _profile.internal_resolution
 	var next_idx: int = 0
 	for i: int in range(RESOLUTION_PRESETS.size()):
@@ -258,3 +260,11 @@ func _run_capture_sequence() -> void:
 func _wait_frames(count: int) -> void:
 	for _i: int in range(count):
 		await RenderingServer.frame_post_draw
+
+
+func _setup_soft_cel_courtyard() -> void:
+	var courtyard := SoftCelCourtyard.new()
+	courtyard.name = "SoftCelCourtyard"
+	var legacy: Array[Node3D] = [showcase_props, get_node("Fireflies") as Node3D]
+	courtyard.setup(_profile, legacy)
+	add_child(courtyard)

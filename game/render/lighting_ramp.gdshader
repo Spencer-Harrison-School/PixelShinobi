@@ -12,6 +12,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 group_uniforms Base;
 uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform bool use_albedo_texture = false;
+uniform float surface_texture_strength : hint_range(0.0, 1.0) = 1.0;
 uniform sampler2D albedo_texture : source_color, filter_nearest_mipmap, repeat_enable;
 
 group_uniforms LightingRamp;
@@ -20,6 +21,7 @@ uniform bool quantized_lighting_enabled = true;
 uniform sampler2D ramp_texture : source_color, filter_linear, repeat_disable;
 uniform vec4 band_thresholds = vec4(0.15, 0.35, 0.60, 0.85);
 uniform int direct_light_bands : hint_range(1, 8) = 4;
+uniform float light_band_softness : hint_range(0.0, 0.15) = 0.0;
 uniform vec4 shadow_tint : source_color = vec4(0.64, 0.74, 0.94, 1.0);
 uniform float shadow_tint_strength : hint_range(0.0, 1.0) = 0.55;
 uniform vec4 highlight_tint : source_color = vec4(1.08, 0.99, 0.86, 1.0);
@@ -110,6 +112,19 @@ float quantize_ndotl(float ndotl) {
 	if (!quantized_lighting_enabled) {
 		return clamp(ndotl, 0.0, 1.0);
 	}
+	// Three broad cel tones, with a narrow smooth transition at each boundary.
+	// Keep the legacy hard-band path exact when softness is zero.
+	if (light_band_softness > 0.0) {
+		float bands = float(max(direct_light_bands, 1));
+		float value = 0.5 / bands;
+		float width = min(light_band_softness, 0.45 / bands);
+		for (int i = 1; i < 8; i++) {
+			if (i >= direct_light_bands) { break; }
+			float boundary = float(i) / bands;
+			value += smoothstep(boundary - width, boundary + width, ndotl) / bands;
+		}
+		return value;
+	}
 	if (direct_light_bands == 4) {
 		if (ndotl < band_thresholds.x) {
 			return 0.1;
@@ -148,7 +163,7 @@ void vertex() {
 void fragment() {
 	vec3 col = base_color.rgb;
 	if (use_albedo_texture) {
-		col *= texture(albedo_texture, UV).rgb;
+		col *= mix(vec3(1.0), texture(albedo_texture, UV).rgb, surface_texture_strength);
 	}
 	vec3 wpos_used = v_world_pos;
 	if (texel_snapping_enabled && texel_snap_density > 0.5) {

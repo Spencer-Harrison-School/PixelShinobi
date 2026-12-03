@@ -14,6 +14,39 @@ enum IndirectLightMode {
 }
 
 @export_group("Viewport & Scaling")
+## Render at the actual display size with MSAA, independent of pixel presentation experiments.
+@export var native_resolution_enabled: bool = false:
+	set(value):
+		if native_resolution_enabled == value:
+			return
+		native_resolution_enabled = value
+		emit_changed()
+
+## Width of each cel-band transition in N dot L space. Zero retains hard steps.
+@export_range(0.0, 0.15, 0.005) var light_band_softness: float = 0.0:
+	set(value):
+		var clamped: float = clampf(value, 0.0, 0.15)
+		if is_equal_approx(light_band_softness, clamped):
+			return
+		light_band_softness = clamped
+		emit_changed()
+
+## Optional costume pigment overrides. Empty preserves each nature's authored palette.
+@export var costume_colors: Dictionary[String, Color] = {}:
+	set(value):
+		costume_colors = value
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var costume_glow_scale: float = 1.0:
+	set(value):
+		costume_glow_scale = clampf(value, 0.0, 1.0)
+		emit_changed()
+
+@export_range(0.0, 1.0, 0.01) var surface_texture_strength: float = 1.0:
+	set(value):
+		surface_texture_strength = clampf(value, 0.0, 1.0)
+		emit_changed()
+
 @export var internal_resolution: Vector2i = Vector2i(960, 540):
 	set(value):
 		var clamped := Vector2i(
@@ -728,3 +761,19 @@ enum IndirectLightMode {
 			return
 		screentone_outline_width = clamped
 		emit_changed()
+
+
+## Change only rendering settings, retaining the scene's camera angle and gameplay framing.
+func apply_render_preset(soft_cel: bool) -> void:
+	var path: String = "res://render/soft_cel_visual_style_profile.tres" if soft_cel else "res://render/default_visual_style_profile.tres"
+	var preset: VisualStyleProfile = load(path) as VisualStyleProfile
+	set_block_signals(true)
+	for property: Dictionary in preset.get_property_list():
+		var key: String = property["name"]
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+			continue
+		if key in ["camera_pitch_degrees", "ortho_size", "ortho_zoom_steps"]:
+			continue
+		set(key, preset.get(key))
+	set_block_signals(false)
+	emit_changed()

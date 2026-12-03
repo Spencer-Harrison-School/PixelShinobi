@@ -22,6 +22,8 @@ signal nature_applied(new_nature: Nature, effect_color: Color)
 		if style_profile != null and not style_profile.changed.is_connected(_on_profile_changed):
 			style_profile.changed.connect(_on_profile_changed)
 		_sync_profile_to_slots()
+		if is_inside_tree():
+			_apply_current_nature()
 
 @export var nature: Nature:
 	set(value):
@@ -129,6 +131,8 @@ func _apply_current_nature() -> void:
 		var slot_col_variant: Variant = _resolve_nature_color(slot_name, nature)
 		if slot_col_variant is Color:
 			var target_col: Color = slot_col_variant as Color
+			if style_profile != null:
+				target_col = style_profile.costume_colors.get(slot_name, target_col)
 			if _textured_slots.get(slot_name, false):
 				# Textured slots (e.g. wave brocade on pattern/armour) multiply base_color * texture;
 				# keep base_color bright enough that the woven motif stays legible while taking nature hue.
@@ -160,6 +164,9 @@ func _apply_current_nature() -> void:
 		else:
 			mat.emission_color = Color(0.0, 0.0, 0.0, 1.0)
 			mat.emission_intensity = 0.0
+
+		if style_profile != null:
+			mat.emission_intensity *= style_profile.costume_glow_scale
 
 	if _stylized_active:
 		set_stylized_enabled(true)
@@ -438,3 +445,4 @@ func _sync_profile_to_slots() -> void:
 func _on_profile_changed() -> void:
 	if is_inside_tree():
 		_sync_profile_to_slots()
+		_apply_current_nature()
