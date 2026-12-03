@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-117**). Agents update the status in
+to make a new one, using the next unused number (next: **T-120**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -49,7 +49,8 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-
+| T-118 | [Review locomotion, weaving, reactions and enemy motion](todo/T-118-base-and-enemy-animation-review.md) | codex | T-117 |
+| T-119 | [Review taijutsu and ninja tool animations](todo/T-119-strike-and-tool-animation-review.md) | codex | T-117 |
 
 ## In Progress
 
@@ -72,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-117 | [Plan the character animation review](completed/T-117-animation-review-plan.md) | codex |
 | T-116 | [TripoSG reference-image player model trial and playable Shader Lab option](completed/T-116-triposg-player-trial.md) | codex |
 | T-115 | [Randomized combat vocals and eased attack momentum](completed/T-115-combat-vocals.md) | codex |
 | T-114 | [Snappy bounding run: faster feet, sprint lean, tucked arms; 9 m/s, zoom 11, 960x540 defaults](completed/T-114-snappy-bounding-run.md) | claude |
