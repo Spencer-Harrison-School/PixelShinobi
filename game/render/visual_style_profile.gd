@@ -47,6 +47,25 @@ enum IndirectLightMode {
 		surface_texture_strength = clampf(value, 0.0, 1.0)
 		emit_changed()
 
+@export var third_person_enabled: bool = false:
+	set(value):
+		if third_person_enabled == value:
+			return
+		third_person_enabled = value
+		emit_changed()
+
+@export var ink_print_enabled: bool = false:
+	set(value):
+		if ink_print_enabled == value:
+			return
+		ink_print_enabled = value
+		emit_changed()
+
+@export_range(0.0, 0.08, 0.001) var print_grain_strength: float = 0.018:
+	set(value):
+		print_grain_strength = clampf(value, 0.0, 0.08)
+		emit_changed()
+
 @export var internal_resolution: Vector2i = Vector2i(960, 540):
 	set(value):
 		var clamped := Vector2i(
@@ -766,13 +785,16 @@ enum IndirectLightMode {
 ## Change only rendering settings, retaining the scene's camera angle and gameplay framing.
 func apply_render_preset(soft_cel: bool) -> void:
 	var path: String = "res://render/soft_cel_visual_style_profile.tres" if soft_cel else "res://render/default_visual_style_profile.tres"
-	var preset: VisualStyleProfile = load(path) as VisualStyleProfile
+	apply_render_profile(load(path) as VisualStyleProfile)
+
+
+func apply_render_profile(preset: VisualStyleProfile) -> void:
 	set_block_signals(true)
 	for property: Dictionary in preset.get_property_list():
 		var key: String = property["name"]
 		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
 			continue
-		if key in ["camera_pitch_degrees", "ortho_size", "ortho_zoom_steps"]:
+		if key in ["camera_pitch_degrees", "ortho_size", "ortho_zoom_steps", "third_person_enabled"]:
 			continue
 		set(key, preset.get(key))
 	set_block_signals(false)

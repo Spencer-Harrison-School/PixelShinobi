@@ -343,7 +343,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	_sync_weave_lock()
 	if enable_player_input and not menu_blocks_input():
 		var movement: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, control_yaw)
+		heading = Vector3(movement.x, 0.0, movement.y).rotated(Vector3.UP, movement_camera_yaw())
 		# Aim locks while weaving (design 01-combat-and-magic.md §1).
 		if state != State.WEAVE:
 			_update_aim()
@@ -719,7 +719,7 @@ func _update_tool_wire_input() -> void:
 		var keys: Vector2 = Input.get_vector(GameInput.SIGN_LEFT, GameInput.SIGN_RIGHT, GameInput.SIGN_UP, GameInput.SIGN_DOWN)
 		if not keys.is_zero_approx():
 			stick = keys
-		steering = Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, control_yaw)
+		steering = Vector3(stick.x, 0.0, stick.y).rotated(Vector3.UP, movement_camera_yaw())
 	var wire_active: bool = false
 	var wire_steer: Vector3 = Vector3.ZERO
 	var active_shuriken: GiantShurikenProjectile = null
@@ -1055,6 +1055,9 @@ func _poll_combat_inputs() -> void:
 		if cast_jutsu_slot(1):
 			return
 	if Input.is_action_just_pressed(GameInput.LIGHT):
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		if camera is ThirdPersonCamera and (camera as ThirdPersonCamera).blocks_primary_click():
+			return
 		trigger_light_attack()
 		return
 	if Input.is_action_just_pressed(GameInput.TOOL_LINK):
@@ -1397,7 +1400,7 @@ func melee_direction() -> Vector3:
 	if enable_player_input:
 		var stick: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if not stick.is_zero_approx():
-			return Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, control_yaw)
+			return Vector3(stick.x, 0.0, stick.y).normalized().rotated(Vector3.UP, movement_camera_yaw())
 	if not facing.is_zero_approx():
 		return facing.normalized()
 	return Vector3.FORWARD
@@ -1814,3 +1817,14 @@ func menu_blocks_input() -> bool:
 		if panel.has_method("blocks_gameplay_input") and panel.blocks_gameplay_input():
 			return true
 	return false
+
+
+## Camera yaw is sampled by movement and move-start aiming through the same entry point.
+func movement_camera_yaw() -> float:
+	if is_inside_tree():
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		if camera is ThirdPersonCamera:
+			var follow_camera := camera as ThirdPersonCamera
+			if follow_camera.is_third_person_active() and follow_camera.follow_target == self:
+				return follow_camera.orbit_yaw
+	return control_yaw

@@ -231,6 +231,7 @@ func apply_profile(profile: VisualStyleProfile) -> void:
 	_texel_snap_density = profile.texel_snap_density
 	_light_band_softness = profile.light_band_softness
 	set_shader_parameter("surface_texture_strength", profile.surface_texture_strength)
+	set_shader_parameter("ink_hatching_enabled", profile.ink_print_enabled)
 	_sync_effective_lighting_overrides()
 
 

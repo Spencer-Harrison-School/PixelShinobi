@@ -28,9 +28,7 @@ func _ready() -> void:
 	_renderer.bind_model($Visual/SparringModel)
 	var palette: Nature = preload("res://data/natures/water.tres").duplicate() as Nature
 	_renderer.apply_nature(palette)
-	for slot: String in _renderer._slot_materials:
-		var material: StylizedMaterial = _renderer._slot_materials[slot]
-		_base_slots[slot] = {"base": material.base_color, "emission": material.emission_color, "intensity": material.emission_intensity}
+	_capture_base_slots()
 	var style: TaijutsuStyle = preload("res://data/taijutsu/gentle_palm.tres")  # its opening palm (T-068)
 	_strike = style.moves[0].duplicate() as TaijutsuMove
 	_strike.startup = definition.telegraph_time
@@ -132,3 +130,18 @@ func _apply_material_response() -> void:
 func set_hit_flash(amount: float) -> void:
 	hit_flash = clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.0
 	_apply_material_response()
+
+
+func apply_style_profile(style: VisualStyleProfile) -> void:
+	if _renderer == null:
+		return
+	_renderer.style_profile = style
+	_renderer.apply_nature(_renderer.nature)
+	_capture_base_slots()
+
+
+func _capture_base_slots() -> void:
+	_base_slots.clear()
+	for slot: String in _renderer._slot_materials:
+		var material: StylizedMaterial = _renderer._slot_materials[slot]
+		_base_slots[slot] = {"base": material.base_color, "emission": material.emission_color, "intensity": material.emission_intensity}

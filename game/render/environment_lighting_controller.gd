@@ -158,6 +158,11 @@ func sync_stylized_materials(root_override: Node = null) -> void:
 
 
 func _sync_recursive(node: Node, visited: Dictionary) -> void:
+	# Rigged enemies own their material slots through the same renderer as the player.
+	if node is SparringPartner:
+		(node as SparringPartner).apply_style_profile(style_profile)
+	if node is ShinobiNatureRenderer:
+		(node as ShinobiNatureRenderer).style_profile = style_profile
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		_apply_profile_to_material(mi.material_override, visited)
@@ -254,7 +259,7 @@ func _apply_environment() -> void:
 	sky.sky_material = _hemi_sky_material
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_SKY if style_profile != null and style_profile.third_person_enabled else Environment.BG_COLOR
 	env.background_color = background_color
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0

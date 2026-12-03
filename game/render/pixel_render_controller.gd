@@ -7,6 +7,7 @@ extends Control
 # Leave a full neighbor texel beyond the half-pixel snap residual for screen-space passes.
 const PRESENTATION_PADDING: int = 2
 const PRESENTATION_SHADER: Shader = preload("res://render/pixel_presentation.gdshader")
+const INK_PRINT_SHADER: Shader = preload("res://render/shaders/ink_print_post.gdshader")
 const SCREENTONE_SHADER: Shader = preload("res://render/shaders/manga_screentone_post.gdshader")
 
 signal internal_resolution_changed(new_resolution: Vector2i)
@@ -369,7 +370,7 @@ func is_screentone_active() -> bool:
 func _apply_screentone() -> void:
 	if world_viewport == null:
 		return
-	var enabled: bool = style_profile != null and style_profile.screentone_enabled
+	var enabled: bool = style_profile != null and (style_profile.screentone_enabled or style_profile.ink_print_enabled)
 	if _screentone_layer == null:
 		if not enabled:
 			return
@@ -391,6 +392,12 @@ func _apply_screentone() -> void:
 	if not enabled:
 		return
 	var m: ShaderMaterial = _screentone_material
+	m.shader = INK_PRINT_SHADER if style_profile.ink_print_enabled else SCREENTONE_SHADER
+	if style_profile.ink_print_enabled:
+		m.set_shader_parameter("paper_color", style_profile.screentone_paper_color)
+		m.set_shader_parameter("ink_color", style_profile.screentone_ink_color)
+		m.set_shader_parameter("grain_strength", style_profile.print_grain_strength)
+		return
 	m.set_shader_parameter("keep_color", style_profile.screentone_keep_color)
 	m.set_shader_parameter("paper_color", style_profile.screentone_paper_color)
 	m.set_shader_parameter("ink_color", style_profile.screentone_ink_color)

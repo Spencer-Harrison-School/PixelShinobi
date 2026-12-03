@@ -14,6 +14,7 @@ var _profile: VisualStyleProfile
 var _legacy_visuals: Array[Node3D] = []
 var _legacy_visibility: Array[bool] = []
 var _materials: Array[StylizedMaterial] = []
+var _walls: Array[StaticBody3D] = []
 
 
 func setup(profile: VisualStyleProfile, legacy_visuals: Array[Node3D]) -> void:
@@ -44,8 +45,14 @@ func _ready() -> void:
 		var center: float = side * (courtyard_size.x * 0.25 + 0.9)
 		var width: float = courtyard_size.x * 0.5 - 2.0
 		_box(Vector3(width, 0.22, 1.25), Vector3(center, 0.1, back), wood)
-		_box(Vector3(width, 2.9, 0.12), Vector3(center, 1.65, back - 0.2), paper)
-		_box(Vector3(width + 0.3, 0.2, 1.6), Vector3(center, 3.2, back - 0.2), roof)
+		_box(Vector3(width, 2.9, 0.12), Vector3(center, 1.65, back - 0.2), paper, true)
+		var roof_plane: MeshInstance3D = _box(Vector3(width + 0.7, 0.18, 2.8), Vector3(center, 3.45, back - 0.4), roof)
+		roof_plane.rotation.x = -0.16
+		_box(Vector3(width + 0.8, 0.12, 0.12), Vector3(center, 3.22, back + 1.0), wood)
+		for crossbeam: float in [-1.0, 1.0]:
+			_box(Vector3(0.22, 3.2, 0.24), Vector3(center + crossbeam * width * 0.48, 1.6, back + 0.15), wood)
+		for panel: int in range(5):
+			_box(Vector3(width, 0.035, 0.13), Vector3(center, 0.55 + panel * 0.46, back - 0.05), wood)
 		for y: float in [0.35, 1.7, 3.0]:
 			_box(Vector3(width, 0.09, 0.16), Vector3(center, y, back - 0.1), wood)
 		for post: int in range(7):
@@ -61,6 +68,29 @@ func _ready() -> void:
 			bush.material_override = moss
 			bush.position = Vector3(side * (courtyard_size.x * 0.5 - 0.6), 0.22, -courtyard_size.y * 0.4 + shrub * courtyard_size.y * 0.13)
 			add_child(bush)
+	# A restrained vermilion gateway frames the existing central door.
+	var lacquer: StylizedMaterial = _material(Color("993e37"))
+	for side: float in [-1.0, 1.0]:
+		_box(Vector3(0.28, 3.65, 0.3), Vector3(side * 1.85, 1.8, back), wood)
+	_box(Vector3(4.3, 0.26, 0.65), Vector3(0.0, 3.65, back), lacquer)
+	_box(Vector3(4.8, 0.14, 0.85), Vector3(0.0, 3.85, back), roof)
+	var bark: StylizedMaterial = _material(Color("49392f"))
+	var leaves: StylizedMaterial = _material(Color("a2503f"))
+	for side: float in [-1.0, 1.0]:
+		var origin := Vector3(side * (courtyard_size.x * 0.5 - 1.2), 0.0, back + 1.8)
+		_box(Vector3(0.25, 3.6, 0.3), origin + Vector3.UP * 1.8, bark)
+		for cluster: int in range(5):
+			var canopy := MeshInstance3D.new()
+			var shape := SphereMesh.new()
+			shape.radius = 1.15
+			shape.height = 1.3
+			shape.radial_segments = 7
+			shape.rings = 3
+			canopy.mesh = shape
+			canopy.material_override = leaves
+			var angle: float = cluster * TAU / 5.0
+			canopy.position = origin + Vector3(cos(angle) * 0.8, 3.5 + (cluster % 2) * 0.5, sin(angle) * 0.65)
+			add_child(canopy)
 	_apply_profile()
 
 
@@ -77,7 +107,7 @@ func _material(color: Color) -> StylizedMaterial:
 	return material
 
 
-func _box(dimensions: Vector3, center: Vector3, material: Material) -> void:
+func _box(dimensions: Vector3, center: Vector3, material: Material, collidable: bool = false) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = dimensions
@@ -85,11 +115,24 @@ func _box(dimensions: Vector3, center: Vector3, material: Material) -> void:
 	instance.material_override = material
 	instance.position = center
 	add_child(instance)
+	if collidable:
+		var body := StaticBody3D.new()
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		collision.shape = shape
+		body.position = center
+		body.add_child(collision)
+		add_child(body)
+		_walls.append(body)
+	return instance
 
 
 func _apply_profile() -> void:
 	visible = _profile.light_band_softness > 0.0
 	for i: int in range(_legacy_visuals.size()):
 		_legacy_visuals[i].visible = not visible and _legacy_visibility[i]
+	for wall: StaticBody3D in _walls:
+		wall.collision_layer = 1 if visible else 0
 	for material: StylizedMaterial in _materials:
 		material.apply_profile(_profile)

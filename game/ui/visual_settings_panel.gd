@@ -190,6 +190,7 @@ func _build_ui() -> void:
 	# Compact top-right toggle pill button (always clickable, never blocks gameplay elsewhere).
 	_toggle_button = Button.new()
 	_toggle_button.name = "VisualsToggleButton"
+	_toggle_button.tooltip_text = "F2: settings. Click the world for mouse look, Esc for cursor. Right stick orbits, RT + stick weaves."
 	_toggle_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_toggle_button.offset_left = -255.0
 	_toggle_button.offset_top = 18.0
@@ -265,9 +266,13 @@ func _build_ui() -> void:
 	_render_preset.allow_reselect = true
 	_render_preset.add_item("Soft cel")
 	_render_preset.add_item("Pixel art")
+	_render_preset.add_item("Ink print")
 	_render_preset.item_selected.connect(func(index: int) -> void:
 		if _profile != null:
-			_profile.apply_render_preset(index == 0)
+			if index == 2:
+				_profile.apply_render_profile(load("res://render/ink_print_visual_style_profile.tres") as VisualStyleProfile)
+			else:
+				_profile.apply_render_preset(index == 0)
 	)
 	list_vbox.add_child(_render_preset)
 
@@ -458,7 +463,7 @@ func _on_profile_changed() -> void:
 
 func _refresh_from_profile() -> void:
 	if _render_preset != null and _profile != null:
-		_render_preset.select(0 if _profile.light_band_softness > 0.0 else 1)
+		_render_preset.select(2 if _profile.ink_print_enabled else (0 if _profile.light_band_softness > 0.0 else 1))
 	_syncing_ui = true
 	if _profile != null:
 		for prop_name: Variant in _checkboxes.keys():

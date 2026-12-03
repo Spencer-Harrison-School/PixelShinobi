@@ -214,6 +214,8 @@ func _ready() -> void:
 	_glb_last_mtime = FileAccess.get_modified_time(ProjectSettings.globalize_path(SHINOBI_GLB_PATH))
 	# Launch directly into the Wind Step Light Combo (Mawashi R -> Mawashi L -> 360 Ushiro Mawashi Geri).
 	activate_fluid_combat_preset()
+	if camera_controller is ThirdPersonCamera:
+		(camera_controller as ThirdPersonCamera).orbit_input_enabled = not _ui_visible
 
 	if lighting_controller != null:
 		lighting_controller.apply_profile()
@@ -244,7 +246,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_using_controller = true
 	elif event is InputEventMouseMotion or event is InputEventKey:
 		_using_controller = false
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and not _profile.third_person_enabled:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging_orbit = mb.pressed and (not _is_live_combat() or mb.alt_pressed)
@@ -253,7 +255,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_adjust_zoom(-0.6)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_adjust_zoom(0.6)
-	elif event is InputEventMouseMotion and _dragging_orbit:
+	elif event is InputEventMouseMotion and _dragging_orbit and not _profile.third_person_enabled:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		var dx: float = mm.position.x - _last_drag_x
 		_last_drag_x = mm.position.x
@@ -300,6 +302,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Shows or hides the lab panels (H, or Back on a controller). The game HUD moves into the space.
 func set_ui_visible(value: bool) -> void:
 	_ui_visible = value
+	if camera_controller is ThirdPersonCamera:
+		(camera_controller as ThirdPersonCamera).orbit_input_enabled = not value
 	_refresh_panels()
 
 
@@ -388,6 +392,8 @@ func _is_combat_mode() -> bool:
 func set_model_mode(mode: int) -> void:
 	var was_game_view: bool = _model_mode == ModelMode.GAME_VIEW
 	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.GAME_VIEW)
+	if camera_controller is ThirdPersonCamera:
+		(camera_controller as ThirdPersonCamera).follow_target = _combat_preview.player if _is_combat_mode() else _shinobi_instance
 	var combat: bool = _is_combat_mode()
 	var game_view: bool = _model_mode == ModelMode.GAME_VIEW
 	# Jutsu mode and Game View both fight the 3-enemy cluster and show the game HUD.
@@ -1743,11 +1749,15 @@ func _build_lab_ui() -> void:
 	_render_preset.allow_reselect = true
 	_render_preset.add_item("Soft cel")
 	_render_preset.add_item("Pixel art")
-	_render_preset.select(0 if _profile.light_band_softness > 0.0 else 1)
+	_render_preset.add_item("Ink print")
+	_render_preset.select(2 if _profile.ink_print_enabled else (0 if _profile.light_band_softness > 0.0 else 1))
 	_render_preset.item_selected.connect(func(index: int) -> void:
-		_profile.apply_render_preset(index == 0)
+		if index == 2:
+			_profile.apply_render_profile(load("res://render/ink_print_visual_style_profile.tres") as VisualStyleProfile)
+		else:
+			_profile.apply_render_preset(index == 0)
 		if _res_button != null:
-			_res_button.text = "Native" if index == 0 else "%dx%d [F1]" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
+			_res_button.text = "Native" if index != 1 else "%dx%d [F1]" % [_profile.internal_resolution.x, _profile.internal_resolution.y]
 		for key: String in _experiment_checks:
 			(_experiment_checks[key] as CheckBox).set_pressed_no_signal(bool(_profile.get(key)))
 	)

@@ -22,6 +22,7 @@ uniform sampler2D ramp_texture : source_color, filter_linear, repeat_disable;
 uniform vec4 band_thresholds = vec4(0.15, 0.35, 0.60, 0.85);
 uniform int direct_light_bands : hint_range(1, 8) = 4;
 uniform float light_band_softness : hint_range(0.0, 0.15) = 0.0;
+uniform bool ink_hatching_enabled = false;
 uniform vec4 shadow_tint : source_color = vec4(0.64, 0.74, 0.94, 1.0);
 uniform float shadow_tint_strength : hint_range(0.0, 1.0) = 0.55;
 uniform vec4 highlight_tint : source_color = vec4(1.08, 0.99, 0.86, 1.0);
@@ -237,7 +238,18 @@ void light() {
 			* (shadow_floor_strength * light_luma);
 		vec3 dir_color = hue_shift_enabled ? light_energy : vec3(light_luma);
 		vec3 direct_lit = tinted_lit * mix(vec3(light_luma), dir_color, ramp_u);
-		DIFFUSE_LIGHT += mix(tinted_shadow, direct_lit, atten_used);
+		vec3 diffuse = mix(tinted_shadow, direct_lit, atten_used);
+		if (ink_hatching_enabled) {
+			// Surface-anchored, derivative-filtered strokes stay stable as the camera orbits.
+			vec2 hatch_uv = abs(v_world_normal.y) > 0.6 ? v_world_pos.xz : v_world_pos.xy;
+			float stroke = (hatch_uv.x + hatch_uv.y) * 6.0;
+			float footprint = fwidth(stroke);
+			float phase = abs(fract(stroke) - 0.5);
+			float line = 1.0 - smoothstep(0.035, 0.035 + max(footprint, 0.01), phase);
+			float shadow_amount = 1.0 - smoothstep(0.15, 0.45, ndotl * atten_used);
+			diffuse *= 1.0 - line * shadow_amount * 0.12 * (1.0 - smoothstep(0.3, 0.7, footprint));
+		}
+		DIFFUSE_LIGHT += diffuse;
 
 		// Narrow, restrained rim lighting: step(threshold, pow(1 - N·V, p)) * N·L
 		if (rim_enabled && rim_strength > 0.001 && profile_rim_strength > 0.001) {

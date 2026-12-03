@@ -1,12 +1,12 @@
 @tool
 class_name ShaderLabCamera
-extends PixelCameraController
-## Debug-only orbit. Gameplay keeps the original fixed-yaw camera controller.
+extends ThirdPersonCamera
+## Third-person follow for gameplay, plus the existing orthographic model-review orbit.
 @export var preview_yaw: float = 0.0
 
 func update_camera_transform() -> void:
 	super.update_camera_transform()
-	if is_zero_approx(preview_yaw):
+	if is_third_person_active() or is_zero_approx(preview_yaw):
 		return
 	var rig: Node3D = get_logical_rig()
 	if rig == null:

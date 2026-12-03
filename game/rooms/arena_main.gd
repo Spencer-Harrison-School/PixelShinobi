@@ -48,6 +48,8 @@ func _ready() -> void:
 	_setup_profile()
 	_bind_showcase_roots()
 	_setup_soft_cel_courtyard()
+	if camera_controller is ThirdPersonCamera:
+		(camera_controller as ThirdPersonCamera).follow_target = player
 	_load_natures()
 
 	if encounter_director != null and door != null:
