@@ -7,7 +7,7 @@
 
 ## Goal
 
-Install TripoSG in an isolated local environment, generate a Ronin Shinobi mesh from the supplied pose sheet A-pose, and compare with the current player without replacing it.
+Install TripoSG in an isolated local environment, generate a Ronin Shinobi mesh from the supplied pose sheet A-pose, and compare with the current player without replacing it. Follow-up: rig the generated mesh onto the existing skeleton and provide a reversible live gameplay comparison using the same animation and gameplay systems.
 
 ## May touch
 
@@ -29,6 +29,11 @@ Install TripoSG in an isolated local environment, generate a Ronin Shinobi mesh 
 - [x] Successful candidate verified through existing Shader Lab and arena where feasible.
 - [x] Another agent reviews before merge; human merges.
 
+- [x] Transfer and validate skin weights on the existing skeleton; preserve bone names and clips.
+- [x] Provide a live arena/lab model toggle with existing animations, tools and cloth modifiers.
+- [x] Inspect representative locomotion, attack, dash and weave deformations in both scenes.
+- [x] Review the rigging follow-up with another agent.
+
 ## Notes
 
 Human approved ticket creation and installation/generation on 2026-12-02.
@@ -46,3 +51,19 @@ RTX 4060, 8 GB VRAM. Separate worktree protects existing uncommitted work.
 - Review by agent review_t116 verified corrected extraction, GLB normals, dimensions and topology limitations. Its stale-arena-image concern was resolved by re-capturing after normal export. Decode-only metadata is labeled correctly.
 - The 60k candidate has 108 disconnected components and open boundaries. It is untextured and unrigged, with no animation, separate cloth or sockets. Requires cleanup, materials and rig/skin transfer before gameplay use.
 - Setup and reproduction commands: art/characters/triposg_trial/README.md. Human merge remains pending; ticket stays in review.
+
+## Rigging follow-up (2026-12-02)
+
+Human requested a true gameplay comparison. Reopened the existing trial ticket and branch. Work remains inside its permitted art folder and runtime model folder; an art-side launcher will swap only the skinned mesh on the existing runtime skeleton, preserving gameplay, clips, cloth modifier and attachments. No default player replacement.
+
+## Rigging outcome (2026-12-02)
+
+- Added `rig_model.py`: constrained barycentric weight transfer onto the existing skeleton; source node, skin and animation definitions and original binary prefix retained verbatim. Actual source has 157 joints and 38 authored clips.
+- Candidate has 31,069 vertices and 59,726 triangles. Four finite, nonnegative normalized influences per vertex; maximum normalization error below 1.2e-7. Original player GLB hash remains unchanged and matches the main worktree.
+- Fitted arms to source rest pose, separated fused robe/body regions, smoothed weights, retained chain motion with a hip anchor, removed tiny pre-existing debris. Pose review exposed detached boot edges; expanded anatomical foot classification and verified correction visually.
+- Added a reversible gameplay launcher in the permitted art folder, with F8 mesh+skin toggle on the existing MeshInstance3D. Same skeleton, live animation phase, controller, hitboxes, chakra, cloth modifiers, tool mounts and dash ghost cache are retained. Lab static preview and live player both swap. No gameplay scripts or scenes changed.
+- Nature materials are rebound correctly. Refreshed Shader Lab material caches for BOTH preview and combat roots to fix surface-count mismatch on model/mode changes. Approximate palette includes the shoulder armor material response; no generated eye or marking surfaces.
+- Godot import passed. Actual arena and Shader Lab QA drove idle/run/kick/dash/sword/weave and captured paused model pairs; assertions confirm every live bone pose and clip remain unchanged on toggles. Both final logs completed without runtime/script errors. Arena only retains baseline seven texture RID shutdown warnings.
+- Agent review_t116 independently verified raw GLB preservation, weights, boot fix, armor region, material cache fix and final logs; no remaining blocker for reversible gameplay evaluation.
+- Saved runtime GLB/import settings, editable Blender source, rig report, six-pose clay review, matched gameplay detail captures and reproduction commands. Remaining art polish: garment openings/clipping at deep bends, approximate fingers/grips, no distinct eye/marking geometry and no authored textures.
+- Status: review; human merge pending on codex/T-116-triposg-player-trial.

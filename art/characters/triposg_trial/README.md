@@ -4,7 +4,67 @@ Generated locally on 2026-12-02 using the supplied Ronin pose sheet. The current
 model is unchanged. This directory is on branch `codex/T-116-triposg-player-trial` in the
 `PixelMages-T116` worktree.
 
-## Results
+## Playable rigged comparison
+
+The follow-up includes a skinned gameplay candidate. Run from PowerShell:
+
+```powershell
+& 'C:/Users/Spenc/Projects/PixelMages-T116/art/characters/triposg_trial/launch_gameplay_comparison.ps1'
+```
+
+Press **F8** to switch between TripoSG and the current player during the same fight. Normal
+controller/keyboard controls, collisions, damage, chakra, attack timing and enemies remain
+the existing game's. The launcher starts with TripoSG; add `-Current` to start with the
+original player. Add `-Lab` to use the existing Shader Lab for animation inspection and live
+combat. F8 switches both the lab's model preview and its combat player. The default game
+and its player asset are unchanged.
+
+- Runtime asset: `game/actors/player/model/triposg_trial/ronin_triposg_rigged.glb`.
+- Editable source: `output/ronin_triposg_rigged.blend` (original donor hidden).
+- Pose review: `output/rig_pose_review.png`.
+- Matched paused captures: `output/gameplay_arena/*_detail.png` and
+  `output/gameplay_lab/*_detail.png`, named by action and model. Each pair uses the identical
+  live skeleton pose. Full viewport captures remain available locally alongside them.
+- Build and validation details: `output/rig_report.json`.
+
+The asset preserves the current GLB's **157 joints and 38 authored clips**, node transforms,
+skin inverse binds and original animation buffer bytes exactly. Only mesh payload/materials
+change. The candidate has 59,726 triangles and 31,069 vertices after fitting/separation. It
+uses four normalized bone influences per vertex. The live toggle retains the same mesh
+instance, Skeleton3D, animator, cloth modifiers, tool mounts and dash ghost cache. Skin bind
+indices are explicitly remapped by bone name, and the renderer/lab material caches are
+refreshed without resetting the current animation or weave state.
+
+Weight transfer uses constrained nearest source triangles and barycentric interpolation.
+The arms are fitted to the unchanged original rest pose. The generated robe is separated
+from fused body connections; weights are smoothed within the resulting surfaces. Robe
+vertices retain 65% transferred chain motion with a 35% hip anchor before smoothing to
+limit stretching of its fused layers. Tiny disconnected debris below 32 triangles is removed
+before separation. Low boot edges are kept with the feet, not assigned to robe chains.
+
+This is ready for **gameplay evaluation**, with remaining art limitations: garment openings
+and clipping at deep bends, approximate glove/finger articulation and weapon grip fit, and
+an approximate untextured palette. The shoulder armor uses the existing armor material
+response, but there are no distinct generated eye or markings surfaces. It is not a fully
+retopologized production character; the robe's fused layers cannot reproduce every separate
+cloth piece of the current player.
+
+Rebuild the rigged variant from this worktree:
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' --background --factory-startup --python art/characters/triposg_trial/rig_model.py
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' --background --factory-startup --python art/characters/triposg_trial/render_rig_poses.py
+& $env:GODOT --headless --path game --import
+```
+
+Automated in-engine checks use the same launcher, with `--qa=<absolute directory>` after
+Godot's `--` separator (`--lab` selects the lab). They drive actual idle/run/kick/dash/sword/
+weave actions and assert model swaps preserve every live bone pose and the current
+animation clip. QA capture mode temporarily disables enemy AI and boosts player health;
+the interactive launcher does neither. Both scene checks passed without script/runtime
+errors; the arena retains the baseline seven texture RID shutdown warnings.
+
+## Original static results
 
 - `output/comparison_clay.png`: current player above, TripoSG below; front, three-quarter,
   side and back at identical height, camera and clay shading. The current rig is posed into
@@ -29,10 +89,10 @@ fingers are fused or noisy. The mesh has open boundaries and small disconnected 
 (108 after 60k simplification); it is not a clean watertight production mesh. This trial's CPU
 extraction also differs from upstream's CUDA dual-marching-cubes extraction.
 
-**This is a modeling candidate, not an animated player replacement.** TripoSG supplies no
+**The original static outputs are modeling candidates.** TripoSG supplies no
 rig, skin weights, animation clips, UV texture maps, semantic material regions, separate cloth,
-or our tool sockets. Production use needs cleanup/retopology, material assignment, rig and
-skin transfer, cloth separation, and animation deformation checks. The current model has
+or our tool sockets. The follow-up above adds transferred rigging and palette assignments;
+production use still needs retopology and further deformation/cloth polish. The current model has
 177,104 triangles across 16 mesh primitives and already has the game's rig and animations.
 
 ## Reference preparation
