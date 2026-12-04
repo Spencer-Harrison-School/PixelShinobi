@@ -146,7 +146,7 @@ def mirror(p):
     return out
 
 
-def keyed(rig, keys, mirrored=True):
+def keyed(rig, keys, mirrored=True, sword_step=None):
     """Sampler over [(t, pose, ease)] keys (t in 0..1, first key at 0, last at 1). `mirrored`
     flips poses written main-hand-at-+X onto the Ronin's real right hand (see the module doc)."""
     solver = ws.RoninWeaveSolver(rig)
@@ -162,7 +162,11 @@ def keyed(rig, keys, mirrored=True):
         return keys[-1][1]
 
     def sampler(t):
-        return solver.solve(pose_at(t))
+        spec = pose_at(t)
+        quats, location = solver.solve(spec)
+        if sword_step is not None:
+            _plant_sword_step(solver, quats, location, spec, t, *sword_step)
+        return quats, location
 
     sampler.native_quats = True
     sampler.pose_at = pose_at
@@ -702,160 +706,158 @@ SWORD_GUARD = pose(
     hand_R=jian((0.18, -0.34, 1.24), (0.44, -0.04, 1.06), (-0.12, -0.85, 0.5), (-0.95, 0.0, -0.3)),
     hand_L=ninjato((-0.2, -0.24, 1.12), (-0.46, 0.0, 1.04), (0.35, -0.85, 0.2), (0.6, 0.0, -0.8)),
 )
-# T-108: 3-hit exaggerated double-sword combo (jian + ninjato).
-# Hit 1 (tool_sword_strike): double sword slash from bottom-left to top-right.
+# T-124: connected fencing steps and alternating diagonal cuts.
+# The pelvis starts each cut, then chest, then blade. These keys are in source-clip fractions,
+# mapped to unchanged gameplay windows by sword.tres / PlayerAnimator.sync_move.
 SWORD_C1_COIL = pose(
-    SWORD_GUARD,
-    root_loc=(-0.04, 0.05, -0.13),
-    Hips=(10.0, 0.0, -26.0),
-    Spine=(8.0, 0.0, -18.0),
-    Chest=(10.0, 0.0, -26.0),
-    Neck=(-4.0, 0.0, 28.0),
-    Head=(-2.0, 0.0, 22.0),
-    Clavicle_R=(0.0, -8.0, -8.0),
-    Clavicle_L=(0.0, 8.0, -6.0),
-    legs_L=legs((-22.0, 8.0, 10.0), (44.0, 0.0, 0.0), (-16.0, 0.0, 0.0)),
-    legs_R=legs((12.0, -10.0, -12.0), (36.0, 0.0, 0.0), (-20.0, 0.0, 0.0)),
-    hand_R=jian((-0.30, -0.28, 0.88), (0.08, -0.34, 1.02), (-0.75, -0.45, -0.48), (-0.3, -0.6, 0.7)),
-    hand_L=ninjato((-0.46, -0.12, 0.82), (-0.54, 0.14, 1.04), (-0.82, -0.35, -0.44), (0.4, -0.6, 0.7)),
-    cloth_impulse=0.45,
+    SWORD_GUARD, root_loc=(0.0, 0.0, -0.065),
+    Hips=(6.0, 0.0, -18.0), Spine=(3.0, 0.0, -6.0), Chest=(4.0, 0.0, -10.0),
+    Neck=(-3.0, 0.0, 18.0), Head=(-2.0, 0.0, 12.0),
+    hand_R=jian((-0.08, -0.22, 1.10), (0.22, -0.05, 1.10), (-0.65, -0.55, -0.30), (-0.3, -0.6, 0.7)),
+    hand_L=ninjato((-0.30, -0.20, 1.04), (-0.48, 0.02, 1.10), (-0.75, -0.45, -0.20), (0.4, -0.6, 0.7)),
+    cloth_impulse=0.35,
 )
+SWORD_C1_ENTRY = pose(SWORD_C1_COIL, Hips=(4.0, 0.0, -10.0), Chest=(2.0, 0.0, -6.0), root_loc=(0.0, 0.0, -0.045))
 SWORD_C1_SLASH = pose(
-    SWORD_GUARD,
-    root_loc=(0.04, -0.12, -0.05),
-    Hips=(4.0, 0.0, 24.0),
-    Spine=(2.0, 0.0, 18.0),
-    Chest=(-2.0, 0.0, 26.0),
-    Neck=(-4.0, 0.0, -24.0),
-    Head=(-2.0, 0.0, -20.0),
-    Clavicle_R=(0.0, 8.0, 14.0),
-    Clavicle_L=(0.0, -8.0, 10.0),
-    legs_L=legs((-44.0, 6.0, 6.0), (50.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
-    legs_R=legs((26.0, -6.0, -10.0), (6.0, 0.0, 0.0), (-30.0, 0.0, 0.0)),
-    hand_R=jian((0.54, -0.54, 1.66), (0.58, -0.16, 1.40), (0.68, -0.48, 0.56), (-0.4, -0.4, -0.8)),
-    hand_L=ninjato((0.22, -0.64, 1.56), (-0.12, -0.44, 1.32), (0.58, -0.58, 0.56), (0.3, -0.4, -0.8)),
+    SWORD_GUARD, root_loc=(0.015, 0.0, -0.075),
+    Hips=(5.0, 0.0, 16.0), Spine=(3.0, 0.0, 7.0), Chest=(2.0, 0.0, 12.0),
+    Neck=(-3.0, 0.0, -18.0), Head=(-2.0, 0.0, -10.0),
+    hand_R=jian((0.43, -0.35, 1.52), (0.54, -0.05, 1.30), (0.65, -0.60, 0.46), (-0.4, -0.4, -0.8)),
+    hand_L=ninjato((0.12, -0.40, 1.42), (-0.14, -0.22, 1.28), (0.58, -0.65, 0.40), (0.3, -0.4, -0.8)),
     cloth_impulse=1.0,
 )
 SWORD_C1_HOLD = pose(
-    SWORD_C1_SLASH,
-    root_loc=(0.05, -0.13, -0.045),
-    Chest=(-4.0, 0.0, 32.0),
-    hand_R=jian((0.60, -0.46, 1.70), (0.60, -0.10, 1.44), (0.76, -0.38, 0.52), (-0.4, -0.4, -0.8)),
-    hand_L=ninjato((0.28, -0.58, 1.62), (-0.06, -0.40, 1.36), (0.66, -0.50, 0.56), (0.3, -0.4, -0.8)),
-    cloth_impulse=0.85,
+    SWORD_C1_SLASH, Chest=(1.0, 0.0, 16.0),
+    hand_R=jian((0.48, -0.28, 1.61), (0.56, 0.0, 1.36), (0.78, -0.44, 0.44), (-0.4, -0.4, -0.8)),
+    hand_L=ninjato((0.20, -0.35, 1.51), (-0.08, -0.16, 1.32), (0.66, -0.57, 0.48), (0.3, -0.4, -0.8)),
+    cloth_impulse=0.8,
 )
-
-SWORD_STRIKE_DURATION = 0.58
-# Fractions match game/data/tools/sword.tres: contact 0.30, recovery from 0.54.
-SWORD_STRIKE_KEYS = [
-    (0.0, SWORD_C1_COIL, "linear"),
-    (0.22, SWORD_C1_COIL, "inout"),
-    (0.30, SWORD_C1_SLASH, "out"),
-    (0.54, SWORD_C1_HOLD, "linear"),
-    (1.0, SWORD_GUARD, "inout"),
-]
-
-# Hit 2 (tool_sword_strike_2): double sword slash from bottom-right to top-left.
-SWORD_C2_COIL = pose(
-    SWORD_GUARD,
-    root_loc=(0.04, 0.05, -0.13),
-    Hips=(10.0, 0.0, 26.0),
-    Spine=(8.0, 0.0, 18.0),
-    Chest=(10.0, 0.0, 26.0),
-    Neck=(-4.0, 0.0, -28.0),
-    Head=(-2.0, 0.0, -22.0),
-    Clavicle_R=(0.0, 8.0, -6.0),
-    Clavicle_L=(0.0, -8.0, -8.0),
-    legs_L=legs((-16.0, 8.0, 10.0), (34.0, 0.0, 0.0), (-14.0, 0.0, 0.0)),
-    legs_R=legs((10.0, -10.0, -12.0), (46.0, 0.0, 0.0), (-22.0, 0.0, 0.0)),
-    hand_R=jian((0.46, -0.12, 0.82), (0.54, 0.14, 1.04), (0.82, -0.35, -0.44), (-0.4, -0.6, 0.7)),
-    hand_L=ninjato((0.30, -0.28, 0.88), (-0.08, -0.34, 1.02), (0.75, -0.45, -0.48), (0.3, -0.6, 0.7)),
+# The first rising cut carries up into the second cut's high outside load.
+SWORD_C2_ENTRY = pose(
+    SWORD_C1_HOLD, root_loc=(0.01, 0.0, -0.055),
+    Hips=(3.0, 0.0, 17.0), Chest=(0.0, 0.0, 10.0),
+    hand_R=jian((0.45, -0.10, 1.65), (0.56, 0.08, 1.38), (0.60, -0.30, 0.74), (-0.4, -0.5, -0.7)),
+    hand_L=ninjato((0.21, -0.22, 1.52), (-0.04, -0.02, 1.33), (0.58, -0.42, 0.65), (0.3, -0.5, -0.7)),
     cloth_impulse=0.45,
 )
+SWORD_C2_COIL = pose(SWORD_C2_ENTRY, root_loc=(0.01, 0.0, -0.07), Hips=(5.0, 0.0, 20.0), Chest=(-2.0, 0.0, 14.0))
 SWORD_C2_SLASH = pose(
-    SWORD_GUARD,
-    root_loc=(-0.04, -0.12, -0.05),
-    Hips=(4.0, 0.0, -26.0),
-    Spine=(2.0, 0.0, -18.0),
-    Chest=(-2.0, 0.0, -28.0),
-    Neck=(-4.0, 0.0, 26.0),
-    Head=(-2.0, 0.0, 20.0),
-    Clavicle_R=(0.0, -8.0, 10.0),
-    Clavicle_L=(0.0, 8.0, 14.0),
-    legs_L=legs((-46.0, 6.0, 6.0), (52.0, 0.0, 0.0), (-4.0, 0.0, 0.0)),
-    legs_R=legs((26.0, -6.0, -10.0), (6.0, 0.0, 0.0), (-30.0, 0.0, 0.0)),
-    hand_R=jian((-0.22, -0.64, 1.56), (0.12, -0.44, 1.32), (-0.58, -0.58, 0.56), (-0.3, -0.4, -0.8)),
-    hand_L=ninjato((-0.54, -0.54, 1.66), (-0.58, -0.16, 1.40), (-0.68, -0.48, 0.56), (0.4, -0.4, -0.8)),
+    SWORD_GUARD, root_loc=(-0.015, 0.0, -0.075),
+    Hips=(5.0, 0.0, -17.0), Spine=(3.0, 0.0, -7.0), Chest=(3.0, 0.0, -12.0),
+    Neck=(-3.0, 0.0, 18.0), Head=(-2.0, 0.0, 10.0),
+    hand_R=jian((-0.17, -0.39, 1.16), (0.12, -0.20, 1.25), (-0.70, -0.65, -0.28), (-0.3, -0.4, -0.8)),
+    hand_L=ninjato((-0.43, -0.30, 1.07), (-0.54, -0.04, 1.26), (-0.72, -0.58, -0.38), (0.4, -0.4, -0.8)),
     cloth_impulse=1.0,
 )
 SWORD_C2_HOLD = pose(
-    SWORD_C2_SLASH,
-    root_loc=(-0.05, -0.13, -0.045),
-    Chest=(-4.0, 0.0, -34.0),
-    hand_R=jian((-0.28, -0.58, 1.62), (0.06, -0.40, 1.36), (-0.66, -0.50, 0.56), (-0.3, -0.4, -0.8)),
-    hand_L=ninjato((-0.60, -0.46, 1.70), (-0.60, -0.10, 1.44), (-0.76, -0.38, 0.52), (0.4, -0.4, -0.8)),
-    cloth_impulse=0.85,
+    SWORD_C2_SLASH, Chest=(5.0, 0.0, -16.0),
+    hand_R=jian((-0.22, -0.32, 1.09), (0.08, -0.16, 1.22), (-0.76, -0.48, -0.43), (-0.3, -0.4, -0.8)),
+    hand_L=ninjato((-0.47, -0.22, 1.00), (-0.56, 0.02, 1.20), (-0.78, -0.44, -0.45), (0.4, -0.4, -0.8)),
+    cloth_impulse=0.8,
 )
-
-SWORD_STRIKE_2_DURATION = 0.58
-SWORD_STRIKE_2_KEYS = [
-    (0.0, SWORD_C2_COIL, "linear"),
-    (0.22, SWORD_C2_COIL, "inout"),
-    (0.30, SWORD_C2_SLASH, "out"),
-    (0.54, SWORD_C2_HOLD, "linear"),
-    (1.0, SWORD_GUARD, "inout"),
-]
-
-# Hit 3 Finisher (tool_sword_strike_3): exaggerated wide open gather -> explosive double X cross-slash!
+SWORD_C3_ENTRY = pose(SWORD_C2_HOLD, root_loc=(-0.01, 0.0, -0.055), Hips=(3.0, 0.0, -15.0), cloth_impulse=0.45)
 SWORD_C3_OPEN = pose(
-    SWORD_GUARD,
-    root_loc=(0.0, 0.08, -0.14),
-    Hips=(2.0, 0.0, 0.0),
-    Spine=(-4.0, 0.0, 0.0),
-    Chest=(-8.0, 0.0, 0.0),
-    Neck=(4.0, 0.0, 0.0),
-    Head=(4.0, 0.0, 0.0),
-    Clavicle_R=(0.0, 10.0, 12.0),
-    Clavicle_L=(0.0, -10.0, -12.0),
-    legs_L=legs((-22.0, 14.0, 12.0), (48.0, 0.0, 0.0), (-18.0, 0.0, 0.0)),
-    legs_R=legs((-22.0, -14.0, -12.0), (48.0, 0.0, 0.0), (-18.0, 0.0, 0.0)),
-    hand_R=jian((0.64, -0.06, 1.56), (0.58, 0.24, 1.40), (0.72, -0.32, 0.62), (0.0, -0.6, -0.8)),
-    hand_L=ninjato((-0.64, -0.06, 1.56), (-0.58, 0.24, 1.40), (-0.72, -0.32, 0.62), (0.0, -0.6, -0.8)),
-    cloth_impulse=0.55,
+    SWORD_GUARD, root_loc=(0.0, 0.0, -0.09),
+    Hips=(2.0, 0.0, -5.0), Spine=(-2.0, 0.0, 0.0), Chest=(-5.0, 0.0, 3.0),
+    Neck=(2.0, 0.0, 0.0), Head=(2.0, 0.0, 0.0),
+    hand_R=jian((0.48, -0.18, 1.46), (0.55, 0.12, 1.32), (0.70, -0.42, 0.58), (0.0, -0.6, -0.8)),
+    hand_L=ninjato((-0.48, -0.18, 1.46), (-0.55, 0.12, 1.32), (-0.70, -0.42, 0.58), (0.0, -0.6, -0.8)),
+    cloth_impulse=0.6,
 )
 SWORD_C3_CROSS = pose(
-    SWORD_GUARD,
-    root_loc=(0.0, -0.16, -0.11),
-    Hips=(12.0, 0.0, 0.0),
-    Spine=(10.0, 0.0, 0.0),
-    Chest=(12.0, 0.0, 0.0),
-    Neck=(-10.0, 0.0, 0.0),
-    Head=(-6.0, 0.0, 0.0),
-    Clavicle_R=(0.0, -12.0, 6.0),
-    Clavicle_L=(0.0, 12.0, -6.0),
-    legs_L=legs((-52.0, 6.0, 6.0), (62.0, 0.0, 0.0), (-2.0, 0.0, 0.0)),
-    legs_R=legs((32.0, -6.0, -10.0), (4.0, 0.0, 0.0), (-34.0, 0.0, 0.0)),
-    hand_R=jian((-0.36, -0.62, 1.04), (0.12, -0.44, 1.18), (-0.64, -0.64, -0.42), (0.2, -0.3, -0.9)),
-    hand_L=ninjato((0.36, -0.62, 1.14), (-0.12, -0.44, 1.24), (0.64, -0.64, -0.42), (-0.2, -0.3, -0.9)),
+    SWORD_GUARD, root_loc=(0.0, 0.0, -0.11),
+    Hips=(10.0, 0.0, 4.0), Spine=(5.0, 0.0, 0.0), Chest=(6.0, 0.0, -4.0),
+    Neck=(-5.0, 0.0, 0.0), Head=(-3.0, 0.0, 0.0),
+    hand_R=jian((-0.18, -0.39, 1.13), (0.15, -0.18, 1.24), (-0.62, -0.68, -0.38), (0.2, -0.3, -0.9)),
+    hand_L=ninjato((0.18, -0.40, 1.25), (-0.15, -0.19, 1.29), (0.62, -0.68, -0.38), (-0.2, -0.3, -0.9)),
     cloth_impulse=1.0,
 )
 SWORD_C3_HOLD = pose(
-    SWORD_C3_CROSS,
-    root_loc=(0.0, -0.18, -0.12),
-    Chest=(14.0, 0.0, 0.0),
-    hand_R=jian((-0.44, -0.54, 0.98), (0.06, -0.42, 1.16), (-0.72, -0.54, -0.44), (0.2, -0.3, -0.9)),
-    hand_L=ninjato((0.44, -0.54, 1.08), (-0.06, -0.42, 1.22), (0.72, -0.54, -0.44), (-0.2, -0.3, -0.9)),
+    SWORD_C3_CROSS, Chest=(9.0, 0.0, -4.0),
+    hand_R=jian((-0.28, -0.30, 1.04), (0.10, -0.12, 1.20), (-0.76, -0.48, -0.44), (0.2, -0.3, -0.9)),
+    hand_L=ninjato((0.28, -0.30, 1.16), (-0.10, -0.12, 1.25), (0.76, -0.48, -0.44), (-0.2, -0.3, -0.9)),
     cloth_impulse=0.9,
 )
 
+
+def _sword_cut_keys(entry, coil, contact, follow, carry, contact_at, recovery_at, recovery_seconds):
+    """Foot/pelvis lead, chest follows, blades describe a curved passing pose before contact."""
+    drive = pose(coil, Hips=contact["Hips"], Spine=contact["Spine"], root_loc=contact["root_loc"])
+    passing = _blend(drive, contact, 0.48)
+    passing["Chest"] = contact["Chest"]
+    for side in ("L", "R"):
+        h = dict(passing["hand_" + side])
+        h["wrist"] = h["wrist"] + Vector((0.0, -0.05, 0.06))
+        passing["hand_" + side] = h
+    handoff = recovery_at + (1.0 - recovery_at) * 0.06 / recovery_seconds
+    return [
+        (0.0, entry, "linear"),
+        (contact_at - 0.12, coil, "inout"),
+        (contact_at - 0.065, drive, "in"),
+        (contact_at - 0.03, passing, "in"),
+        (contact_at, contact, "in"),
+        (contact_at + 0.025, contact, "hold"),
+        (recovery_at - 0.05, follow, "out"),
+        (handoff, carry, "inout"),
+        (1.0, SWORD_GUARD, "inout"),
+    ]
+
+
+SWORD_STRIKE_DURATION = 0.58
+SWORD_STRIKE_2_DURATION = 0.58
 SWORD_STRIKE_3_DURATION = 0.72
-SWORD_STRIKE_3_KEYS = [
-    (0.0, SWORD_C3_OPEN, "linear"),
-    (0.26, SWORD_C3_OPEN, "inout"),
-    (0.34, SWORD_C3_CROSS, "out"),
-    (0.56, SWORD_C3_HOLD, "linear"),
-    (1.0, SWORD_GUARD, "inout"),
-]
+SWORD_STRIKE_KEYS = _sword_cut_keys(SWORD_C1_ENTRY, SWORD_C1_COIL, SWORD_C1_SLASH, SWORD_C1_HOLD, SWORD_C2_ENTRY, 0.30, 0.54, 0.34)
+SWORD_STRIKE_2_KEYS = _sword_cut_keys(SWORD_C2_ENTRY, SWORD_C2_COIL, SWORD_C2_SLASH, SWORD_C2_HOLD, SWORD_C3_ENTRY, 0.30, 0.54, 0.34)
+SWORD_STRIKE_3_KEYS = _sword_cut_keys(SWORD_C3_ENTRY, SWORD_C3_OPEN, SWORD_C3_CROSS, SWORD_C3_HOLD, SWORD_C1_ENTRY, 0.34, 0.56, 0.40)
+
+
+def _smooth_fraction(value):
+    value = max(0.0, min(1.0, value))
+    return value * value * (3.0 - 2.0 * value)
+
+
+def _plant_sword_step(solver, quats, location, spec, fraction, contact_at, recovery_at, recovery_seconds):
+    """Short lead-foot advance followed by a rear-foot catch-up. Targets compensate actor travel.
+
+    The shared source and sword.tres movement curve cover 90% of the 0.3 m step at contact,
+    and the remainder by the active window's end. Both feet finish catch-up at the legal
+    chain hand-off, so the next cut starts from the exact same support coordinates.
+    """
+    if fraction < contact_at:
+        seconds = fraction / contact_at * 0.2
+    elif fraction < recovery_at:
+        seconds = 0.2 + (fraction - contact_at) / (recovery_at - contact_at) * 0.14
+    else:
+        seconds = 0.34 + (fraction - recovery_at) / (1.0 - recovery_at) * recovery_seconds
+    lead = _smooth_fraction(seconds / 0.2)
+    rear = _smooth_fraction((seconds - 0.2) / 0.2)
+    travel = 0.3 * (0.9 * lead + 0.1 * _smooth_fraction((seconds - 0.2) / 0.14))
+    hips_delta = solver._euler_delta(spec["Hips"])
+    hips_position = Vector(location) + solver.head["Hips"] - solver.head["Root"]
+    for side, step in (("L", lead), ("R", rear)):
+        thigh, shin, foot, toe = (part + "_" + side for part in ("Thigh", "Shin", "Foot", "Toe"))
+        hip = hips_position + hips_delta @ (solver.head[thigh] - solver.head["Hips"])
+        ankle = solver.head[foot].copy()
+        ankle.y += travel - 0.3 * step
+        ankle.z += 0.065 * math.sin(math.pi * step)
+        upper_length = (solver.head[shin] - solver.head[thigh]).length
+        lower_length = (solver.head[foot] - solver.head[shin]).length
+        offset = ankle - hip
+        distance = min(offset.length, (upper_length + lower_length) * 0.985)
+        direction = offset.normalized()
+        pole = Vector((0.12 if side == "R" else -0.12, -1.0, 0.0))
+        pole = (pole - direction * pole.dot(direction)).normalized()
+        along = (upper_length * upper_length + distance * distance - lower_length * lower_length) / (2.0 * distance)
+        height = math.sqrt(max(0.0, upper_length * upper_length - along * along))
+        knee = hip + direction * along + pole * height
+        upper_delta = (solver.head[shin] - solver.head[thigh]).rotation_difference(knee - hip)
+        lower_delta = (solver.head[foot] - solver.head[shin]).rotation_difference(ankle - knee)
+        flat_delta = solver._euler_delta((0.0, 0.0, 0.0))
+        quats[thigh] = solver._local_from_world_delta(thigh, upper_delta, hips_delta)
+        quats[shin] = solver._local_from_world_delta(shin, lower_delta, upper_delta)
+        quats[foot] = solver._local_from_world_delta(foot, flat_delta, lower_delta)
+        quats[toe] = solver._local_from_world_delta(toe, flat_delta, flat_delta)
+
 
 # ------------------------------------------------------------------------------- twin spin (T-104)
 
@@ -926,9 +928,9 @@ def build_clips(rig):
         ("tool_giant_wire_hold", GIANT_WIRE_HOLD_DURATION, True, keyed(rig, GIANT_WIRE_HOLD_KEYS), False),
         ("tool_shuriken_slash", SHURIKEN_SLASH_DURATION, False, keyed(rig, SHURIKEN_SLASH_KEYS), False),
         ("tool_shuriken_throw", SHURIKEN_THROW_DURATION, False, keyed(rig, SHURIKEN_THROW_KEYS), False),
-        ("tool_sword_strike", SWORD_STRIKE_DURATION, False, keyed(rig, SWORD_STRIKE_KEYS), False),
-        ("tool_sword_strike_2", SWORD_STRIKE_2_DURATION, False, keyed(rig, SWORD_STRIKE_2_KEYS), False),
-        ("tool_sword_strike_3", SWORD_STRIKE_3_DURATION, False, keyed(rig, SWORD_STRIKE_3_KEYS), False),
+        ("tool_sword_strike", SWORD_STRIKE_DURATION, False, keyed(rig, SWORD_STRIKE_KEYS, sword_step=(0.30, 0.54, 0.34)), False),
+        ("tool_sword_strike_2", SWORD_STRIKE_2_DURATION, False, keyed(rig, SWORD_STRIKE_2_KEYS, sword_step=(0.30, 0.54, 0.34)), False),
+        ("tool_sword_strike_3", SWORD_STRIKE_3_DURATION, False, keyed(rig, SWORD_STRIKE_3_KEYS, sword_step=(0.34, 0.56, 0.40)), False),
         # T-104: the twin spin's startup, looping spin and recovery (PlayerAnimator plays one per phase).
         ("tool_sword_spin_start", SPIN_START_DURATION, False, keyed(rig, SPIN_START_KEYS), False),
         ("tool_sword_spin", SPIN_LOOP_DURATION, True, keyed(rig, SPIN_LOOP_KEYS), False),

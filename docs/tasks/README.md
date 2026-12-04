@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-124**). Agents update the status in
+to make a new one, using the next unused number (next: **T-125**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -73,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-124 | [Fluid sword link chain](completed/T-124-fluid-sword-chain.md) | codex |
 | T-123 | [Ink combat effects and Shader Lab default](completed/T-123-ink-combat-effects.md) | codex |
 | T-122 | [Third-person ink-print trial](completed/T-122-third-person-ink-print.md) | codex |
 | T-121 | [Soft cel rendering trial](completed/T-121-soft-cel-trial.md) | codex |

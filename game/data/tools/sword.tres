@@ -1,8 +1,13 @@
-[gd_resource type="Resource" script_class="NinjaToolDef" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="NinjaToolDef" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://core/data/ninja_tool_def.gd" id="tool"]
 [ext_resource type="Script" path="res://core/data/taijutsu_move.gd" id="move"]
 [ext_resource type="AudioStream" path="res://audio/hits/hit_1.wav" id="sound"]
+
+[sub_resource type="Curve" id="step_1"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.588235294, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+bake_resolution = 256
 
 [sub_resource type="Resource" id="link"]
 script = ExtResource("move")
@@ -26,11 +31,12 @@ transition_time = 0.06
 animation_contact = 0.3
 animation_recovery = 0.54
 lunge = 0.3
+travel_curve = SubResource("step_1")
 
 [sub_resource type="Resource" id="link_2"]
 script = ExtResource("move")
 id = &"sword_link_2"
-display_name = "Rising double slash"
+display_name = "Returning double slash"
 animation = &"tool_sword_strike_2"
 striking_bone = &"Hand_L"
 contact_family = &"tool"
@@ -49,6 +55,7 @@ transition_time = 0.06
 animation_contact = 0.3
 animation_recovery = 0.54
 lunge = 0.3
+travel_curve = SubResource("step_1")
 
 [sub_resource type="Resource" id="link_3"]
 script = ExtResource("move")
@@ -72,6 +79,7 @@ transition_time = 0.06
 animation_contact = 0.34
 animation_recovery = 0.56
 lunge = 0.3
+travel_curve = SubResource("step_1")
 
 [sub_resource type="Curve" id="travel"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18918919, 0), 0.0, 1.2333333, 0, 0, Vector2(1, 1), 1.2333333, 0.0, 0, 0]

@@ -1,0 +1,23 @@
+[
+	{
+		"clip": "tool_sword_strike",
+		"game_contact_seconds": 0.2,
+		"game_handoff_seconds": 0.4,
+		"source_contact_frame": 10.4999996423721,
+		"source_recovery_frame": 18.8999993562698
+	},
+	{
+		"clip": "tool_sword_strike_2",
+		"game_contact_seconds": 0.2,
+		"game_handoff_seconds": 0.4,
+		"source_contact_frame": 10.4999996423721,
+		"source_recovery_frame": 18.8999993562698
+	},
+	{
+		"clip": "tool_sword_strike_3",
+		"game_contact_seconds": 0.2,
+		"game_handoff_seconds": 0.4,
+		"source_contact_frame": 14.6199994325638,
+		"source_recovery_frame": 24.0799990653992
+	}
+]
