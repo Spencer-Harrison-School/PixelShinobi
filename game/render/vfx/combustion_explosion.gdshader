@@ -2,7 +2,9 @@ shader_type spatial;
 // Pixel-art Combustion explosion (T-088): hard-edged stepped fireball, expanding shockwave ring,
 // and flying ember sparks in the Fire nature color. Camera-facing quad with crisp discard edges
 // so it reads cleanly at 640x360 internal resolution.
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+
+#include "res://render/shaders/ink_brush.gdshaderinc"
 
 uniform vec4 nature_color : source_color = vec4(1.0, 0.48, 0.24, 1.0);
 uniform vec4 core_color : source_color = vec4(1.0, 0.94, 0.72, 1.0);
@@ -29,7 +31,7 @@ void vertex() {
 void fragment() {
 	// Quantize UV slightly for crisp pixel-cluster edges without temporal shimmer.
 	float grid = mix(24.0, 36.0, is_large);
-	vec2 q_uv = floor(UV * grid) / grid;
+	vec2 q_uv = ink_style_enabled ? UV : floor(UV * grid) / grid;
 	vec2 p = q_uv * 2.0 - 1.0;
 	p.y = -p.y;
 	float r = length(p);
@@ -43,17 +45,17 @@ void fragment() {
 	float ring_r = mix(0.22, 0.94, expand);
 	float ring_w = mix(0.16, 0.03, progress) * mix(0.85, 1.25, is_large);
 	float ring_lobe = 1.0 + 0.08 * sin(angle * 7.0 + seed * 6.28);
-	float ring = step(abs(r * ring_lobe - ring_r), ring_w) * step(progress, 0.88);
+	float ring = ink_coverage(abs(r * ring_lobe - ring_r) - ring_w) * step(progress, 0.88);
 
 	// Stepped billow core (3-4 lobes so it reads as fire, not a smooth circle).
 	float lobe_count = mix(5.0, 8.0, is_large);
 	float fire_r = mix(0.18, 0.68, expand) * (1.0 - fade * 0.65);
 	float billow = 1.0 + 0.16 * sin(angle * lobe_count + seed * 12.0) + 0.09 * cos(angle * (lobe_count * 1.5) - seed * 5.0);
-	float fire_body = step(r, fire_r * billow) * step(progress, 0.82);
+	float fire_body = ink_coverage(r - fire_r * billow) * step(progress, 0.82);
 
 	// Hot flash core in early frames.
 	float flash_r = mix(0.42, 0.14, clamp(progress * 2.8, 0.0, 1.0)) * mix(0.8, 1.25, is_large);
-	float hot_core = step(r, flash_r * (1.0 + 0.1 * sin(angle * 6.0))) * step(progress, 0.42);
+	float hot_core = ink_coverage(r - flash_r * (1.0 + 0.1 * sin(angle * 6.0))) * step(progress, 0.42);
 
 	// Inner hollow cutout late in the blast so the fireball breaks apart cleanly.
 	float cutout_r = smoothstep(0.32, 0.85, progress) * 0.56;
@@ -71,13 +73,13 @@ void fragment() {
 		float dist = mix(0.25, 0.96, hash(fi + 3.0)) * clamp(progress * 1.25, 0.0, 1.0);
 		vec2 c = vec2(cos(a), sin(a)) * dist;
 		float sr = mix(0.035, 0.065, hash(fi + 7.0)) * (1.0 - fade * 0.75);
-		spark = max(spark, step(length(p - c), sr) * step(0.12, progress) * step(progress, 0.95));
+		spark = max(spark, ink_coverage(length(p - c) - sr) * step(0.12, progress) * step(progress, 0.95));
 	}
 
 	// Scorched dark rim around the fire body for silhouette contrast on bright floors.
-	float rim = step(r, (fire_r + 0.06) * billow) * (1.0 - fire_body) * step(progress, 0.78);
+	float rim = max(0.0, ink_coverage(r - (fire_r + 0.06) * billow) - ink_coverage(r - fire_r * billow)) * step(progress, 0.78);
 
-	if (hot_core < 0.5 && fire_body < 0.5 && ring < 0.5 && spark < 0.5 && rim < 0.5) {
+	if (hot_core < 0.01 && fire_body < 0.01 && ring < 0.01 && spark < 0.01 && rim < 0.01) {
 		discard;
 	}
 
@@ -94,6 +96,12 @@ void fragment() {
 	if (hot_core > 0.5) {
 		col = core_color.rgb * (emission_boost * 1.15);
 	}
+	if (ink_style_enabled) {
+		col = vfx_ink.rgb;
+		col = mix(col, nature_color.rgb, max(fire_body, ring));
+		col = mix(col, mix(nature_color.rgb, vfx_paper.rgb, 0.65), spark);
+		col = mix(col, core_color.rgb * emission_boost, hot_core);
+	}
 	ALBEDO = col;
-	ALPHA = 1.0;
+	ALPHA = max(max(hot_core, fire_body), max(max(ring, spark), rim));
 }

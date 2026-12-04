@@ -4,6 +4,8 @@ extends Node3D
 ## Renders Saturated pip droplet markers, visible chakra streams/pulses flying to the player
 ## on bonus and burst, and a crisp pixel-art water splash on stack-3 payoff.
 
+@export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+
 const SPLASH_SHADER: Shader = preload("res://render/vfx/chakra_flow_splash.gdshader")
 
 const SPLASH_DURATION := 0.32
@@ -21,6 +23,10 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	if get_parent() is EnhancementRules:
+		var rules := get_parent() as EnhancementRules
+		if rules.owner_actor is PlayerController:
+			feedback_profile = (rules.owner_actor as PlayerController).feedback_profile
 	_rng.randomize()
 
 
@@ -37,6 +43,7 @@ func spawn_payoff_splash(pos: Vector3, color: Color) -> void:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = SPLASH_SHADER
+	feedback_profile.apply_ink_style(mat)
 	mat.render_priority = 11
 	mat.set_shader_parameter("water_color", color)
 	mat.set_shader_parameter("foam_color", Color(0.88, 0.97, 1.0, 1.0))

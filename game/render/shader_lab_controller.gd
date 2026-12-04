@@ -37,7 +37,7 @@ const STYLE_PATHS: Array[String] = AnimationCatalog.STYLE_PATHS
 const SHINOBI_GLB_PATH := "res://actors/player/model/shinobi_mage.glb"
 const TRIPOSG_GLB_PATH := "res://actors/player/model/triposg_trial/ronin_triposg_rigged.glb"
 const DEFAULT_BODY_SHADER := "res://render/shaders/lab/attack_chakra_surge.gdshader"
-const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_chakra_slash.gdshader"
+const DEFAULT_ARC_SHADER := "res://render/shaders/lab/attack_ink_stroke.gdshader"
 const SAKUGA_MAE_GERI_SHADER := "res://render/shaders/lab/attack_sakuga_mae_geri.gdshader"
 const SAKUGA_ROUNDHOUSE_SHADER := "res://render/shaders/lab/attack_sakuga_roundhouse.gdshader"
 
@@ -132,8 +132,8 @@ var _glb_poll_accum: float = 0.0
 var _camera_base_pos: Vector3 = Vector3(0.0, 0.98, 0.0)
 var _camera_jolt_enabled: bool = true
 var _foot_dust_enabled: bool = true
-## Slash arc / smear shaders are off until a better design lands (T-038). Toggle in the FX row.
-var _attack_slash_enabled: bool = false
+## Ink strokes are the newest default method. The FX row can toggle their preview.
+var _attack_slash_enabled: bool = true
 var _prev_attack_progress: float = 0.0
 
 var _body_overlay_mat: ShaderMaterial
@@ -697,7 +697,8 @@ func _spawn_models_and_vfx() -> void:
 	_dust_mat = StandardMaterial3D.new()
 	_dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_dust_mat.albedo_color = Color(0.76, 0.72, 0.64, 0.72)
+	_dust_mat.albedo_color = preload("res://render/default_combat_feedback_profile.tres").vfx_paper_color.darkened(0.12)
+	_dust_mat.albedo_color.a = 0.72
 
 	# 4. Nature-tinted accent light near the model so wet floor SSR & rim catch attack glow.
 	_accent_light = OmniLight3D.new()
@@ -1417,7 +1418,8 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
 		if mat != null:
-			mat.set_shader_parameter("attack_progress", _attack_progress)
+			_combat_preview.player.feedback_profile.apply_ink_style(mat)
+		mat.set_shader_parameter("attack_progress", _attack_progress)
 
 	# Trigger grounded floor dust puffs (linear scatter on Mae Geri / Mawashi Geri, circular ring on 360 spin!).
 	if _is_playing:
@@ -1442,7 +1444,7 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 
 	if _accent_light != null:
 		var is_physical: bool = (
-			(_active_shader_path == SAKUGA_MAE_GERI_SHADER or _active_shader_path == SAKUGA_ROUNDHOUSE_SHADER)
+			(_active_shader_path == DEFAULT_ARC_SHADER or _active_shader_path == SAKUGA_MAE_GERI_SHADER or _active_shader_path == SAKUGA_ROUNDHOUSE_SHADER)
 			and _target_mode == TargetMode.ATTACK_ARC_ONLY
 		)
 		if is_physical:
@@ -1696,7 +1698,7 @@ func _build_lab_ui() -> void:
 	_spin_check.toggled.connect(func(on: bool) -> void: _auto_spin = on)
 	playback.add_child(_spin_check)
 
-	var experiments: VBoxContainer = _make_fold(l_vbox, "RENDER EXPERIMENTS (T-087)", true)
+	var experiments: VBoxContainer = _make_fold(l_vbox, "LEGACY RENDER EXPERIMENTS", true)
 	_experiment_checks.clear()
 	for item: Dictionary in EXPERIMENT_TOGGLES:
 		var prop_name: String = String(item["prop"])
@@ -1712,6 +1714,23 @@ func _build_lab_ui() -> void:
 		)
 		experiments.add_child(cb)
 		_experiment_checks[prop_name] = cb
+
+	var ink_controls: VBoxContainer = _make_fold(l_vbox, "INK COMBAT EFFECTS", false)
+	var ink_toggle := CheckBox.new()
+	ink_toggle.name = "InkBrushworkToggle"
+	ink_toggle.text = "Shared ink brushwork"
+	ink_toggle.button_pressed = _combat_preview.player.feedback_profile.ink_vfx_enabled
+	ink_toggle.toggled.connect(func(on: bool) -> void:
+		_combat_preview.player.feedback_profile.ink_vfx_enabled = on
+	)
+	ink_controls.add_child(ink_toggle)
+	for entry: Dictionary in [{"prop": "vfx_brush_breakup", "label": "Dry brush", "max": 0.6}, {"prop": "vfx_nature_accent", "label": "Nature accent", "max": 1.0}]:
+		var property: String = entry["prop"]
+		var pair: Dictionary = _make_labeled_slider(ink_controls, entry["label"], 0.0, entry["max"], 0.01, float(_combat_preview.player.feedback_profile.get(property)), "")
+		(pair["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
+			_combat_preview.player.feedback_profile.set(property, value)
+			(pair["label"] as Label).text = "%.2f" % value
+		)
 
 	var fx_row := HBoxContainer.new()
 	fx_row.add_theme_constant_override("separation", 8)
@@ -1749,7 +1768,7 @@ func _build_lab_ui() -> void:
 	_render_preset.allow_reselect = true
 	_render_preset.add_item("Soft cel")
 	_render_preset.add_item("Pixel art")
-	_render_preset.add_item("Ink print")
+	_render_preset.add_item("Ink print (default)")
 	_render_preset.select(2 if _profile.ink_print_enabled else (0 if _profile.light_band_softness > 0.0 else 1))
 	_render_preset.item_selected.connect(func(index: int) -> void:
 		if index == 2:
@@ -2397,7 +2416,9 @@ func _on_combat_contact(_event: Dictionary) -> void:
 	# Share the watched Shader object without retaining each transient burst material.
 	var shader: Shader = hot_reloader.get_shader(IMPACT_SHADER)
 	for burst: MeshInstance3D in _combat_preview.player._feedback._bursts:
-		(burst.material_override as ShaderMaterial).shader = shader
+		var material: ShaderMaterial = burst.material_override as ShaderMaterial
+		if material.shader.resource_path == IMPACT_SHADER:
+			material.shader = shader
 
 func _update_fluid_attack_progress() -> void:
 	_attack_progress = _combat_preview.source_progress()
@@ -2414,6 +2435,7 @@ func _update_fluid_attack_progress() -> void:
 		_slash_arc_pivot.global_basis = Basis.looking_at(player._strike_aim, Vector3.UP)
 		_slash_arc_pivot.scale = Vector3.ONE * (0.20 if move.contact_family == &"hand" else 0.36)
 	for mat: ShaderMaterial in [_body_overlay_mat, _arc_shader_mat, _replace_shader_mat]:
+		_combat_preview.player.feedback_profile.apply_ink_style(mat)
 		mat.set_shader_parameter("attack_progress", _attack_progress)
 		mat.set_shader_parameter("progress", _attack_progress)
 	if _scrub_slider != null:

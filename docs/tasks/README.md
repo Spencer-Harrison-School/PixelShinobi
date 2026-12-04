@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-123**). Agents update the status in
+to make a new one, using the next unused number (next: **T-124**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -13,7 +13,7 @@ both their task file and this board.
 
 Move the file and its board row when its status changes folders. Review stays in In Progress.
 
-Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`; later proposals to #54). The v0.5 controls,
+Design: `docs/design/` **v0.5** (through decision #43 in `docs/decisions.md`; later proposals to #55). The v0.5 controls,
 ninja tools, enhancements, nature jutsu and cohesion passes are implemented on `main`, through T-120, including T-120 throw snap and front-weighted taijutsu lock (giant shuriken dropped from play), T-115 combat vocals, T-114 snappy run and new defaults, T-111 enhancement nature models, T-112 manga screentone and T-113 Water Prison banded water.
 
 Rule: **one ticket per ability.** Shared systems can be one scaffolding ticket, but every
@@ -73,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-123 | [Ink combat effects and Shader Lab default](completed/T-123-ink-combat-effects.md) | codex |
 | T-122 | [Third-person ink-print trial](completed/T-122-third-person-ink-print.md) | codex |
 | T-121 | [Soft cel rendering trial](completed/T-121-soft-cel-trial.md) | codex |
 | T-120 | [Ninja tool throw target snap, facing-weighted taijutsu lock; giant shuriken dropped from play](completed/T-120-tool-throw-snap-and-facing-weighted-lock.md) | claude |

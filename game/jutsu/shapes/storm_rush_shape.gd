@@ -325,6 +325,8 @@ func _spawn_bolt(pos: Vector3) -> void:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = BOLT_SHADER
+	var feedback: CombatFeedbackProfile = (cast.caster as PlayerController).feedback_profile if cast != null and cast.caster is PlayerController else preload("res://render/default_combat_feedback_profile.tres")
+	feedback.apply_ink_style(mat)
 	mat.render_priority = 12
 	mat.set_shader_parameter("spark_color", _spark_color())
 	mat.set_shader_parameter("core_color", Color(0.96, 0.92, 1.0, 1.0))

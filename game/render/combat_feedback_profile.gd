@@ -24,6 +24,25 @@ const IMPACT_IDS: Array[StringName] = [&"light_impact", &"heavy_impact", &"finis
 @export var heavy_anticipation_duration: float = 0.075
 @export var heavy_anticipation_curve: Curve
 
+@export_group("Ink combat effects")
+@export var ink_vfx_enabled: bool = true
+@export var vfx_ink_color: Color = Color("171f2c")
+@export var vfx_paper_color: Color = Color("e8dcc2")
+@export var vfx_midtone_color: Color = Color("515c70")
+@export_range(0.0, 0.6, 0.01) var vfx_brush_breakup: float = 0.22
+@export_range(0.0, 1.0, 0.01) var vfx_nature_accent: float = 0.18
+@export_range(0.0, 0.6, 0.01) var vfx_surface_offset: float = 0.32
+
+
+func apply_ink_style(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("ink_style_enabled", ink_vfx_enabled)
+	material.set_shader_parameter("vfx_ink", vfx_ink_color)
+	material.set_shader_parameter("vfx_paper", vfx_paper_color)
+	material.set_shader_parameter("vfx_midtone", vfx_midtone_color)
+	material.set_shader_parameter("brush_breakup", vfx_brush_breakup)
+	material.set_shader_parameter("nature_accent", vfx_nature_accent)
+
+
 @export_group("Contact feedback")
 @export var heavy_knockback_threshold: float = 1.0
 ## Ink hit-splat (render/impact_burst.gdshader). Sizes are quad half-extents in meters.

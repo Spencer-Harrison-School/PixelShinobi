@@ -4,6 +4,8 @@ extends Node3D
 ## Owned as a child of EnhancementRules when in the scene tree. Renders stepped pixel-art
 ## small/large explosions, spread ember arcs, and Burning pip flame flares.
 
+@export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+
 const EXPLOSION_SHADER: Shader = preload("res://render/vfx/combustion_explosion.gdshader")
 
 const SMALL_DURATION := 0.22
@@ -20,6 +22,10 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	if get_parent() is EnhancementRules:
+		var rules := get_parent() as EnhancementRules
+		if rules.owner_actor is PlayerController:
+			feedback_profile = (rules.owner_actor as PlayerController).feedback_profile
 	_rng.randomize()
 
 
@@ -38,6 +44,7 @@ func spawn_explosion(pos: Vector3, radius: float, is_large: bool, color: Color) 
 	var duration: float = LARGE_DURATION if is_large else SMALL_DURATION
 	var mat := ShaderMaterial.new()
 	mat.shader = EXPLOSION_SHADER
+	feedback_profile.apply_ink_style(mat)
 	mat.render_priority = 12 if is_large else 11
 	mat.set_shader_parameter("nature_color", color)
 	mat.set_shader_parameter("core_color", Color(1.0, 0.95, 0.74, 1.0))

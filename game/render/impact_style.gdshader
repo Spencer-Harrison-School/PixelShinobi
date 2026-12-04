@@ -3,7 +3,9 @@ shader_type spatial;
 // low-resolution pixel pass, and kept thin so they frame the struck pose instead of covering it.
 //   style_mode  -1 none, 0 compact chakra pulse (Gentle Palm), 1 directional wind arc (Wind Step)
 //   nature_mode  Element.Kind: 0 none, 1 fire embers, 2 water splash, 3 lightning violet discharge
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+
+#include "res://render/shaders/ink_brush.gdshaderinc"
 
 uniform int style_mode : hint_range(-1, 1) = 0;
 uniform int nature_mode : hint_range(0, 3) = 0;
@@ -37,7 +39,7 @@ void vertex() {
 
 // Distance-band helper: 1 when |d| < half_width.
 float band(float d, float half_width) {
-	return step(abs(d), max(half_width, 0.0));
+	return ink_coverage(abs(d) - max(half_width, 0.0));
 }
 
 void fragment() {
@@ -129,7 +131,7 @@ void fragment() {
 		spark_color = mix(nature_color.rgb, vec3(1.0), 0.3);
 	} else if (nature_mode == 3) {
 		// Violet discharge: four jagged bolts that flicker and re-route a few times.
-		float epoch = floor(progress * 5.0);
+		float epoch = ink_style_enabled ? 0.0 : floor(progress * 5.0);
 		for (int i = 0; i < 4; i++) {
 			float fi = float(i) * 13.0 + 90.0;
 			float a = (float(i) + hash(fi + epoch) * 0.6) / 4.0 * TAU;
@@ -148,7 +150,7 @@ void fragment() {
 		spark_color = mix(vec3(1.0), nature_color.rgb, 0.75);
 	}
 
-	if (shape < 0.5 && edge < 0.5 && spark < 0.5 && core < 0.5) {
+	if (shape < 0.01 && edge < 0.01 && spark < 0.01 && core < 0.01) {
 		discard;
 	}
 	vec3 color = ink_color.rgb;
@@ -161,6 +163,12 @@ void fragment() {
 	if (spark > 0.5) {
 		color = spark_color;
 	}
+	if (ink_style_enabled) {
+		color = vfx_ink.rgb;
+		color = mix(color, mix(vfx_paper.rgb, style_color.rgb, nature_accent), shape);
+		color = mix(color, vfx_paper.rgb, core);
+		color = mix(color, spark_color, spark);
+	}
 	ALBEDO = color;
-	ALPHA = 1.0;
+	ALPHA = max(max(shape, edge), max(spark, core));
 }

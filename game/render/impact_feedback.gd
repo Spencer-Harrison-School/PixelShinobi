@@ -11,6 +11,7 @@ const REACTION := "reaction"          # int Hit.Reaction, or -1 for legacy moves
 const FAMILY := "contact_family"      # StringName TaijutsuMove.contact_family
 const TARGET := "target"              # Node3D that was struck; flashed if it has set_hit_flash()
 const INFUSION := "infusion"          # Nature of an active infusion, or null
+const ELEMENTAL := "elemental"        # bool: colour the contact core for an enhancement or jutsu
 const DAMAGE := "damage"              # float, for damage numbers
 
 @export var profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
@@ -109,14 +110,18 @@ func _damage_number(position: Vector3, amount: float, heavy: bool) -> void:
 	_numbers.spawn(position + Vector3.UP * 0.25, amount, heavy)
 
 func _spawn_vfx(position: Vector3, normal: Vector3, heavy: bool, color: Color, detail: Dictionary) -> void:
+	if profile.ink_vfx_enabled and not _contact_visible(position):
+		return
 	var family: StringName = detail.get(FAMILY, &"")
 	var infusion: Nature = detail.get(INFUSION) as Nature
 	var style_mode: int = int(profile.family_vfx.get(family, -1)) if profile.style_vfx_enabled else -1
 	var nature_mode: int = int(infusion.element) if profile.style_vfx_enabled and infusion != null else 0
+	var elemental: bool = infusion != null or bool(detail.get(ELEMENTAL, false))
+	var contact_color: Color = color if elemental or not profile.ink_vfx_enabled else profile.vfx_paper_color
 	if style_mode < 0:
-		_spawn_ink(position, normal, heavy, color)
+		_spawn_ink(position, normal, heavy, contact_color)
 	if style_mode >= 0 or nature_mode > 0:
-		_spawn_style(position, normal, heavy, color, style_mode, nature_mode, infusion)
+		_spawn_style(position, normal, heavy, contact_color, style_mode, nature_mode, infusion)
 
 func _spawn_ink(position: Vector3, normal: Vector3, heavy: bool, color: Color) -> void:
 	var material := _quad_material(BURST_SHADER, normal)
@@ -138,6 +143,7 @@ func _quad_material(shader: Shader, normal: Vector3) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.render_priority = 10
+	profile.apply_ink_style(material)
 	material.set_shader_parameter("seed", _rng.randf() * 100.0)
 	material.set_shader_parameter("hit_direction", normal)
 	material.set_shader_parameter("progress", 0.0)
@@ -154,7 +160,9 @@ func _add_burst(position: Vector3, size: float, material: ShaderMaterial, durati
 	burst.mesh = quad
 	burst.material_override = material
 	add_child(burst)
-	burst.global_position = position
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var offset: Vector3 = (camera.global_position - position).normalized() * profile.vfx_surface_offset if camera != null else Vector3.ZERO
+	burst.global_position = position + offset
 	_bursts.append(burst)
 	_ages.append(0.0)
 	_durations.append(duration)
@@ -261,3 +269,11 @@ func _restore_camera() -> void:
 
 func _exit_tree() -> void:
 	_restore_camera()
+
+
+func _contact_visible(position: Vector3) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or camera.global_position.is_equal_approx(position):
+		return true
+	var ray := PhysicsRayQueryParameters3D.create(camera.global_position, position, 1)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()

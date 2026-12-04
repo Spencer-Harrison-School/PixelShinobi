@@ -8,6 +8,8 @@ extends MeshInstance3D
 
 const ROWS: int = 10
 
+@export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+
 ## Seconds (move time) a cancelled strike's air takes to vanish.
 @export var cancel_fade: float = 0.05
 ## Width of the fan at the limb, as a fraction of the move's pressure_width.
@@ -79,6 +81,7 @@ func trigger(p_move: TaijutsuMove, limb: Vector3, strike_origin: Vector3, aim: V
 	lane_width = p_move.pressure_width
 	var near_width: float = lane_width * near_width_fraction
 	_build_fan(start, end, right, near_width, lane_width)
+	feedback_profile.apply_ink_style(_material)
 	_material.set_shader_parameter("length_m", length)
 	_material.set_shader_parameter("width_m", lane_width)
 	_material.set_shader_parameter("near_width_m", near_width)

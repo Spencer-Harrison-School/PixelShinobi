@@ -6,6 +6,8 @@ extends Node3D
 ## - Growing violet speed tell orbiting the player as Charged enemy count rises;
 ## - Violet lightning strike bolt and spinning stunned ring tell on stack-3 payoff.
 
+@export var feedback_profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
+
 const STRIKE_SHADER: Shader = preload("res://render/vfx/overcharge_strike.gdshader")
 
 const STRIKE_DURATION := 0.26
@@ -26,6 +28,10 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	if get_parent() is EnhancementRules:
+		var rules := get_parent() as EnhancementRules
+		if rules.owner_actor is PlayerController:
+			feedback_profile = (rules.owner_actor as PlayerController).feedback_profile
 	_rng.randomize()
 
 
@@ -58,6 +64,7 @@ func spawn_lightning_strike(pos: Vector3, color: Color) -> void:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = STRIKE_SHADER
+	feedback_profile.apply_ink_style(mat)
 	mat.render_priority = 12
 	mat.set_shader_parameter("spark_color", color)
 	mat.set_shader_parameter("core_color", Color(0.96, 0.92, 1.0, 1.0))

@@ -2,7 +2,9 @@ shader_type spatial;
 // Anime ink hit-splat: tapered black spikes plus thin speed-line spikes bursting from the contact
 // point, with a brief nature-coloured flash core. Camera-facing, drawn over the target, hard
 // edges so it survives the low-resolution pixel pass. Tuned live in the shader lab.
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+
+#include "res://render/shaders/ink_brush.gdshaderinc"
 
 uniform vec4 impact_color : source_color = vec4(1.0, 0.8, 0.4, 1.0);
 uniform vec4 ink_color : source_color = vec4(0.035, 0.03, 0.045, 1.0);
@@ -51,7 +53,7 @@ float spike(float angle, float r, float spike_angle, float inner, float outer, f
 	}
 	// Wide near the root, needle tip at the end, slight belly like a brush stroke.
 	float taper = (1.0 - t) * (0.55 + 0.45 * sin(t * PI * 0.9 + 0.3));
-	return step(d * r, width * taper * 0.5);
+	return ink_coverage(d * r - width * taper * 0.5);
 }
 
 void fragment() {
@@ -104,10 +106,14 @@ void fragment() {
 	}
 
 	float flash = step(r, flash_radius * (0.6 + grow * 0.6)) * step(progress, flash_time);
-	if (ink < 0.5 && flash < 0.5 && rim < 0.5) {
+	if (ink < 0.01 && flash < 0.01 && rim < 0.01) {
 		discard;
 	}
 	vec3 color = flash > 0.5 ? mix(vec3(1.0), impact_color.rgb, 0.35) : (ink > 0.5 ? mix(ink_color.rgb, impact_color.rgb, 0.72) : mix(outline_color.rgb, impact_color.rgb, 0.5));
+	if (ink_style_enabled) {
+		color = mix(vfx_paper.rgb, vfx_ink.rgb, ink);
+		color = mix(color, mix(vfx_paper.rgb, impact_color.rgb, nature_accent), flash);
+	}
 	ALBEDO = color;
-	ALPHA = 1.0;
+	ALPHA = max(max(ink, rim), flash);
 }

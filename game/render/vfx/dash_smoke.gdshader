@@ -5,6 +5,8 @@
 shader_type spatial;
 render_mode depth_prepass_alpha, cull_back, shadows_disabled;
 
+#include "res://render/shaders/ink_brush.gdshaderinc"
+
 uniform vec4 smoke_color : source_color = vec4(0.71, 0.55, 1.0, 1.0);
 uniform sampler2D color_gradient : source_color, filter_nearest, repeat_disable;
 uniform sampler2D voronoi_noise : filter_linear, repeat_enable;
@@ -40,6 +42,13 @@ void fragment() {
 		ALBEDO *= cloud_shade;
 	}
 	EMISSION = emission_power * smoke_color.rgb * gradient * cloud_shade;
+	if (ink_style_enabled) {
+		float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+		float tone = floor(clamp(noise * 0.35 + facing * 0.65, 0.0, 0.999) * 3.0) / 2.0;
+		vec3 body = mix(vfx_midtone.rgb, vfx_paper.rgb, tone);
+		ALBEDO = mix(body, smoke_color.rgb, nature_accent);
+		EMISSION = vec3(0.0);
+	}
 }
 
 void light() {

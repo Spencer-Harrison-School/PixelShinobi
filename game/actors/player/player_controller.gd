@@ -266,6 +266,7 @@ func _ready() -> void:
 	_build_buff_aura_vfx()
 	air_force_vfx = TaijutsuAirForceVfx.new()
 	air_force_vfx.name = "TaijutsuAirForceVfx"
+	air_force_vfx.feedback_profile = feedback_profile
 	add_child(air_force_vfx)
 	dash_vfx = DashVfx.new()
 	dash_vfx.name = "DashVfx"
@@ -848,6 +849,7 @@ func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: 
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.DAMAGE: tool.projectile_damage,
 			ImpactFeedback.FAMILY: &"tool",
+			ImpactFeedback.ELEMENTAL: enhancement != null,
 		})
 	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.LIGHT)
 
@@ -860,6 +862,7 @@ func deliver_jutsu_feedback(target: Node3D, at: Vector3, direction: Vector3, dam
 			ImpactFeedback.REACTION: reaction,
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.DAMAGE: damage,
+			ImpactFeedback.ELEMENTAL: true,
 		})
 	if apply_hit_stop and is_instance_valid(target):
 		apply_jutsu_contact_slowdown(target)
@@ -1145,6 +1148,7 @@ func _check_melee_hits() -> void:
 			ImpactFeedback.FAMILY: move.contact_family,
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.INFUSION: infusion.nature if infusion.is_active() else null,
+			ImpactFeedback.ELEMENTAL: active_enhancement != null,
 			ImpactFeedback.DAMAGE: move.damage,
 		})
 		var strength: CombatFeedbackProfile.Impact = CombatFeedbackProfile.Impact.LIGHT
@@ -1572,6 +1576,7 @@ func _update_blade_trails(delta: float) -> void:
 		return
 	while _blade_trails.size() < tool_definition.blade_trail_pieces.size():
 		var trail := BladeSlashTrail.new()
+		trail.feedback_profile = feedback_profile
 		trail.lifetime = tool_definition.blade_trail_lifetime
 		trail.width = tool_definition.blade_trail_width
 		add_child(trail)

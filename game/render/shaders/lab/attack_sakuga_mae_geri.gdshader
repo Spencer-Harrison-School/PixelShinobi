@@ -8,6 +8,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 // UV.x = linear distance along kick thrust (0 at knee/hip -> 1 past foot impact tip)
 // UV.y = radial/ribbon width across the smear cone (0..1)
 
+#include "res://render/shaders/ink_brush.gdshaderinc"
+
 uniform vec4 highlight_color : source_color = vec4(0.96, 0.95, 0.92, 1.0);
 uniform vec4 midtone_color : source_color = vec4(0.74, 0.78, 0.84, 1.0);
 uniform vec4 ink_color : source_color = vec4(0.14, 0.16, 0.22, 1.0);
@@ -50,7 +52,7 @@ void fragment() {
 
 	// Hand-drawn parallel directional speed lines quantized in discrete strips.
 	float strip_id = floor(UV.y * line_density);
-	float strip_rnd = hash11(strip_id + floor(local_t * 6.0) * 17.0);
+	float strip_rnd = hash11(strip_id);
 	float strip_local = fract(UV.y * line_density);
 	float line_width = mix(0.18, 0.52, strip_rnd);
 	float speed_line = step(abs(strip_local - 0.5), line_width * 0.5) * step(1.0 - line_sharpness, strip_rnd);
@@ -72,6 +74,7 @@ void fragment() {
 		col = midtone_color.rgb;
 	}
 
+	if (ink_style_enabled) { col = mask < 0.42 ? vfx_ink.rgb : (mask < 0.72 ? vfx_midtone.rgb : vfx_paper.rgb); }
 	ALBEDO = col;
 	ALPHA = smear_opacity;
 }

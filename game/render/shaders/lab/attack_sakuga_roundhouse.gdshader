@@ -7,6 +7,8 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 // zero magical glow or chakra neon.
 // UV.x = progress along the circular arc (0 -> 1), UV.y = inner radius (0) -> outer foot tip (1).
 
+#include "res://render/shaders/ink_brush.gdshaderinc"
+
 uniform vec4 highlight_color : source_color = vec4(0.96, 0.95, 0.91, 1.0);
 uniform vec4 midtone_color : source_color = vec4(0.72, 0.77, 0.85, 1.0);
 uniform vec4 ink_color : source_color = vec4(0.13, 0.15, 0.22, 1.0);
@@ -51,7 +53,7 @@ void fragment() {
 
 	// Concentric hand-drawn curved speed lines following the leg's circular trajectory.
 	float track_id = floor(UV.y * line_density);
-	float track_rnd = hash11(track_id + floor(local_t * 5.0) * 13.0);
+	float track_rnd = hash11(track_id);
 	float track_local = fract(UV.y * line_density);
 	float line_w = mix(0.18, 0.55, track_rnd);
 	float speed_line = step(abs(track_local - 0.5), line_w * 0.5) * step(0.32, track_rnd);
@@ -72,6 +74,7 @@ void fragment() {
 		col = midtone_color.rgb;
 	}
 
+	if (ink_style_enabled) { col = mask < 0.42 ? vfx_ink.rgb : (mask < 0.72 ? vfx_midtone.rgb : vfx_paper.rgb); }
 	ALBEDO = col;
 	ALPHA = smear_opacity;
 }

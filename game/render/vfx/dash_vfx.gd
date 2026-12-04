@@ -147,10 +147,13 @@ func _smoke_mesh() -> SphereMesh:
 
 
 func smoke_material() -> ShaderMaterial:
+	var feedback: CombatFeedbackProfile = _player.feedback_profile if _player != null else preload("res://render/default_combat_feedback_profile.tres")
 	if _smoke_material != null:
+		feedback.apply_ink_style(_smoke_material)
 		return _smoke_material
 	_smoke_material = ShaderMaterial.new()
 	_smoke_material.shader = SMOKE_SHADER
+	feedback.apply_ink_style(_smoke_material)
 	var colors := Gradient.new()
 	colors.set_color(0, profile.smoke_birth_color)
 	colors.set_color(1, profile.smoke_death_color)
