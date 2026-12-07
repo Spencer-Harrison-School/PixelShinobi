@@ -131,8 +131,11 @@ func _apply_current_nature() -> void:
 		var slot_col_variant: Variant = _resolve_nature_color(slot_name, nature)
 		if slot_col_variant is Color:
 			var target_col: Color = slot_col_variant as Color
-			if style_profile != null:
-				target_col = style_profile.costume_colors.get(slot_name, target_col)
+			if style_profile != null and style_profile.costume_colors.has(slot_name):
+				# The profile mutes the costume toward its pigments, but the nature's own palette
+				# shows through, so each nature still looks different in every rendering style.
+				var pigment: Color = style_profile.costume_colors[slot_name]
+				target_col = pigment.lerp(target_col, style_profile.costume_nature_strength)
 			if _textured_slots.get(slot_name, false):
 				# Textured slots (e.g. wave brocade on pattern/armour) multiply base_color * texture;
 				# keep base_color bright enough that the woven motif stays legible while taking nature hue.

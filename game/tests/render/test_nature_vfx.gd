@@ -184,3 +184,37 @@ func test_lab_gallery_shows_every_style_in_every_shape() -> void:
 		assert_almost_eq(float((column["smear"] as ShaderMaterial).get_shader_parameter("progress")), 0.5, 0.01)
 		for part: String in ["Orb", "Smear", "Hit"]:
 			assert_not_null((column["root"] as Node3D).get_node_or_null(part), part)
+
+## The model's nature palette and the nature's hit effect are switched by the same thing (the
+## enhancement word), for all five natures.
+func test_model_colours_and_hit_effects_follow_the_active_nature_together() -> void:
+	var player: PlayerController = (preload("res://actors/player/player.tscn") as PackedScene).instantiate() as PlayerController
+	player.enable_player_input = false
+	add_child_autofree(player)
+	player.set_physics_process(false)
+	player.transformation.set_process(false)
+	for id: String in NATURE_IDS:
+		var nature: Nature = _nature(id)
+		player.set_nature(nature)
+		assert_eq(player.nature_renderer.nature.id, &"baseline", id + ": plain look before the word")
+		assert_false(player.strikes_carry_nature(), id + ": plain hits before the word")
+		var word: ChakraWordDef = null
+		for candidate: ChakraWordDef in player.available_chakra_words():
+			if candidate.is_enhancement():
+				word = candidate
+		assert_not_null(word, id + " has an enhancement word")
+		assert_true(player.chakra_word.activate(word, nature), id)
+		player.transformation.advance(0.1)
+		assert_same(player.nature_renderer.nature, nature, id + ": the model wears the nature")
+		assert_eq(player.nature_renderer.get_slot_material("outer_robe").base_color, nature.slot_color("outer_robe"), id + " coat colour")
+		assert_true(player.strikes_carry_nature(), id + ": hits carry the nature while the model wears it")
+		player._feedback.reset()
+		player._feedback.contact(player.global_position + Vector3(0.0, 1.0, -1.0), Vector3.FORWARD, false, nature.effect_color, null,
+			{ImpactFeedback.ELEMENTAL: player.strikes_carry_nature(), ImpactFeedback.NATURE: player.nature})
+		var burst := player._feedback._bursts.back().material_override as ShaderMaterial
+		assert_eq(burst.shader, NatureVfx.BURST_SHADER, id)
+		assert_eq(burst.get_shader_parameter("band_mid"), LIBRARY.style_for(nature).band_mid, id + ": its own effect, not the fallback")
+		player.chakra_word.advance(31.0)
+		player.transformation.advance(0.1)
+		assert_eq(player.nature_renderer.nature.id, &"baseline", id + ": back to plain when the word ends")
+		assert_false(player.strikes_carry_nature(), id)
