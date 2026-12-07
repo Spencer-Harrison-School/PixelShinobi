@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+; T-126 neutral chakra: slate ink and warm paper. Used when no nature applies.
+nature_id = &""
+display_name = "Chakra"
+band_deep = Color(0.2, 0.24, 0.33, 1)
+band_mid = Color(0.45, 0.52, 0.62, 1)
+band_light = Color(0.78, 0.8, 0.78, 1)
+band_foam = Color(0.95, 0.92, 0.84, 1)
+band_breakup = 0.3
+contour_width = 0.12
+emission_boost = 1.15
+noise_kind = 0
+noise_scale = Vector2(3, 3)
+noise_scroll = Vector2(0, 0.5)
+noise_warp = 0.5
+surface_core = 0.35
+burst_lobes = 9
+burst_lobe_depth = 0.34
+burst_lobe_sharpness = 0.75
+burst_jag = 0.35
+burst_ring = 0.5
+burst_flecks = 4
+burst_fleck_gravity = 0.3
+burst_size = 0.62
+burst_duration = 0.26
+particle_count = 8
+particle_heavy_count = 14
+particle_shape = 1
+particle_size = Vector2(0.025, 0.045)
+particle_stretch = 2.6
+particle_speed = Vector2(3, 6)
+particle_spread = 55.0
+particle_gravity = Vector3(0, -4, 0)
+particle_damping = 4.0
+particle_lifetime = 0.32
+particle_cooling = 0.6

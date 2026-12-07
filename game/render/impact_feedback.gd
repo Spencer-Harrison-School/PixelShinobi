@@ -13,6 +13,7 @@ const TARGET := "target"              # Node3D that was struck; flashed if it ha
 const INFUSION := "infusion"          # Nature of an active infusion, or null
 const ELEMENTAL := "elemental"        # bool: colour the contact core for an enhancement or jutsu
 const DAMAGE := "damage"              # float, for damage numbers
+const NATURE := "nature"              # Nature of the attacker; picks the T-126 hit style when ELEMENTAL
 
 @export var profile: CombatFeedbackProfile = preload("res://render/default_combat_feedback_profile.tres")
 const BURST_SHADER: Shader = preload("res://render/impact_burst.gdshader")
@@ -20,6 +21,7 @@ const STYLE_SHADER: Shader = preload("res://render/impact_style.gdshader")
 var _bursts: Array[MeshInstance3D] = []
 var _ages: Array[float] = []
 var _durations: Array[float] = []
+var _particles: Array[GPUParticles3D] = []
 var _flash_targets: Array[Node] = []
 var _flash_remaining: Array[float] = []
 var _audio: AudioStreamPlayer3D
@@ -117,6 +119,12 @@ func _spawn_vfx(position: Vector3, normal: Vector3, heavy: bool, color: Color, d
 	var style_mode: int = int(profile.family_vfx.get(family, -1)) if profile.style_vfx_enabled else -1
 	var nature_mode: int = int(infusion.element) if profile.style_vfx_enabled and infusion != null else 0
 	var elemental: bool = infusion != null or bool(detail.get(ELEMENTAL, false))
+	var nature: Nature = detail.get(NATURE) as Nature
+	if elemental and nature != null and profile.nature_hit_vfx_enabled and profile.nature_vfx != null:
+		var nature_style: NatureVfxStyle = profile.nature_vfx.style_for(nature)
+		if nature_style != null:
+			_spawn_nature(position, normal, heavy, nature_style)
+			return
 	var contact_color: Color = color if elemental or not profile.ink_vfx_enabled else profile.vfx_paper_color
 	if style_mode < 0:
 		_spawn_ink(position, normal, heavy, contact_color)
@@ -139,6 +147,22 @@ func _spawn_style(position: Vector3, normal: Vector3, heavy: bool, color: Color,
 	material.set_shader_parameter("nature_color", infusion.effect_color if infusion != null else color)
 	_add_burst(position, profile.style_vfx_heavy_size if heavy else profile.style_vfx_size, material, profile.style_vfx_duration * (1.25 if heavy else 1.0))
 
+## T-126: the nature's own hit: its burst shape on a quad, plus a spray of its particles.
+func _spawn_nature(position: Vector3, normal: Vector3, heavy: bool, style: NatureVfxStyle) -> void:
+	var effect_seed: float = _rng.randf() * 100.0
+	var material: ShaderMaterial = NatureVfx.burst_material(style, heavy, profile, effect_seed)
+	material.render_priority = 10
+	material.set_shader_parameter("hit_direction", normal)
+	if not _add_burst(position, style.burst_size_for(heavy), material, style.burst_duration_for(heavy)):
+		return
+	if not profile.nature_hit_particles_enabled:
+		return
+	var spray: GPUParticles3D = NatureVfx.spawn_hit_particles(self, _bursts.back().global_position, normal, style, heavy, profile, effect_seed)
+	if spray != null:
+		_particles = _particles.filter(func(node: GPUParticles3D) -> bool: return is_instance_valid(node))
+		_particles.append(spray)
+
+
 func _quad_material(shader: Shader, normal: Vector3) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = shader
@@ -149,9 +173,10 @@ func _quad_material(shader: Shader, normal: Vector3) -> ShaderMaterial:
 	material.set_shader_parameter("progress", 0.0)
 	return material
 
-func _add_burst(position: Vector3, size: float, material: ShaderMaterial, duration: float) -> void:
+## False when the burst budget is spent.
+func _add_burst(position: Vector3, size: float, material: ShaderMaterial, duration: float) -> bool:
 	if _bursts.size() >= maxi(0, profile.max_bursts):
-		return
+		return false
 	var burst := MeshInstance3D.new()
 	burst.top_level = true
 	burst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -166,6 +191,7 @@ func _add_burst(position: Vector3, size: float, material: ShaderMaterial, durati
 	_bursts.append(burst)
 	_ages.append(0.0)
 	_durations.append(duration)
+	return true
 
 func _start_camera_impulse(direction: Vector3, pixels: float, duration: float) -> void:
 	last_shake_pixels = maxf(0.0, pixels)
@@ -257,6 +283,10 @@ func reset() -> void:
 	_bursts.clear()
 	_ages.clear()
 	_durations.clear()
+	for spray: GPUParticles3D in _particles:
+		if is_instance_valid(spray):
+			spray.queue_free()
+	_particles.clear()
 	if _numbers != null:
 		_numbers.clear()
 	if _audio != null:

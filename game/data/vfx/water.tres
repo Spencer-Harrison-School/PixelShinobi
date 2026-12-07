@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+; T-126 Water: the Water Prison blues, rounded crown lobes, droplets that arc and fall.
+nature_id = &"water"
+display_name = "Water"
+band_deep = Color(0.06, 0.2, 0.62, 1)
+band_mid = Color(0.16, 0.47, 0.95, 1)
+band_light = Color(0.4, 0.72, 1, 1)
+band_foam = Color(0.86, 0.96, 1, 1)
+band_breakup = 0.4
+contour_width = 0.1
+emission_boost = 1.4
+noise_kind = 0
+noise_scale = Vector2(3, 3)
+noise_scroll = Vector2(0.25, 0.7)
+noise_warp = 0.8
+surface_core = 0.0
+surface_wave_height = 0.06
+burst_lobes = 7
+burst_lobe_depth = 0.3
+burst_lobe_sharpness = 0.15
+burst_jag = 0.15
+burst_rise = 0.15
+burst_ring = 0.85
+burst_flecks = 6
+burst_fleck_gravity = 1.1
+burst_size = 0.72
+burst_duration = 0.32
+particle_count = 14
+particle_heavy_count = 24
+particle_shape = 0
+particle_size = Vector2(0.03, 0.06)
+particle_stretch = 2.2
+particle_speed = Vector2(2.5, 5.5)
+particle_spread = 75.0
+particle_gravity = Vector3(0, -11, 0)
+particle_damping = 1.0
+particle_lifetime = 0.5
+particle_cooling = 0.25

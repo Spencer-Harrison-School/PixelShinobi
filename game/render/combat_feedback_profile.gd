@@ -130,6 +130,11 @@ static func has_impact(channel: TimeScaleChannel) -> bool:
 @export var style_vfx_size: float = 0.42
 @export var style_vfx_heavy_size: float = 0.55
 @export var style_vfx_duration: float = 0.24
+## T-126: enhanced and jutsu hits (ImpactFeedback.ELEMENTAL with a NATURE) use the nature's own
+## burst and particles from this library instead of the shapes above. Plain hits are unchanged.
+@export var nature_hit_vfx_enabled: bool = true
+@export var nature_hit_particles_enabled: bool = true
+@export var nature_vfx: NatureVfxLibrary = preload("res://data/vfx/library.tres")
 ## Damage numbers are off by default: whether to ship them is the human's call.
 @export var damage_numbers_enabled: bool = false
 

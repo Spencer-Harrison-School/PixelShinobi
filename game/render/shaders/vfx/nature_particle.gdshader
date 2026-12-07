@@ -1,0 +1,68 @@
+shader_type spatial;
+// T-126 nature material on GPUParticles3D quads: droplets, embers, shards.
+// Each particle is a tiny banded, ink-edged shape that shrinks and cools down the band ramp over
+// its life. With align_velocity the quad's long axis follows the particle's travel (turn on
+// "align Y" in the process material), so fast particles read as streaks.
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+
+#include "res://render/shaders/vfx/nature_material.gdshaderinc"
+
+// 0 droplet (round head, thin tail), 1 ember (diamond), 2 shard (jagged sliver).
+uniform int particle_shape : hint_range(0, 2) = 0;
+uniform bool align_velocity = true;
+// Length of the quad relative to its width when aligned to velocity.
+uniform float stretch : hint_range(1.0, 6.0) = 2.0;
+// How far down the band ramp a particle cools over its life.
+uniform float cooling : hint_range(0.0, 1.0) = 0.5;
+
+varying float life;
+varying float particle_seed;
+
+void vertex() {
+	life = INSTANCE_CUSTOM.y;
+	particle_seed = float(INSTANCE_ID) * 0.618;
+	float size = length(MODEL_MATRIX[0].xyz);
+	vec3 to_camera = INV_VIEW_MATRIX[2].xyz;
+	vec3 up = INV_VIEW_MATRIX[1].xyz;
+	vec3 side = INV_VIEW_MATRIX[0].xyz;
+	float length_scale = 1.0;
+	if (align_velocity) {
+		vec3 travel = MODEL_MATRIX[1].xyz;
+		vec3 across = cross(travel, to_camera);
+		if (dot(travel, travel) > 0.000001 && dot(across, across) > 0.000001) {
+			up = normalize(travel);
+			side = normalize(across);
+			length_scale = stretch;
+		}
+	}
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		vec4(side * size, 0.0),
+		vec4(up * size * length_scale, 0.0),
+		vec4(cross(side, up), 0.0),
+		MODEL_MATRIX[3]);
+}
+
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	p.y = -p.y;
+	float edge;
+	if (particle_shape == 1) {
+		edge = 1.0 - (abs(p.x) + abs(p.y));
+	} else if (particle_shape == 2) {
+		float bend = vfx_zigzag(p.y * 2.5 + 3.0, particle_seed) * 0.55;
+		edge = 1.0 - (abs(p.x + bend) * 2.6 + abs(p.y));
+	} else {
+		float width = mix(0.3, 1.0, smoothstep(-1.0, 0.35, p.y));
+		edge = 1.0 - length(vec2(p.x / width, p.y));
+	}
+	edge -= life * life;
+	// Hot at birth, then down the ramp: the centre keeps the brightest band the longest.
+	float heat = mix(0.35, -0.25, life) * (0.4 + cooling);
+	float tone = clamp(edge, 0.0, 1.0) * 0.75 + heat;
+	vec4 shade = nature_shade(edge, tone, p * 0.5 + vec2(particle_seed), UV, life, life);
+	if (shade.a < 0.01) {
+		discard;
+	}
+	ALBEDO = shade.rgb;
+	ALPHA = shade.a;
+}

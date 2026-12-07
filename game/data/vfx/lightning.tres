@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+; T-126 Lightning: violet (T-058), needle spikes of uneven length, shards that snap out and stop.
+nature_id = &"lightning"
+display_name = "Lightning"
+band_deep = Color(0.22, 0.1, 0.5, 1)
+band_mid = Color(0.5, 0.3, 0.95, 1)
+band_light = Color(0.74, 0.58, 1, 1)
+band_foam = Color(0.96, 0.92, 1, 1)
+band_bias = 1.15
+band_breakup = 0.5
+contour_width = 0.08
+emission_boost = 1.9
+noise_kind = 2
+noise_scale = Vector2(4, 4)
+noise_scroll = Vector2(1.4, 0.9)
+noise_warp = 0.4
+surface_core = 1.0
+surface_wave_height = 0.04
+burst_lobes = 11
+burst_lobe_depth = 0.48
+burst_lobe_sharpness = 1.0
+burst_jag = 1.0
+burst_ring = 0.2
+burst_direction_bias = 0.9
+burst_flecks = 3
+burst_fleck_gravity = 0.0
+burst_size = 0.78
+burst_duration = 0.24
+particle_count = 10
+particle_heavy_count = 18
+particle_shape = 2
+particle_size = Vector2(0.03, 0.055)
+particle_stretch = 3.4
+particle_speed = Vector2(5, 10)
+particle_spread = 60.0
+particle_gravity = Vector3(0, 0, 0)
+particle_damping = 14.0
+particle_lifetime = 0.26
+particle_cooling = 0.4
