@@ -155,12 +155,15 @@ func _spawn_nature(position: Vector3, normal: Vector3, heavy: bool, style: Natur
 	material.set_shader_parameter("hit_direction", normal)
 	if not _add_burst(position, style.burst_size_for(heavy), material, style.burst_duration_for(heavy)):
 		return
+	var burst: MeshInstance3D = _bursts.back()
+	if profile.nature_hit_shockwave_enabled:
+		NatureVfx.attach_shockwave(burst, style, heavy)
+	if profile.nature_hit_light_enabled:
+		NatureVfx.attach_flash_light(burst, style, heavy, style.burst_duration_for(heavy))
 	if not profile.nature_hit_particles_enabled:
 		return
-	var spray: GPUParticles3D = NatureVfx.spawn_hit_particles(self, _bursts.back().global_position, normal, style, heavy, profile, effect_seed)
-	if spray != null:
-		_particles = _particles.filter(func(node: GPUParticles3D) -> bool: return is_instance_valid(node))
-		_particles.append(spray)
+	_particles = _particles.filter(func(node: GPUParticles3D) -> bool: return is_instance_valid(node))
+	_particles.append_array(NatureVfx.spawn_hit_particles(self, burst.global_position, normal, style, heavy, profile, effect_seed))
 
 
 func _quad_material(shader: Shader, normal: Vector3) -> ShaderMaterial:
@@ -262,6 +265,7 @@ func _process(delta: float) -> void:
 			_durations.remove_at(i)
 		else:
 			(_bursts[i].material_override as ShaderMaterial).set_shader_parameter("progress", progress)
+			NatureVfx.set_extra_progress(_bursts[i], progress)
 
 func _end_flash(i: int) -> void:
 	if is_instance_valid(_flash_targets[i]):

@@ -1,8 +1,9 @@
 class_name NatureVfxStyle
 extends Resource
-## T-126: how one nature looks in every attack effect. One resource restyles the four nature
-## shaders (surface, smear, burst, particle), so a new effect only has to pick a shape.
-## The fields mirror the uniforms in render/shaders/vfx/nature_material.gdshaderinc.
+## T-126: how one nature looks in every attack effect. One resource restyles the nature shaders
+## (surface, smear, burst, particle), so a new effect only has to pick a shape.
+## The fields mirror the uniforms in render/shaders/vfx/nature_material.gdshaderinc and the shape
+## shaders next to it; see those files for what each number does.
 
 enum NoiseKind { FLOW, TONGUES, VEINS }
 enum ParticleShape { DROPLET, EMBER, SHARD }
@@ -33,36 +34,59 @@ enum ParticleShape { DROPLET, EMBER, SHARD }
 @export var surface_wave_height: float = 0.05
 @export_range(0.0, 1.0, 0.01) var surface_churn: float = 0.35
 
-@export_group("Hit burst")
+@export_group("Hit burst: body")
+@export_range(0.2, 1.2, 0.01) var burst_body_scale: float = 1.0
 @export_range(1, 24) var burst_lobes: int = 7
 @export_range(0.0, 0.5, 0.01) var burst_lobe_depth: float = 0.3
 @export_range(0.0, 1.0, 0.01) var burst_lobe_sharpness: float = 0.2
 @export_range(0.0, 1.0, 0.01) var burst_jag: float = 0.0
+@export_range(0.0, 1.0, 0.01) var burst_fan: float = 0.0
+@export_range(0.0, 1.0, 0.01) var burst_stretch: float = 0.4
+@export_range(0.0, 1.0, 0.01) var burst_overshoot: float = 0.3
 @export_range(-1.0, 1.0, 0.01) var burst_rise: float = 0.0
+@export_range(-1.0, 1.0, 0.01) var burst_lift: float = 0.0
+@export_range(0.5, 2.5, 0.01) var burst_heat: float = 1.0
 @export_range(0.0, 1.0, 0.01) var burst_ring: float = 0.6
+@export_range(0.0, 2.0, 0.01) var burst_erode: float = 0.6
+@export_range(-1.0, 1.0, 0.01) var burst_cooling: float = 0.0
+@export_range(-1.0, 1.0, 0.01) var burst_swirl: float = 0.0
 @export_range(0.0, 2.0, 0.01) var burst_direction_bias: float = 0.6
+
+@export_group("Hit burst: shock ring and streaks")
+@export_range(0.0, 1.0, 0.01) var burst_shock: float = 0.7
+@export_range(0.5, 4.0, 0.01) var burst_shock_speed: float = 1.8
+@export_range(0.0, 1.0, 0.01) var burst_shock_flatten: float = 0.0
+@export_range(0, 16) var burst_streaks: int = 6
+@export_range(0.2, 1.0, 0.01) var burst_streak_length: float = 0.9
+@export_range(0.005, 0.08, 0.001) var burst_streak_width: float = 0.022
+@export_range(0.0, 1.0, 0.01) var burst_streak_jag: float = 0.0
+@export_range(0.0, 1.0, 0.01) var burst_flicker: float = 0.0
+
+@export_group("Hit burst: flash, flecks, timing")
+@export_range(0.0, 0.5, 0.01) var burst_flash_time: float = 0.12
+@export_range(0.0, 0.6, 0.01) var burst_flash_radius: float = 0.24
+@export_range(0.0, 1.0, 0.01) var burst_glint: float = 0.6
 @export_range(0, 12) var burst_flecks: int = 5
 @export_range(-2.0, 2.0, 0.01) var burst_fleck_gravity: float = 0.6
+@export_range(0.5, 3.0, 0.01) var burst_fleck_size: float = 1.0
+@export_range(0.0, 1.0, 0.01) var burst_blob: float = 0.0
+@export_range(0.05, 0.8, 0.01) var burst_expand_time: float = 0.28
+@export_range(0.0, 30.0, 1.0) var burst_boil_fps: float = 12.0
 ## Quad half-extent in metres, and seconds, for a light hit. Heavy hits scale both.
 @export var burst_size: float = 0.7
 @export var burst_duration: float = 0.3
 @export var burst_heavy_scale: float = 1.35
 
+@export_group("Hit extras")
+## A brief light in the nature's colour on the things around the hit. 0 energy turns it off.
+@export var flash_light_energy: float = 1.6
+@export var flash_light_range: float = 3.0
+## How hard the shockwave bends the scene behind the hit, as a fraction of the screen. 0 is off.
+@export_range(0.0, 0.05, 0.001) var shockwave_strength: float = 0.012
+@export_range(0.5, 4.0, 0.01) var shockwave_speed: float = 1.6
+
 @export_group("Hit particles")
-@export_range(0, 64) var particle_count: int = 12
-@export var particle_heavy_count: int = 20
-@export var particle_shape: ParticleShape = ParticleShape.DROPLET
-## Quad half-width in metres.
-@export var particle_size: Vector2 = Vector2(0.035, 0.06)
-@export_range(1.0, 6.0, 0.05) var particle_stretch: float = 2.0
-@export var particle_speed: Vector2 = Vector2(2.5, 5.0)
-## Cone half-angle around the strike direction, in degrees. 180 throws them every way.
-@export_range(0.0, 180.0, 1.0) var particle_spread: float = 70.0
-@export var particle_gravity: Vector3 = Vector3(0.0, -9.0, 0.0)
-@export var particle_damping: float = 1.5
-@export var particle_lifetime: float = 0.45
-@export_range(0.0, 1.0, 0.01) var particle_cooling: float = 0.5
-@export_range(0.0, 0.5, 0.005) var particle_contour_width: float = 0.25
+@export var particle_layers: Array[NatureVfxParticleLayer] = []
 
 
 ## Sets the shared nature-material uniforms. Shape uniforms are set by the apply_* calls below.
@@ -90,24 +114,40 @@ func apply_surface(material: ShaderMaterial) -> void:
 
 func apply_burst(material: ShaderMaterial, heavy: bool) -> void:
 	apply_material(material)
-	material.set_shader_parameter("lobes", burst_lobes + (3 if heavy else 0))
+	material.set_shader_parameter("body_scale", burst_body_scale)
+	material.set_shader_parameter("lobes", burst_lobes + (2 if heavy else 0))
 	material.set_shader_parameter("lobe_depth", burst_lobe_depth)
 	material.set_shader_parameter("lobe_sharpness", burst_lobe_sharpness)
 	material.set_shader_parameter("jag", burst_jag)
+	material.set_shader_parameter("fan", burst_fan)
+	material.set_shader_parameter("stretch", burst_stretch)
+	material.set_shader_parameter("overshoot", burst_overshoot)
 	material.set_shader_parameter("rise", burst_rise)
+	material.set_shader_parameter("lift", burst_lift)
+	material.set_shader_parameter("heat", burst_heat)
 	material.set_shader_parameter("ring", burst_ring)
+	material.set_shader_parameter("erode", burst_erode)
+	material.set_shader_parameter("cooling", burst_cooling)
+	material.set_shader_parameter("swirl", burst_swirl)
+	material.set_shader_parameter("fleck_size", burst_fleck_size)
+	material.set_shader_parameter("blob", burst_blob)
 	material.set_shader_parameter("direction_bias", burst_direction_bias)
+	material.set_shader_parameter("shock", burst_shock)
+	material.set_shader_parameter("shock_speed", burst_shock_speed)
+	material.set_shader_parameter("shock_flatten", burst_shock_flatten)
+	material.set_shader_parameter("streaks", mini(burst_streaks + (3 if heavy and burst_streaks > 0 else 0), 16))
+	material.set_shader_parameter("streak_length", burst_streak_length)
+	material.set_shader_parameter("streak_width", burst_streak_width)
+	material.set_shader_parameter("streak_jag", burst_streak_jag)
+	material.set_shader_parameter("flicker", burst_flicker)
+	material.set_shader_parameter("flash_time", burst_flash_time)
+	material.set_shader_parameter("flash_radius", burst_flash_radius)
+	material.set_shader_parameter("glint", burst_glint)
 	material.set_shader_parameter("flecks", burst_flecks)
 	material.set_shader_parameter("fleck_gravity", burst_fleck_gravity)
+	material.set_shader_parameter("expand_time", burst_expand_time)
+	material.set_shader_parameter("boil_fps", burst_boil_fps)
 	material.set_shader_parameter("duration", burst_duration_for(heavy))
-
-
-func apply_particles(material: ShaderMaterial) -> void:
-	apply_material(material)
-	material.set_shader_parameter("contour_width", particle_contour_width)
-	material.set_shader_parameter("particle_shape", int(particle_shape))
-	material.set_shader_parameter("stretch", particle_stretch)
-	material.set_shader_parameter("cooling", particle_cooling)
 
 
 func burst_size_for(heavy: bool) -> float:
@@ -118,5 +158,10 @@ func burst_duration_for(heavy: bool) -> float:
 	return burst_duration * (1.25 if heavy else 1.0)
 
 
+## Total particles one hit throws, across the layers.
 func particle_count_for(heavy: bool) -> int:
-	return particle_heavy_count if heavy else particle_count
+	var total: int = 0
+	for layer: NatureVfxParticleLayer in particle_layers:
+		if layer != null:
+			total += layer.count_for(heavy)
+	return total

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_particle_layer.gd" id="2"]
+
+[sub_resource type="Resource" id="gusts"]
+script = ExtResource("2")
+label = "Gusts"
+count = 12
+heavy_count = 20
+shape = 1
+size = Vector2(0.012, 0.022)
+stretch = 6.0
+speed = Vector2(4.5, 9)
+spread = 40.0
+gravity = Vector3(0, 0.4, 0)
+damping = 6.0
+turbulence = 2.2
+lifetime = 0.42
+cooling = 0.2
+contour_width = 0.0
+tone_bias = 0.25
+
+[sub_resource type="Resource" id="wisps"]
+script = ExtResource("2")
+label = "Wisps"
+count = 7
+heavy_count = 12
+shape = 1
+size = Vector2(0.01, 0.018)
+stretch = 4.5
+speed = Vector2(1.2, 3)
+spread = 180.0
+gravity = Vector3(0, 0.8, 0)
+damping = 1.6
+turbulence = 3.5
+emission_radius = 0.2
+lifetime = 0.7
+explosiveness = 0.8
+cooling = 0.4
+contour_width = 0.0
+
+[resource]
+script = ExtResource("1")
+; T-126 Wind: all line, almost no mass. A small core spins open into a ring while a pinwheel of
+; long thin flow lines curls out past it, with fine gusts that streak along the strike and wisps
+; that curl away on the turbulence.
+nature_id = &"gale"
+display_name = "Wind"
+band_deep = Color(0.16, 0.31, 0.27, 1)
+band_mid = Color(0.33, 0.63, 0.53, 1)
+band_light = Color(0.65, 0.86, 0.78, 1)
+band_foam = Color(0.92, 1, 0.96, 1)
+band_bias = 0.9
+band_breakup = 0.3
+contour_width = 0.07
+emission_boost = 1.3
+noise_kind = 0
+noise_scale = Vector2(1.4, 5)
+noise_scroll = Vector2(1.6, 0)
+noise_warp = 0.4
+surface_core = 0.15
+surface_wave_height = 0.03
+surface_churn = 0.6
+burst_body_scale = 0.5
+burst_lobes = 4
+burst_lobe_depth = 0.45
+burst_lobe_sharpness = 0.7
+burst_jag = 0.15
+burst_stretch = 0.6
+burst_overshoot = 0.3
+burst_heat = 0.9
+burst_ring = 1.0
+burst_erode = 0.5
+burst_cooling = -0.3
+burst_swirl = 0.85
+burst_direction_bias = 0.8
+burst_shock = 0.45
+burst_shock_speed = 2.2
+burst_streaks = 13
+burst_streak_length = 1.0
+burst_streak_width = 0.013
+burst_glint = 0.35
+burst_flash_time = 0.08
+burst_flash_radius = 0.16
+burst_flecks = 0
+burst_expand_time = 0.22
+burst_boil_fps = 16.0
+burst_size = 0.8
+burst_duration = 0.34
+flash_light_energy = 0.8
+flash_light_range = 2.5
+shockwave_strength = 0.02
+shockwave_speed = 1.9
+particle_layers = Array[ExtResource("2")]([SubResource("gusts"), SubResource("wisps")])

@@ -134,6 +134,9 @@ static func has_impact(channel: TimeScaleChannel) -> bool:
 ## burst and particles from this library instead of the shapes above. Plain hits are unchanged.
 @export var nature_hit_vfx_enabled: bool = true
 @export var nature_hit_particles_enabled: bool = true
+## The scene-bending shockwave and the brief coloured light of a nature hit.
+@export var nature_hit_shockwave_enabled: bool = true
+@export var nature_hit_light_enabled: bool = true
 @export var nature_vfx: NatureVfxLibrary = preload("res://data/vfx/library.tres")
 ## Damage numbers are off by default: whether to ship them is the human's call.
 @export var damage_numbers_enabled: bool = false
