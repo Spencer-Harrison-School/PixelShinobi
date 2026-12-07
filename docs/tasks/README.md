@@ -56,7 +56,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-125 | [Roundhouse and hit-spark audition](in-progress/T-125-animation-fx-audition.md) | codex | none | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
@@ -74,6 +73,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-125 | [Roundhouse and hit-spark audition](completed/T-125-animation-fx-audition.md) | codex |
 | T-124 | [Fluid sword link chain](completed/T-124-fluid-sword-chain.md) | codex |
 | T-123 | [Ink combat effects and Shader Lab default](completed/T-123-ink-combat-effects.md) | codex |
 | T-122 | [Third-person ink-print trial](completed/T-122-third-person-ink-print.md) | codex |

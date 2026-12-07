@@ -1,7 +1,7 @@
 # T-125: Roundhouse and hit-spark audition
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** codex/T-125-animation-fx-audition
 - **Depends on:** none
 
@@ -41,3 +41,7 @@ Added live.gd and -Live/-Verify launcher modes. Interactive live mode keeps norm
 Ran the real Forward+ arena verification with normal LIGHT input. One enabled hit created one spark, one disabled hit created none, and the subsequent out-of-range attack created none. Final counts contacts=2, spawned=1. Captures live_hit.png and live_whiff.png saved. The viewport input bridge passed F9 toggling. Separate presentation control checks passed clip switches 1-4, E, Space pause/resume and C contact sampling. Godot script check passed. Existing stencil warning persists.
 
 Reviewer review_t125 independently checked code, logs and live screenshot and found no code blocker for the reversible trial. Updated README documents commands and verification boundaries. White spark contrast against the pale training dummy remains limited. Hardware controller input, multiple facing angles, live captured-clip replacement and external locomotion retargeting were not validated by this ticket. Ticket stays in review for human art judgment and merge.
+
+## Human approval
+
+2026-12-07: Human reviewed the launched live audition, said "looks good" and explicitly instructed merge back to main. Trial deliverables approved. Independent code review and checks recorded above.
