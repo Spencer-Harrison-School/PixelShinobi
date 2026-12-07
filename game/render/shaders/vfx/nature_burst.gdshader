@@ -31,6 +31,8 @@ uniform float lobe_sharpness : hint_range(0.0, 1.0) = 0.2;
 uniform float jag : hint_range(0.0, 1.0) = 0.0;
 // 0 a full circle, 1 only thrown along the strike (a fan).
 uniform float fan : hint_range(0.0, 1.0) = 0.0;
+// Squares the lobes off into flat-ended blocks and turns the flecks into angular chunks.
+uniform float blocky : hint_range(0.0, 1.0) = 0.0;
 // Squash and stretch along the strike in the first frames.
 uniform float stretch : hint_range(0.0, 1.0) = 0.4;
 // The body grows past its size and settles back.
@@ -139,6 +141,7 @@ void fragment() {
 	float round_lobe = 0.5 + 0.5 * sin(a * TAU);
 	float sharp_lobe = pow(1.0 - abs(fract(a) * 2.0 - 1.0), 3.0);
 	float lobe = mix(round_lobe, sharp_lobe, lobe_sharpness);
+	lobe = mix(lobe, smoothstep(0.42, 0.58, round_lobe), blocky);
 	float uneven = mix(1.0, 0.35 + vfx_hash11(floor(a) + seed * 13.0) * 0.9, jag);
 	float base_radius = mix(0.14, 0.5, grow) * body_scale;
 	float radius = base_radius * (1.0 + lobe_depth * (lobe * 2.0 * uneven - 1.0));
@@ -155,6 +158,10 @@ void fragment() {
 		edge = min(edge, (r - hollow) / unit * 2.0);
 	}
 	float tear = nature_noise(q * 2.3 + vec2(4.0, 9.0), clock);
+	if (noise_kind == 3) {
+		// Chunks: the gaps between stones go first, so it crumbles into pieces, not a crack web.
+		tear = 1.0 - tear;
+	}
 	// Slow to start, so the body holds its shape before it goes.
 	edge -= fade * fade * fade * 0.75 + fade * fade * erode * tear * 1.2;
 	// Below 1 so only the heart of the burst reaches the foam band, even on big heavy hits.
@@ -219,7 +226,16 @@ void fragment() {
 		float throw_to = mix(0.5, 0.92, vfx_hash11(fi + 1.0 + seed)) * ease * (1.0 + max(dot(fd, screen_bias), 0.0) * direction_bias * 0.25);
 		vec2 c = fd * throw_to + vec2(0.0, rise * progress * 0.3 - fleck_gravity * progress * progress * 0.35);
 		float size = mix(0.03, 0.06, vfx_hash11(fi + 2.0 + seed)) * fleck_size * (1.0 - fade * 0.9) * step(0.12, progress);
-		float fleck_edge = (size - length(p - c)) / unit * mix(3.0, 1.6, blob);
+		vec2 fp = p - c;
+		float fleck_dist = length(fp);
+		if (blocky > 0.001) {
+			// A tumbling, lopsided box with one corner knocked off.
+			float spin = vfx_hash11(fi + 4.0 + seed) * TAU + progress * (vfx_hash11(fi + 6.0 + seed) - 0.5) * 9.0;
+			vec2 rp = vec2(fp.x * cos(spin) + fp.y * sin(spin), fp.y * cos(spin) - fp.x * sin(spin));
+			float box = max(max(abs(rp.x), abs(rp.y) * mix(1.0, 1.6, vfx_hash11(fi + 9.0 + seed))), (rp.x + rp.y) * 0.85);
+			fleck_dist = mix(fleck_dist, box, blocky);
+		}
+		float fleck_edge = (size - fleck_dist) / unit * mix(3.0, 1.6, blob);
 		if (blob > 0.001) {
 			// Smooth union: where a drop nears the body the two bridge and pull into one shape.
 			float k = blob * 0.55;

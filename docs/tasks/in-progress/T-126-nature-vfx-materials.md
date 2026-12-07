@@ -110,9 +110,11 @@ blobbier water, more flow lines on wind, and a little more volume on fire.
   glob whose drops stay joined by necks before they pinch off, over a flat ripple; lightning is a
   flare and a small core with jagged flickering bolts and popping static; wind (new `gale.tres`,
   added to the library) is a small spinning core and a pinwheel of long curved flow lines; earth
-  (new `stone.tres`, added at the human's request so every element has a style) is a blocky
-  cracked slab that lands with no bounce and breaks into chunks that drop under heavy gravity
-  over a flat ring of dust.
+  (new `stone.tres`, added at the human's request so every element has a style) is a squat
+  block with flat-ended lumps that lands with no bounce and crumbles into pieces, with tumbling
+  rock chunks and swelling dust puffs. The first earth pass used lightning's vein noise, spikes
+  and jagged streaks and read as "brown lightning" (human feedback), so earth now has its own
+  pieces: noise kind `CHUNKS`, burst `blocky`, particle shapes `CHUNK` and `PUFF`, and no streaks.
 
 **Checked**
 
