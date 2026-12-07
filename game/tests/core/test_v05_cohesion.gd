@@ -44,13 +44,13 @@ func test_cast_jutsu_insufficient_chakra_does_not_cancel_attack_recovery() -> vo
 
 func test_weave_during_attack_preserves_light_chain() -> void:
 	assert_true(player.trigger_light_attack())
-	assert_eq(player.taijutsu.current_move, WIND_STEP.moves[0])
+	assert_eq(player.taijutsu.current_move, GENTLE_PALM.moves[0])
 	player._on_weave_started(WeaveResult.Mode.SINGLE)
 	assert_eq(player.state, PlayerController.State.WEAVE)
 	player._on_weave_cancelled()
 	assert_eq(player.state, PlayerController.State.MOVE)
 	assert_true(player.trigger_light_attack())
-	assert_eq(player.taijutsu.current_move, WIND_STEP.moves[1], "weaving mid-attack preserves light chain position")
+	assert_eq(player.taijutsu.current_move, GENTLE_PALM.moves[1], "weaving mid-attack preserves light chain position")
 
 
 func test_wire_drops_in_weave_and_hit_stun_and_catch_respects_state() -> void:

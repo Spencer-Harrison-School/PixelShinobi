@@ -67,7 +67,7 @@ var _ammo_label: Label
 var _ammo_recharge_label: Label
 var _ammo_bar: ProgressBar
 var _power_hint_label: Label
-var _style_name: String = "Wind Step"
+var _style_name: String = "Gentle Palm"
 var _tool_name: String = "Kunai"
 var _tool_is_spin: bool = false
 var _tool_ammo_ref: ToolAmmo

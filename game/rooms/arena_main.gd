@@ -6,7 +6,7 @@ extends Node3D
 ## - EnvironmentLightingController + EdgePass + ArenaShowcaseProps (SSAO, SDFGI+SSIL,
 ##   baked probes/bounce, dynamic 3D shadows, SSR, wet stone reflections, volumetric fog
 ##   + magical mist FogVolumes, stylized water canals, screen-space distortion, bloom, hue shift)
-## - PlayerController (Wind Step taijutsu + T-018 animations + overhead weave + jutsu)
+## - PlayerController (Gentle Palm taijutsu + T-018 animations + overhead weave + jutsu)
 ## - EncounterDirector spawning stylized Grunt waves
 ## - CombatHUD (T-023) + VisualSettingsPanel ([F2] live feature toggles)
 

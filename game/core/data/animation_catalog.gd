@@ -11,9 +11,11 @@ const BASE_CLIPS: Array[StringName] = [
 	&"twin_weave", &"cast_release", &"hit", &"death",
 ]
 const STYLE_PATHS: Array[String] = [
-	"res://data/taijutsu/wind_step.tres",
 	"res://data/taijutsu/gentle_palm.tres",
 ]
+## T-127: Wind Step's kicks are dropped from play. Their clips are still baked into the GLB until
+## the next rig export removes them; they are not listed in the lab and not worked on.
+const RETIRED_CLIPS: Array[StringName] = [&"light_1", &"light_2", &"light_3"]
 ## T-096: ninja tool definitions; their link and B moves' clips form the "Ninja tools" section.
 const TOOL_PATHS: Array[String] = [
 	"res://data/tools/kunai.tres",
