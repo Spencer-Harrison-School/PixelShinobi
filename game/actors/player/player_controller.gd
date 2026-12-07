@@ -511,6 +511,17 @@ func set_nature(new_nature: Nature) -> void:
 	available_chakra_words_changed.emit(available_chakra_words())
 
 
+## True while the nature's enhancement word is active: the same condition that recolours the
+## model (EnhancementTransformation), so the nature's look and its hit effects always go together,
+## including for natures that have no stack payoff yet (Wind, Earth).
+func strikes_carry_nature() -> bool:
+	if nature == null:
+		return false
+	if chakra_word != null and chakra_word.is_active():
+		return true
+	return enhancement_rules != null and enhancement_rules.active_definition() != null
+
+
 func available_chakra_words() -> Array[ChakraWordDef]:
 	return ChakraWordMatcher.words_for_nature(nature, chakra_word_library)
 
@@ -874,7 +885,7 @@ func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: 
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.DAMAGE: tool.projectile_damage,
 			ImpactFeedback.FAMILY: &"tool",
-			ImpactFeedback.ELEMENTAL: enhancement != null,
+			ImpactFeedback.ELEMENTAL: strikes_carry_nature(),
 			ImpactFeedback.NATURE: nature,
 		})
 	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.LIGHT)
@@ -1181,7 +1192,7 @@ func _check_melee_hits() -> void:
 			ImpactFeedback.FAMILY: move.contact_family,
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.INFUSION: infusion.nature if infusion.is_active() else null,
-			ImpactFeedback.ELEMENTAL: active_enhancement != null,
+			ImpactFeedback.ELEMENTAL: strikes_carry_nature(),
 			ImpactFeedback.NATURE: nature,
 			ImpactFeedback.DAMAGE: move.damage,
 		})

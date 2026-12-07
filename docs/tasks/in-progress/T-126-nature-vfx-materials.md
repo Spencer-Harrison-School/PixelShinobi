@@ -26,6 +26,10 @@ Requested by the human in conversation, 2026-12-07.
 - `game/render/impact_feedback.gd`, `game/render/combat_feedback_profile.gd`,
   `game/render/default_combat_feedback_profile.tres` (additive: nature hit layer)
 - `game/actors/player/player_controller.gd` (additive: pass the nature to the contact calls)
+- `game/render/shinobi_nature_renderer.gd`, `game/render/visual_style_profile.gd`,
+  `game/render/ink_print_visual_style_profile.tres`, `game/render/soft_cel_visual_style_profile.tres`
+  (added 2026-12-07 at the human's request: the model must show its nature)
+- `game/tests/render/test_ronin_natures.gd`, `game/tests/capture_t126_nature_player.gd`
 - `game/tests/render/test_nature_vfx.gd`, `game/tests/capture_t126_nature_hits.gd` (new)
 - `art/previews/T-126/**` (captures)
 
@@ -129,3 +133,35 @@ blobbier water, more flow lines on wind, and a little more volume on fire.
 - Gale and Stone are stub natures in the game, so their hits can only be seen in the lab gallery
   and the capture script for now.
 - The shockwave reads the screen texture; cost on low-end hardware was not measured.
+
+### 2026-12-07, claude: model colour and effects follow the nature (human request)
+
+The human asked that the model be coloured by its nature and that the matching effects play.
+Two faults, both fixed:
+
+- **Every nature looked the same on the model.** Since T-121 / T-122 the rendering profiles
+  (ink print, soft cel) carry `costume_colors`, and `ShinobiNatureRenderer` used them in place
+  of the nature's palette on every slot, so the T-111 transformation changed nothing visible.
+  New `VisualStyleProfile.costume_nature_strength` (0 = pigments only, the old behaviour; 1 = the
+  nature's palette as authored); both profiles are set to 0.85, so the print look still mutes the
+  costume a little. The plain look is untouched. `costume_glow_scale` is unchanged, so markings
+  still do not glow under ink print.
+- **Wind and Earth recoloured the model but played the plain ink splat.** Hits were elemental
+  only when an enhancement payoff (`EnhancementDef`) existed, which Wind and Earth do not have.
+  New `PlayerController.strikes_carry_nature()` uses the same condition as the transformation
+  (the enhancement word is active) for melee and tool hits.
+
+**Checked**
+
+- GUT: 609 tests pass. New: `test_model_colours_and_hit_effects_follow_the_active_nature_together`
+  (all five natures, word on and off) and `test_style_profile_pigments_do_not_hide_the_nature_palette`.
+- `art/previews/T-126/player_<nature>.png`: the player in the arena wearing each nature with its
+  heavy hit, default profile (`tests/capture_t126_nature_player.gd`).
+
+**Not done / open**
+
+- 0.85 is a first guess; the authored palettes are dark, so the coats differ less than the
+  scarf, trim and markings do. The human tunes it in the two profile files.
+- Wind and Earth are still not in the arena run picker (`RunPicker.NATURES`); they have a word
+  but no jutsu and no stack payoff. They can be picked in the Shader Lab.
+- The capture triggers the word and the hit from script; not played by hand.
