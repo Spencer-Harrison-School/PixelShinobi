@@ -45,3 +45,9 @@ Reviewer review_t125 independently checked code, logs and live screenshot and fo
 ## Human approval
 
 2026-12-07: Human reviewed the launched live audition, said "looks good" and explicitly instructed merge back to main. Trial deliverables approved. Independent code review and checks recorded above.
+
+## Camera correction
+
+Human prefers the existing follow camera with right-stick orbit. Reopen T-125 to remove the audition overhead overrides and use each scene's configured camera.
+
+Removed both helpers' camera overrides. Live mode retains the native ThirdPersonCamera follow and right-stick orbit. Verified active perspective camera processing and reran successful live hit/disabled-hit/whiff checks. Independent reviewer passed the correction. Refreshed live screenshots show follow framing. Physical controller input remains untested.

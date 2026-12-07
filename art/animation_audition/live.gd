@@ -3,7 +3,6 @@ extends SceneTree
 const TEXTURE: String = "res://render/animation_audition/hit_spark_mono.png"
 var player: PlayerController
 var world: Node3D
-var camera: Camera3D
 var label: Label
 var enabled: bool = true
 var sprites: Array[Sprite3D] = []
@@ -27,14 +26,6 @@ func _setup() -> void:
 		await process_frame
 	world = scene.get_node("WorldViewport/ArenaWorld")
 	player = world.get_node("Player") as PlayerController
-	camera = scene.get_node("WorldViewport").get_camera_3d()
-	camera.set_process(false)
-	camera.set_physics_process(false)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 10.0
-	var center: Vector3 = player.global_position + Vector3.UP * 0.7
-	camera.global_position = center + Vector3(0.0, 9.0, 9.0)
-	camera.look_at(center)
 	player.set_taijutsu_style(load("res://data/taijutsu/wind_step.tres"))
 	player.confirmed_contact.connect(_contact)
 	var bridge: Node = load("res://../art/animation_audition/input_bridge.gd").new()
@@ -100,6 +91,10 @@ func _wait(seconds: float) -> void:
 	await create_timer(seconds).timeout
 
 func _verify() -> void:
+	var follow_camera: Camera3D = player.get_viewport().get_camera_3d()
+	assert(follow_camera is ThirdPersonCamera and follow_camera.is_physics_processing())
+	assert(follow_camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
+	print("LIVE follow camera PASS active perspective controller")
 	world.get_node("EncounterDirector").process_mode = Node.PROCESS_MODE_DISABLED
 	for enemy: Node in get_nodes_in_group("enemies"):
 		enemy.queue_free()

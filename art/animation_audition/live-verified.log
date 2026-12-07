@@ -5,6 +5,7 @@ WARNING: Ghost trail: the depth buffer has no stencil; the trail is off.
    at: push_warning (core/variant/variant_utility.cpp:1033)
    GDScript backtrace (most recent call first):
        [0] _render_callback (res://render/compositor/ghost_trail_effect.gd:172)
+LIVE follow camera PASS active perspective controller
 LIVE input bridge PASS
 LIVE contact=1 spark=1 position=(0.0, 0.999714, 0.45)
 LIVE hit/whiff PASS contacts=2 spawned=1
