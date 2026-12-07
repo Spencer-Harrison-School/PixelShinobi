@@ -37,6 +37,15 @@ enum IndirectLightMode {
 		costume_colors = value
 		emit_changed()
 
+## How much of a nature's own palette shows through the costume pigments above, on slots the
+## nature colours. 0 keeps the pigments whatever the nature (every nature looks the same); 1 is
+## the nature's palette as authored. Slots a nature leaves alone (all of them, for the plain look)
+## keep the model's own colours either way.
+@export_range(0.0, 1.0, 0.01) var costume_nature_strength: float = 1.0:
+	set(value):
+		costume_nature_strength = clampf(value, 0.0, 1.0)
+		emit_changed()
+
 @export_range(0.0, 1.0, 0.01) var costume_glow_scale: float = 1.0:
 	set(value):
 		costume_glow_scale = clampf(value, 0.0, 1.0)
