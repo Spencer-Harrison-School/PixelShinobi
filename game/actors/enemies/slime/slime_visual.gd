@@ -100,3 +100,20 @@ func advance(delta: float, speed_fraction: float, flash: float, tint: Color) -> 
 	body.position.y = absf(sin(body.rotation.x)) * profile.radius
 	material.set_shader_parameter("hit_flash", flash)
 	material.set_shader_parameter("jelly_color", tint)
+
+
+func set_swipe(definition: EnemyDef, phase_value: EnemyAttackPose.Phase, progress: float) -> void:
+	var pose: Dictionary = SlimeSwipe.sample(definition, phase_value, progress)
+	var angle: float = pose["angle"]
+	var height: float = pose["height"]
+	if phase_value != EnemyAttackPose.Phase.NONE:
+		body.scale = Vector3(1.0, height, 1.0)
+		body.rotation = Vector3.ZERO
+		body.position = Vector3.ZERO
+	material.set_shader_parameter("swipe_direction", Vector3(sin(angle), 0.0, cos(angle)))
+	material.set_shader_parameter("swipe_extension", (definition.swipe_tip_radius - profile.radius) * float(pose["extension"]))
+	material.set_shader_parameter("swipe_height", definition.swipe_height / height)
+	material.set_shader_parameter("swipe_width", definition.swipe_arm_radius)
+	# Vertex displacement must remain visible outside the original blob bounds.
+	var shell: MeshInstance3D = body.get_child(0) as MeshInstance3D
+	shell.extra_cull_margin = definition.swipe_tip_radius

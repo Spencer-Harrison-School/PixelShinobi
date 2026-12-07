@@ -5,3 +5,4 @@ script = ExtResource("1")
 body_radius = 0.6
 pip_height = 1.4
 separation_radius = 1.4
+lunge_distance = 0.0

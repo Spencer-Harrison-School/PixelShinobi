@@ -30,6 +30,10 @@ enum ModelMode {
 var _slime_stage: Node3D
 var _slime_previews: Array[SlimeVisual] = []
 var _slime_motion: float = 0.8
+var _slime_swipe_enabled: bool = false
+var _slime_swipe_time: float = 0.0
+var _slime_warnings: Array[SlimeSwipeWarning] = []
+var _slime_attack: EnemyDef = preload("res://data/enemies/slime/green_enemy.tres")
 
 const COMBAT_HUD_SCENE := preload("res://ui/combat_hud.tscn")
 ## Left and right panel widths plus margins, so the HUD sits between them when they are shown.
@@ -234,8 +238,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _model_mode == ModelMode.SLIMES and _is_playing:
-		for slime: SlimeVisual in _slime_previews:
-			slime.advance(delta * _playback_speed, _slime_motion, 0.0, slime.profile.body_color)
+		_update_slime_swipe_preview(delta * _playback_speed)
 	if _auto_spin:
 		_orbit_preview(delta * 0.55)
 
@@ -1630,6 +1633,12 @@ func _build_lab_ui() -> void:
 	slime_toggle.button_pressed = true
 	slime_toggle.toggled.connect(func(value: bool) -> void: _slime_motion = 0.8 if value else 0.0)
 	l_vbox.add_child(slime_toggle)
+	var swipe_toggle := CheckButton.new()
+	swipe_toggle.text = "Slime low swipe"
+	swipe_toggle.toggled.connect(func(value: bool) -> void:
+		_slime_swipe_enabled = value
+		_slime_swipe_time = 0.0)
+	l_vbox.add_child(swipe_toggle)
 	_build_tool_rig_controls(l_vbox)
 
 	# Nature buttons (all 5 natures: Fire, Water, Lightning, Earth, Wind)
@@ -2890,4 +2899,31 @@ func _setup_slime_preview() -> void:
 		slime.build(load("res://data/enemies/slime/%s.tres" % colors[index]) as SlimeVisualProfile)
 		slime.phase = float(index) * 1.2
 		_slime_previews.append(slime)
+		var warning := SlimeSwipeWarning.new()
+		_slime_stage.add_child(warning)
+		warning.position.x = slime.position.x
+		warning.build(_slime_attack)
+		_slime_warnings.append(warning)
 	_slime_stage.hide()
+
+
+func _update_slime_swipe_preview(delta: float) -> void:
+	_slime_swipe_time += delta
+	var phase: EnemyAttackPose.Phase = EnemyAttackPose.Phase.NONE
+	var progress: float = 0.0
+	if _slime_swipe_enabled:
+		var time: float = fmod(_slime_swipe_time, _slime_attack.telegraph_time + _slime_attack.attack_active_time + _slime_attack.attack_recovery)
+		if time < _slime_attack.telegraph_time:
+			phase = EnemyAttackPose.Phase.WINDUP
+			progress = time / _slime_attack.telegraph_time
+		elif time < _slime_attack.telegraph_time + _slime_attack.attack_active_time:
+			phase = EnemyAttackPose.Phase.ACTIVE
+			progress = (time - _slime_attack.telegraph_time) / _slime_attack.attack_active_time
+		else:
+			phase = EnemyAttackPose.Phase.RECOVERY
+			progress = (time - _slime_attack.telegraph_time - _slime_attack.attack_active_time) / _slime_attack.attack_recovery
+	for index: int in range(_slime_previews.size()):
+		var slime: SlimeVisual = _slime_previews[index]
+		slime.advance(delta, 0.0 if _slime_swipe_enabled else _slime_motion, 0.0, slime.profile.body_color)
+		slime.set_swipe(_slime_attack, phase, progress)
+		_slime_warnings[index].sample(phase, progress)

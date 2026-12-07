@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/data/enemy_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://actors/enemies/slime/red.tscn" id="2"]
-[ext_resource type="AudioStream" path="res://data/enemies/audio/lunge.wav" id="cue"]
+[ext_resource type="AudioStream" path="res://data/enemies/audio/sweep.wav" id="cue"]
 
 [resource]
 script = ExtResource("1")
@@ -12,10 +12,12 @@ scene = ExtResource("2")
 max_health = 30.0
 move_speed = 3.5
 attack_damage = 10.0
-attack_range = 2.5
-telegraph_time = 0.6
-attack_active_time = 0.2
+attack_range = 2.47
+telegraph_time = 0.7
+attack_active_time = 0.28
 attack_recovery = 0.8
-attack_intent = 2
+attack_intent = 1
 attack_threat = 0
 attack_cue = ExtResource("cue")
+attack_clearance_height = 0.65
+swipe_tip_radius = 2.34

@@ -4,6 +4,28 @@ uniform vec4 jelly_color : source_color = vec4(0.3, 0.85, 0.4, 1.0);
 uniform float opacity : hint_range(0.0, 1.0) = 0.56;
 uniform float edge_opacity : hint_range(0.0, 1.0) = 0.9;
 uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 swipe_direction = vec3(0.0, 0.0, 1.0);
+uniform float swipe_extension = 0.0;
+uniform float swipe_height = 0.28;
+uniform float swipe_width = 0.18;
+vec3 deform(vec3 point) {
+	vec2 radial = normalize(point.xz + vec2(0.00001));
+	float aim = smoothstep(0.82, 0.98, dot(radial, swipe_direction.xz));
+	float vertical = 1.0 - smoothstep(swipe_width * 0.45, swipe_width * 1.6, abs(point.y - swipe_height));
+	float anchor = smoothstep(0.01, 0.12, point.y);
+	return point + swipe_direction * swipe_extension * aim * vertical * anchor;
+}
+void vertex() {
+	vec3 normal = normalize(NORMAL);
+	vec3 reference = abs(normal.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+	vec3 tangent = normalize(cross(reference, normal));
+	vec3 bitangent = cross(normal, tangent);
+	float epsilon = 0.002;
+	vec3 du = deform(VERTEX + tangent * epsilon) - deform(VERTEX - tangent * epsilon);
+	vec3 dv = deform(VERTEX + bitangent * epsilon) - deform(VERTEX - bitangent * epsilon);
+	NORMAL = normalize(cross(du, dv));
+	VERTEX = deform(VERTEX);
+}
 void fragment() {
 	float edge = pow(1.0 - max(dot(normalize(NORMAL), normalize(VIEW)), 0.0), 2.0);
 	ALBEDO = mix(jelly_color.rgb * (0.8 + 0.2 * edge), vec3(1.0), hit_flash);

@@ -44,3 +44,13 @@ enum Threat { MINOR, STRONG, SPECIAL, BOSS }
 @export var rank_windup_delay: float = 0.0
 @export var rank_timing_variation: float = 0.0
 @export_range(0.1, 1.0) var rank_recovery_scale: float = 1.0
+
+@export_group("Low swipe")
+## Opt-in height contract. Victims with get_jump_height() can clear a low attack.
+@export var attack_clearance_height: float = 0.0
+@export var swipe_inner_radius: float = 0.45
+@export var swipe_tip_radius: float = 1.8
+@export var swipe_arm_radius: float = 0.18
+@export var swipe_half_angle: float = 1.15
+@export var swipe_height: float = 0.28
+@export var swipe_target_radius: float = 0.35

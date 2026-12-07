@@ -49,7 +49,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on |
 |---|---|---|---|
-| T-129 | [Slime low swipe and directional telegraph](todo/T-129-slime-low-swipe.md) | codex | T-128 |
 | T-130 | [Player jump, landing and low-swipe avoidance](todo/T-130-player-jump-land.md) | codex | T-128; coordinate height contract with T-129 |
 | T-118 | [Review locomotion, weaving, reactions and enemy motion](todo/T-118-base-and-enemy-animation-review.md) | codex | T-117 |
 | T-119 | [Review taijutsu and ninja tool animations](todo/T-119-strike-and-tool-animation-review.md) | codex | T-117 |
@@ -59,6 +58,7 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-128 | [Chibi slime body, jelly material and locomotion](in-progress/T-128-slime-foundation.md) | codex | none | review |
+| T-129 | [Slime low swipe and directional telegraph](in-progress/T-129-slime-low-swipe.md) | codex | T-128 | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
