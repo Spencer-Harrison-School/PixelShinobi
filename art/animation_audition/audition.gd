@@ -91,7 +91,9 @@ func _setup() -> void:
 	anim.speed_scale = 0.0
 	ready_for_playback = true
 	_select_clip()
-	if capture:
+	if "--verify-controls" in OS.get_cmdline_user_args():
+		await _verify_controls()
+	elif capture:
 		await _capture_pairs()
 
 func _contact_phase() -> float:
@@ -163,3 +165,40 @@ func _capture_pairs() -> void:
 	quit()
 
 
+
+func _send_key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event)
+	await process_frame
+	event = InputEventKey.new()
+	event.keycode = code
+	event.pressed = false
+	root.push_input(event)
+	await process_frame
+
+func _verify_controls() -> void:
+	await _send_key(KEY_2)
+	assert(clip_index == 1)
+	await _send_key(KEY_3)
+	assert(clip_index == 2)
+	await _send_key(KEY_4)
+	assert(clip_index == 3)
+	await _send_key(KEY_1)
+	assert(clip_index == 0)
+	await _send_key(KEY_E)
+	assert(not effects)
+	await _send_key(KEY_E)
+	assert(effects)
+	await _send_key(KEY_SPACE)
+	assert(playback_paused)
+	var held: float = elapsed
+	await create_timer(0.1).timeout
+	assert(elapsed == held)
+	await _send_key(KEY_SPACE)
+	assert(not playback_paused)
+	await _send_key(KEY_C)
+	assert(playback_paused and elapsed > 0.0)
+	print("AUDITION viewport controls PASS clips, toggle, pause, resume, contact")
+	quit()
