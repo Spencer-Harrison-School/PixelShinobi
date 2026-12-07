@@ -25,8 +25,9 @@ uniform float contour_width : hint_range(0.0, 0.5) = 0.1;
 // HDR lift on the light and foam bands so they catch the selective bloom.
 uniform float emission_boost : hint_range(1.0, 4.0) = 1.4;
 // 0 flow (water: soft lumps and caustic cells), 1 tongues (fire: tall licking streaks),
-// 2 veins (lightning: bright cracks between cells).
-uniform int noise_kind : hint_range(0, 2) = 0;
+// 2 veins (lightning: bright cracks between cells), 3 chunks (earth: flat stones of uneven tone
+// with thin dark gaps).
+uniform int noise_kind : hint_range(0, 3) = 0;
 uniform vec2 noise_scale = vec2(3.0, 3.0);
 // Noise travel per second of the effect's own clock.
 uniform vec2 noise_scroll = vec2(0.0, 0.6);
@@ -47,6 +48,12 @@ float nature_noise(vec2 uv, float clock) {
 		vec2 c = vfx_cells(p);
 		float vein = 1.0 - smoothstep(0.0, 0.22, c.y - c.x);
 		return clamp(vein * 0.85 + vfx_value(p * 0.5) * 0.3, 0.0, 1.0);
+	}
+	if (noise_kind == 3) {
+		vec2 c = vfx_cells(p);
+		float stone = smoothstep(0.03, 0.14, c.y - c.x);
+		// Coarse value noise gives neighbouring stones different tones without a per-cell id.
+		return stone * (0.4 + 0.6 * smoothstep(0.25, 0.75, vfx_value(p * 0.9 + 11.0)));
 	}
 	vec2 c = vfx_cells(p * 0.8);
 	return mix(vfx_fbm(p), 1.0 - c.x, 0.35);

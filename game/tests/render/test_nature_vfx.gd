@@ -83,8 +83,11 @@ func test_nature_styles_read_differently() -> void:
 		var style: NatureVfxStyle = LIBRARY.style_for(_nature(id))
 		kinds.append(int(style.noise_kind))
 		shapes.append(int(style.particle_layers[0].shape))
-	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS] as Array[int])
-	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD, NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.SHARD] as Array[int])
+	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.CHUNKS] as Array[int])
+	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD, NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.CHUNK] as Array[int])
+	var earth: NatureVfxStyle = LIBRARY.style_for(_nature("stone"))
+	assert_eq(earth.burst_streaks, 0, "Earth has no bolts: it must not read as lightning")
+	assert_eq(int(earth.particle_layers[1].shape), NatureVfxStyle.ParticleShape.PUFF, "Earth throws dust")
 	assert_gt(LIBRARY.style_for(_nature("water")).burst_blob, 0.5, "Water is drops that merge")
 	assert_gt(absf(LIBRARY.style_for(_nature("gale")).burst_swirl), 0.5, "Wind is curved flow lines")
 

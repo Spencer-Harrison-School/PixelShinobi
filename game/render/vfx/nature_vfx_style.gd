@@ -5,8 +5,8 @@ extends Resource
 ## The fields mirror the uniforms in render/shaders/vfx/nature_material.gdshaderinc and the shape
 ## shaders next to it; see those files for what each number does.
 
-enum NoiseKind { FLOW, TONGUES, VEINS }
-enum ParticleShape { DROPLET, EMBER, SHARD }
+enum NoiseKind { FLOW, TONGUES, VEINS, CHUNKS }
+enum ParticleShape { DROPLET, EMBER, SHARD, CHUNK, PUFF }
 
 ## Matches Nature.id. Empty is the neutral chakra style used when no nature applies.
 @export var nature_id: StringName
@@ -41,6 +41,7 @@ enum ParticleShape { DROPLET, EMBER, SHARD }
 @export_range(0.0, 1.0, 0.01) var burst_lobe_sharpness: float = 0.2
 @export_range(0.0, 1.0, 0.01) var burst_jag: float = 0.0
 @export_range(0.0, 1.0, 0.01) var burst_fan: float = 0.0
+@export_range(0.0, 1.0, 0.01) var burst_blocky: float = 0.0
 @export_range(0.0, 1.0, 0.01) var burst_stretch: float = 0.4
 @export_range(0.0, 1.0, 0.01) var burst_overshoot: float = 0.3
 @export_range(-1.0, 1.0, 0.01) var burst_rise: float = 0.0
@@ -129,6 +130,7 @@ func apply_burst(material: ShaderMaterial, heavy: bool) -> void:
 	material.set_shader_parameter("erode", burst_erode)
 	material.set_shader_parameter("cooling", burst_cooling)
 	material.set_shader_parameter("swirl", burst_swirl)
+	material.set_shader_parameter("blocky", burst_blocky)
 	material.set_shader_parameter("fleck_size", burst_fleck_size)
 	material.set_shader_parameter("blob", burst_blob)
 	material.set_shader_parameter("direction_bias", burst_direction_bias)
