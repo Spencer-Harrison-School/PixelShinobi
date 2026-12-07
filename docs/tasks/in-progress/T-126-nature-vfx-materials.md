@@ -83,5 +83,44 @@ style from the library, and drive `time_sec` or `progress` from the effect's own
   ticket per ability.
 - Plain (un-enhanced) hits keep the T-123 ink splat. The neutral chakra style is ready if the
   human wants those on the same base.
-- Stone and Gale fall back to the chakra style.
+- Stone falls back to the chakra style. (Gale got its own style in the refinement below.)
 - Numbers in `data/vfx/*.tres` are first-pass; the human tunes them.
+
+### 2026-12-07, claude: refinement pass (human feedback)
+
+The human asked for a stronger theme per nature and a higher standard of animation, then for
+blobbier water, more flow lines on wind, and a little more volume on fire.
+
+**What changed**
+
+- `nature_burst` is now a layered animation on one quad: impact glint (disc plus four-point
+  flare), a body with squash-and-stretch and overshoot, a shock ring, streaks that detach and fly,
+  flecks, noise tearing with colour drift, and a hand-drawn "boil" frame rate. New controls:
+  `lift` and `heat` (flame shape, hot heart), `swirl` (winds lobes and streaks into a pinwheel),
+  `fleck_size` and `blob` (flecks melt into the body like drops), `fan`, `shock_flatten`,
+  `streak_jag`, `flicker`.
+- Hit extras, each with a toggle on `CombatFeedbackProfile`: `nature_shockwave` (bends the scene
+  behind the hit; `nature_hit_shockwave_enabled`) and a short OmniLight flash in the nature's
+  colour (`nature_hit_light_enabled`). The shockwave copies the screen, so it must draw before the
+  burst: `NatureVfx.attach_shockwave` sets its priority one below the burst's.
+- Particles are layered: `NatureVfxStyle.particle_layers` holds `NatureVfxParticleLayer`
+  resources, one emitter each (the old single `particle_*` fields are gone).
+- Themes in `data/vfx/*.tres`: chakra is an impact star with speed lines; fire is a full crown of
+  flame that climbs and burns down to dark red, with sparks and rising embers; water is a round
+  glob whose drops stay joined by necks before they pinch off, over a flat ripple; lightning is a
+  flare and a small core with jagged flickering bolts and popping static; wind (new `gale.tres`,
+  added to the library) is a small spinning core and a pinwheel of long curved flow lines.
+
+**Checked**
+
+- GUT: 607 tests pass. `test_nature_vfx.gd` covers the layers, the shockwave draw order, the
+  light, and the new toggles.
+- Captures re-taken: gallery beats `01_glint` to `06_last` and `07_particles`, plus the four
+  nature hits (light and heavy) through the player's feedback in the lab and the arena.
+
+**Not done / open**
+
+- Still not checked in live play or at the 640x360 pixel preset.
+- Gale is a stub nature in the game, so its hit can only be seen in the lab gallery and the
+  capture script for now.
+- The shockwave reads the screen texture; cost on low-end hardware was not measured.

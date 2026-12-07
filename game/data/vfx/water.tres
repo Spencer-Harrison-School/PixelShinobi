@@ -1,18 +1,57 @@
 [gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
 
 [ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_particle_layer.gd" id="2"]
+
+[sub_resource type="Resource" id="spray"]
+script = ExtResource("2")
+label = "Spray"
+count = 11
+heavy_count = 18
+shape = 0
+size = Vector2(0.045, 0.085)
+stretch = 1.7
+speed = Vector2(3, 6.5)
+spread = 55.0
+gravity = Vector3(0, -12, 0)
+damping = 0.8
+lifetime = 0.55
+cooling = 0.25
+
+[sub_resource type="Resource" id="mist"]
+script = ExtResource("2")
+label = "Mist"
+count = 9
+heavy_count = 14
+shape = 0
+size = Vector2(0.018, 0.035)
+align_velocity = false
+stretch = 1.0
+speed = Vector2(0.6, 1.8)
+spread = 180.0
+gravity = Vector3(0, -1.5, 0)
+damping = 2.0
+turbulence = 0.8
+emission_radius = 0.2
+lifetime = 0.8
+explosiveness = 0.85
+cooling = 0.1
+contour_width = 0.0
+tone_bias = 0.25
 
 [resource]
 script = ExtResource("1")
-; T-126 Water: the Water Prison blues, rounded crown lobes, droplets that arc and fall.
+; T-126 Water: a fat glob of water thrown along the strike. A few round bulges swell out, big
+; drops bud off and stay joined by necks of water before they pinch free, the body opens into a
+; crown and whitens to spray, a flat ripple spreads under it, and heavy droplets arc and fall.
 nature_id = &"water"
 display_name = "Water"
 band_deep = Color(0.06, 0.2, 0.62, 1)
 band_mid = Color(0.16, 0.47, 0.95, 1)
 band_light = Color(0.4, 0.72, 1, 1)
 band_foam = Color(0.86, 0.96, 1, 1)
-band_breakup = 0.4
-contour_width = 0.1
+band_breakup = 0.45
+contour_width = 0.12
 emission_boost = 1.4
 noise_kind = 0
 noise_scale = Vector2(3, 3)
@@ -20,24 +59,36 @@ noise_scroll = Vector2(0.25, 0.7)
 noise_warp = 0.8
 surface_core = 0.0
 surface_wave_height = 0.06
-burst_lobes = 7
-burst_lobe_depth = 0.3
-burst_lobe_sharpness = 0.15
-burst_jag = 0.15
-burst_rise = 0.15
-burst_ring = 0.85
-burst_flecks = 6
-burst_fleck_gravity = 1.1
-burst_size = 0.72
-burst_duration = 0.32
-particle_count = 14
-particle_heavy_count = 24
-particle_shape = 0
-particle_size = Vector2(0.03, 0.06)
-particle_stretch = 2.2
-particle_speed = Vector2(2.5, 5.5)
-particle_spread = 75.0
-particle_gravity = Vector3(0, -11, 0)
-particle_damping = 1.0
-particle_lifetime = 0.5
-particle_cooling = 0.25
+burst_lobes = 5
+burst_lobe_depth = 0.19
+burst_lobe_sharpness = 0.0
+burst_jag = 0.22
+burst_fan = 0.6
+burst_stretch = 0.4
+burst_overshoot = 0.45
+burst_rise = 0.1
+burst_lift = -0.15
+burst_heat = 1.15
+burst_ring = 0.7
+burst_erode = 0.5
+burst_cooling = -0.55
+burst_direction_bias = 0.9
+burst_shock = 0.9
+burst_shock_speed = 1.5
+burst_shock_flatten = 0.5
+burst_streaks = 3
+burst_streak_length = 0.7
+burst_streak_width = 0.05
+burst_glint = 0.25
+burst_flash_time = 0.1
+burst_flecks = 9
+burst_fleck_gravity = 1.3
+burst_fleck_size = 1.9
+burst_blob = 0.75
+burst_expand_time = 0.3
+burst_size = 0.74
+burst_duration = 0.36
+flash_light_energy = 1.2
+shockwave_strength = 0.016
+shockwave_speed = 1.4
+particle_layers = Array[ExtResource("2")]([SubResource("spray"), SubResource("mist")])

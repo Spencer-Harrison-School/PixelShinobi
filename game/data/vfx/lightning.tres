@@ -1,44 +1,99 @@
 [gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
 
 [ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_particle_layer.gd" id="2"]
+
+[sub_resource type="Resource" id="shards"]
+script = ExtResource("2")
+label = "Shards"
+count = 10
+heavy_count = 18
+shape = 2
+size = Vector2(0.025, 0.05)
+stretch = 3.6
+speed = Vector2(6, 12)
+spread = 50.0
+gravity = Vector3(0, 0, 0)
+damping = 16.0
+lifetime = 0.24
+cooling = 0.3
+contour_width = 0.15
+tone_bias = 0.15
+
+[sub_resource type="Resource" id="static"]
+script = ExtResource("2")
+label = "Static"
+count = 7
+heavy_count = 12
+shape = 2
+size = Vector2(0.03, 0.07)
+align_velocity = false
+stretch = 1.0
+speed = Vector2(0, 0.3)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+damping = 0.0
+emission_radius = 0.38
+lifetime = 0.14
+explosiveness = 0.25
+lifetime_randomness = 0.5
+cooling = 0.2
+contour_width = 0.1
+flicker = 0.9
+tone_bias = 0.25
 
 [resource]
 script = ExtResource("1")
-; T-126 Lightning: violet (T-058), needle spikes of uneven length, shards that snap out and stop.
+; T-126 Lightning: a crackle, violet (T-058). A hard four-point flare, a small spiked core, and
+; long jagged bolts that blink and re-route before they let go. Shards snap out and stop dead;
+; static keeps popping around the point for a moment after.
 nature_id = &"lightning"
 display_name = "Lightning"
 band_deep = Color(0.22, 0.1, 0.5, 1)
 band_mid = Color(0.5, 0.3, 0.95, 1)
 band_light = Color(0.74, 0.58, 1, 1)
 band_foam = Color(0.96, 0.92, 1, 1)
-band_bias = 1.15
+band_bias = 1.2
 band_breakup = 0.5
 contour_width = 0.08
-emission_boost = 1.9
+emission_boost = 2.0
 noise_kind = 2
 noise_scale = Vector2(4, 4)
 noise_scroll = Vector2(1.4, 0.9)
 noise_warp = 0.4
 surface_core = 1.0
 surface_wave_height = 0.04
+burst_body_scale = 0.62
 burst_lobes = 11
-burst_lobe_depth = 0.48
+burst_lobe_depth = 0.5
 burst_lobe_sharpness = 1.0
 burst_jag = 1.0
-burst_ring = 0.2
+burst_fan = 0.3
+burst_stretch = 0.6
+burst_overshoot = 0.0
+burst_ring = 0.1
+burst_heat = 1.4
+burst_erode = 0.7
+burst_cooling = -0.2
 burst_direction_bias = 0.9
-burst_flecks = 3
+burst_shock = 0.5
+burst_shock_speed = 3.2
+burst_streaks = 9
+burst_streak_length = 1.0
+burst_streak_width = 0.02
+burst_streak_jag = 1.0
+burst_flicker = 0.75
+burst_glint = 1.0
+burst_flash_time = 0.16
+burst_flash_radius = 0.2
+burst_flecks = 2
 burst_fleck_gravity = 0.0
-burst_size = 0.78
-burst_duration = 0.24
-particle_count = 10
-particle_heavy_count = 18
-particle_shape = 2
-particle_size = Vector2(0.03, 0.055)
-particle_stretch = 3.4
-particle_speed = Vector2(5, 10)
-particle_spread = 60.0
-particle_gravity = Vector3(0, 0, 0)
-particle_damping = 14.0
-particle_lifetime = 0.26
-particle_cooling = 0.4
+burst_expand_time = 0.16
+burst_boil_fps = 24.0
+burst_size = 0.8
+burst_duration = 0.28
+flash_light_energy = 3.0
+flash_light_range = 3.5
+shockwave_strength = 0.01
+shockwave_speed = 2.6
+particle_layers = Array[ExtResource("2")]([SubResource("shards"), SubResource("static")])
