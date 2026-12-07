@@ -83,7 +83,7 @@ style from the library, and drive `time_sec` or `progress` from the effect's own
   ticket per ability.
 - Plain (un-enhanced) hits keep the T-123 ink splat. The neutral chakra style is ready if the
   human wants those on the same base.
-- Stone falls back to the chakra style. (Gale got its own style in the refinement below.)
+- (Superseded: Gale and Stone got their own styles in the refinement below.)
 - Numbers in `data/vfx/*.tres` are first-pass; the human tunes them.
 
 ### 2026-12-07, claude: refinement pass (human feedback)
@@ -109,18 +109,21 @@ blobbier water, more flow lines on wind, and a little more volume on fire.
   flame that climbs and burns down to dark red, with sparks and rising embers; water is a round
   glob whose drops stay joined by necks before they pinch off, over a flat ripple; lightning is a
   flare and a small core with jagged flickering bolts and popping static; wind (new `gale.tres`,
-  added to the library) is a small spinning core and a pinwheel of long curved flow lines.
+  added to the library) is a small spinning core and a pinwheel of long curved flow lines; earth
+  (new `stone.tres`, added at the human's request so every element has a style) is a blocky
+  cracked slab that lands with no bounce and breaks into chunks that drop under heavy gravity
+  over a flat ring of dust.
 
 **Checked**
 
 - GUT: 607 tests pass. `test_nature_vfx.gd` covers the layers, the shockwave draw order, the
   light, and the new toggles.
-- Captures re-taken: gallery beats `01_glint` to `06_last` and `07_particles`, plus the four
+- Captures re-taken: gallery beats `01_glint` to `06_last` and `07_particles`, plus the five
   nature hits (light and heavy) through the player's feedback in the lab and the arena.
 
 **Not done / open**
 
 - Still not checked in live play or at the 640x360 pixel preset.
-- Gale is a stub nature in the game, so its hit can only be seen in the lab gallery and the
-  capture script for now.
+- Gale and Stone are stub natures in the game, so their hits can only be seen in the lab gallery
+  and the capture script for now.
 - The shockwave reads the screen texture; cost on low-end hardware was not measured.

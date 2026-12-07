@@ -2,7 +2,7 @@ extends GutTest
 ## T-126: one nature material behind every effect shape, styled per nature from data.
 
 const LIBRARY: NatureVfxLibrary = preload("res://data/vfx/library.tres")
-const NATURE_IDS: Array[String] = ["fire", "water", "lightning", "gale"]
+const NATURE_IDS: Array[String] = ["fire", "water", "lightning", "gale", "stone"]
 ## Uniforms every shape shader must share: the nature material and the ink brushwork.
 const SHARED_UNIFORMS: Array[String] = [
 	"band_deep", "band_mid", "band_light", "band_foam", "band_bias", "band_breakup",
@@ -42,7 +42,9 @@ func test_every_playable_nature_has_its_own_style_and_others_fall_back() -> void
 		var style: NatureVfxStyle = LIBRARY.style_for(_nature(id))
 		assert_eq(String(style.nature_id), id)
 		assert_true(LIBRARY.has_style(_nature(id)), id)
-	assert_eq(LIBRARY.style_for(_nature("stone")), LIBRARY.fallback, "Stub natures use the chakra style")
+	var unknown := Nature.new()
+	unknown.id = &"not_a_nature"
+	assert_eq(LIBRARY.style_for(unknown), LIBRARY.fallback, "A nature without a style uses the chakra style")
 	assert_eq(LIBRARY.style_for(null), LIBRARY.fallback)
 	assert_eq(LIBRARY.all_styles().size(), NATURE_IDS.size() + 1)
 
@@ -81,8 +83,8 @@ func test_nature_styles_read_differently() -> void:
 		var style: NatureVfxStyle = LIBRARY.style_for(_nature(id))
 		kinds.append(int(style.noise_kind))
 		shapes.append(int(style.particle_layers[0].shape))
-	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS, NatureVfxStyle.NoiseKind.FLOW] as Array[int])
-	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD, NatureVfxStyle.ParticleShape.EMBER] as Array[int])
+	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS] as Array[int])
+	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD, NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.SHARD] as Array[int])
 	assert_gt(LIBRARY.style_for(_nature("water")).burst_blob, 0.5, "Water is drops that merge")
 	assert_gt(absf(LIBRARY.style_for(_nature("gale")).burst_swirl), 0.5, "Wind is curved flow lines")
 

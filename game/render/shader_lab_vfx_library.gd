@@ -8,7 +8,7 @@ const LIBRARY: NatureVfxLibrary = preload("res://data/vfx/library.tres")
 
 ## Length of one loop of the smear and the hit, in seconds.
 @export var loop_seconds: float = 1.1
-@export var column_spacing: float = 1.7
+@export var column_spacing: float = 1.4
 @export var orb_height: float = 2.7
 @export var smear_height: float = 1.65
 @export var hit_height: float = 0.6
