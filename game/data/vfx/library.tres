@@ -7,10 +7,11 @@
 [ext_resource type="Resource" path="res://data/vfx/water.tres" id="5"]
 [ext_resource type="Resource" path="res://data/vfx/lightning.tres" id="6"]
 [ext_resource type="Resource" path="res://data/vfx/gale.tres" id="7"]
+[ext_resource type="Resource" path="res://data/vfx/stone.tres" id="8"]
 
 ; T-126: add a nature's effect look by adding its style here.
 
 [resource]
 script = ExtResource("1")
-styles = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+styles = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
 fallback = ExtResource("3")

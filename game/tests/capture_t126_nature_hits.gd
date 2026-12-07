@@ -36,8 +36,8 @@ func _capture() -> void:
 		player._feedback.profile.camera_impulse_enabled = false
 		player._feedback.set_process(false)
 		var centre: Vector3 = player.global_position + Vector3(0.0, 1.3, -1.6)
-		var offsets: Array[float] = [-2.4, -0.8, 0.8, 2.4]
-		var ids: Array[String] = ["fire", "water", "lightning", "gale"]
+		var offsets: Array[float] = [-2.8, -1.4, 0.0, 1.4, 2.8]
+		var ids: Array[String] = ["fire", "water", "lightning", "gale", "stone"]
 		for heavy: bool in [false, true]:
 			for i: int in range(ids.size()):
 				var nature := load("res://data/natures/%s.tres" % ids[i]) as Nature
