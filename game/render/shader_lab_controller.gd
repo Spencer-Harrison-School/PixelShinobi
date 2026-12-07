@@ -24,7 +24,12 @@ enum ModelMode {
 	NINJA_TOOLS = 5,
 	## T-107: live combat with the enemy cluster and the arena's CombatHUD, lab panels hidden.
 	GAME_VIEW = 6,
+	SLIMES = 7,
 }
+
+var _slime_stage: Node3D
+var _slime_previews: Array[SlimeVisual] = []
+var _slime_motion: float = 0.8
 
 const COMBAT_HUD_SCENE := preload("res://ui/combat_hud.tscn")
 ## Left and right panel widths plus margins, so the HUD sits between them when they are shown.
@@ -205,6 +210,7 @@ func _ready() -> void:
 	_load_natures()
 	_setup_materials()
 	_spawn_models_and_vfx()
+	_setup_slime_preview()
 	_setup_hot_reloader()
 	_build_lab_ui()
 	_setup_review()
@@ -227,6 +233,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _model_mode == ModelMode.SLIMES and _is_playing:
+		for slime: SlimeVisual in _slime_previews:
+			slime.advance(delta * _playback_speed, _slime_motion, 0.0, slime.profile.body_color)
 	if _auto_spin:
 		_orbit_preview(delta * 0.55)
 
@@ -391,9 +400,13 @@ func _is_combat_mode() -> bool:
 
 func set_model_mode(mode: int) -> void:
 	var was_game_view: bool = _model_mode == ModelMode.GAME_VIEW
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.GAME_VIEW)
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.SLIMES)
 	if camera_controller is ThirdPersonCamera:
-		(camera_controller as ThirdPersonCamera).follow_target = _combat_preview.player if _is_combat_mode() else _shinobi_instance
+		(camera_controller as ThirdPersonCamera).follow_target = _slime_stage if _model_mode == ModelMode.SLIMES else (_combat_preview.player if _is_combat_mode() else _shinobi_instance)
+	if _slime_stage != null:
+		_slime_stage.visible = _model_mode == ModelMode.SLIMES
+	if _dust_root != null:
+		_dust_root.visible = _model_mode != ModelMode.SLIMES
 	var combat: bool = _is_combat_mode()
 	var game_view: bool = _model_mode == ModelMode.GAME_VIEW
 	# Jutsu mode and Game View both fight the 3-enemy cluster and show the game HUD.
@@ -1106,6 +1119,11 @@ func _setup_hot_reloader() -> void:
 
 
 func _apply_target_mode() -> void:
+	if _model_mode == ModelMode.SLIMES:
+		for mesh: MeshInstance3D in [_slash_arc_mesh, _spin_arc_mesh, _linear_smear_mesh]:
+			if mesh != null:
+				mesh.hide()
+		return
 	if hot_reloader == null:
 		return
 	hot_reloader.unbind_material(_body_overlay_mat)
@@ -1390,6 +1408,8 @@ func _configure_arc_orientation_for_clip(clip: StringName) -> void:
 
 
 func _update_animation_and_attack_progress(delta: float) -> void:
+	if _model_mode == ModelMode.SLIMES:
+		return
 	if _review != null and _review.active:
 		return
 	if _model_mode == ModelMode.NINJA_TOOLS:
@@ -1583,6 +1603,7 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Combat · jutsu and words", ModelMode.CHAKRA_JUTSU)
 	_model_option.add_item("Ninja tools and wire", ModelMode.NINJA_TOOLS)
 	_model_option.add_item("Game view · arena HUD", ModelMode.GAME_VIEW)
+	_model_option.add_item("Slimes · jelly and motion", ModelMode.SLIMES)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
 	var player_row := HBoxContainer.new()
@@ -1604,6 +1625,11 @@ func _build_lab_ui() -> void:
 	_review_button.toggle_mode = true
 	_review_button.toggled.connect(set_review_active)
 	l_vbox.add_child(_review_button)
+	var slime_toggle := CheckButton.new()
+	slime_toggle.text = "Slime locomotion"
+	slime_toggle.button_pressed = true
+	slime_toggle.toggled.connect(func(value: bool) -> void: _slime_motion = 0.8 if value else 0.0)
+	l_vbox.add_child(slime_toggle)
 	_build_tool_rig_controls(l_vbox)
 
 	# Nature buttons (all 5 natures: Fire, Water, Lightning, Earth, Wind)
@@ -2850,3 +2876,18 @@ func _setup_soft_cel_courtyard() -> void:
 	var legacy: Array[Node3D] = [get_node("Stage/Dais") as Node3D, get_node("Stage/RimFillLight") as Node3D, get_node("Fireflies") as Node3D]
 	courtyard.setup(_profile, legacy)
 	add_child(courtyard)
+
+
+func _setup_slime_preview() -> void:
+	_slime_stage = Node3D.new()
+	_slime_stage.name = "SlimePreview"
+	model_turntable.add_child(_slime_stage)
+	var colors: Array[String] = ["green", "red", "blue"]
+	for index: int in range(colors.size()):
+		var slime := SlimeVisual.new()
+		_slime_stage.add_child(slime)
+		slime.position.x = (float(index) - 1.0) * 1.6
+		slime.build(load("res://data/enemies/slime/%s.tres" % colors[index]) as SlimeVisualProfile)
+		slime.phase = float(index) * 1.2
+		_slime_previews.append(slime)
+	_slime_stage.hide()

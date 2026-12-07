@@ -1,0 +1,4 @@
+*.log
+!capture-final.log
+!import.log
+!tests.log

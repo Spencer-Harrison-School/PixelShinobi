@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GruntProfile" load_steps=2 format=3]
+[ext_resource type="Script" path="res://actors/enemies/grunt_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+body_radius = 0.6
+pip_height = 1.4
+separation_radius = 1.4

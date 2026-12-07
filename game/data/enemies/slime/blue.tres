@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SlimeVisualProfile" load_steps=2 format=3]
+[ext_resource type="Script" path="res://core/data/slime_visual_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+body_color = Color(0.38824, 0.73333, 0.95294, 1)
+core_color = Color(0.19608, 0.41961, 0.81961, 1)
