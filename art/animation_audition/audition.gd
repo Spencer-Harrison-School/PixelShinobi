@@ -18,7 +18,6 @@ var arena: bool = false
 var output: String
 var foot: int = -1
 var captured_contact: float = CONTACT
-var camera: Camera3D
 
 func _initialize() -> void:
 	call_deferred("_setup")
@@ -85,9 +84,6 @@ func _setup() -> void:
 	var bridge: Node = load("res://../art/animation_audition/input_bridge.gd").new()
 	bridge.handle_input = _handle_input
 	root.add_child(bridge)
-	camera = stage.get_node("WorldViewport").get_camera_3d()
-	camera.set_process(false)
-	camera.set_physics_process(false)
 	anim.speed_scale = 0.0
 	ready_for_playback = true
 	_select_clip()
@@ -112,11 +108,6 @@ func _process(delta: float) -> bool:
 	return false
 
 func _sample() -> void:
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 10.0
-	var target: Vector3 = model.global_position + Vector3(0.0, 0.7, 0.0)
-	camera.global_position = target + Vector3(0.0, 9.0, 9.0)
-	camera.look_at(target)
 	var duration: float = anim.get_animation(CLIPS[clip_index]).length
 	var cycle: float = duration + 0.6 if clip_index < 2 else duration
 	var time: float = fmod(elapsed, cycle)
