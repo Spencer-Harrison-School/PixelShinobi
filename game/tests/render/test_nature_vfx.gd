@@ -2,7 +2,7 @@ extends GutTest
 ## T-126: one nature material behind every effect shape, styled per nature from data.
 
 const LIBRARY: NatureVfxLibrary = preload("res://data/vfx/library.tres")
-const NATURE_IDS: Array[String] = ["fire", "water", "lightning"]
+const NATURE_IDS: Array[String] = ["fire", "water", "lightning", "gale"]
 ## Uniforms every shape shader must share: the nature material and the ink brushwork.
 const SHARED_UNIFORMS: Array[String] = [
 	"band_deep", "band_mid", "band_light", "band_foam", "band_bias", "band_breakup",
@@ -62,8 +62,10 @@ func test_one_style_restyles_every_shape() -> void:
 			NatureVfx.surface_material(style, profile, 4.0),
 			NatureVfx.smear_material(style, profile, 4.0),
 			NatureVfx.burst_material(style, false, profile, 4.0),
-			NatureVfx.particle_material(style, profile, 4.0),
 		]
+		for layer: NatureVfxParticleLayer in style.particle_layers:
+			materials.append(NatureVfx.particle_material(style, layer, profile, 4.0))
+		assert_gt(style.particle_layers.size(), 1, style.display_name + " layers its particles")
 		for material: ShaderMaterial in materials:
 			assert_eq(material.get_shader_parameter("band_deep"), style.band_deep)
 			assert_eq(material.get_shader_parameter("band_foam"), style.band_foam)
@@ -78,9 +80,11 @@ func test_nature_styles_read_differently() -> void:
 	for id: String in NATURE_IDS:
 		var style: NatureVfxStyle = LIBRARY.style_for(_nature(id))
 		kinds.append(int(style.noise_kind))
-		shapes.append(int(style.particle_shape))
-	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS] as Array[int])
-	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD] as Array[int])
+		shapes.append(int(style.particle_layers[0].shape))
+	assert_eq(kinds, [NatureVfxStyle.NoiseKind.TONGUES, NatureVfxStyle.NoiseKind.FLOW, NatureVfxStyle.NoiseKind.VEINS, NatureVfxStyle.NoiseKind.FLOW] as Array[int])
+	assert_eq(shapes, [NatureVfxStyle.ParticleShape.EMBER, NatureVfxStyle.ParticleShape.DROPLET, NatureVfxStyle.ParticleShape.SHARD, NatureVfxStyle.ParticleShape.EMBER] as Array[int])
+	assert_gt(LIBRARY.style_for(_nature("water")).burst_blob, 0.5, "Water is drops that merge")
+	assert_gt(absf(LIBRARY.style_for(_nature("gale")).burst_swirl), 0.5, "Wind is curved flow lines")
 
 
 func test_enhanced_hit_uses_the_natures_burst_and_particles() -> void:
@@ -94,8 +98,16 @@ func test_enhanced_hit_uses_the_natures_burst_and_particles() -> void:
 		assert_eq(material.shader, NatureVfx.BURST_SHADER, id)
 		assert_eq(material.get_shader_parameter("band_mid"), LIBRARY.style_for(nature).band_mid, id)
 		assert_eq(material.get_shader_parameter("hit_direction"), Vector3.RIGHT)
-		assert_eq(feedback._particles.size(), 1, id)
-		assert_eq(feedback._particles[0].amount, LIBRARY.style_for(nature).particle_count)
+		var style: NatureVfxStyle = LIBRARY.style_for(nature)
+		assert_eq(feedback._particles.size(), style.particle_layers.size(), id + ": one emitter per layer")
+		var thrown: int = 0
+		for emitter: GPUParticles3D in feedback._particles:
+			thrown += emitter.amount
+		assert_eq(thrown, style.particle_count_for(false), id)
+		var wave := feedback._bursts[0].get_node_or_null("Shockwave") as MeshInstance3D
+		assert_not_null(wave, id + " shockwave")
+		assert_lt((wave.material_override as ShaderMaterial).render_priority, material.render_priority, "The wave draws under the burst")
+		assert_not_null(feedback._bursts[0].get_node_or_null("FlashLight"), id + " light flash")
 		feedback.reset()
 		assert_eq(feedback._particles.size(), 0)
 
@@ -107,7 +119,11 @@ func test_heavy_nature_hit_is_bigger_and_throws_more() -> void:
 	feedback.contact(Vector3.ZERO, Vector3.RIGHT, true, nature.effect_color, null,
 		{ImpactFeedback.ELEMENTAL: true, ImpactFeedback.NATURE: nature})
 	assert_almost_eq((feedback._bursts[0].mesh as QuadMesh).size.x, style.burst_size * style.burst_heavy_scale * 2.0, 0.001)
-	assert_eq(feedback._particles[0].amount, style.particle_heavy_count)
+	var thrown: int = 0
+	for emitter: GPUParticles3D in feedback._particles:
+		thrown += emitter.amount
+	assert_eq(thrown, style.particle_count_for(true))
+	assert_gt(style.particle_count_for(true), style.particle_count_for(false))
 
 
 func test_plain_hits_and_the_toggle_keep_the_older_effects() -> void:
@@ -130,6 +146,13 @@ func test_plain_hits_and_the_toggle_keep_the_older_effects() -> void:
 		{ImpactFeedback.ELEMENTAL: true, ImpactFeedback.NATURE: nature})
 	assert_eq((feedback._bursts[0].material_override as ShaderMaterial).shader, NatureVfx.BURST_SHADER)
 	assert_eq(feedback._particles.size(), 0, "Particles off: the burst's own flecks remain")
+	feedback.reset()
+	profile.nature_hit_shockwave_enabled = false
+	profile.nature_hit_light_enabled = false
+	feedback.contact(Vector3.ZERO, Vector3.RIGHT, false, Color.WHITE, null,
+		{ImpactFeedback.ELEMENTAL: true, ImpactFeedback.NATURE: nature})
+	assert_null(feedback._bursts[0].get_node_or_null("Shockwave"), "Shockwave off")
+	assert_null(feedback._bursts[0].get_node_or_null("FlashLight"), "Light off")
 
 
 func test_ribbon_mesh_maps_the_stroke_along_u() -> void:

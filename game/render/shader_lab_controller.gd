@@ -2702,7 +2702,10 @@ func _run_vfx_capture_sequence(directory: String) -> void:
 		_right_panel.visible = false
 	_vfx_library.paused = true
 	_vfx_library.particles_enabled = false
-	for beat: Dictionary in [{"file": "01_contact.png", "t": 0.08}, {"file": "02_full.png", "t": 0.2}, {"file": "03_ring.png", "t": 0.36}, {"file": "04_tear.png", "t": 0.5}]:
+	# Let the shaders finish compiling before the first still.
+	_vfx_library.seek(0.2)
+	await _wait_frames(45)
+	for beat: Dictionary in [{"file": "01_glint.png", "t": 0.03}, {"file": "02_snap.png", "t": 0.09}, {"file": "03_full.png", "t": 0.2}, {"file": "04_open.png", "t": 0.33}, {"file": "05_tear.png", "t": 0.45}, {"file": "06_last.png", "t": 0.54}]:
 		_vfx_library.seek(float(beat["t"]))
 		await _wait_frames(4)
 		get_tree().root.get_texture().get_image().save_png(directory.path_join(String(beat["file"])))
@@ -2715,7 +2718,7 @@ func _run_vfx_capture_sequence(directory: String) -> void:
 		if fposmod(_vfx_library._clock, _vfx_library.loop_seconds) / _vfx_library.loop_seconds > 0.16 and fposmod(_vfx_library._clock, _vfx_library.loop_seconds) / _vfx_library.loop_seconds < 0.5:
 			break
 	await _wait_frames(1)
-	get_tree().root.get_texture().get_image().save_png(directory.path_join("05_particles.png"))
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("07_particles.png"))
 	print("ShaderLabController: VFX library captures complete in ", directory)
 
 

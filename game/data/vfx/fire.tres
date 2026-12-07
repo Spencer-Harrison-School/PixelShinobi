@@ -1,44 +1,97 @@
 [gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
 
 [ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_particle_layer.gd" id="2"]
+
+[sub_resource type="Resource" id="sparks"]
+script = ExtResource("2")
+label = "Sparks"
+count = 12
+heavy_count = 20
+shape = 1
+size = Vector2(0.016, 0.03)
+stretch = 4.0
+speed = Vector2(4, 9)
+spread = 75.0
+gravity = Vector3(0, -3, 0)
+damping = 5.0
+lifetime = 0.32
+cooling = 0.7
+contour_width = 0.0
+tone_bias = 0.2
+
+[sub_resource type="Resource" id="embers"]
+script = ExtResource("2")
+label = "Embers"
+count = 10
+heavy_count = 18
+shape = 1
+size = Vector2(0.022, 0.045)
+align_velocity = false
+stretch = 1.0
+speed = Vector2(0.6, 2.2)
+spread = 180.0
+gravity = Vector3(0, 3.2, 0)
+damping = 1.8
+turbulence = 1.6
+emission_radius = 0.18
+lifetime = 0.95
+explosiveness = 0.8
+cooling = 1.0
+flicker = 0.45
 
 [resource]
 script = ExtResource("1")
-; T-126 Fire: red to white-hot, tall licking lobes that rise, embers that float up and cool.
+; T-126 Fire: a blast. A white-hot flare, then ragged tongues that climb, burn down the ramp to
+; dark red and ink as the noise eats them from inside, with fast sparks and slow guttering embers
+; that keep rising after the burst is gone.
 nature_id = &"fire"
 display_name = "Fire"
-band_deep = Color(0.55, 0.07, 0.06, 1)
+band_deep = Color(0.42, 0.05, 0.05, 1)
 band_mid = Color(0.93, 0.27, 0.1, 1)
 band_light = Color(1, 0.58, 0.16, 1)
 band_foam = Color(1, 0.92, 0.62, 1)
-band_bias = 1.1
-band_breakup = 0.55
+band_bias = 1.15
+band_breakup = 0.6
 contour_width = 0.09
-emission_boost = 1.7
+emission_boost = 1.8
 noise_kind = 1
 noise_scale = Vector2(3.5, 3)
-noise_scroll = Vector2(0, -1.6)
+noise_scroll = Vector2(0, -2.2)
 noise_warp = 0.9
 surface_core = 1.0
 surface_wave_height = 0.08
-burst_lobes = 6
-burst_lobe_depth = 0.42
-burst_lobe_sharpness = 0.5
-burst_jag = 0.55
-burst_rise = 0.6
-burst_ring = 0.3
-burst_flecks = 6
-burst_fleck_gravity = -0.9
-burst_size = 0.74
-burst_duration = 0.34
-particle_count = 14
-particle_heavy_count = 24
-particle_shape = 1
-particle_size = Vector2(0.025, 0.05)
-particle_stretch = 1.6
-particle_speed = Vector2(1.5, 4)
-particle_spread = 95.0
-particle_gravity = Vector3(0, 3.5, 0)
-particle_damping = 3.0
-particle_lifetime = 0.6
-particle_cooling = 0.9
+burst_body_scale = 1.14
+burst_lobes = 7
+burst_lobe_depth = 0.38
+burst_lobe_sharpness = 0.55
+burst_jag = 0.75
+burst_fan = 0.15
+burst_stretch = 0.35
+burst_overshoot = 0.25
+burst_rise = 0.7
+burst_lift = 0.85
+burst_heat = 1.6
+burst_ring = 0.1
+burst_erode = 1.1
+burst_cooling = 0.7
+burst_shock = 0.55
+burst_shock_speed = 2.4
+burst_streaks = 6
+burst_streak_length = 0.7
+burst_streak_width = 0.02
+burst_streak_jag = 0.15
+burst_glint = 0.7
+burst_flash_time = 0.14
+burst_flash_radius = 0.28
+burst_flecks = 4
+burst_fleck_gravity = -1.0
+burst_expand_time = 0.24
+burst_boil_fps = 14.0
+burst_size = 0.84
+burst_duration = 0.42
+flash_light_energy = 2.4
+flash_light_range = 3.5
+shockwave_strength = 0.014
+shockwave_speed = 1.8
+particle_layers = Array[ExtResource("2")]([SubResource("sparks"), SubResource("embers")])

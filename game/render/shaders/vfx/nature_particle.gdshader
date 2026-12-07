@@ -1,8 +1,9 @@
 shader_type spatial;
 // T-126 nature material on GPUParticles3D quads: droplets, embers, shards.
-// Each particle is a tiny banded, ink-edged shape that shrinks and cools down the band ramp over
-// its life. With align_velocity the quad's long axis follows the particle's travel (turn on
-// "align Y" in the process material), so fast particles read as streaks.
+// Each particle is a tiny banded, ink-edged shape. It pops in, shrinks, and cools down the band
+// ramp over its life. With align_velocity the quad's long axis follows the particle's travel
+// (turn on "align Y" in the process material), so fast particles read as streaks that shorten as
+// they slow.
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 #include "res://render/shaders/vfx/nature_material.gdshaderinc"
@@ -10,10 +11,16 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 // 0 droplet (round head, thin tail), 1 ember (diamond), 2 shard (jagged sliver).
 uniform int particle_shape : hint_range(0, 2) = 0;
 uniform bool align_velocity = true;
-// Length of the quad relative to its width when aligned to velocity.
+// Length of the quad relative to its width at birth, when aligned to velocity.
 uniform float stretch : hint_range(1.0, 6.0) = 2.0;
 // How far down the band ramp a particle cools over its life.
 uniform float cooling : hint_range(0.0, 1.0) = 0.5;
+// Share of the life spent growing from nothing to full size.
+uniform float pop_in : hint_range(0.0, 0.5) = 0.1;
+// Particles blink on and off (embers guttering, static crackling).
+uniform float flicker : hint_range(0.0, 1.0) = 0.0;
+// Shifts every particle up or down the band ramp.
+uniform float tone_bias : hint_range(-0.5, 0.5) = 0.0;
 
 varying float life;
 varying float particle_seed;
@@ -21,7 +28,7 @@ varying float particle_seed;
 void vertex() {
 	life = INSTANCE_CUSTOM.y;
 	particle_seed = float(INSTANCE_ID) * 0.618;
-	float size = length(MODEL_MATRIX[0].xyz);
+	float size = length(MODEL_MATRIX[0].xyz) * smoothstep(0.0, max(pop_in, 0.0001), life);
 	vec3 to_camera = INV_VIEW_MATRIX[2].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
 	vec3 side = INV_VIEW_MATRIX[0].xyz;
@@ -32,7 +39,7 @@ void vertex() {
 		if (dot(travel, travel) > 0.000001 && dot(across, across) > 0.000001) {
 			up = normalize(travel);
 			side = normalize(across);
-			length_scale = stretch;
+			length_scale = 1.0 + (stretch - 1.0) * (1.0 - life * 0.75);
 		}
 	}
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
@@ -43,6 +50,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (flicker > 0.0 && vfx_hash11(particle_seed + floor(life * 14.0)) < flicker * 0.55) {
+		discard;
+	}
 	vec2 p = UV * 2.0 - 1.0;
 	p.y = -p.y;
 	float edge;
@@ -58,7 +68,7 @@ void fragment() {
 	edge -= life * life;
 	// Hot at birth, then down the ramp: the centre keeps the brightest band the longest.
 	float heat = mix(0.35, -0.25, life) * (0.4 + cooling);
-	float tone = clamp(edge, 0.0, 1.0) * 0.75 + heat;
+	float tone = clamp(edge, 0.0, 1.0) * 0.75 + heat + tone_bias;
 	vec4 shade = nature_shade(edge, tone, p * 0.5 + vec2(particle_seed), UV, life, life);
 	if (shade.a < 0.01) {
 		discard;

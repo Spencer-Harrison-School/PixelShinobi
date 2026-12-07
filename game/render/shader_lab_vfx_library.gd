@@ -90,6 +90,7 @@ func _build_column(style: NatureVfxStyle, x: float, effect_seed: float) -> Dicti
 	hit.material_override = burst
 	hit.position = Vector3(0.0, hit_height, 0.0)
 	root.add_child(hit)
+	NatureVfx.attach_shockwave(hit, style, heavy_hits)
 
 	return {"style": style, "root": root, "surface": surface, "smear": smear_material, "burst": burst, "hit": hit}
 
@@ -121,6 +122,7 @@ func _apply(clock: float) -> void:
 		(column["smear"] as ShaderMaterial).set_shader_parameter("progress", progress)
 		var burst: ShaderMaterial = column["burst"]
 		burst.set_shader_parameter("progress", progress)
+		NatureVfx.set_extra_progress(column["hit"] as Node, progress)
 		(column["hit"] as MeshInstance3D).visible = progress < 1.0
 		if fresh:
 			var effect_seed: float = float(loop) * 1.37 + (column["root"] as Node3D).position.x
@@ -128,3 +130,4 @@ func _apply(clock: float) -> void:
 			if particles_enabled and is_visible_in_tree() and not paused:
 				NatureVfx.spawn_hit_particles(self, (column["hit"] as MeshInstance3D).global_position,
 					hit_direction, style, heavy_hits, feedback_profile, effect_seed)
+				NatureVfx.attach_flash_light(column["hit"] as MeshInstance3D, style, heavy_hits, style.burst_duration_for(heavy_hits))
