@@ -61,6 +61,7 @@ Shared-file rules, so the lanes don't collide:
 | T-132 | [Run posture 2: turn follow-through and speed posture](in-progress/T-132-run-turn-and-speed-posture.md) | claude | T-131 | review |
 | T-133 | [Run stride warping: slow and fast runs change step length](in-progress/T-133-run-stride-warp.md) | claude | T-132 | review |
 | T-134 | [Run posture on the game clock, smooth stride on cuts, live lab readout](in-progress/T-134-run-posture-clock-and-readout.md) | claude | T-133 | review |
+| T-126 | [Nature VFX material base and per-nature hit effects](in-progress/T-126-nature-vfx-materials.md) | claude | none | review |
 
 ## Cancelled
 

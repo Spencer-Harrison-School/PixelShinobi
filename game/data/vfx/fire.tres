@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="NatureVfxStyle" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+; T-126 Fire: red to white-hot, tall licking lobes that rise, embers that float up and cool.
+nature_id = &"fire"
+display_name = "Fire"
+band_deep = Color(0.55, 0.07, 0.06, 1)
+band_mid = Color(0.93, 0.27, 0.1, 1)
+band_light = Color(1, 0.58, 0.16, 1)
+band_foam = Color(1, 0.92, 0.62, 1)
+band_bias = 1.1
+band_breakup = 0.55
+contour_width = 0.09
+emission_boost = 1.7
+noise_kind = 1
+noise_scale = Vector2(3.5, 3)
+noise_scroll = Vector2(0, -1.6)
+noise_warp = 0.9
+surface_core = 1.0
+surface_wave_height = 0.08
+burst_lobes = 6
+burst_lobe_depth = 0.42
+burst_lobe_sharpness = 0.5
+burst_jag = 0.55
+burst_rise = 0.6
+burst_ring = 0.3
+burst_flecks = 6
+burst_fleck_gravity = -0.9
+burst_size = 0.74
+burst_duration = 0.34
+particle_count = 14
+particle_heavy_count = 24
+particle_shape = 1
+particle_size = Vector2(0.025, 0.05)
+particle_stretch = 1.6
+particle_speed = Vector2(1.5, 4)
+particle_spread = 95.0
+particle_gravity = Vector3(0, 3.5, 0)
+particle_damping = 3.0
+particle_lifetime = 0.6
+particle_cooling = 0.9

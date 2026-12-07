@@ -25,6 +25,8 @@ enum ModelMode {
 	## T-107: live combat with the enemy cluster and the arena's CombatHUD, lab panels hidden.
 	GAME_VIEW = 6,
 	SLIMES = 7,
+	## T-126: every nature style in every effect shape, side by side.
+	VFX_LIBRARY = 8,
 }
 
 var _slime_stage: Node3D
@@ -117,6 +119,8 @@ var _live_hint: Label
 var _shinobi_instance: Node3D
 var _grunt_dummy: Node3D
 var _tools_preview: ShaderLabToolsPreview
+var _vfx_library: ShaderLabVfxLibrary
+var _vfx_controls: VBoxContainer
 ## T-095: the run's tool on the Ronin (carried / drawn) for the Shinobi Mage model.
 var _tool_mount: ToolMount
 var _tool_option: OptionButton
@@ -199,6 +203,7 @@ var _capture_dir: String = ""
 var _capture_started: bool = false
 var _capture_fluid: bool = false
 var _capture_tools: bool = false
+var _capture_vfx: bool = false
 var _experiment_checks: Dictionary = {} # prop_name -> CheckBox
 ## Animation review mode (T-040): scrub, step, onion skins and frame notes.
 var _review: ShaderLabReview
@@ -403,7 +408,7 @@ func _is_combat_mode() -> bool:
 
 func set_model_mode(mode: int) -> void:
 	var was_game_view: bool = _model_mode == ModelMode.GAME_VIEW
-	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.SLIMES)
+	_model_mode = clampi(mode, ModelMode.SHINOBI_MAGE, ModelMode.VFX_LIBRARY)
 	if camera_controller is ThirdPersonCamera:
 		(camera_controller as ThirdPersonCamera).follow_target = _slime_stage if _model_mode == ModelMode.SLIMES else (_combat_preview.player if _is_combat_mode() else _shinobi_instance)
 	if _slime_stage != null:
@@ -425,10 +430,15 @@ func set_model_mode(mode: int) -> void:
 	if _grunt_dummy != null:
 		_grunt_dummy.visible = (_model_mode == ModelMode.GRUNT_DUMMY)
 	var tools_mode: bool = (_model_mode == ModelMode.NINJA_TOOLS)
+	var vfx_mode: bool = (_model_mode == ModelMode.VFX_LIBRARY)
 	if model_turntable != null:
-		model_turntable.visible = not tools_mode
+		model_turntable.visible = not tools_mode and not vfx_mode
 	if _tools_preview != null:
 		_tools_preview.visible = tools_mode
+	if _vfx_library != null:
+		_vfx_library.visible = vfx_mode
+	if _vfx_controls != null:
+		(_vfx_controls.get_parent() as Control).visible = vfx_mode
 	if _combat_preview != null:
 		_combat_preview.set_chakra_showcase_mode(jutsu_mode)
 		_combat_preview.set_enabled(combat)
@@ -734,6 +744,13 @@ func _spawn_models_and_vfx() -> void:
 	_combat_preview.move_changed.connect(_on_combat_move)
 	_preview_voice = CombatVoice.new()
 	_preview_voice.feedback = _combat_preview.player.feedback_profile
+	# T-126: nature styles in every effect shape. Shares the player's feedback profile, so the
+	# ink brushwork controls apply to it too.
+	_vfx_library = ShaderLabVfxLibrary.new()
+	_vfx_library.name = "VfxLibrary"
+	_vfx_library.visible = false
+	add_child(_vfx_library)
+	_vfx_library.setup(_combat_preview.player.feedback_profile)
 	_shinobi_instance.add_child(_preview_voice)
 	_cache_original_model_materials(_shinobi_instance)
 	_cache_original_model_materials(_grunt_dummy)
@@ -1415,8 +1432,8 @@ func _update_animation_and_attack_progress(delta: float) -> void:
 		return
 	if _review != null and _review.active:
 		return
-	if _model_mode == ModelMode.NINJA_TOOLS:
-		return  # the tools preview runs its own loop; no clip plays
+	if _model_mode == ModelMode.NINJA_TOOLS or _model_mode == ModelMode.VFX_LIBRARY:
+		return  # these previews run their own loops; no clip plays
 	if _is_combat_mode():
 		_update_fluid_attack_progress()
 		return
@@ -1607,6 +1624,7 @@ func _build_lab_ui() -> void:
 	_model_option.add_item("Ninja tools and wire", ModelMode.NINJA_TOOLS)
 	_model_option.add_item("Game view · arena HUD", ModelMode.GAME_VIEW)
 	_model_option.add_item("Slimes · jelly and motion", ModelMode.SLIMES)
+	_model_option.add_item("VFX library · nature materials", ModelMode.VFX_LIBRARY)
 	_model_option.item_selected.connect(set_model_mode)
 	model_row.add_child(_model_option)
 	var player_row := HBoxContainer.new()
@@ -1757,6 +1775,7 @@ func _build_lab_ui() -> void:
 	ink_toggle.button_pressed = _combat_preview.player.feedback_profile.ink_vfx_enabled
 	ink_toggle.toggled.connect(func(on: bool) -> void:
 		_combat_preview.player.feedback_profile.ink_vfx_enabled = on
+		_vfx_library.rebuild()
 	)
 	ink_controls.add_child(ink_toggle)
 	for entry: Dictionary in [{"prop": "vfx_brush_breakup", "label": "Dry brush", "max": 0.6}, {"prop": "vfx_nature_accent", "label": "Nature accent", "max": 1.0}]:
@@ -1765,7 +1784,9 @@ func _build_lab_ui() -> void:
 		(pair["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
 			_combat_preview.player.feedback_profile.set(property, value)
 			(pair["label"] as Label).text = "%.2f" % value
+			_vfx_library.rebuild()
 		)
+	_build_vfx_library_controls(_make_fold(l_vbox, "VFX LIBRARY", false))
 
 	var fx_row := HBoxContainer.new()
 	fx_row.add_theme_constant_override("separation", 8)
@@ -2104,6 +2125,8 @@ func _parse_cli_args() -> void:
 			_capture_fluid = true
 		if arg == "--capture-tools":
 			_capture_tools = true
+		if arg == "--capture-vfx":
+			_capture_vfx = true
 		if arg == "--capture-tool-rig":
 			_capture_tool_rig = true
 		if arg.begins_with("--capture-tool-clip="):
@@ -2124,6 +2147,10 @@ func _run_capture_sequence() -> void:
 		return
 	if _capture_tools:
 		await _run_tools_capture_sequence(abs_dir)
+		get_tree().quit(0)
+		return
+	if _capture_vfx:
+		await _run_vfx_capture_sequence(abs_dir)
 		get_tree().quit(0)
 		return
 	if _capture_tool_rig:
@@ -2636,6 +2663,60 @@ func _make_fold(parent: Control, title: String, folded: bool) -> VBoxContainer:
 	box.add_theme_constant_override("separation", 6)
 	fold.add_child(box)
 	return box
+
+
+## T-126: controls for the VFX library mode. Shown only in that mode.
+func _build_vfx_library_controls(parent: VBoxContainer) -> void:
+	_vfx_controls = parent
+	parent.add_child(_make_small_label("Columns: chakra, fire, water, lightning.\nRows: orb, smear, hit. Styles are data in data/vfx/."))
+	for entry: Dictionary in [{"prop": "heavy_hits", "label": "Heavy hits"}, {"prop": "particles_enabled", "label": "Particles"}, {"prop": "paused", "label": "Pause"}]:
+		var property: String = entry["prop"]
+		var check := CheckBox.new()
+		check.text = entry["label"]
+		check.focus_mode = Control.FOCUS_NONE
+		check.button_pressed = bool(_vfx_library.get(property))
+		check.toggled.connect(func(on: bool) -> void:
+			_vfx_library.set(property, on)
+			if property == "heavy_hits":
+				_vfx_library.rebuild()
+		)
+		parent.add_child(check)
+	var phase: Dictionary = _make_labeled_slider(parent, "Scrub", 0.0, 0.99, 0.01, 0.0, "")
+	(phase["slider"] as HSlider).value_changed.connect(func(value: float) -> void:
+		_vfx_library.seek(value)
+		(phase["label"] as Label).text = "%.2f" % value
+	)
+	var reload: Button = _make_button("Reload styles from disk", Color(0.14, 0.25, 0.30))
+	reload.pressed.connect(_vfx_library.rebuild)
+	parent.add_child(reload)
+	(parent.get_parent() as Control).visible = false
+
+
+## T-126: --capture-vfx stills of the VFX library at key beats of the hit loop.
+func _run_vfx_capture_sequence(directory: String) -> void:
+	set_model_mode(ModelMode.VFX_LIBRARY)
+	_ui_visible = false
+	if _left_panel != null:
+		_left_panel.visible = false
+	if _right_panel != null:
+		_right_panel.visible = false
+	_vfx_library.paused = true
+	_vfx_library.particles_enabled = false
+	for beat: Dictionary in [{"file": "01_contact.png", "t": 0.08}, {"file": "02_full.png", "t": 0.2}, {"file": "03_ring.png", "t": 0.36}, {"file": "04_tear.png", "t": 0.5}]:
+		_vfx_library.seek(float(beat["t"]))
+		await _wait_frames(4)
+		get_tree().root.get_texture().get_image().save_png(directory.path_join(String(beat["file"])))
+	# Real particles: let one loop start, then catch the spray mid-flight.
+	_vfx_library.particles_enabled = true
+	_vfx_library.paused = false
+	_vfx_library.seek(0.97)
+	for _i: int in range(240):
+		await get_tree().process_frame
+		if fposmod(_vfx_library._clock, _vfx_library.loop_seconds) / _vfx_library.loop_seconds > 0.16 and fposmod(_vfx_library._clock, _vfx_library.loop_seconds) / _vfx_library.loop_seconds < 0.5:
+			break
+	await _wait_frames(1)
+	get_tree().root.get_texture().get_image().save_png(directory.path_join("05_particles.png"))
+	print("ShaderLabController: VFX library captures complete in ", directory)
 
 
 ## T-094: --capture-tools stills of the Ninja Tools mode at key beats of the wire demo.

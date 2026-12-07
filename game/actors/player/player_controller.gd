@@ -875,6 +875,7 @@ func deliver_tool_projectile_hit(tool: NinjaToolDef, target: Node3D, direction: 
 			ImpactFeedback.DAMAGE: tool.projectile_damage,
 			ImpactFeedback.FAMILY: &"tool",
 			ImpactFeedback.ELEMENTAL: enhancement != null,
+			ImpactFeedback.NATURE: nature,
 		})
 	_apply_contact_slowdown(target, CombatFeedbackProfile.Impact.LIGHT)
 
@@ -888,6 +889,7 @@ func deliver_jutsu_feedback(target: Node3D, at: Vector3, direction: Vector3, dam
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.DAMAGE: damage,
 			ImpactFeedback.ELEMENTAL: true,
+			ImpactFeedback.NATURE: nature,
 		})
 	if apply_hit_stop and is_instance_valid(target):
 		apply_jutsu_contact_slowdown(target)
@@ -1180,6 +1182,7 @@ func _check_melee_hits() -> void:
 			ImpactFeedback.TARGET: target,
 			ImpactFeedback.INFUSION: infusion.nature if infusion.is_active() else null,
 			ImpactFeedback.ELEMENTAL: active_enhancement != null,
+			ImpactFeedback.NATURE: nature,
 			ImpactFeedback.DAMAGE: move.damage,
 		})
 		var strength: CombatFeedbackProfile.Impact = CombatFeedbackProfile.Impact.LIGHT

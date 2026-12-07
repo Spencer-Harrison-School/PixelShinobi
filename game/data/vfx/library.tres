@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NatureVfxLibrary" format=3]
+
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_library.gd" id="1"]
+[ext_resource type="Script" path="res://render/vfx/nature_vfx_style.gd" id="2"]
+[ext_resource type="Resource" path="res://data/vfx/chakra.tres" id="3"]
+[ext_resource type="Resource" path="res://data/vfx/fire.tres" id="4"]
+[ext_resource type="Resource" path="res://data/vfx/water.tres" id="5"]
+[ext_resource type="Resource" path="res://data/vfx/lightning.tres" id="6"]
+
+; T-126: add a nature's effect look by adding its style here.
+
+[resource]
+script = ExtResource("1")
+styles = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+fallback = ExtResource("3")
