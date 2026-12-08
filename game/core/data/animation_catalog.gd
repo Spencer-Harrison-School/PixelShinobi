@@ -7,6 +7,7 @@ extends RefCounted
 
 const BASE_CLIPS: Array[StringName] = [
 	&"idle", &"run", &"run_launch", &"dash", &"dash_land",
+	&"jump_takeoff", &"jump_air", &"jump_land",
 	&"weave", &"weave_up", &"weave_right", &"weave_down", &"weave_left",
 	&"twin_weave", &"cast_release", &"hit", &"death",
 ]

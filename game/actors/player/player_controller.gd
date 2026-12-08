@@ -6,7 +6,7 @@ extends CharacterBody3D
 ## WeaveInput -> ChakraWordMatcher -> ChakraWordState nature buffs,
 ## Shinobi animations, nature recoloring, and overhead weave sign display.
 
-enum State { MOVE, DASH, ATTACK, WEAVE, CHANNEL, RUSH, HIT_STUN, DEAD }
+enum State { MOVE, DASH, ATTACK, WEAVE, CHANNEL, RUSH, HIT_STUN, DEAD, JUMP }
 
 const MAX_ACTIVE_JUTSU_SLOTS := 2
 
@@ -41,9 +41,13 @@ signal infusion_changed(remaining: float)
 signal tool_changed(tool_id: StringName)
 signal tool_ammo_changed(available: int, capacity: int)
 
+signal jump_started
+signal jump_landed
+
 signal died
 
 @export_group("Movement & Dash")
+@export var jump_profile: PlayerJumpProfile = preload("res://data/player/jump.tres")
 @export var move_speed: float = 9.0
 @export var weave_move_scale: float = 0.78
 ## T-060: near-instant locomotion acceleration (~2.4 frames to full speed; T-114 scaled 150 -> 225 for 9 m/s); attack momentum stays separate.
@@ -135,6 +139,11 @@ var heading: Vector3 = Vector3.ZERO
 var facing: Vector3 = Vector3.FORWARD
 var aim: Vector3 = Vector3.FORWARD
 var is_dashing: bool = false
+var _jump_active: bool = false
+var _jump_elapsed: float = 0.0
+var _jump_height: float = 0.0
+var _jump_peak: float = 0.0
+var _jump_has_landed: bool = false
 
 var infusion: InfusionState = InfusionState.new()
 var chakra_word: ChakraWordState = ChakraWordState.new()
@@ -378,6 +387,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	taijutsu.advance(delta * attack_rate, delta)
 	var momentum_travel: Vector3 = _advance_attack_slide(delta) if _attack_momentum_live else Vector3.ZERO
 
+	_advance_jump(delta)
 	var desired: Vector3 = Vector3.ZERO
 	match state:
 		State.MOVE:
@@ -394,6 +404,12 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 				animator.play_locomotion(steering)
 				# T-059: the run's planted feet match the ground speed (analog tilt, acceleration).
 				animator.set_locomotion_speed(Vector2(velocity.x, velocity.z).length())
+		State.JUMP:
+			if not heading.is_zero_approx():
+				facing = heading.normalized()
+			desired = heading * effective_move_speed() * jump_profile.air_move_scale
+			if animator != null:
+				animator.sync_jump(_jump_elapsed, jump_profile, delta)
 		State.DASH:
 			var step_time: float = minf(delta, _dash_remaining)
 			var speed: float = dash_distance / maxf(dash_duration, 0.001)
@@ -436,7 +452,7 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 			_hit_stun_remaining -= delta
 			desired = Vector3.ZERO
 			if _hit_stun_remaining <= 0.0:
-				_set_state(State.MOVE)
+				_set_state(State.JUMP if _jump_active else State.MOVE)
 
 	var completed_attack_travel: bool = state == State.MOVE and (was_attacking or not _attack_travel.is_zero_approx())
 	if completed_attack_travel:
@@ -467,6 +483,8 @@ func step_simulation(delta: float, poll_actions: bool = true) -> void:
 	_update_blade_trails(delta)
 	if visual != null and not display_facing.is_zero_approx():
 		visual.rotation.y = atan2(display_facing.x, display_facing.z)
+	if visual != null:
+		visual.position.y = _jump_height
 
 
 func set_nature(new_nature: Nature) -> void:
@@ -519,6 +537,8 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 
 
 func start_dash() -> bool:
+	if _jump_active:
+		return false
 	if state == State.DEAD or state == State.HIT_STUN or state == State.RUSH:
 		return false
 	if is_dashing or _cooldown_remaining > 0.0 or dash_duration <= 0.0:
@@ -637,6 +657,7 @@ func take_hit(hit: Dictionary) -> void:
 		_impulse += Vector3(kb.x, 0.0, kb.z)
 
 	if health <= 0.0:
+		_reset_jump()
 		_clear_tool_projectiles()
 		_end_weave_state(true)
 		_cancel_channel()
@@ -667,6 +688,8 @@ func take_hit(hit: Dictionary) -> void:
 
 
 func trigger_light_attack() -> bool:
+	if _jump_active:
+		return false
 	if state in [State.DEAD, State.HIT_STUN, State.WEAVE, State.DASH, State.CHANNEL, State.RUSH]:
 		return false
 	_update_attack_context()
@@ -767,6 +790,8 @@ func on_giant_shuriken_caught() -> void:
 
 
 func _can_use_tool() -> bool:
+	if _jump_active:
+		return false
 	return tool_definition != null and state in [State.MOVE, State.ATTACK]
 
 
@@ -875,7 +900,7 @@ func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 	if result.mode != WeaveResult.Mode.SINGLE:
 		return ChakraWordMatcher.Result.new()
 	var matched: ChakraWordMatcher.Result = ChakraWordMatcher.match_weave(result, available_chakra_words())
-	if state == State.DEAD or state == State.HIT_STUN or _casting:
+	if state == State.DEAD or state == State.HIT_STUN or _casting or _jump_active:
 		return ChakraWordMatcher.Result.new()
 	match matched.outcome:
 		ChakraWordMatcher.Outcome.MATCH:
@@ -900,6 +925,8 @@ func resolve_weave_result(result: WeaveResult) -> ChakraWordMatcher.Result:
 ## Static-button jutsu casting (T-072 / T-086): validates mode/target, spends chakra, consumes
 ## stored power words, and spawns carried_jutsu[slot_index]. Can cancel taijutsu recovery.
 func cast_jutsu_slot(slot_index: int) -> bool:
+	if _jump_active:
+		return false
 	if _casting or slot_index < 0 or slot_index >= mini(carried_jutsu.size(), MAX_ACTIVE_JUTSU_SLOTS):
 		return false
 	if state in [State.DEAD, State.HIT_STUN, State.DASH, State.WEAVE, State.CHANNEL, State.RUSH]:
@@ -1049,6 +1076,10 @@ func _poll_combat_inputs() -> void:
 	if Input.is_action_just_pressed(GameInput.DASH):
 		if start_dash():
 			return
+	if Input.is_action_just_pressed(GameInput.JUMP) and start_jump():
+		return
+	if _jump_active:
+		return
 	if state in [State.WEAVE, State.DASH, State.HIT_STUN, State.CHANNEL, State.RUSH]:
 		return
 	if Input.is_action_just_pressed(GameInput.JUTSU_1):
@@ -1324,6 +1355,8 @@ func _on_taijutsu_move_finished(_move: TaijutsuMove) -> void:
 
 
 func _on_weave_started(_mode: int) -> void:
+	if _jump_active:
+		return
 	if state in [State.DEAD, State.HIT_STUN, State.DASH, State.CHANNEL, State.RUSH]:
 		return
 	clear_impact_slowdown()
@@ -1746,7 +1779,7 @@ func _update_buff_aura_vfx(delta: float) -> void:
 
 func _sync_weave_lock() -> void:
 	if weave_input != null:
-		weave_input.set_input_locked(menu_blocks_input() or state in [State.DASH, State.HIT_STUN, State.DEAD, State.CHANNEL, State.RUSH] or (_is_twin_spin() and taijutsu.phase != TaijutsuRouter.Phase.RECOVERY))
+		weave_input.set_input_locked(menu_blocks_input() or state in [State.JUMP, State.DASH, State.HIT_STUN, State.DEAD, State.CHANNEL, State.RUSH] or (_is_twin_spin() and taijutsu.phase != TaijutsuRouter.Phase.RECOVERY))
 
 
 ## T-078: skid to a stop along `direction`, covering `distance` over `duration` with speed falling
@@ -1833,3 +1866,66 @@ func movement_camera_yaw() -> float:
 			if follow_camera.is_third_person_active() and follow_camera.follow_target == self:
 				return follow_camera.orbit_yaw
 	return control_yaw
+
+
+func start_jump() -> bool:
+	if state != State.MOVE or _jump_active or not is_on_floor() or menu_blocks_input():
+		return false
+	if jump_profile == null or jump_profile.air_duration <= 0.0 or jump_profile.apex_height <= 0.0:
+		return false
+	_jump_peak = minf(jump_profile.apex_height, _jump_ceiling_clearance())
+	if _jump_peak <= jump_profile.ceiling_margin:
+		return false
+	_jump_elapsed = 0.0
+	_jump_height = 0.0
+	_jump_has_landed = false
+	_jump_active = true
+	clear_impact_slowdown()
+	_set_state(State.JUMP)
+	jump_started.emit()
+	return true
+
+func get_jump_height() -> float:
+	return _jump_height
+
+func _jump_ceiling_clearance() -> float:
+	var collision: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision == null or collision.shape == null or not is_inside_tree():
+		return jump_profile.apex_height
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = collision.shape
+	query.transform = collision.global_transform
+	query.motion = Vector3.UP * jump_profile.apex_height
+	query.collision_mask = JutsuShape.LAYER_WORLD
+	query.exclude = [get_rid()]
+	# Shape casts ignore initial overlaps. Treat contact above the capsule center as a ceiling.
+	var contacts: PackedVector3Array = get_world_3d().direct_space_state.collide_shape(query)
+	for index: int in range(0, contacts.size(), 2):
+		if contacts[index].y > query.transform.origin.y:
+			return 0.0
+	var result: PackedFloat32Array = get_world_3d().direct_space_state.cast_motion(query)
+	return maxf(0.0, jump_profile.apex_height * result[0] - jump_profile.ceiling_margin)
+
+func _advance_jump(delta: float) -> void:
+	if not _jump_active:
+		return
+	_jump_elapsed += delta
+	var air: float = (_jump_elapsed - jump_profile.takeoff_duration) / jump_profile.air_duration
+	_jump_height = 4.0 * _jump_peak * air * (1.0 - air) if air > 0.0 and air < 1.0 else 0.0
+	_jump_height = minf(_jump_height, _jump_ceiling_clearance())
+	if air >= 1.0 and not _jump_has_landed:
+		_jump_has_landed = true
+		jump_landed.emit()
+	if _jump_elapsed >= jump_profile.takeoff_duration + jump_profile.air_duration + jump_profile.landing_duration:
+		_reset_jump()
+		if state == State.JUMP:
+			_set_state(State.MOVE)
+			if animator != null:
+				animator.play_locomotion(not heading.is_zero_approx())
+
+func _reset_jump() -> void:
+	_jump_active = false
+	_jump_height = 0.0
+	_jump_elapsed = 0.0
+	if visual != null:
+		visual.position.y = 0.0

@@ -1,0 +1,39 @@
+C:\Users\Spenc\Projects\PixelMages-T130\art\characters\ronin_shinobi\export_game_glb.py:106: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  eyes_mat.use_nodes = True
+C:\Users\Spenc\Projects\PixelMages-T130\art\characters\ronin_shinobi\export_game_glb.py:121: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.use_nodes or mat.node_tree is None:
+T-048: body 4468 vertices (0 weighted by nearest bone), 157 bones
+T-048:   layer 1 gloves D0: 12 objects
+T-048:   layer 1 inner wrap top D0: 1 objects
+T-048:   layer 1 tabi D0: 12 objects
+T-048:   layer 1 trousers D2: 2 objects
+T-048:   layer 2 mid robe D2: 14 objects
+T-048:   layer 2 sleeves D0: 2 objects
+T-048:   layer 3 chest wraps D2: 2 objects
+T-048:   layer 4 obi D0: 3 objects
+T-048:   layer 4 rope, knot and tassels D0: 17 objects
+T-048:   layer 5 outer robe D2: 21 objects
+T-048:   layer 6 forearm guards D3: 18 objects
+T-048:   layer 6 shin guards D3: 20 objects
+T-048:   layer 6 shoulder armour D3: 42 objects
+T-048:   layer 7 mask D0: 16 objects
+T-048:   layer 7 scarf and collar D0: 8 objects
+T-048:   layer 8 hair D0: 9 objects
+T-048:   layer 8 hood D0: 9 objects
+T-049: legs stretched x1.08: top of head at 1.844 m
+T-053: 16 markings laid (shared emissive material)
+T-049: 193 frayed threads and slivers on torn panel ends
+T-105: posture baked into the rest pose: (('Spine', 0.0), ('Chest', -3.0), ('Neck', 2.0), ('Head', 1.0)), clavicles back 5.0 deg
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+14:05:33 | INFO: Starting glTF 2.0 export
+14:05:33 | INFO: Extracting primitive: RoninShinobiMesh
+14:05:34 | INFO: Primitives created: 16
+14:05:34 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+14:06:03 | INFO: Finished glTF 2.0 export in 29.898827075958252 s
+
+T-056: exported C:\Users\Spenc\Projects\PixelMages-T130\game\actors\player\model\shinobi_mage.glb
+T-056: bones=157, verts=95253, tris=177104, clips=41, slots=['Eyes', 'armour', 'collar', 'gold', 'hair', 'inner', 'leather', 'linen', 'markings', 'mask', 'mid_robe', 'outer_robe', 'pattern', 'rope', 'scarf', 'skin']
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

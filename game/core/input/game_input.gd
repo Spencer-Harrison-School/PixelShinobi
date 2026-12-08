@@ -6,6 +6,7 @@ extends RefCounted
 ## axes directly, so they get raw values and custom deadzones.
 
 const DASH := &"dash"
+const JUMP := &"jump"
 const LIGHT := &"light"
 const TOOL_LINK := &"tool_link"
 const TOOL_THROW := &"tool_throw"
@@ -28,6 +29,7 @@ const LSIGN_LEFT := &"lsign_left"
 
 ## Safe to call repeatedly; existing actions are left untouched.
 static func ensure_actions() -> void:
+	_add(JUMP, [_joy(JOY_BUTTON_LEFT_STICK), _key(KEY_C)])
 	_add(DASH, [_joy(JOY_BUTTON_A), _key(KEY_SPACE)])
 	_add(LIGHT, [_joy(JOY_BUTTON_X), _mouse(MOUSE_BUTTON_LEFT)])
 	_add(TOOL_LINK, [_joy(JOY_BUTTON_Y), _mouse(MOUSE_BUTTON_RIGHT)])

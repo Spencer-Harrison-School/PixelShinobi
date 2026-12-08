@@ -591,3 +591,30 @@ func strike_position(bone_name: StringName) -> Vector3:
 		if index >= 0:
 			return (_skeleton.global_transform * _skeleton.get_bone_global_pose(index)).origin
 	return model_root.global_position + Vector3.UP if model_root != null else Vector3.ZERO
+
+
+func sync_jump(elapsed: float, profile: PlayerJumpProfile, delta: float) -> void:
+	var clip: StringName = &"jump_takeoff"
+	var fraction: float = elapsed / maxf(profile.takeoff_duration, 0.001)
+	if elapsed >= profile.takeoff_duration + profile.air_duration:
+		clip = &"jump_land"
+		fraction = (elapsed - profile.takeoff_duration - profile.air_duration) / maxf(profile.landing_duration, 0.001)
+	elif elapsed >= profile.takeoff_duration:
+		clip = &"jump_air"
+		fraction = (elapsed - profile.takeoff_duration) / maxf(profile.air_duration, 0.001)
+	if not has_clip(clip):
+		return
+	if _current_clip != clip:
+		_blend_from.clear()
+		if _skeleton != null:
+			for i: int in range(_skeleton.get_bone_count()):
+				_blend_from.append(_skeleton.get_bone_pose(i))
+		_blend_elapsed = 0.0
+		_play(clip, 0.0, true)
+	_combat = true
+	_anim_player.seek(clampf(fraction, 0.0, 1.0) * _anim_player.get_animation(clip).length, true)
+	_blend_elapsed += delta
+	if _skeleton != null and _blend_elapsed < profile.pose_blend:
+		var weight: float = smoothstep(0.0, profile.pose_blend, _blend_elapsed)
+		for i: int in range(mini(_skeleton.get_bone_count(), _blend_from.size())):
+			_skeleton.set_bone_pose(i, _blend_from[i].interpolate_with(_skeleton.get_bone_pose(i), weight))

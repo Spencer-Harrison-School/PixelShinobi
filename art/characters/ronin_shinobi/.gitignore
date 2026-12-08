@@ -6,3 +6,11 @@ review/draft.png
 # T-059: the human's locomotion key-frame sheets. Kept local until the human confirms they can be committed.
 reference/locomotion/*.webp
 reference/locomotion/*.png
+
+# T-130 diagnostics, retaining final verification evidence
+jump_*.log
+!jump_build.log
+!jump_import.log
+!jump_verified.log
+!jump_tests_final.log
+!jump_preservation.log

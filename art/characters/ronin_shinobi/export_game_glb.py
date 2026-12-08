@@ -48,6 +48,7 @@ import fabric as ronin_fabric  # noqa: E402
 import locomotion as ronin_locomotion  # noqa: E402
 import rig as ronin_rig  # noqa: E402
 import weave_signs as ronin_weave_signs  # noqa: E402
+import jump as ronin_jump
 import dash as ronin_dash  # noqa: E402
 import water_prison_cast as ronin_water_prison_cast  # noqa: E402
 import tool_clips as ronin_tool_clips  # noqa: E402
@@ -283,6 +284,9 @@ def bake_all_animations(rig, rig_and_animate, only=None):
         ("dash", ronin_dash.DASH_CLIP, False, ronin_dash.make_dash(ronin_rig), False),
         ("dash_land", ronin_dash.LAND_CLIP, False, ronin_dash.make_dash_land(ronin_rig), False),
         ("run_launch", ronin_dash.LAUNCH_CLIP, False, ronin_dash.make_run_launch(ronin_rig), False),
+        ("jump_takeoff", ronin_jump.TAKEOFF, False, ronin_jump.make_takeoff(ronin_rig), False),
+        ("jump_air", ronin_jump.AIR, False, ronin_jump.make_air(ronin_rig), False),
+        ("jump_land", ronin_jump.LAND, False, ronin_jump.make_land(ronin_rig), False),
         ("light_1", 0.75, False, rig_and_animate.mawashi_geri("R", chain_entry=False), False),
         ("light_2", 0.75, False, rig_and_animate.mawashi_geri("L", chain_entry=True), False),
         ("light_3", 1.15, False, rig_and_animate.ushiro_mawashi_geri, False),
