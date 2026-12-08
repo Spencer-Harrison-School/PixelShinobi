@@ -2356,6 +2356,7 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 			_combat_preview.player.acceleration = value
 		_accel_value_lbl.text = "%.0f" % value)
 	_build_run_speed_controls(tuning)
+	_build_run_posture_controls(tuning)
 
 	_live_hint =_make_small_label("L-stick / WASD move · A / Space dash · X / LMB light
 Y / RMB tool link · B / F tool throw · LB / Q jutsu
@@ -2927,3 +2928,35 @@ func _update_slime_swipe_preview(delta: float) -> void:
 		slime.advance(delta, 0.0 if _slime_swipe_enabled else _slime_motion, 0.0, slime.profile.body_color)
 		slime.set_swipe(_slime_attack, phase, progress)
 		_slime_warnings[index].sample(phase, progress)
+
+## T-131: live run posture tuning. Edits the shared RunPostureProfile the player scene loads, for
+## this session only; copy numbers you like into data/movement/run_posture.tres.
+func _build_run_posture_controls(parent: VBoxContainer) -> void:
+	var profile: RunPostureProfile = preload("res://data/movement/run_posture.tres")
+	var posture: VBoxContainer = _make_fold(parent, "RUN POSTURE", false)
+	var on := CheckBox.new()
+	on.text = "Lean into steering"
+	on.button_pressed = profile.enabled
+	on.focus_mode = Control.FOCUS_NONE
+	on.add_theme_font_size_override("font_size", 12)
+	on.toggled.connect(func(value: bool) -> void: profile.enabled = value)
+	posture.add_child(on)
+	# [property, label, min, max, step, value format]
+	var rows: Array[Array] = [
+		["bank_degrees", "Bank into a cut", 0.0, 40.0, 0.5, "%.1f°"],
+		["brake_degrees", "Rear up on a stop", 0.0, 40.0, 0.5, "%.1f°"],
+		["launch_degrees", "Plunge on a start", 0.0, 40.0, 0.5, "%.1f°"],
+		["max_degrees", "Lean limit", 5.0, 60.0, 0.5, "%.1f°"],
+		["settle_hz", "Spring speed", 0.5, 8.0, 0.05, "%.2f Hz"],
+		["damping_ratio", "Damping (1 = no overshoot)", 0.2, 1.0, 0.01, "%.2f"],
+		["hips_share", "Whole-body tip (rest bends the spine)", 0.0, 1.0, 0.01, "%.2f"],
+		["head_level", "Head stays level", 0.0, 1.0, 0.01, "%.2f"],
+	]
+	for row: Array in rows:
+		var prop: String = row[0]
+		var text: String = row[5]
+		var value: float = float(profile.get(prop))
+		var pair: Dictionary = _make_labeled_slider(posture, row[1], row[2], row[3], row[4], value, text % value)
+		(pair["slider"] as HSlider).value_changed.connect(func(changed: float) -> void:
+			profile.set(prop, changed)
+			(pair["label"] as Label).text = text % changed)

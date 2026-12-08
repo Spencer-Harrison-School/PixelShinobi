@@ -1,0 +1,4 @@
+[gd_resource type="Resource" script_class="RunPostureProfile" load_steps=2 format=3]
+[ext_resource type="Script" path="res://core/data/run_posture_profile.gd" id="profile"]
+[resource]
+script = ExtResource("profile")

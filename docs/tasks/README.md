@@ -57,6 +57,7 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
+| T-131 | [Run posture layer: bank, plunge and rear-up on a spring](in-progress/T-131-run-posture-layer.md) | claude | none | review |
 
 ## Cancelled
 
