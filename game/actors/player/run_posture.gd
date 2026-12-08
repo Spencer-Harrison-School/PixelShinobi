@@ -132,7 +132,10 @@ func advance(delta: float) -> void:
 		_modifier.turn_lag = turn_lag
 		_modifier.stride = stride
 		_modifier.speed_lean = forward * speed_pitch
-		_modifier.ground_y = _body.global_position.y if _body.is_inside_tree() else 0.0
+		# The model, not the body: a jump (T-130) lifts the model and leaves the body on the floor,
+		# and the hips tip about the point under the feet.
+		var feet: Node3D = model_root if model_root != null else _body
+		_modifier.ground_y = feet.global_position.y if feet.is_inside_tree() else 0.0
 
 
 ## The heading just turned by `turned` radians: the body stays where it was looking.

@@ -555,3 +555,25 @@ func test_the_readout_names_every_part() -> void:
 	var text: String = _posture(player).readout()
 	for part: String in ["bank", "pitch", "trail", "stride", "rate"]:
 		assert_string_contains(text, part)
+
+
+# --- After T-130 (jump) merged ---
+
+
+func test_a_jump_takes_no_kicks_and_the_lean_tips_about_the_lifted_feet() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _posture(player)
+	posture.advance(TICK)
+	posture.advance(TICK)
+	player.state = PlayerController.State.JUMP
+	player.velocity = Vector3(9.0, 0.0, 0.0)
+	player.facing = Vector3(1.0, 0.0, 0.0)
+	posture.advance(TICK)
+	assert_true(posture.spring.is_upright(), "Steering in the air doesn't kick the lean")
+	assert_eq(posture.turn_lag, 0.0, "or trail the turn")
+	assert_eq(posture.stride, 1.0, "and the jump clips keep their own legs")
+	# The jump lifts the model, not the body.
+	player.visual.position.y = 1.2
+	posture.advance(TICK)
+	assert_almost_eq(posture.modifier().ground_y, player.global_position.y + 1.2, 0.0001,
+		"What lean is left tips about the point under the lifted feet")
