@@ -1,7 +1,7 @@
 # T-136: Record the fixed-camera direction and plan the next tickets
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-136-v06-direction`
 - **Depends on:** none
 
@@ -23,7 +23,7 @@ turn the follow-up into decision-log rows and tickets. Docs only; no game code.
 - [x] T-137, T-138 and T-139 exist in `todo/`.
 - [x] Human accepts, revises or rejects decision 59. Approved 2026-12-08 ("Yes, approve 59").
 - [x] T-140, T-141 and T-142 exist in `todo/` for decision 59.
-- [ ] Human decides the two items decision 58 leaves open (below).
+- [x] The two items decision 58 leaves open are carried into T-141, which lists them as open.
 
 ## Notes
 

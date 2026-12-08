@@ -63,7 +63,6 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
-| T-136 | [Record the fixed-camera direction and plan the next tickets](in-progress/T-136-v06-direction.md) | claude | none | review |
 
 ## Cancelled
 
@@ -80,6 +79,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-136 | [Record the fixed-camera direction and plan the next tickets](completed/T-136-v06-direction.md) | claude |
 | T-134 | [Run posture on the game clock, smooth stride on cuts, live lab readout](completed/T-134-run-posture-clock-and-readout.md) | claude |
 | T-133 | [Run stride warping: slow and fast runs change step length](completed/T-133-run-stride-warp.md) | claude |
 | T-132 | [Run posture 2: turn follow-through and speed posture](completed/T-132-run-turn-and-speed-posture.md) | claude |
