@@ -1,7 +1,7 @@
 # T-128: Chibi slime body, jelly material and locomotion
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** codex/T-128-slime-foundation
 - **Depends on:** none
 
@@ -49,3 +49,7 @@ Procedural 2,400-triangle jelly shell, green/red/blue presets, face and core, gr
 Import and final scene checks passed. Evidence includes front/angle/overlap/reverse captures plus live arena and reaction. Checked normals and scale-volume invariants. Rendering retains the existing stencil warning. Alpha shells can sort imperfectly at intersections; no formal frame-time benchmark recorded. Full GUT run 596/598, with two tests hard-coded to require humanoid arena enemies. Human explicitly declined test changes. Test-pass acceptance remains unchecked and documented for review.
 
 Independent review caught leaked Ronin attack effects in the slime Lab mode and the inherited collider mismatch. Both corrected and captures regenerated. Source and reproduction notes in art/characters/slime/README.md. Human art review and merge pending.
+
+## Human approval and merge
+
+2026-12-08: Human reviewed the playable slime/jump sequence, said "good commit and merge to main", and authorized merging T-128 through T-130. Independent reviews passed. The two preserved humanoid-arena test assumptions remain recorded as accepted verification limitations. Controller hardware testing remains pending.

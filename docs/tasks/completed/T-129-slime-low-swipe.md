@@ -1,7 +1,7 @@
 # T-129: Slime low swipe and directional telegraph
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** codex/T-129-slime-low-swipe
 - **Depends on:** T-128
 
@@ -48,3 +48,7 @@ Human steering requested 30% more range. All three definitions use 2.34m tip rea
 Import and focused live checks passed for direction lock, pause/hit stop, one hit, clearance, whiff, delivered stun, death, crossing the active arc, multiple attackers and invulnerability. Lab captures cover windup, sweep start/middle/end and recovery, followed by an arena recovery capture. Existing enemy reaction tests passed 6/6. T-128's two preserved humanoid-assumption test failures remain documented; no existing test was edited.
 
 Independent reviewer review_swipe identified warning-edge and early-extension mismatches, both fixed before final verification. Clearance now requires a positive threshold. Final art refinement rounds the extended cap. Source and commands are in art/characters/slime/. Human review and merge pending.
+
+## Human approval and merge
+
+2026-12-08: Human reviewed the playable slime/jump sequence, said "good commit and merge to main", and authorized merging T-128 through T-130. Independent reviews passed. The two preserved humanoid-arena test assumptions remain recorded as accepted verification limitations. Controller hardware testing remains pending.

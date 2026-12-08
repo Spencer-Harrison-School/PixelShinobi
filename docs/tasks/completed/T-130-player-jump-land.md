@@ -1,7 +1,7 @@
 # T-130: Player jump, landing and low-swipe avoidance
 
 - **Owner:** codex
-- **Status:** review
+- **Status:** done
 - **Branch:** codex/T-130-player-jump-land
 - **Depends on:** T-128; coordinate height contract with T-129
 
@@ -51,3 +51,7 @@ Model comparison against c1e0901 confirms identical mesh attributes, oriented tr
 Scene verification passes C/L3 input events, repeat prevention, air steering, ground body/shadow, airborne hit reaction, landing, on-time swipe clearance, early/late vulnerability, ceiling limits, within-margin ceiling rejection, off-floor rejection and death. Full GUT 596/598. The remaining two failures require humanoid arena enemies; the human requested preserving those tests. Controller hardware and human animation approval remain unverified. Existing stencil warning persists.
 
 Reviewer review_t125 identified off-floor entry and shape-cast overlap issues, both fixed and covered by scene checks. Verification phase waits are asserted, and final review found no outstanding code issues. Source instructions, evidence and limits are in art/characters/ronin_shinobi/review/jump/README.md. Human review and merge pending.
+
+## Human approval and merge
+
+2026-12-08: Human reviewed the playable slime/jump sequence, said "good commit and merge to main", and authorized merging T-128 through T-130. Independent reviews passed. The two preserved humanoid-arena test assumptions remain recorded as accepted verification limitations. Controller hardware testing remains pending.

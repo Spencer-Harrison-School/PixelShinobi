@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-131**). Agents update the status in
+to make a new one, using the next unused number (next: **T-132**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -56,9 +56,6 @@ Shared-file rules, so the lanes don't collide:
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
-| T-128 | [Chibi slime body, jelly material and locomotion](in-progress/T-128-slime-foundation.md) | codex | none | review |
-| T-129 | [Slime low swipe and directional telegraph](in-progress/T-129-slime-low-swipe.md) | codex | T-128 | review |
-| T-130 | [Player jump, landing and low-swipe avoidance](in-progress/T-130-player-jump-land.md) | codex | T-128, T-129 | review |
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 
 ## Cancelled
@@ -76,6 +73,9 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-130 | [Player jump, landing and low-swipe avoidance](completed/T-130-player-jump-land.md) | codex |
+| T-129 | [Slime low swipe and directional telegraph](completed/T-129-slime-low-swipe.md) | codex |
+| T-128 | [Chibi slime body, jelly material and locomotion](completed/T-128-slime-foundation.md) | codex |
 | T-125 | [Roundhouse and hit-spark audition](completed/T-125-animation-fx-audition.md) | codex |
 | T-124 | [Fluid sword link chain](completed/T-124-fluid-sword-chain.md) | codex |
 | T-123 | [Ink combat effects and Shader Lab default](completed/T-123-ink-combat-effects.md) | codex |
