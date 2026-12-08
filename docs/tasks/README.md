@@ -57,11 +57,6 @@ Shared-file rules, so the lanes don't collide:
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
-| T-131 | [Run posture layer: bank, plunge and rear-up on a spring](in-progress/T-131-run-posture-layer.md) | claude | none | review |
-| T-132 | [Run posture 2: turn follow-through and speed posture](in-progress/T-132-run-turn-and-speed-posture.md) | claude | T-131 | review |
-| T-133 | [Run stride warping: slow and fast runs change step length](in-progress/T-133-run-stride-warp.md) | claude | T-132 | review |
-| T-134 | [Run posture on the game clock, smooth stride on cuts, live lab readout](in-progress/T-134-run-posture-clock-and-readout.md) | claude | T-133 | review |
-| T-126 | [Nature VFX material base and per-nature hit effects](in-progress/T-126-nature-vfx-materials.md) | claude | none | review |
 
 ## Cancelled
 
@@ -78,9 +73,14 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 
 | ID | Task | Owner |
 |---|---|---|
+| T-134 | [Run posture on the game clock, smooth stride on cuts, live lab readout](completed/T-134-run-posture-clock-and-readout.md) | claude |
+| T-133 | [Run stride warping: slow and fast runs change step length](completed/T-133-run-stride-warp.md) | claude |
+| T-132 | [Run posture 2: turn follow-through and speed posture](completed/T-132-run-turn-and-speed-posture.md) | claude |
+| T-131 | [Run posture layer: bank, plunge and rear-up on a spring](completed/T-131-run-posture-layer.md) | claude |
 | T-130 | [Player jump, landing and low-swipe avoidance](completed/T-130-player-jump-land.md) | codex |
 | T-129 | [Slime low swipe and directional telegraph](completed/T-129-slime-low-swipe.md) | codex |
 | T-128 | [Chibi slime body, jelly material and locomotion](completed/T-128-slime-foundation.md) | codex |
+| T-126 | [Nature VFX material base and per-nature hit effects](completed/T-126-nature-vfx-materials.md) | claude |
 | T-125 | [Roundhouse and hit-spark audition](completed/T-125-animation-fx-audition.md) | codex |
 | T-124 | [Fluid sword link chain](completed/T-124-fluid-sword-chain.md) | codex |
 | T-123 | [Ink combat effects and Shader Lab default](completed/T-123-ink-combat-effects.md) | codex |

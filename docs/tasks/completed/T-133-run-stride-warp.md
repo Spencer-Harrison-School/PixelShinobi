@@ -1,7 +1,7 @@
 # T-133: Run stride warping (slow and fast runs change step length)
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-133-run-stride-warp` (stacked on `claude/T-132-run-turn-and-speed-posture`)
 - **Depends on:** T-132
 
@@ -45,7 +45,7 @@ brisk steps and a fast run reaches further. Feet stay planted. No new clip and n
 - [x] A slow run steps faster than it did, with shorter steps (test, capture).
 - [x] No knee bends backward or flips at either end of the range (test).
 - [x] Profile fields with lab sliders; full suite passes; arena capture.
-- [ ] Another agent reviews; the human approves the feel.
+- [ ] Another agent reviews (waived by the human at merge); the human approves the feel (approved 2026-12-08).
 
 ## Notes
 
@@ -84,3 +84,5 @@ Not done, for the reviewer and the human:
 - The lab's "Run cadence" slider (T-114) deliberately un-plants the feet; the warp follows
   whatever authored speed that slider sets.
 - `player_animator.gd` is also edited by codex's T-130: rebase before review.
+
+2026-12-08 merge. The human approved it and asked for the merge to `main`. No second agent reviewed it first (AGENTS.md workflow step 6); the human waived that by asking. Rebased onto `main` after T-128 to T-130 landed. Full suite on the merged result: 635 of 637; the two failures (`test_enemy_telegraphs` arena wave, `test_shared_movement` dash onto a low platform) fail the same way on `main` without this work.

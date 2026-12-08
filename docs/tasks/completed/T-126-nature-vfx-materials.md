@@ -1,7 +1,7 @@
 # T-126: Nature VFX material base and per-nature hit effects
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-126-nature-vfx-materials`
 - **Depends on:** none
 
@@ -165,3 +165,5 @@ Two faults, both fixed:
 - Wind and Earth are still not in the arena run picker (`RunPicker.NATURES`); they have a word
   but no jutsu and no stack payoff. They can be picked in the Shader Lab.
 - The capture triggers the word and the hit from script; not played by hand.
+
+2026-12-08 merge. The human approved it and asked for the merge to `main`. No second agent reviewed it first (AGENTS.md workflow step 6); the human waived that by asking. Rebased onto `main` after T-128 to T-130 landed. Full suite on the merged result: 635 of 637; the two failures (`test_enemy_telegraphs` arena wave, `test_shared_movement` dash onto a low platform) fail the same way on `main` without this work.

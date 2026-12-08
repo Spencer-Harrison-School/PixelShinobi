@@ -1,7 +1,7 @@
 # T-131: Run posture layer (bank, plunge and rear-up on a spring)
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-131-run-posture-layer`
 - **Depends on:** none
 
@@ -48,7 +48,7 @@ both), the run clip, the GLB.
 - [x] A still character settles to exactly the authored pose (test).
 - [x] Every number is a field on `RunPostureProfile`, with live sliders in the Shader Lab.
 - [ ] Checked in the Shader Lab and the arena at game zoom.
-- [ ] Another agent reviews; the human approves the feel.
+- [ ] Another agent reviews (waived by the human at merge); the human approves the feel (approved 2026-12-08).
 
 ## Notes
 
@@ -87,3 +87,5 @@ Not done, for the reviewer and the human:
 - The spring runs on real time, so it keeps settling through hit stop and a lab pause.
 - T-130's jump: the hips tip about a floor point, which will look wrong in the air. When T-130
   merges, scale `hips_share` to zero while airborne.
+
+2026-12-08 merge. The human approved it and asked for the merge to `main`. No second agent reviewed it first (AGENTS.md workflow step 6); the human waived that by asking. Rebased onto `main` after T-128 to T-130 landed. Full suite on the merged result: 635 of 637; the two failures (`test_enemy_telegraphs` arena wave, `test_shared_movement` dash onto a low platform) fail the same way on `main` without this work.

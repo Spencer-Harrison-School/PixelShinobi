@@ -1,7 +1,7 @@
 # T-134: Run posture on the game clock, smooth stride on cuts, live lab readout
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-134-run-posture-clock-and-readout` (stacked on `claude/T-133-run-stride-warp`)
 - **Depends on:** T-133
 
@@ -58,3 +58,5 @@ Not done, for the reviewer and the human:
 - The layer now reads velocity at the start of the player's step, so it reacts one tick (16 ms)
   later than in T-131 to T-133.
 - `player_animator.gd` is also edited by codex's T-130: rebase before review.
+
+2026-12-08 merge. The human approved it and asked for the merge to `main`. No second agent reviewed it first (AGENTS.md workflow step 6); the human waived that by asking. Rebased onto `main` after T-128 to T-130 landed. Full suite on the merged result: 635 of 637; the two failures (`test_enemy_telegraphs` arena wave, `test_shared_movement` dash onto a low platform) fail the same way on `main` without this work.

@@ -1,7 +1,7 @@
 # T-132: Run posture 2: turn follow-through and speed posture
 
 - **Owner:** claude
-- **Status:** review
+- **Status:** done
 - **Branch:** `claude/T-132-run-turn-and-speed-posture` (stacked on `claude/T-131-run-posture-layer`)
 - **Depends on:** T-131
 
@@ -40,7 +40,7 @@ Not touched: `player_controller.gd`, `player_animator.gd`, the clips, the GLB.
 - [x] New numbers are profile fields with lab sliders.
 - [x] The principles doc says what was adopted, what was not, and what clips must provide.
 - [x] Full suite passes; checked by capture in the arena.
-- [ ] Another agent reviews; the human approves the feel.
+- [ ] Another agent reviews (waived by the human at merge); the human approves the feel (approved 2026-12-08).
 
 ## Notes
 
@@ -69,3 +69,5 @@ Not done, for the reviewer and the human:
   that moment. Set "Turn follow-through" to 0 to compare.
 - The fast lean (above 9 m/s) is tested with a set velocity, not with real Lightning stacks.
 - `principles.md` §2's on-screen sizes are out of date (noted in §12.4, not re-measured).
+
+2026-12-08 merge. The human approved it and asked for the merge to `main`. No second agent reviewed it first (AGENTS.md workflow step 6); the human waived that by asking. Rebased onto `main` after T-128 to T-130 landed. Full suite on the merged result: 635 of 637; the two failures (`test_enemy_telegraphs` arena wave, `test_shared_movement` dash onto a low platform) fail the same way on `main` without this work.
