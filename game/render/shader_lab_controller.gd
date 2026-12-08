@@ -2941,6 +2941,16 @@ func _build_run_posture_controls(parent: VBoxContainer) -> void:
 	on.add_theme_font_size_override("font_size", 12)
 	on.toggled.connect(func(value: bool) -> void: profile.enabled = value)
 	posture.add_child(on)
+	# T-134: what the layer is doing right now, for tuning by eye and by number.
+	var readout: Label = _make_small_label("")
+	readout.add_theme_color_override("font_color", Color(0.95, 0.84, 0.62, 1.0))
+	posture.add_child(readout)
+	get_tree().process_frame.connect(func() -> void:
+		if not is_instance_valid(readout) or not readout.is_visible_in_tree():
+			return
+		var player: PlayerController = _combat_preview.player if _combat_preview != null else null
+		var layer: RunPosture = player.get_node_or_null(^"RunPosture") as RunPosture if player != null else null
+		readout.text = layer.readout() if layer != null else "")
 	# [property, label, min, max, step, value format]
 	var rows: Array[Array] = [
 		["bank_degrees", "Bank into a cut", 0.0, 40.0, 0.5, "%.1f°"],
@@ -2960,6 +2970,8 @@ func _build_run_posture_controls(parent: VBoxContainer) -> void:
 		# T-133
 		["stride_share", "Stride takes this share of speed (0 = off)", 0.0, 1.0, 0.01, "%.2f"],
 		["stride_hips_drop", "Hips sink on a long stride", 0.0, 0.8, 0.01, "%.2f m"],
+		# T-134
+		["stride_slew", "Stride eases at (0 = instant)", 0.0, 30.0, 0.5, "%.1f /s"],
 	]
 	for row: Array in rows:
 		var prop: String = row[0]

@@ -2,6 +2,9 @@ class_name PlayerAnimator
 extends Node
 ## Manual sampling keeps gameplay phases and authored limb contact aligned.
 signal animation_changed(clip_name: StringName)
+## T-134: the owner's clock moved on by `delta` (already scaled by hit stop and slow motion).
+## Layers that must stay in step with the clips (RunPosture) advance from this.
+signal ticked(delta: float)
 @export var model_root: Node3D
 @export var nature_renderer: ShinobiNatureRenderer
 @export var locomotion_blend: float = 0.10
@@ -99,6 +102,7 @@ func apply_style_profile(profile: VisualStyleProfile) -> void:
 		nature_renderer.style_profile = profile
 
 func tick(delta: float) -> void:
+	ticked.emit(delta)
 	_cast_release_timer = maxf(0.0, _cast_release_timer - delta)
 	if _weave_layered:
 		_tick_weave_layer(delta)

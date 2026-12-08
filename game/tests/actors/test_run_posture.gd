@@ -473,3 +473,85 @@ func test_knees_keep_bending_forward_through_the_whole_cycle() -> void:
 				if bends[0].length() > 0.02 and bends[1].length() > 0.02:
 					assert_gt(bends[0].normalized().dot(bends[1].normalized()), 0.5,
 						"stride %.2f frame %d %s: the knee stays on its side of the leg" % [stride, frame, side])
+
+
+# --- T-134: the game clock, stride easing, readout ---
+
+
+func test_a_player_advances_the_layer_from_its_own_clock() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _posture(player)
+	assert_true(posture.on_game_clock())
+	assert_false(posture.is_physics_processing(), "Physics time would count the same tick twice")
+	posture.advance(TICK)
+	posture.advance(TICK)
+	player.velocity = Vector3(9.0, 0.0, 0.0)
+	player.animator.tick(TICK)
+	assert_false(posture.spring.is_upright(), "The animator's tick drives the layer")
+	var moving: Vector2 = posture.spring.lean
+	# Full hit stop: the clock stands still, and so does the lean.
+	for _i: int in 10:
+		player.animator.tick(0.0)
+	assert_eq(posture.spring.lean, moving, "Frozen with everything else in hit stop")
+	# Slow motion: ten quarter ticks are two and a half whole ones.
+	var slow: RunPostureSpring = RunPostureSpring.new()
+	slow.lean = posture.spring.lean
+	slow.lean_velocity = posture.spring.lean_velocity
+	slow.step(TICK * 2.5, posture.profile)
+	for _i: int in 10:
+		player.animator.tick(TICK * 0.25)
+	assert_almost_eq(posture.spring.lean, slow.lean, Vector2.ONE * 0.00001, "Slowed with everything else in slow motion")
+
+
+func test_a_body_without_an_animator_uses_physics_time() -> void:
+	var body: CharacterBody3D = CharacterBody3D.new()
+	var posture: RunPosture = RunPosture.new()
+	posture.profile = _profile()
+	body.add_child(posture)
+	add_child_autofree(body)
+	assert_false(posture.on_game_clock())
+	assert_true(posture.is_physics_processing())
+	posture.set_physics_process(false)
+	posture.advance(TICK)
+	body.velocity = Vector3(9.0, 0.0, 0.0)
+	posture.advance(TICK)
+	assert_false(posture.spring.is_upright(), "It leans from velocity alone")
+	assert_eq(posture.stride, 1.0)
+
+
+func test_the_stride_eases_inside_the_run_and_snaps_at_its_edges() -> void:
+	var player: PlayerController = _stride_player()
+	var posture: RunPosture = _posture(player)
+	var animator: PlayerAnimator = player.animator
+	animator.play_locomotion(true)
+	player.velocity = Vector3(0.0, 0.0, animator.run_cycle_speed)
+	posture.advance(TICK)
+	assert_eq(posture.stride, 1.0)
+	# The speed dips for one tick, as on a hard cut.
+	player.velocity = Vector3(0.0, 0.0, animator.run_cycle_speed * 0.5)
+	posture.advance(TICK)
+	var most: float = posture.profile.stride_slew * TICK
+	assert_almost_eq(posture.stride, 1.0 - most, 0.0001, "One tick moves the stride by its slew, no more")
+	player.velocity = Vector3(0.0, 0.0, animator.run_cycle_speed)
+	posture.advance(TICK)
+	assert_eq(posture.stride, 1.0)
+	# A held slow speed still gets all the way there.
+	player.velocity = Vector3(0.0, 0.0, animator.run_cycle_speed * 0.4)
+	for _i: int in 30:
+		posture.advance(TICK)
+	assert_almost_eq(posture.stride, animator.run_stride_for(animator.run_cycle_speed * 0.4), 0.0001)
+	# Leaving the run: the next clip gets its own legs at once.
+	animator.play_locomotion(false)
+	posture.advance(TICK)
+	assert_eq(posture.stride, 1.0)
+	# Entering it at a slow speed: no easing in from the clip's stride.
+	animator.play_locomotion(true)
+	posture.advance(TICK)
+	assert_almost_eq(posture.stride, animator.run_stride_for(animator.run_cycle_speed * 0.4), 0.0001)
+
+
+func test_the_readout_names_every_part() -> void:
+	var player: PlayerController = _stride_player()
+	var text: String = _posture(player).readout()
+	for part: String in ["bank", "pitch", "trail", "stride", "rate"]:
+		assert_string_contains(text, part)

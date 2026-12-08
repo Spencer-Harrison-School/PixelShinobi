@@ -30,14 +30,35 @@ var _modifier: RunPostureModifier
 var _previous_velocity: Vector2 = Vector2.ZERO
 var _previous_yaw: float = 0.0
 var _was_running: bool = false
+var _stride_in_run: bool = false
+var _on_game_clock: bool = false
 
 
 func _ready() -> void:
 	# After the controller has moved the body this tick, before ClothSprings (100).
 	process_physics_priority = 50
 	_body = get_parent() as CharacterBody3D
+	_follow_game_clock()
 	if model_root != null:
 		bind_model(model_root)
+
+
+## T-134: a player runs on its own clock (hit stop, slow motion, the lab's pause, speed and
+## substeps), and its animator announces every step of it. Advance from that, so the lean and
+## the clips never drift apart. Any other body uses physics time.
+func _follow_game_clock() -> void:
+	if _body == null:
+		return
+	for sibling: Node in _body.get_children():
+		if sibling is PlayerAnimator:
+			(sibling as PlayerAnimator).ticked.connect(advance)
+			_on_game_clock = true
+			set_physics_process(false)
+			return
+
+
+func on_game_clock() -> bool:
+	return _on_game_clock
 
 
 func bind_model(root: Node3D) -> void:
@@ -101,7 +122,7 @@ func advance(delta: float) -> void:
 		spring.step(delta, profile)
 		_step_turn(delta, running)
 		_step_speed_posture(delta, running, velocity.length())
-	_step_stride(velocity.length())
+	_step_stride(delta, velocity.length())
 	_previous_velocity = velocity
 	_previous_yaw = yaw
 	_was_running = running
@@ -157,7 +178,7 @@ func _is_dead() -> bool:
 
 ## T-133: tell the animator how the stride shares a change of speed, and read back the stride that
 ## keeps the feet planted at the rate it plays. Off, or out of the run clip: the clip's own stride.
-func _step_stride(speed: float) -> void:
+func _step_stride(delta: float, speed: float) -> void:
 	var player: PlayerController = _body as PlayerController
 	if player == null or player.animator == null:
 		stride = 1.0
@@ -166,7 +187,14 @@ func _step_stride(speed: float) -> void:
 	var on: bool = profile.enabled and profile.stride_share > 0.0
 	animator.run_stride_share = profile.stride_share if on else 0.0
 	animator.run_stride_range = profile.stride_range if on else Vector2.ONE
-	stride = animator.run_stride_for(speed) if on and animator.locomotion_clip() == profile.run_clip else 1.0
+	var in_run: bool = on and animator.locomotion_clip() == profile.run_clip
+	var target: float = animator.run_stride_for(speed) if in_run else 1.0
+	# T-134: inside the run the stride eases; entering or leaving it, the legs take the clip's.
+	if in_run and _stride_in_run and profile.stride_slew > 0.0:
+		stride = move_toward(stride, target, profile.stride_slew * delta)
+	else:
+		stride = target
+	_stride_in_run = in_run
 
 
 func _current_clip() -> StringName:
@@ -192,3 +220,14 @@ static func _find_skeleton(node: Node) -> Skeleton3D:
 		if found != null:
 			return found
 	return null
+
+
+## T-134: one line for the Shader Lab: what the layer is doing this tick.
+func readout() -> String:
+	var lean: Vector2 = lean_degrees()
+	var player: PlayerController = _body as PlayerController
+	var rate: float = 1.0
+	if player != null and player.animator != null:
+		rate = player.animator.run_rate_for(Vector2(player.velocity.x, player.velocity.z).length())
+	return "bank %+.1f°  pitch %+.1f°  trail %+.0f°  stride %.2f  rate %.2f" % [
+		lean.x, lean.y + rad_to_deg(speed_pitch), rad_to_deg(turn_lag), stride, rate]

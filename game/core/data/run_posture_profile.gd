@@ -75,6 +75,9 @@ extends Resource
 @export var stride_hips_drop: float = 0.3
 ## The leg never straightens past this share of its length.
 @export_range(0.8, 1.0, 0.001) var leg_max_reach: float = 0.985
+## T-134: fastest the stride changes inside the run (strides per second), so a one-tick dip of
+## speed on a cut doesn't jump the legs. 0 follows the speed exactly.
+@export_range(0.0, 30.0, 0.5) var stride_slew: float = 6.0
 ## Thigh, shin, foot and toe (the ball of the foot, the point that plants) for each leg.
 @export var leg_bones: Array[StringName] = [
 	&"Thigh_L", &"Shin_L", &"Foot_L", &"Toe_L", &"Thigh_R", &"Shin_R", &"Foot_R", &"Toe_R"]
