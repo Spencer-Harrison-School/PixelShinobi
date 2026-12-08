@@ -38,3 +38,29 @@ extends Resource
 @export var spine_bone: StringName = &"Spine"
 @export var chest_bone: StringName = &"Chest"
 @export var head_bone: StringName = &"Head"
+
+@export_group("Turn follow-through")
+## T-132: seconds for the body to catch up with a new heading (time constant; about three of
+## these to finish). 0 turns the body with the stick, as before.
+@export_range(0.0, 0.25, 0.005) var turn_follow_time: float = 0.05
+## The body never trails the heading by more than this (degrees), so a reversal doesn't whirl.
+@export_range(0.0, 180.0, 1.0) var turn_follow_max_degrees: float = 110.0
+## Share of the trailing turn the chest has already made (0 to 1): shoulders lead the hips.
+@export_range(0.0, 1.0, 0.01) var chest_lead: float = 0.4
+## Share of the trailing turn the head has already made (0 to 1): the eyes go first.
+@export_range(0.0, 1.0, 0.01) var head_lead: float = 0.8
+## Most either the chest or the neck twists to lead (degrees).
+@export_range(0.0, 90.0, 1.0) var lead_twist_max_degrees: float = 40.0
+
+@export_group("Speed posture")
+## T-132: how far the torso stands up from the run clip's lean as the run slows toward a stop
+## (degrees at zero speed; none at the reference speed). Only while the run clip plays.
+@export_range(0.0, 45.0, 0.5) var slow_upright_degrees: float = 24.0
+## Extra forward lean for each reference speed above the reference speed (degrees).
+@export_range(0.0, 45.0, 0.5) var fast_lean_degrees: float = 10.0
+## The extra forward lean stops here (degrees).
+@export_range(0.0, 45.0, 0.5) var fast_lean_max_degrees: float = 12.0
+## Seconds for the speed posture to follow the speed.
+@export_range(0.0, 0.5, 0.01) var speed_posture_time: float = 0.12
+## The clip the speed posture belongs to.
+@export var run_clip: StringName = &"run"

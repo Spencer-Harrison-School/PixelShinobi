@@ -215,3 +215,71 @@ Mocap is a starting point, not the target. Judge `mocap_light_1` and any later c
 matches the performer. A capture that's "accurate" but has a weak silhouette loses to a keyed
 clip with strong poses. If mocap wins, it's because it gives better weight shifts and overlap
 to exaggerate from.
+
+## 12. Procedural layers on top of clips (T-131, T-132)
+
+**A procedural layer improves a good clip. It doesn't fix a bad one.** Judge every clip by §9
+with the layers off first (Shader Lab → COMBAT TUNING → RUN POSTURE → untick "Lean into
+steering"), then with them on.
+
+### 12.1 What runs today
+
+All of it is visual only and runs after the clip is sampled, as `SkeletonModifier3D` nodes on
+the rig, in this order:
+
+| Layer | What it does | Tuning |
+|---|---|---|
+| Run posture (`RunPosture`) | Banks into a cut, plunges into a start or reversal, rears up on a stop, on a damped spring | `data/movement/run_posture.tres` |
+| Turn follow-through (same node) | The body trails a new heading for about a tenth of a second: head first, chest next, hips last | same |
+| Speed posture (same node) | Stands the run's torso up as it slows, leans a little more when faster than authored | same |
+| Grip poses (`GripPoseModifier`) | Closes the hands on a drawn tool | per tool |
+| Cloth (`ClothChainModifier`) | Coat and scarf drag, swing and settle | `data/cloth/` |
+
+Rules for any new layer:
+
+- **Control comes first (§6).** A layer reads velocity, facing and state. It never writes them
+  and never delays an input.
+- **Authored poses win in combat.** Layers feed only from the Move state. A strike starts on its
+  anticipation pose facing its target, with no trailing turn.
+- **Drive it from change, through a spring.** Acceleration here is 225 m/s² and facing snaps, so
+  real acceleration is a two-frame spike. Treat each change as a kick and let a spring spread it
+  over a tenth of a second or so.
+- **Keep the feet.** Bend the spine before tipping the hips; check the planted toe moves less
+  than 5 cm.
+- **Every number is a profile field with a Shader Lab slider** (decision 41: no separate lab
+  scene).
+
+### 12.2 What a clip must provide for the layers to work
+
+- The shared skeleton and bone names (`Hips`, `Spine`, `Chest`, `Head`), with forward along +Z.
+- Locomotion clips keep their feet planted for a stated ground speed, written in the generator
+  (`RUN_SPEED` in `locomotion.py`) and matched by `PlayerAnimator.run_cycle_speed`.
+- A loop's first and last frames match in pose and in speed.
+- Clips that hand over to the run end on a named run phase (`dash_run_entry_phase`,
+  `launch_run_entry_phase`), so the foot that lands is the run's next touchdown.
+- Contact, recovery and release points are data on the move (`animation_contact`,
+  `animation_recovery`), measured in review mode, not guessed.
+- Don't bake cloth swing or a steering lean into a clip. The layers add both, and a baked one
+  doubles up.
+
+### 12.3 Considered and not adopted (2026-12-08)
+
+From a proposal for a full procedural locomotion system:
+
+| Idea | Decision | Why |
+|---|---|---|
+| Move to `AnimationTree` blend spaces | No | Manual sampling maps strike frames exactly onto startup, active and recovery, and holds under uncapped attack speed |
+| Foot IK, pelvis IK, terrain adaptation | No | Flat arenas and a fixed high camera; feet are planted by construction |
+| Motion matching, learned motion | No | Far more data and machinery than a stylised, fixed-camera game needs |
+| Inertialization | Not yet | Short blends and phase-matched handovers cover the cases we have |
+| Jog clip phase-matched to the run | Later | Needs the Blender pipeline and a GLB re-export; the speed posture covers the slow range meanwhile |
+| Stride handling above the 1.45× rate clamp | Later | Same; matters once Lightning speed stacks are common |
+| Fixed per-attack frame tables | No | §8: tune against the reference moves |
+| Crouch | No | Not in the v0.5 controls |
+
+### 12.4 A note on §2
+
+§2's sizes were measured at orthographic size 18 on a 640×360 image. T-114 moved the defaults to
+size 11 on 960×540, about 49 px per metre against 20. The character is roughly two and a half
+times larger on screen than §2 says, so smaller motions read than its "10 cm" rule allows. §2's
+table has not been re-measured.

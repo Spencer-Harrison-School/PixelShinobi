@@ -5,19 +5,28 @@ extends Node
 ## plunging into a start or reversal, rearing up on a stop. Visual only: it never touches
 ## velocity, facing or timing, and the collision capsule stays upright.
 ##
+## T-132 adds two more: the body trails a new heading for a moment, head first and hips last
+## (turn follow-through), and the run's lean follows its speed (speed posture).
+##
 ## Child of the CharacterBody3D, like ClothSprings. Attacks, dashes and casts keep their authored
-## poses: only changes of velocity inside the Move state kick the spring, and what lean is left
-## settles through them.
+## poses: only changes inside the Move state feed the layer, what lean is left settles through
+## them, and the turn lag drops to nothing the tick the run ends, so a strike faces its target on
+## its first frame.
 
 @export var model_root: Node3D
 @export var profile: RunPostureProfile = preload("res://data/movement/run_posture.tres")
 
 var spring: RunPostureSpring = RunPostureSpring.new()
+## Radians the body still trails the heading (about world up).
+var turn_lag: float = 0.0
+## Radians of forward pitch from speed (negative stands the torso up).
+var speed_pitch: float = 0.0
 
 var _body: CharacterBody3D
 var _skeleton: Skeleton3D
 var _modifier: RunPostureModifier
 var _previous_velocity: Vector2 = Vector2.ZERO
+var _previous_yaw: float = 0.0
 var _was_running: bool = false
 
 
@@ -35,7 +44,7 @@ func bind_model(root: Node3D) -> void:
 	_modifier = null
 	model_root = root
 	_skeleton = _find_skeleton(root) if root != null else null
-	spring.reset()
+	reset()
 	if _skeleton == null:
 		return
 	_modifier = RunPostureModifier.new()
@@ -44,6 +53,12 @@ func bind_model(root: Node3D) -> void:
 	_skeleton.add_child(_modifier)
 	# First in line: cloth and grips work from the leaned pose.
 	_skeleton.move_child(_modifier, 0)
+
+
+func reset() -> void:
+	spring.reset()
+	turn_lag = 0.0
+	speed_pitch = 0.0
 
 
 func modifier() -> RunPostureModifier:
@@ -69,20 +84,60 @@ func advance(delta: float) -> void:
 	if _body == null or profile == null:
 		return
 	var velocity: Vector2 = Vector2(_body.velocity.x, _body.velocity.z)
+	var forward: Vector2 = _forward()
+	var yaw: float = atan2(forward.x, forward.y)
 	var running: bool = _is_running()
 	if not profile.enabled or _is_dead():
-		spring.reset()
+		reset()
 	else:
-		# The tick a run begins carries the last action's velocity (a dash, a lunge): skip it.
+		# The tick a run begins carries the last action's velocity and facing (a dash, a lunge,
+		# a strike's aim): skip it.
 		if running and _was_running:
-			spring.kick(velocity - _previous_velocity, _forward(), profile)
+			spring.kick(velocity - _previous_velocity, forward, profile)
+			_trail_turn(angle_difference(_previous_yaw, yaw))
 		spring.step(delta, profile)
+		_step_turn(delta, running)
+		_step_speed_posture(delta, running, velocity.length())
 	_previous_velocity = velocity
+	_previous_yaw = yaw
 	_was_running = running
 	if _modifier != null:
 		_modifier.profile = profile
 		_modifier.lean = spring.lean
+		_modifier.turn_lag = turn_lag
+		_modifier.speed_lean = forward * speed_pitch
 		_modifier.ground_y = _body.global_position.y if _body.is_inside_tree() else 0.0
+
+
+## The heading just turned by `turned` radians: the body stays where it was looking.
+func _trail_turn(turned: float) -> void:
+	if profile.turn_follow_time <= 0.0 or is_zero_approx(turned):
+		return
+	var limit: float = deg_to_rad(profile.turn_follow_max_degrees)
+	turn_lag = clampf(turn_lag - turned, -limit, limit)
+
+
+func _step_turn(delta: float, running: bool) -> void:
+	if not running or profile.turn_follow_time <= 0.0:
+		turn_lag = 0.0
+		return
+	turn_lag *= exp(-delta / profile.turn_follow_time)
+	if absf(turn_lag) < 0.002:
+		turn_lag = 0.0
+
+
+func _step_speed_posture(delta: float, running: bool, speed: float) -> void:
+	var target: float = 0.0
+	if running and _current_clip() == profile.run_clip:
+		var pace: float = speed / maxf(profile.reference_speed, 0.01)
+		if pace < 1.0:
+			target = -deg_to_rad(profile.slow_upright_degrees) * (1.0 - pace)
+		else:
+			target = deg_to_rad(minf(profile.fast_lean_degrees * (pace - 1.0), profile.fast_lean_max_degrees))
+	var weight: float = 1.0 if profile.speed_posture_time <= 0.0 else 1.0 - exp(-delta / profile.speed_posture_time)
+	speed_pitch = lerpf(speed_pitch, target, weight)
+	if absf(speed_pitch - target) < 0.0005:
+		speed_pitch = target
 
 
 func _is_running() -> bool:
@@ -93,6 +148,13 @@ func _is_running() -> bool:
 func _is_dead() -> bool:
 	var player: PlayerController = _body as PlayerController
 	return player != null and player.state == PlayerController.State.DEAD
+
+
+func _current_clip() -> StringName:
+	var player: PlayerController = _body as PlayerController
+	if player != null and player.animator != null:
+		return player.animator.current_animation_name()
+	return profile.run_clip
 
 
 func _forward() -> Vector2:

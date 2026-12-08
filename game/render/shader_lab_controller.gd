@@ -2951,6 +2951,12 @@ func _build_run_posture_controls(parent: VBoxContainer) -> void:
 		["damping_ratio", "Damping (1 = no overshoot)", 0.2, 1.0, 0.01, "%.2f"],
 		["hips_share", "Whole-body tip (rest bends the spine)", 0.0, 1.0, 0.01, "%.2f"],
 		["head_level", "Head stays level", 0.0, 1.0, 0.01, "%.2f"],
+		# T-132
+		["turn_follow_time", "Turn follow-through (0 = off)", 0.0, 0.25, 0.005, "%.3f s"],
+		["head_lead", "Head leads the turn", 0.0, 1.0, 0.01, "%.2f"],
+		["chest_lead", "Chest leads the turn", 0.0, 1.0, 0.01, "%.2f"],
+		["slow_upright_degrees", "Stand up when slow", 0.0, 45.0, 0.5, "%.1f°"],
+		["fast_lean_degrees", "Lean when faster than 9 m/s", 0.0, 45.0, 0.5, "%.1f°"],
 	]
 	for row: Array in rows:
 		var prop: String = row[0]

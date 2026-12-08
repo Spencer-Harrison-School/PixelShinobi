@@ -206,3 +206,136 @@ func test_the_planted_foot_stays_put_and_the_head_stays_leveller_than_the_chest(
 				assert_gt(-head_shift.y * signf(lean.dot(FORWARD)), 0.02, "A plunge drops the head; a rear-up lifts it")
 	gut.p("Planted toe moved at most %.1f cm at the default peak angles" % (worst_foot * 100.0))
 	assert_lt(worst_foot, 0.05, "The planted foot stays within one game pixel")
+
+
+# --- T-132: turn follow-through and speed posture ---
+
+
+## Run the posture through a snap turn from +Z to `to`, and return it.
+func _turn(player: PlayerController, to: Vector3) -> RunPosture:
+	var posture: RunPosture = _posture(player)
+	posture.advance(TICK)
+	posture.advance(TICK)
+	player.facing = to
+	posture.advance(TICK)
+	return posture
+
+
+func test_a_cut_leaves_the_body_on_the_old_heading_then_catches_up() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _turn(player, Vector3(1.0, 0.0, 0.0))
+	var first: float = absf(rad_to_deg(posture.turn_lag))
+	assert_between(first, 55.0, 90.0, "One tick after a 90 degree cut the body still trails most of it")
+	for _i: int in 11:
+		posture.advance(TICK)
+	assert_lt(absf(rad_to_deg(posture.turn_lag)), 3.0, "On the new heading within 0.2 s")
+	for _i: int in 30:
+		posture.advance(TICK)
+	assert_eq(posture.turn_lag, 0.0, "And then exactly on it")
+
+
+func test_the_trail_points_back_at_the_old_heading() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _turn(player, Vector3(1.0, 0.0, 0.0))
+	# Heading yaw went from 0 to +90 degrees; the body is held back toward 0.
+	assert_lt(posture.turn_lag, 0.0)
+	var other: PlayerController = _player()
+	assert_gt(_turn(other, Vector3(-1.0, 0.0, 0.0)).turn_lag, 0.0)
+
+
+func test_a_reversal_is_capped() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _turn(player, Vector3(0.0, 0.0, -1.0))
+	assert_lte(absf(rad_to_deg(posture.turn_lag)), posture.profile.turn_follow_max_degrees + 0.01)
+
+
+func test_leaving_the_run_drops_the_trail_at_once() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _turn(player, Vector3(1.0, 0.0, 0.0))
+	assert_ne(posture.turn_lag, 0.0)
+	player.state = PlayerController.State.ATTACK
+	player.facing = Vector3(0.0, 0.0, -1.0) # the strike snaps to its target
+	posture.advance(TICK)
+	assert_eq(posture.turn_lag, 0.0, "A strike faces its target on its first frame")
+	assert_eq(posture.modifier().turn_lag, 0.0)
+	# Coming back to the run facing somewhere new doesn't trail from the strike's aim.
+	player.state = PlayerController.State.MOVE
+	posture.advance(TICK)
+	assert_eq(posture.turn_lag, 0.0)
+
+
+func test_zero_follow_time_turns_with_the_stick() -> void:
+	var player: PlayerController = _player()
+	_posture(player).profile.turn_follow_time = 0.0
+	assert_eq(_turn(player, Vector3(1.0, 0.0, 0.0)).turn_lag, 0.0)
+
+
+## World yaw (radians) of a bone's forward (+Z of the clean pose's frame is compared, so only
+## differences matter).
+func _yaw_between(a: Transform3D, b: Transform3D) -> float:
+	var turned: Basis = b.basis.orthonormalized() * a.basis.orthonormalized().inverse()
+	var forward: Vector3 = turned * Vector3(0.0, 0.0, 1.0)
+	return atan2(forward.x, forward.z)
+
+
+func test_eyes_then_shoulders_then_hips() -> void:
+	var player: PlayerController = _player()
+	var skeleton: Skeleton3D = player.animator._skeleton
+	var profile: RunPostureProfile = _posture(player).profile
+	var clean: Dictionary = _pose(player, 0.3, Vector2.ZERO)
+	var lag: float = deg_to_rad(40.0)
+	RunPostureModifier.apply_turn(skeleton, lag, profile)
+	var turned: Dictionary = {}
+	for bone: String in ["Hips", "Chest", "Head", "Toe_L"]:
+		turned[bone] = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	var hips: float = rad_to_deg(_yaw_between(clean["Hips"], turned["Hips"]))
+	var chest: float = rad_to_deg(_yaw_between(clean["Chest"], turned["Chest"]))
+	var head: float = rad_to_deg(_yaw_between(clean["Head"], turned["Head"]))
+	assert_almost_eq(hips, 40.0, 0.5, "The hips trail the whole way")
+	assert_almost_eq(chest, 40.0 * (1.0 - profile.chest_lead), 0.5, "The chest is part of the way round")
+	assert_almost_eq(head, 40.0 * (1.0 - profile.head_lead), 0.5, "The head is nearly on the new heading")
+	assert_almost_eq((turned["Hips"] as Transform3D).origin, (clean["Hips"] as Transform3D).origin, Vector3.ONE * 0.0001,
+		"The hips turn on the spot")
+
+
+func test_the_run_stands_up_as_it_slows_and_only_in_the_run_clip() -> void:
+	var player: PlayerController = _player()
+	var posture: RunPosture = _posture(player)
+	var profile: RunPostureProfile = posture.profile
+	player.animator.play_locomotion(true)
+	assert_eq(player.animator.current_animation_name(), &"run")
+	player.velocity = Vector3(0.0, 0.0, profile.reference_speed)
+	for _i: int in 60:
+		posture.advance(TICK)
+	assert_eq(posture.speed_pitch, 0.0, "At the authored speed the clip is left alone")
+	player.velocity = Vector3(0.0, 0.0, profile.reference_speed / 3.0)
+	for _i: int in 90:
+		posture.advance(TICK)
+	assert_almost_eq(rad_to_deg(posture.speed_pitch), -profile.slow_upright_degrees * 2.0 / 3.0, 0.1,
+		"A slow run stands the torso up")
+	assert_lt(posture.modifier().speed_lean.dot(FORWARD), 0.0, "Applied backward along the facing")
+	player.velocity = Vector3(0.0, 0.0, profile.reference_speed * 4.0)
+	for _i: int in 90:
+		posture.advance(TICK)
+	assert_almost_eq(rad_to_deg(posture.speed_pitch), profile.fast_lean_max_degrees, 0.1, "A fast run leans further, to a limit")
+	player.animator.play_locomotion(false)
+	player.velocity = Vector3.ZERO
+	for _i: int in 90:
+		posture.advance(TICK)
+	assert_eq(posture.speed_pitch, 0.0, "Idle keeps its own pose")
+
+
+func test_the_speed_posture_leaves_the_hips_and_feet_alone() -> void:
+	var player: PlayerController = _player()
+	var skeleton: Skeleton3D = player.animator._skeleton
+	var profile: RunPostureProfile = _posture(player).profile
+	for step: int in 10:
+		var phase: float = float(step) / 10.0
+		var clean: Dictionary = _pose(player, phase, Vector2.ZERO)
+		RunPostureModifier.apply_lean(skeleton, -FORWARD * deg_to_rad(profile.slow_upright_degrees), profile, 0.0, 0.0)
+		for bone: String in ["Hips", "Toe_L", "Toe_R"]:
+			var now: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+			assert_almost_eq(now.origin, (clean[bone] as Transform3D).origin, Vector3.ONE * 0.0001, "%s stays put" % bone)
+		var chest: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Chest"))
+		var stood: float = (clean["Chest"] as Transform3D).basis.get_rotation_quaternion().angle_to(chest.basis.get_rotation_quaternion())
+		assert_almost_eq(rad_to_deg(stood), profile.slow_upright_degrees, 0.5, "The spine and chest take all of it")
