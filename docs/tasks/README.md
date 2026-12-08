@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-133**). Agents update the status in
+to make a new one, using the next unused number (next: **T-134**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -59,6 +59,7 @@ Shared-file rules, so the lanes don't collide:
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
 | T-131 | [Run posture layer: bank, plunge and rear-up on a spring](in-progress/T-131-run-posture-layer.md) | claude | none | review |
 | T-132 | [Run posture 2: turn follow-through and speed posture](in-progress/T-132-run-turn-and-speed-posture.md) | claude | T-131 | review |
+| T-133 | [Run stride warping: slow and fast runs change step length](in-progress/T-133-run-stride-warp.md) | claude | T-132 | review |
 
 ## Cancelled
 

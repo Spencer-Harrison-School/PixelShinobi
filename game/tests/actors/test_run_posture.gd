@@ -339,3 +339,137 @@ func test_the_speed_posture_leaves_the_hips_and_feet_alone() -> void:
 		var chest: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Chest"))
 		var stood: float = (clean["Chest"] as Transform3D).basis.get_rotation_quaternion().angle_to(chest.basis.get_rotation_quaternion())
 		assert_almost_eq(rad_to_deg(stood), profile.slow_upright_degrees, 0.5, "The spine and chest take all of it")
+
+
+# --- T-133: stride warping ---
+
+const PACES: Array[float] = [0.4, 0.7, 1.0, 1.3, 1.6]
+
+
+## A player whose animator has the profile's stride settings.
+func _stride_player() -> PlayerController:
+	var player: PlayerController = _player()
+	_posture(player).advance(TICK)
+	return player
+
+
+func test_rate_times_stride_carries_the_speed() -> void:
+	var player: PlayerController = _stride_player()
+	var animator: PlayerAnimator = player.animator
+	for pace: float in PACES:
+		var speed: float = pace * animator.run_cycle_speed
+		assert_almost_eq(animator.run_rate_for(speed) * animator.run_stride_for(speed), pace, 0.0005, "pace %.1f" % pace)
+	var slow: float = 0.4 * animator.run_cycle_speed
+	assert_gt(animator.run_rate_for(slow), 0.5, "A slow run steps faster than slow motion")
+	assert_lt(animator.run_stride_for(slow), 0.8, "with shorter steps")
+	var fast: float = 1.6 * animator.run_cycle_speed
+	assert_lte(animator.run_rate_for(fast), animator.run_rate_range.y)
+	assert_gt(animator.run_stride_for(fast), 1.05, "A fast run reaches further")
+	assert_almost_eq(animator.run_stride_for(animator.run_cycle_speed), 1.0, 0.0001, "The authored speed is the clip's stride")
+
+
+func test_with_the_stride_off_the_rate_is_what_it_was() -> void:
+	var player: PlayerController = _player()
+	var animator: PlayerAnimator = player.animator
+	for share_off: bool in [true, false]:
+		if share_off:
+			_posture(player).profile.stride_share = 0.0
+		else:
+			_posture(player).profile.stride_share = 0.45
+			_posture(player).profile.enabled = false
+		_posture(player).advance(TICK)
+		for pace: float in PACES:
+			var speed: float = pace * animator.run_cycle_speed
+			assert_almost_eq(animator.run_rate_for(speed), clampf(pace, animator.run_rate_range.x, animator.run_rate_range.y), 0.0001)
+			assert_eq(animator.run_stride_for(speed), 1.0)
+		assert_eq(_posture(player).stride, 1.0)
+
+
+func test_the_stride_is_only_warped_in_the_run_clip() -> void:
+	var player: PlayerController = _stride_player()
+	var posture: RunPosture = _posture(player)
+	player.velocity = Vector3(0.0, 0.0, 3.0)
+	posture.advance(TICK)
+	assert_eq(posture.stride, 1.0, "Idle keeps its feet")
+	player.animator.play_locomotion(true)
+	posture.advance(TICK)
+	assert_lt(posture.stride, 0.8)
+	assert_eq(posture.modifier().stride, posture.stride)
+
+
+## Skeleton-space origins of the leg joints at a 60 fps frame of the run, warped by `stride`.
+func _legs(player: PlayerController, frame: int, stride: float) -> Dictionary:
+	var ap: AnimationPlayer = player.animator._anim_player
+	var skeleton: Skeleton3D = player.animator._skeleton
+	var length: float = ap.get_animation(&"run").length
+	skeleton.reset_bone_poses()
+	ap.play(&"run", 0.0)
+	ap.seek(fposmod(float(frame) / 60.0 + 0.004, length), true)
+	ap.seek(fposmod(float(frame) / 60.0, length), true)
+	RunPostureModifier.apply_stride(skeleton, stride, _posture(player).profile)
+	var out: Dictionary = {}
+	for bone: String in ["Thigh_L", "Shin_L", "Foot_L", "Toe_L", "Thigh_R", "Shin_R", "Foot_R", "Toe_R"]:
+		out[bone] = skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+	return out
+
+
+func test_planted_feet_keep_the_ground_speed_at_every_pace() -> void:
+	var player: PlayerController = _stride_player()
+	var animator: PlayerAnimator = player.animator
+	var frames: int = roundi(animator._anim_player.get_animation(&"run").length * 60.0)
+	var ground: float = INF
+	for frame: int in frames:
+		var clean: Dictionary = _legs(player, frame, 1.0)
+		ground = minf(ground, minf((clean["Toe_L"] as Vector3).y, (clean["Toe_R"] as Vector3).y))
+	for pace: float in PACES:
+		var speed: float = pace * animator.run_cycle_speed
+		var rate: float = animator.run_rate_for(speed)
+		var stride: float = animator.run_stride_for(speed)
+		var worst: float = 0.0
+		var samples: int = 0
+		for frame: int in frames - 1:
+			var clean_a: Dictionary = _legs(player, frame, 1.0)
+			var clean_b: Dictionary = _legs(player, frame + 1, 1.0)
+			var warped_a: Dictionary = _legs(player, frame, stride)
+			var warped_b: Dictionary = _legs(player, frame + 1, stride)
+			for side: String in ["L", "R"]:
+				var toe: String = "Toe_" + side
+				# The ball wobbles a few cm through a stance (the IK leg is not perfectly planar).
+				if (clean_a[toe] as Vector3).y > ground + 0.04 or (clean_b[toe] as Vector3).y > ground + 0.04:
+					continue
+				# One clip frame lasts (1/60)/rate seconds of play.
+				var foot_speed: float = -((warped_b[toe] as Vector3).z - (warped_a[toe] as Vector3).z) * 60.0 * rate
+				# The clip's own foot at this frame, at the authored speed. The warp must carry exactly
+				# that to the new pace: it adds no slide of its own.
+				var clip_speed: float = -((clean_b[toe] as Vector3).z - (clean_a[toe] as Vector3).z) * 60.0
+				worst = maxf(worst, absf(foot_speed - clip_speed * pace) / speed)
+				samples += 1
+				for leg: Dictionary in [warped_a, warped_b]:
+					assert_almost_eq((leg["Thigh_" + side] as Vector3).distance_to(leg["Shin_" + side] as Vector3),
+						(clean_a["Thigh_" + side] as Vector3).distance_to(clean_a["Shin_" + side] as Vector3), 0.002, "Thigh length kept")
+					assert_almost_eq((leg["Shin_" + side] as Vector3).distance_to(leg["Foot_" + side] as Vector3),
+						(clean_a["Shin_" + side] as Vector3).distance_to(clean_a["Foot_" + side] as Vector3), 0.002, "Shin length kept")
+		gut.p("pace %.1f: rate %.2f, stride %.2f, the warp adds at most %.2f%% of slide to the planted foot (%d samples)" % [
+			pace, rate, stride, worst * 100.0, samples])
+		assert_gt(samples, 4)
+		assert_lt(worst, 0.01, "Planted feet match the ground at pace %.1f as well as the clip does" % pace)
+
+
+func test_knees_keep_bending_forward_through_the_whole_cycle() -> void:
+	var player: PlayerController = _stride_player()
+	var range: Vector2 = _posture(player).profile.stride_range
+	var frames: int = roundi(player.animator._anim_player.get_animation(&"run").length * 60.0)
+	for stride: float in [range.x, range.y]:
+		for frame: int in frames:
+			var clean: Dictionary = _legs(player, frame, 1.0)
+			var warped: Dictionary = _legs(player, frame, stride)
+			for side: String in ["L", "R"]:
+				var bends: Array[Vector3] = []
+				for leg: Dictionary in [clean, warped]:
+					var hip: Vector3 = leg["Thigh_" + side]
+					var line: Vector3 = ((leg["Foot_" + side] as Vector3) - hip).normalized()
+					var knee: Vector3 = (leg["Shin_" + side] as Vector3) - hip
+					bends.append(knee - line * knee.dot(line))
+				if bends[0].length() > 0.02 and bends[1].length() > 0.02:
+					assert_gt(bends[0].normalized().dot(bends[1].normalized()), 0.5,
+						"stride %.2f frame %d %s: the knee stays on its side of the leg" % [stride, frame, side])

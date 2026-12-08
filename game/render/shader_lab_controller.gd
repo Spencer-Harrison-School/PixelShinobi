@@ -2957,6 +2957,9 @@ func _build_run_posture_controls(parent: VBoxContainer) -> void:
 		["chest_lead", "Chest leads the turn", 0.0, 1.0, 0.01, "%.2f"],
 		["slow_upright_degrees", "Stand up when slow", 0.0, 45.0, 0.5, "%.1f°"],
 		["fast_lean_degrees", "Lean when faster than 9 m/s", 0.0, 45.0, 0.5, "%.1f°"],
+		# T-133
+		["stride_share", "Stride takes this share of speed (0 = off)", 0.0, 1.0, 0.01, "%.2f"],
+		["stride_hips_drop", "Hips sink on a long stride", 0.0, 0.8, 0.01, "%.2f m"],
 	]
 	for row: Array in rows:
 		var prop: String = row[0]

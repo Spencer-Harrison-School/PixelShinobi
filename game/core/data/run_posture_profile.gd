@@ -64,3 +64,17 @@ extends Resource
 @export_range(0.0, 0.5, 0.01) var speed_posture_time: float = 0.12
 ## The clip the speed posture belongs to.
 @export var run_clip: StringName = &"run"
+
+@export_group("Stride")
+## T-133: share of a change of speed taken by the stride (as a power); the step rate takes the
+## rest. 0 is the old behaviour: the clip only plays faster or slower.
+@export_range(0.0, 1.0, 0.01) var stride_share: float = 0.45
+## Shortest and longest stride, as multiples of the clip's. Past these the rate takes over.
+@export var stride_range: Vector2 = Vector2(0.45, 1.15)
+## Metres the hips sink for each whole stride of extra length, so the leg can reach.
+@export var stride_hips_drop: float = 0.3
+## The leg never straightens past this share of its length.
+@export_range(0.8, 1.0, 0.001) var leg_max_reach: float = 0.985
+## Thigh, shin, foot and toe (the ball of the foot, the point that plants) for each leg.
+@export var leg_bones: Array[StringName] = [
+	&"Thigh_L", &"Shin_L", &"Foot_L", &"Toe_L", &"Thigh_R", &"Shin_R", &"Foot_R", &"Toe_R"]

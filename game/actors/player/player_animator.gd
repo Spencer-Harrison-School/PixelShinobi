@@ -12,6 +12,11 @@ signal animation_changed(clip_name: StringName)
 ## real speed so the feet don't slide; the range keeps very slow tilts from looking like a crawl.
 @export var run_cycle_speed: float = 9.0
 @export var run_rate_range: Vector2 = Vector2(0.38, 1.45)
+## T-133: share of a change of run speed taken by the stride instead of the step rate (as a
+## power), and the stride limits as multiples of the clip's. (1, 1) is no stride change: the
+## rate carries all of it. RunPosture sets these from its profile and warps the legs to match.
+@export_range(0.0, 1.0, 0.01) var run_stride_share: float = 0.0
+@export var run_stride_range: Vector2 = Vector2.ONE
 ## T-090: playback-rate cap sitting under the uncapped attack-speed stat so sakuga kicks
 ## and palms stay readable and contact frames never get skipped at extreme stack counts.
 @export_range(1.0, 4.0, 0.05) var max_attack_playback_rate: float = 2.2
@@ -181,7 +186,26 @@ func set_locomotion_speed(speed: float) -> void:
 	_anim_player.speed_scale = run_rate_for(speed)
 
 func run_rate_for(speed: float) -> float:
-	return clampf(speed / maxf(run_cycle_speed, 0.01), run_rate_range.x, run_rate_range.y)
+	var pace: float = speed / maxf(run_cycle_speed, 0.01)
+	return clampf(pace / _wanted_stride(pace), run_rate_range.x, run_rate_range.y)
+
+
+## T-133: stride length (multiple of the clip's) that keeps the feet planted at `speed` given
+## the rate run_rate_for returns: rate x stride = speed / run_cycle_speed, inside the limits.
+func run_stride_for(speed: float) -> float:
+	var pace: float = speed / maxf(run_cycle_speed, 0.01)
+	return clampf(pace / maxf(run_rate_for(speed), 0.0001), run_stride_range.x, run_stride_range.y)
+
+
+func _wanted_stride(pace: float) -> float:
+	if run_stride_share <= 0.0 or pace <= 0.0:
+		return clampf(1.0, run_stride_range.x, run_stride_range.y)
+	return clampf(pow(pace, run_stride_share), run_stride_range.x, run_stride_range.y)
+
+
+## T-133: the clip the legs are in: the layered locomotion clip under a weave or hold.
+func locomotion_clip() -> StringName:
+	return _loco_clip if _weave_layered else _current_clip
 
 func play_dash(duration: float) -> void:
 	_play(&"dash", combat_blend, true)

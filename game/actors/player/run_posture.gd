@@ -19,6 +19,8 @@ extends Node
 var spring: RunPostureSpring = RunPostureSpring.new()
 ## Radians the body still trails the heading (about world up).
 var turn_lag: float = 0.0
+## T-133: stride length as a multiple of the run clip's.
+var stride: float = 1.0
 ## Radians of forward pitch from speed (negative stands the torso up).
 var speed_pitch: float = 0.0
 
@@ -59,6 +61,7 @@ func reset() -> void:
 	spring.reset()
 	turn_lag = 0.0
 	speed_pitch = 0.0
+	stride = 1.0
 
 
 func modifier() -> RunPostureModifier:
@@ -98,6 +101,7 @@ func advance(delta: float) -> void:
 		spring.step(delta, profile)
 		_step_turn(delta, running)
 		_step_speed_posture(delta, running, velocity.length())
+	_step_stride(velocity.length())
 	_previous_velocity = velocity
 	_previous_yaw = yaw
 	_was_running = running
@@ -105,6 +109,7 @@ func advance(delta: float) -> void:
 		_modifier.profile = profile
 		_modifier.lean = spring.lean
 		_modifier.turn_lag = turn_lag
+		_modifier.stride = stride
 		_modifier.speed_lean = forward * speed_pitch
 		_modifier.ground_y = _body.global_position.y if _body.is_inside_tree() else 0.0
 
@@ -150,10 +155,24 @@ func _is_dead() -> bool:
 	return player != null and player.state == PlayerController.State.DEAD
 
 
+## T-133: tell the animator how the stride shares a change of speed, and read back the stride that
+## keeps the feet planted at the rate it plays. Off, or out of the run clip: the clip's own stride.
+func _step_stride(speed: float) -> void:
+	var player: PlayerController = _body as PlayerController
+	if player == null or player.animator == null:
+		stride = 1.0
+		return
+	var animator: PlayerAnimator = player.animator
+	var on: bool = profile.enabled and profile.stride_share > 0.0
+	animator.run_stride_share = profile.stride_share if on else 0.0
+	animator.run_stride_range = profile.stride_range if on else Vector2.ONE
+	stride = animator.run_stride_for(speed) if on and animator.locomotion_clip() == profile.run_clip else 1.0
+
+
 func _current_clip() -> StringName:
 	var player: PlayerController = _body as PlayerController
 	if player != null and player.animator != null:
-		return player.animator.current_animation_name()
+		return player.animator.locomotion_clip()
 	return profile.run_clip
 
 

@@ -232,6 +232,7 @@ the rig, in this order:
 | Run posture (`RunPosture`) | Banks into a cut, plunges into a start or reversal, rears up on a stop, on a damped spring | `data/movement/run_posture.tres` |
 | Turn follow-through (same node) | The body trails a new heading for about a tenth of a second: head first, chest next, hips last | same |
 | Speed posture (same node) | Stands the run's torso up as it slows, leans a little more when faster than authored | same |
+| Stride warp (same node, runs first) | Shares a change of run speed between step rate and step length; re-solves the legs so planted feet stay planted | same |
 | Grip poses (`GripPoseModifier`) | Closes the hands on a drawn tool | per tool |
 | Cloth (`ClothChainModifier`) | Coat and scarf drag, swing and settle | `data/cloth/` |
 
@@ -272,8 +273,8 @@ From a proposal for a full procedural locomotion system:
 | Foot IK, pelvis IK, terrain adaptation | No | Flat arenas and a fixed high camera; feet are planted by construction |
 | Motion matching, learned motion | No | Far more data and machinery than a stylised, fixed-camera game needs |
 | Inertialization | Not yet | Short blends and phase-matched handovers cover the cases we have |
-| Jog clip phase-matched to the run | Later | Needs the Blender pipeline and a GLB re-export; the speed posture covers the slow range meanwhile |
-| Stride handling above the 1.45× rate clamp | Later | Same; matters once Lightning speed stacks are common |
+| Jog clip phase-matched to the run | Later, if still wanted | T-133's stride warp and the speed posture give slow runs shorter, upright steps without a clip; a real jog needs the Blender pipeline and a GLB re-export |
+| Stride handling above the 1.45× rate clamp | Done in T-133 | Stride warp on the rig, no new clip; planted up to about 1.67× the authored speed |
 | Fixed per-attack frame tables | No | §8: tune against the reference moves |
 | Crouch | No | Not in the v0.5 controls |
 
