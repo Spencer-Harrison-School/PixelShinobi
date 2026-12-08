@@ -32,7 +32,7 @@ func test_glb_holds_exactly_the_catalog_clips_plus_review_mocap() -> void:
 		assert_true(player.animator.has_clip(clip), "Missing animation clip: %s" % clip)
 	var catalog: Array[StringName] = AnimationCatalog.all_clips()
 	for clip: StringName in player.animator._anim_player.get_animation_list():
-		if clip in [&"RESET", &"charged_heavy"] or AnimationCatalog.is_review_clip(clip):
+		if clip in [&"RESET", &"charged_heavy"] or AnimationCatalog.is_review_clip(clip) or AnimationCatalog.RETIRED_CLIPS.has(clip):
 			continue
 		assert_true(catalog.has(clip), "%s is in the GLB but not in AnimationCatalog" % clip)
 
@@ -576,14 +576,14 @@ func test_run_picker_changes_all_three_selections() -> void:
 	picker.player = player
 	add_child_autofree(picker)
 	picker.select_nature(2)
-	picker.select_style(1)
+	picker.select_style(0)
 	picker.select_tool(2)
 	assert_eq(player.nature.display_name, "Lightning")
 	assert_eq(player.taijutsu_style.id, &"gentle_palm")
 	assert_eq(player.ninja_tool, "sword")
 	picker._process(0.0)
 	assert_eq(picker.nature_option.selected, 2)
-	assert_eq(picker.style_option.selected, 1)
+	assert_eq(picker.style_option.selected, 0)
 	assert_eq(picker.tool_option.selected, 2)
 
 

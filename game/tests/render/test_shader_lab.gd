@@ -11,7 +11,7 @@ func test_clip_picker_auditions_vocals_on_start_and_repeat_but_not_scrub() -> vo
 	var lab: ShaderLabController = create_live_lab()
 	_enable_vocal_test(lab._preview_voice)
 	watch_signals(lab._preview_voice)
-	lab.play_animation_clip(&"light_1")
+	lab.play_animation_clip(&"gp_opening_palm")
 	assert_signal_emit_count(lab._preview_voice, "played", 1)
 	lab._anim_player.stop()
 	lab._update_animation_and_attack_progress(0.0)
@@ -22,7 +22,7 @@ func test_clip_picker_auditions_vocals_on_start_and_repeat_but_not_scrub() -> vo
 	lab.play_animation_clip(&"idle")
 	assert_signal_emit_count(lab._preview_voice, "played", 3)
 	lab._is_playing = false
-	lab.play_animation_clip(&"light_2")
+	lab.play_animation_clip(&"gp_piercing_palm")
 	lab._scrub_slider.value = 0.5
 	lab._update_animation_and_attack_progress(0.0)
 	assert_signal_emit_count(lab._preview_voice, "played", 3, "Paused selection and scrubbing stay silent")
@@ -120,9 +120,12 @@ func create_live_lab() -> ShaderLabController:
 	lab._combat_preview.input_blocked = false
 	return lab
 
-func test_live_lab_lists_both_styles_and_every_new_clip() -> void:
+func test_live_lab_lists_the_playable_style_and_every_clip() -> void:
 	var lab: ShaderLabController = create_live_lab()
-	assert_eq(lab._style_option.item_count, 2)
+	assert_eq(lab._style_option.item_count, 1)
+	assert_false(ShaderLabController.STYLE_PATHS.has("res://data/taijutsu/wind_step.tres"), "T-127: Wind Step is retired")
+	for clip: StringName in AnimationCatalog.RETIRED_CLIPS:
+		assert_false(lab._anim_buttons.has(clip), "%s is not listed" % clip)
 	assert_false(ShaderLabController.STYLE_PATHS.has("res://data/taijutsu/wing_chun.tres"))
 	assert_eq(lab._model_mode, ShaderLabController.ModelMode.FLUID_COMBAT)
 	assert_true(lab._combat_preview.live_controls)
@@ -461,7 +464,7 @@ func test_mouse_pick_hands_focus_back_to_the_game() -> void:
 	var lab: ShaderLabController = create_live_lab()
 	var picker: RunPicker = _find_run_picker(lab)
 	picker.style_option.grab_focus()
-	picker.select_style(1)
+	picker.select_style(0)
 	assert_false(picker.style_option.has_focus())
 
 

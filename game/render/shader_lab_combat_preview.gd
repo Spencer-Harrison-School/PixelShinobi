@@ -76,7 +76,7 @@ func _ready() -> void:
 	reach_overlay.name = "TaijutsuReachOverlay"
 	reach_overlay.player = player
 	add_child(reach_overlay)
-	set_style(preload("res://data/taijutsu/wind_step.tres"))
+	set_style(preload("res://data/taijutsu/gentle_palm.tres"))
 	set_enabled(false)
 
 func _build_collision_stage() -> void:

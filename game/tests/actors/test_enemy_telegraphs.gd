@@ -60,7 +60,7 @@ func test_current_player_moves_can_interrupt_every_authored_enemy_windup() -> vo
 		for move: TaijutsuMove in moves:
 			assert_lt(move.startup, enemy.telegraph_time, "%s must start before %s's wind-up ends" % [move.id, enemy.id])
 	assert_gt(enemy_count, 0)
-	assert_eq(moves.size(), 12, "both light chains and all three playable tools are checked")
+	assert_eq(moves.size(), 9, "the Gentle Palm chain and all three playable tools are checked")
 
 
 func test_all_intents_have_distinct_loaded_silhouettes_and_cues() -> void:

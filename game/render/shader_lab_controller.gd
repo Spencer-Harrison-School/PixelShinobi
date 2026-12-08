@@ -227,7 +227,7 @@ func _ready() -> void:
 	if camera_rig != null:
 		_camera_base_pos = camera_rig.position
 	_glb_last_mtime = FileAccess.get_modified_time(ProjectSettings.globalize_path(SHINOBI_GLB_PATH))
-	# Launch directly into the Wind Step Light Combo (Mawashi R -> Mawashi L -> 360 Ushiro Mawashi Geri).
+	# Launch directly into live combat with the Gentle Palm chain (T-127: Wind Step is retired).
 	activate_fluid_combat_preset()
 	if camera_controller is ThirdPersonCamera:
 		(camera_controller as ThirdPersonCamera).orbit_input_enabled = not _ui_visible
@@ -2285,7 +2285,6 @@ func _build_combat_controls(parent: VBoxContainer) -> void:
 	_combat_controls.add_child(_make_section_title("COMBAT"))
 	_style_option = OptionButton.new()
 	_style_option.focus_mode = Control.FOCUS_NONE
-	_style_option.add_item("Wind Step · Taekwondo inspired")
 	_style_option.add_item("Gentle Palm · Baguazhang inspired")
 	_style_option.item_selected.connect(_select_combat_style)
 	_combat_controls.add_child(_style_option)

@@ -80,6 +80,7 @@ T-027, T-028, T-029 and T-032 were each used twice. Tell those tickets apart by 
 | T-130 | [Player jump, landing and low-swipe avoidance](completed/T-130-player-jump-land.md) | codex |
 | T-129 | [Slime low swipe and directional telegraph](completed/T-129-slime-low-swipe.md) | codex |
 | T-128 | [Chibi slime body, jelly material and locomotion](completed/T-128-slime-foundation.md) | codex |
+| T-127 | [Retire the Wind Step kicks from play](completed/T-127-retire-wind-step.md) | claude |
 | T-126 | [Nature VFX material base and per-nature hit effects](completed/T-126-nature-vfx-materials.md) | claude |
 | T-125 | [Roundhouse and hit-spark audition](completed/T-125-animation-fx-audition.md) | codex |
 | T-124 | [Fluid sword link chain](completed/T-124-fluid-sword-chain.md) | codex |

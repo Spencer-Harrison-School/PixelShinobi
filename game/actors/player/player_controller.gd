@@ -93,7 +93,7 @@ signal died
 @export var max_health: float = 100.0
 @export var hit_stun_duration: float = 0.24
 @export var knockback_drag: float = 22.0
-@export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/wind_step.tres")
+@export var taijutsu_style: TaijutsuStyle = preload("res://data/taijutsu/gentle_palm.tres")
 ## Stable selection ID for T-082/T-083 to resolve to NinjaToolDef resources.
 ## T-120: the giant shuriken is dropped from play for now; set_ninja_tool still accepts it so
 ## its dormant code stays tested.
