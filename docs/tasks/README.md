@@ -1,7 +1,7 @@
 # Task Board
 
 One file per task: `T-###-slug.md`. Copy [`_TEMPLATE.md`](_TEMPLATE.md) into [`todo/`](todo/)
-to make a new one, using the next unused number (next: **T-135**). Agents update the status in
+to make a new one, using the next unused number (next: **T-143**). Agents update the status in
 both their task file and this board.
 
 | Column | Folder | Statuses |
@@ -51,12 +51,19 @@ Shared-file rules, so the lanes don't collide:
 |---|---|---|---|
 | T-118 | [Review locomotion, weaving, reactions and enemy motion](todo/T-118-base-and-enemy-animation-review.md) | codex | T-117 |
 | T-119 | [Review taijutsu and ninja tool animations](todo/T-119-strike-and-tool-animation-review.md) | codex | T-117 |
+| T-137 | [Fixed top-down camera as the default again](todo/T-137-fixed-top-down-camera-default.md) | codex | none |
+| T-138 | [Four-gate animation pipeline and key-pose sheets](todo/T-138-animation-gates.md) | claude | none |
+| T-139 | [Golden move: Gentle Palm finisher through the four gates](todo/T-139-golden-move-double-palm.md) | claude | T-138, T-127 |
+| T-140 | [Cut the Y tool link; tools act on B only](todo/T-140-tools-on-b-only.md) | codex | T-127 |
+| T-141 | [Design docs v0.6: fixed camera, one moveset, tools on B](todo/T-141-design-docs-v06.md) | claude | T-136 |
+| T-142 | [Design the first nature boons](todo/T-142-nature-boons-design.md) | claude | T-141 |
 
 ## In Progress
 
 | ID | Task | Owner | Depends on | Status |
 |---|---|---|---|---|
 | T-044 | [Annotate taiko shamisen track and extract gameplay samples](in-progress/T-044-taiko-shamisen-samples.md) | codex | none | review |
+| T-136 | [Record the fixed-camera direction and plan the next tickets](in-progress/T-136-v06-direction.md) | claude | none | review |
 
 ## Cancelled
 
